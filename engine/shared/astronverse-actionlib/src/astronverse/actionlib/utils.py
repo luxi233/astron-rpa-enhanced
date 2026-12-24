@@ -77,8 +77,8 @@ def gen_type(__annotation__):
         # 引号类型
         types = __annotation__
         kind = InspectType.QUOTE
-    elif str(__annotation__).startswith("typing."):
-        # typing.Optional|Union|Any
+    elif str(__annotation__).startswith("typing.") or not isinstance(__annotation__, type):
+        # typing.Optional|Union|Any 及 PEP 585/604 泛型/联合类型注解
         types = "Any"
         kind = InspectType.TYPING
         logger.warning("type not support: {}".format(__annotation__))
@@ -210,7 +210,11 @@ class ParamModel:
                         PARAM_CONVERT_ERROR_FORMAT.format(i.name, i.types, value),
                         "{}的值转换成{}失败{}, error:{}".format(i.name, i.types, value, e),
                     ) from e
-            elif isinstance(i.__annotation__, str) or str(i.__annotation__).startswith("typing."):
+            elif (
+                isinstance(i.__annotation__, str)
+                or str(i.__annotation__).startswith("typing.")
+                or not isinstance(i.__annotation__, type)
+            ):
                 # 忽略
                 pass
             elif issubclass(i.__annotation__, Enum):
