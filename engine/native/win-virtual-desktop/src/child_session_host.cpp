@@ -18,6 +18,7 @@
 #ifdef _WIN32
 
 #include <windows.h>
+#include <shellapi.h>
 #include <wtsapi32.h>
 #include <userenv.h>
 #include <ole2.h>
