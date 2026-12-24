@@ -1,0 +1,15 @@
+DesktopIM.render_message_template:
+  title: "Render IM Message Template"
+  comment: "Render {{placeholder}} tokens into personalized message text"
+DesktopIM.build_broadcast_plan:
+  title: "Build Rate-Limited Broadcast Plan"
+  comment: "Deduplicate recipients and generate a capped, rate-limited message plan"
+DesktopIM.detect_im_window:
+  title: "Detect Desktop IM Window"
+  comment: "Locate WeChat, WeCom, DingTalk, or Feishu desktop windows via standard window enumeration"
+DesktopIM.send_via_uia_adapter:
+  title: "Send Message via Standard UIA Adapter"
+  comment: "Send a desktop IM message through standard accessibility actions with dry-run support"
+DesktopIM.parse_chat_export:
+  title: "Parse Exported Chat Log"
+  comment: "Parse exported plain-text chat logs into structured records with keyword filtering"

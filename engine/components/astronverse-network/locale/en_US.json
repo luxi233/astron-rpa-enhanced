@@ -368,5 +368,45 @@
       "yes": "Save",
       "no": "Do Not Save"
     }
+  },
+  "Network.http_export_message": {
+    "title": "Export HTTP Message",
+    "comment": "Execute an HTTP request and export the full request/response message as TXT, JSON, or HAR",
+    "inputList": {
+      "url": {
+        "title": "Request URL",
+        "tip": "Target HTTP/HTTPS URL"
+      },
+      "output_path": {
+        "title": "Output File Path",
+        "tip": "Destination file path for exported message"
+      },
+      "method": {
+        "title": "HTTP Method",
+        "tip": "HTTP method (GET/POST/PUT/etc.)"
+      },
+      "headers": {
+        "title": "Headers",
+        "tip": "Optional HTTP request headers dict"
+      },
+      "body": {
+        "title": "Request Body",
+        "tip": "Optional HTTP request body string"
+      },
+      "export_format": {
+        "title": "Export Format",
+        "tip": "Export format (txt, json, or har)"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "export_result": {
+        "title": "Export Result",
+        "tip": "Dict with output path, status code, and byte size"
+      }
+    }
   }
 }

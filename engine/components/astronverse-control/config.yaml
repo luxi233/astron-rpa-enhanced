@@ -45,11 +45,95 @@ atomic:
     - /atomicTree/code/error
   Code.Catch:
     icon: catch-exception
-    hidden: true # 无需单独展示在树配置列表
+    hidden: true
   Code.Finally:
     icon: finally-exception
     path:
     - /atomicTree/code/error
+  Code.Raise:
+    icon: try-exception
+    path:
+    - /atomicTree/code/error
   Code.Group:
     icon: group-start
-    hidden: true # 无需单独展示在树配置列表
+    hidden: true
+  Concurrency.run_parallel_tasks:
+    icon: count-for-loop
+    path:
+    - /atomicTree/code/for
+  Concurrency.parallel_map:
+    icon: list-for-loop
+    path:
+    - /atomicTree/code/for
+  ConditionOps.eval_multi_condition:
+    title: 多条件组合判断
+    comment: 按 AND/OR 逻辑评估多组条件表达式
+    icon: control
+  ConditionOps.if_file_exists:
+    title: IF 文件存在判断
+    comment: 一步判断指定本地文件是否存在
+    icon: control
+  ConditionOps.if_folder_exists:
+    title: IF 文件夹存在判断
+    comment: 一步判断指定本地文件夹是否存在
+    icon: control
+  ConditionOps.wait_seconds:
+    title: 等待指定或随机秒数
+    comment: 暂停执行固定秒数或指定区间内的随机秒数
+    icon: control
+  ConditionOps.start_human_simulation:
+    title: 开启拟人操作模拟
+    comment: 启用全局拟人随机延时与鼠标微抖动配置
+    icon: control
+  ConditionOps.stop_human_simulation:
+    title: 关闭拟人操作模拟
+    comment: 关闭全局拟人操作模拟配置
+    icon: control
+  Code.IfEnd:
+    title: IF 判断结束
+    comment: IF 条件分支代码块结束标记
+    icon: control
+  Code.ElseEnd:
+    title: Else 分支结束
+    comment: Else 条件分支代码块结束标记
+    icon: control
+  Code.ElseIfEnd:
+    title: ElseIf 分支结束
+    comment: ElseIf 条件分支代码块结束标记
+    icon: control
+  Code.WhileEnd:
+    title: While 循环结束
+    comment: While 条件循环代码块结束标记
+    icon: control
+  Code.ForListEnd:
+    title: 列表循环结束
+    comment: For 列表遍历循环代码块结束标记
+    icon: control
+  Code.ForDictEnd:
+    title: 字典循环结束
+    comment: For 字典遍历循环代码块结束标记
+    icon: control
+  Code.ForStepEnd:
+    title: 计次循环结束
+    comment: For 步长计次循环代码块结束标记
+    icon: control
+  Code.ForEnd:
+    title: For 循环结束
+    comment: For 循环代码块结束标记
+    icon: control
+  Code.TryEnd:
+    title: Try 块结束
+    comment: Try 异常捕获代码块结束标记
+    icon: control
+  Code.CatchEnd:
+    title: Catch 块结束
+    comment: Catch 异常处理代码块结束标记
+    icon: control
+  Code.FinallyEnd:
+    title: Finally 块结束
+    comment: Finally 清理代码块结束标记
+    icon: control
+  Code.GroupEnd:
+    title: 指令编组结束
+    comment: 指令编组折叠块结束标记
+    icon: control

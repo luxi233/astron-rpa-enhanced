@@ -1,0 +1,125 @@
+{
+    "WeCom.get_access_token": {
+        "title": "获取企业微信Token",
+        "comment": "使用 @{corp_id} 获取企业微信 access_token",
+        "inputList": {
+            "corp_id": {
+                "title": "企业 CorpID"
+            },
+            "corp_secret": {
+                "title": "应用 Secret"
+            },
+            "base_url": {
+                "title": "接口地址"
+            }
+        },
+        "outputList": {
+            "access_token": {
+                "title": "访问令牌"
+            }
+        }
+    },
+    "WeCom.send_webhook_text": {
+        "title": "发送企业微信群机器人文本",
+        "comment": "向企业微信群机器人发送文本 @{content}",
+        "inputList": {
+            "webhook_url": {
+                "title": "Webhook 地址"
+            },
+            "content": {
+                "title": "文本内容"
+            },
+            "mentioned_list": {
+                "title": "@用户ID列表"
+            },
+            "mentioned_mobile_list": {
+                "title": "@手机号列表"
+            }
+        },
+        "outputList": {
+            "response": {
+                "title": "响应结果"
+            }
+        }
+    },
+    "WeCom.send_webhook_markdown": {
+        "title": "发送企业微信群机器人Markdown",
+        "comment": "向企业微信群机器人发送 Markdown 消息",
+        "inputList": {
+            "webhook_url": {
+                "title": "Webhook 地址"
+            },
+            "markdown_content": {
+                "title": "Markdown 内容"
+            }
+        },
+        "outputList": {
+            "response": {
+                "title": "响应结果"
+            }
+        }
+    },
+    "WeCom.send_app_message": {
+        "title": "发送企业微信应用消息",
+        "comment": "向 @{touser} 发送企业微信 @{msg_type} 消息",
+        "inputList": {
+            "access_token": {
+                "title": "应用 Token"
+            },
+            "agent_id": {
+                "title": "应用 AgentId"
+            },
+            "content": {
+                "title": "消息内容"
+            },
+            "touser": {
+                "title": "接收成员ID"
+            },
+            "toparty": {
+                "title": "接收部门ID"
+            },
+            "msg_type": {
+                "title": "消息类型"
+            }
+        },
+        "outputList": {
+            "send_result": {
+                "title": "发送结果"
+            }
+        }
+    },
+    "WeCom.get_userid_by_mobile": {
+        "title": "手机号查询企业微信成员ID",
+        "comment": "根据手机号 @{mobile} 查询企业微信 userid",
+        "inputList": {
+            "access_token": {
+                "title": "应用 Token"
+            },
+            "mobile": {
+                "title": "手机号"
+            }
+        },
+        "outputList": {
+            "userid": {
+                "title": "用户 ID"
+            }
+        }
+    },
+    "WeCom.get_approval_detail": {
+        "title": "查询企业微信审批单详情",
+        "comment": "查询企业微信审批单 @{sp_no} 详情",
+        "inputList": {
+            "access_token": {
+                "title": "应用 Token"
+            },
+            "sp_no": {
+                "title": "审批单号"
+            }
+        },
+        "outputList": {
+            "approval_info": {
+                "title": "审批详情"
+            }
+        }
+    }
+}

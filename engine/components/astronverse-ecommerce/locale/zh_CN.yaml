@@ -1,0 +1,21 @@
+EcommerceOps.shopify_list_orders:
+  title: "Shopify查询订单列表"
+  comment: "通过 Shopify Admin REST API 按状态拉取店铺订单"
+EcommerceOps.shopify_update_inventory:
+  title: "Shopify更新商品库存"
+  comment: "通过 Shopify Admin REST API 设置指定仓位的可用库存"
+EcommerceOps.normalize_orders:
+  title: "多平台订单字段标准化"
+  comment: "将淘宝/抖店/拼多多/京东/Shopify 等导出订单统一映射为标准结构"
+EcommerceOps.aggregate_sales_summary:
+  title: "电商销售与GMV汇总分析"
+  comment: "统计总GMV、订单量、客单价、退款率、分平台与热销SKU排行"
+EcommerceOps.extract_tracking_numbers:
+  title: "提取并识别快递物流单号"
+  comment: "从文本或备注中自动识别顺丰/圆通/中通/韵达/京东/EMS/UPS等快递单号"
+EcommerceOps.classify_customer_reviews:
+  title: "商品评价情感与问题标签分类"
+  comment: "对买家评价自动标注情感极性及物流/质量/尺码/客服等问题标签"
+EcommerceOps.generate_price_monitor_diff:
+  title: "竞品与SKU价格库存异动比对"
+  comment: "对比两期商品快照，自动识别降价、涨价与缺货预警"

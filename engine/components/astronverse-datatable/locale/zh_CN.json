@@ -583,5 +583,349 @@
       "csv": ".csv文件",
       "json": ".json文件"
     }
+  },
+  "DataTableOps.create_table": {
+    "title": "创建数据表格",
+    "comment": "由列名和行数据创建标准内存二维数据表格",
+    "inputList": {
+      "columns": {
+        "title": "列名列表",
+        "tip": "参与操作的列名列表"
+      },
+      "rows": {
+        "title": "行数据列表",
+        "tip": "二维列表形式的行数据"
+      }
+    },
+    "outputList": {
+      "table": {
+        "title": "数据表格对象",
+        "tip": "标准内存二维数据表格字典"
+      }
+    }
+  },
+  "DataTableOps.from_records": {
+    "title": "字典列表转数据表格",
+    "comment": "将记录字典列表（如多维表格/JSON）转换为二维数据表格",
+    "inputList": {
+      "records": {
+        "title": "记录字典列表",
+        "tip": "字典列表格式的记录数据"
+      },
+      "columns": {
+        "title": "列名列表",
+        "tip": "参与操作的列名列表"
+      }
+    },
+    "outputList": {
+      "table": {
+        "title": "数据表格对象",
+        "tip": "标准内存二维数据表格字典"
+      }
+    }
+  },
+  "DataTableOps.to_records": {
+    "title": "数据表格转字典列表",
+    "comment": "将二维数据表格转换为以列名为键的字典列表",
+    "inputList": {
+      "table": {
+        "title": "数据表格对象",
+        "tip": "二维数据表格对象字典"
+      }
+    },
+    "outputList": {
+      "records": {
+        "title": "记录字典列表",
+        "tip": "以列名为键的记录字典列表"
+      }
+    }
+  },
+  "DataTableOps.filter_rows": {
+    "title": "筛选数据表格行",
+    "comment": "按比较运算符或文本条件筛选数据表格行",
+    "inputList": {
+      "table": {
+        "title": "数据表格对象",
+        "tip": "二维数据表格对象字典"
+      },
+      "column": {
+        "title": "目标列名",
+        "tip": "要操作的列名称"
+      },
+      "operator": {
+        "title": "运算符",
+        "tip": "比较或计算运算符"
+      },
+      "value": {
+        "title": "比较/写入值",
+        "tip": "目标值或数据内容"
+      }
+    },
+    "outputList": {
+      "filtered_table": {
+        "title": "筛选后表格",
+        "tip": "满足筛选条件的新数据表格"
+      }
+    }
+  },
+  "DataTableOps.sort_rows": {
+    "title": "数据表格排序",
+    "comment": "按指定列对数据表格行进行排序（支持数值识别）",
+    "inputList": {
+      "table": {
+        "title": "数据表格对象",
+        "tip": "二维数据表格对象字典"
+      },
+      "column": {
+        "title": "目标列名",
+        "tip": "要操作的列名称"
+      },
+      "descending": {
+        "title": "降序排列",
+        "tip": "开启降序，关闭升序"
+      }
+    },
+    "outputList": {
+      "sorted_table": {
+        "title": "排序后表格",
+        "tip": "按目标列排序后的新数据表格"
+      }
+    }
+  },
+  "DataTableOps.deduplicate_rows": {
+    "title": "数据表格去重",
+    "comment": "按全部列或指定子集列去除重复行",
+    "inputList": {
+      "table": {
+        "title": "数据表格对象",
+        "tip": "二维数据表格对象字典"
+      },
+      "subset_columns": {
+        "title": "去重依据列",
+        "tip": "用于判定重复的列名列表，留空按全部列"
+      },
+      "keep": {
+        "title": "保留策略",
+        "tip": "重复行保留首条或末条"
+      }
+    },
+    "outputList": {
+      "deduped_table": {
+        "title": "去重后表格",
+        "tip": "移除重复行后的新数据表格"
+      }
+    }
+  },
+  "DataTableOps.fill_missing": {
+    "title": "填充数据表格缺失值",
+    "comment": "按常量、前向填充、均值或删除行处理缺失单元格",
+    "inputList": {
+      "table": {
+        "title": "数据表格对象",
+        "tip": "二维数据表格对象字典"
+      },
+      "column": {
+        "title": "目标列名",
+        "tip": "要操作的列名称"
+      },
+      "strategy": {
+        "title": "填充策略",
+        "tip": "缺失值处理策略"
+      },
+      "fill_value": {
+        "title": "填充常量值",
+        "tip": "当策略为 constant 时的填充值"
+      }
+    },
+    "outputList": {
+      "cleaned_table": {
+        "title": "清洗后表格",
+        "tip": "处理缺失值后的新数据表格"
+      }
+    }
+  },
+  "DataTableOps.compute_column": {
+    "title": "计算派生列",
+    "comment": "通过算术运算或字符串拼接新增或更新计算列",
+    "inputList": {
+      "table": {
+        "title": "数据表格对象",
+        "tip": "二维数据表格对象字典"
+      },
+      "target_column": {
+        "title": "目标结果列",
+        "tip": "新增或覆盖的计算结果列名"
+      },
+      "left_column": {
+        "title": "左操作数列",
+        "tip": "参与运算的源列名"
+      },
+      "operator": {
+        "title": "运算符",
+        "tip": "比较或计算运算符"
+      },
+      "right": {
+        "title": "右操作数",
+        "tip": "右侧列名或常量值"
+      }
+    },
+    "outputList": {
+      "updated_table": {
+        "title": "更新后表格",
+        "tip": "新增或更新派生列后的新数据表格"
+      }
+    }
+  },
+  "DataTableOps.group_aggregate": {
+    "title": "分组聚合统计",
+    "comment": "按分组列汇总并计算目标列的求和/均值/最值/计数",
+    "inputList": {
+      "table": {
+        "title": "数据表格对象",
+        "tip": "二维数据表格对象字典"
+      },
+      "group_by": {
+        "title": "分组列名",
+        "tip": "按此列进行分组"
+      },
+      "agg_column": {
+        "title": "聚合列名",
+        "tip": "需要进行聚合计算的列"
+      },
+      "agg_func": {
+        "title": "聚合函数",
+        "tip": "汇总方式（sum/avg/min/max/count）"
+      }
+    },
+    "outputList": {
+      "summary_table": {
+        "title": "分组汇总表",
+        "tip": "分组聚合计算后的汇总数据表格"
+      }
+    }
+  },
+  "DataTableOps.pivot_table": {
+    "title": "数据表格透视",
+    "comment": "将长表数据交叉透视为二维汇总透视表",
+    "inputList": {
+      "table": {
+        "title": "数据表格对象",
+        "tip": "二维数据表格对象字典"
+      },
+      "index_col": {
+        "title": "行索引列",
+        "tip": "透视表行维度列名"
+      },
+      "columns_col": {
+        "title": "列展开列",
+        "tip": "透视表列维度列名"
+      },
+      "values_col": {
+        "title": "汇总值列",
+        "tip": "透视表数值列名"
+      },
+      "agg_func": {
+        "title": "聚合函数",
+        "tip": "汇总方式（sum/avg/min/max/count）"
+      }
+    },
+    "outputList": {
+      "pivot": {
+        "title": "交叉透视表",
+        "tip": "交叉透视汇总后的二维数据表格"
+      }
+    }
+  },
+  "DataTableOps.join_tables": {
+    "title": "关联合拼数据表格",
+    "comment": "按公共键列对两个数据表格执行内连接或左连接",
+    "inputList": {
+      "left_table": {
+        "title": "左数据表",
+        "tip": "关联左侧数据表格"
+      },
+      "right_table": {
+        "title": "右数据表",
+        "tip": "关联右侧数据表格"
+      },
+      "on_column": {
+        "title": "关联键列",
+        "tip": "两表公共连接列名"
+      },
+      "how": {
+        "title": "连接方式",
+        "tip": "内连接 (inner) 或左连接 (left)"
+      }
+    },
+    "outputList": {
+      "joined_table": {
+        "title": "关联结果表",
+        "tip": "两表连接合并后的新数据表格"
+      }
+    }
+  },
+  "DataTableOps.read_csv_table": {
+    "title": "读取 CSV 为数据表格",
+    "comment": "从本地 CSV 文件加载标准二维数据表格",
+    "inputList": {
+      "csv_path": {
+        "title": "CSV 文件路径",
+        "tip": "本地 CSV 文件路径"
+      },
+      "encoding": {
+        "title": "文件编码",
+        "tip": "文件字符编码（默认 utf-8-sig）"
+      }
+    },
+    "outputList": {
+      "table": {
+        "title": "数据表格对象",
+        "tip": "标准内存二维数据表格字典"
+      }
+    }
+  },
+  "DataTableOps.write_csv_table": {
+    "title": "导出数据表格为 CSV",
+    "comment": "将二维数据表格保存为本地 CSV 文件",
+    "inputList": {
+      "table": {
+        "title": "数据表格对象",
+        "tip": "二维数据表格对象字典"
+      },
+      "csv_path": {
+        "title": "CSV 文件路径",
+        "tip": "本地 CSV 文件路径"
+      },
+      "encoding": {
+        "title": "文件编码",
+        "tip": "文件字符编码（默认 utf-8-sig）"
+      }
+    },
+    "outputList": {
+      "output_path": {
+        "title": "导出文件路径",
+        "tip": "已保存的 CSV 文件绝对路径"
+      }
+    }
+  },
+  "DataTableOps.to_markdown": {
+    "title": "数据表格转 Markdown",
+    "comment": "将二维数据表格渲染为 Markdown 表格文本",
+    "inputList": {
+      "table": {
+        "title": "数据表格对象",
+        "tip": "二维数据表格对象字典"
+      },
+      "max_rows": {
+        "title": "最大输出行数",
+        "tip": "限制渲染的最大行数"
+      }
+    },
+    "outputList": {
+      "markdown": {
+        "title": "Markdown 表格文本",
+        "tip": "渲染后的 GitHub 风格 Markdown 表格字符串"
+      }
+    }
   }
 }

@@ -1,0 +1,22 @@
+atomic:
+  FinanceOps.parse_einvoice_xml_or_ofd:
+    icon: "finance"
+    path: ["财务与税务", "发票解析"]
+  FinanceOps.parse_invoice_text:
+    icon: "finance"
+    path: ["财务与税务", "发票解析"]
+  FinanceOps.build_invoice_ledger:
+    icon: "finance"
+    path: ["财务与税务", "台账与对账"]
+  FinanceOps.reconcile_statements:
+    icon: "finance"
+    path: ["财务与税务", "台账与对账"]
+  FinanceOps.amount_to_chinese_upper:
+    icon: "finance"
+    path: ["财务与税务", "金额与税率"]
+  FinanceOps.calculate_tax_breakdown:
+    icon: "finance"
+    path: ["财务与税务", "金额与税率"]
+  FinanceOps.validate_china_tax_id:
+    icon: "finance"
+    path: ["财务与税务", "合规校验"]

@@ -1,0 +1,254 @@
+{
+  "FtpTransfer.list_files": {
+    "title": "列出远程目录文件",
+    "comment": "通过 @{protocol} 列出 @{host} 目录 @{remote_dir} 中的文件至 @{files}",
+    "inputList": {
+      "host": {
+        "title": "服务器地址",
+        "tip": "输入 FTP/FTPS/SFTP 主机名或 IP 地址"
+      },
+      "username": {
+        "title": "用户名",
+        "tip": "登录远程服务器的用户名"
+      },
+      "password": {
+        "title": "密码",
+        "tip": "可选：登录密码（SFTP 使用私钥时可留空）"
+      },
+      "remote_dir": {
+        "title": "远程目录",
+        "tip": "要列举的远程路径，默认当前目录 ."
+      },
+      "protocol": {
+        "title": "传输协议",
+        "tip": "选择 FTP、FTPS (TLS) 或 SFTP (SSH)"
+      },
+      "port": {
+        "title": "端口",
+        "tip": "FTP/FTPS 默认 21，SFTP 通常为 22"
+      },
+      "private_key_path": {
+        "title": "SSH 私钥文件",
+        "tip": "仅 SFTP 协议生效：选择本地私钥文件路径"
+      }
+    },
+    "outputList": {
+      "files": {
+        "title": "文件列表",
+        "tip": "远程目录下的文件名列表"
+      }
+    }
+  },
+  "FtpTransfer.upload_file": {
+    "title": "上传文件到服务器",
+    "comment": "将本地文件 @{local_path} 上传至 @{host}:@{remote_path}，结果保存至 @{uploaded}",
+    "inputList": {
+      "host": {
+        "title": "服务器地址",
+        "tip": "输入 FTP/FTPS/SFTP 主机名或 IP 地址"
+      },
+      "username": {
+        "title": "用户名",
+        "tip": "登录远程服务器的用户名"
+      },
+      "local_path": {
+        "title": "本地文件路径",
+        "tip": "选择或输入待上传的本地文件"
+      },
+      "remote_path": {
+        "title": "远程目标路径",
+        "tip": "上传到服务器后的完整路径"
+      },
+      "password": {
+        "title": "密码",
+        "tip": "可选：登录密码"
+      },
+      "protocol": {
+        "title": "传输协议",
+        "tip": "选择 FTP、FTPS (TLS) 或 SFTP (SSH)"
+      },
+      "port": {
+        "title": "端口",
+        "tip": "FTP/FTPS 默认 21，SFTP 通常为 22"
+      },
+      "private_key_path": {
+        "title": "SSH 私钥文件",
+        "tip": "仅 SFTP 协议生效：选择本地私钥文件路径"
+      }
+    },
+    "outputList": {
+      "uploaded": {
+        "title": "上传结果",
+        "tip": "包含上传状态、本地路径、远程路径和文件大小的字典"
+      }
+    }
+  },
+  "FtpTransfer.download_file": {
+    "title": "从服务器下载文件",
+    "comment": "将 @{host}:@{remote_path} 下载至 @{local_path}，结果保存至 @{downloaded}",
+    "inputList": {
+      "host": {
+        "title": "服务器地址",
+        "tip": "输入 FTP/FTPS/SFTP 主机名或 IP 地址"
+      },
+      "username": {
+        "title": "用户名",
+        "tip": "登录远程服务器的用户名"
+      },
+      "remote_path": {
+        "title": "远程文件路径",
+        "tip": "服务器上待下载的文件路径"
+      },
+      "local_path": {
+        "title": "本地保存路径",
+        "tip": "选择或输入本地保存文件路径"
+      },
+      "password": {
+        "title": "密码",
+        "tip": "可选：登录密码"
+      },
+      "protocol": {
+        "title": "传输协议",
+        "tip": "选择 FTP、FTPS (TLS) 或 SFTP (SSH)"
+      },
+      "port": {
+        "title": "端口",
+        "tip": "FTP/FTPS 默认 21，SFTP 通常为 22"
+      },
+      "private_key_path": {
+        "title": "SSH 私钥文件",
+        "tip": "仅 SFTP 协议生效：选择本地私钥文件路径"
+      }
+    },
+    "outputList": {
+      "downloaded": {
+        "title": "下载结果",
+        "tip": "包含下载状态、远程路径、本地路径和字节大小的字典"
+      }
+    }
+  },
+  "FtpTransfer.delete_file": {
+    "title": "删除远程文件",
+    "comment": "删除 @{host} 上的远程文件 @{remote_path}，结果保存至 @{deleted}",
+    "inputList": {
+      "host": {
+        "title": "服务器地址",
+        "tip": "输入 FTP/FTPS/SFTP 主机名或 IP 地址"
+      },
+      "username": {
+        "title": "用户名",
+        "tip": "登录远程服务器的用户名"
+      },
+      "remote_path": {
+        "title": "远程文件路径",
+        "tip": "服务器上待删除的文件路径"
+      },
+      "password": {
+        "title": "密码",
+        "tip": "可选：登录密码"
+      },
+      "protocol": {
+        "title": "传输协议",
+        "tip": "选择 FTP、FTPS (TLS) 或 SFTP (SSH)"
+      },
+      "port": {
+        "title": "端口",
+        "tip": "FTP/FTPS 默认 21，SFTP 通常为 22"
+      },
+      "private_key_path": {
+        "title": "SSH 私钥文件",
+        "tip": "仅 SFTP 协议生效：选择本地私钥文件路径"
+      }
+    },
+    "outputList": {
+      "deleted": {
+        "title": "删除结果",
+        "tip": "删除成功返回 True"
+      }
+    }
+  },
+  "FtpTransfer.make_dir": {
+    "title": "创建远程目录",
+    "comment": "在 @{host} 上创建目录 @{remote_dir}，结果保存至 @{created}",
+    "inputList": {
+      "host": {
+        "title": "服务器地址",
+        "tip": "输入 FTP/FTPS/SFTP 主机名或 IP 地址"
+      },
+      "username": {
+        "title": "用户名",
+        "tip": "登录远程服务器的用户名"
+      },
+      "remote_dir": {
+        "title": "远程目录路径",
+        "tip": "要创建的远程目录路径"
+      },
+      "password": {
+        "title": "密码",
+        "tip": "可选：登录密码"
+      },
+      "protocol": {
+        "title": "传输协议",
+        "tip": "选择 FTP、FTPS (TLS) 或 SFTP (SSH)"
+      },
+      "port": {
+        "title": "端口",
+        "tip": "FTP/FTPS 默认 21，SFTP 通常为 22"
+      },
+      "private_key_path": {
+        "title": "SSH 私钥文件",
+        "tip": "仅 SFTP 协议生效：选择本地私钥文件路径"
+      }
+    },
+    "outputList": {
+      "created": {
+        "title": "创建结果",
+        "tip": "创建成功返回 True"
+      }
+    }
+  },
+  "FtpTransfer.sync_directory": {
+    "title": "同步本地目录到服务器",
+    "comment": "将本地目录 @{local_dir} 同步上传至 @{host}:@{remote_dir}，结果保存至 @{sync_result}",
+    "inputList": {
+      "host": {
+        "title": "服务器地址",
+        "tip": "输入 FTP/FTPS/SFTP 主机名或 IP 地址"
+      },
+      "username": {
+        "title": "用户名",
+        "tip": "登录远程服务器的用户名"
+      },
+      "local_dir": {
+        "title": "本地目录",
+        "tip": "选择或输入待同步上传的本地目录"
+      },
+      "remote_dir": {
+        "title": "远程目标目录",
+        "tip": "服务器上的目标目录路径"
+      },
+      "password": {
+        "title": "密码",
+        "tip": "可选：登录密码"
+      },
+      "protocol": {
+        "title": "传输协议",
+        "tip": "选择 FTP、FTPS (TLS) 或 SFTP (SSH)"
+      },
+      "port": {
+        "title": "端口",
+        "tip": "FTP/FTPS 默认 21，SFTP 通常为 22"
+      },
+      "private_key_path": {
+        "title": "SSH 私钥文件",
+        "tip": "仅 SFTP 协议生效：选择本地私钥文件路径"
+      }
+    },
+    "outputList": {
+      "sync_result": {
+        "title": "同步结果",
+        "tip": "包含上传状态、文件数量与远程文件路径列表的字典"
+      }
+    }
+  }
+}

@@ -6,12 +6,15 @@ from astronverse.actionlib.config import config
 from astronverse.actionlib.locale import apply_locale, load_locale
 from astronverse.actionlib.tree import treeMg
 from astronverse.baseline.config.config import load_config
+from astronverse.system.app_ops import AppOps
 from astronverse.system.clipboard import Clipboard
 from astronverse.system.compress import Compress
 from astronverse.system.file import File
 from astronverse.system.folder import Folder
 from astronverse.system.process import Process
 from astronverse.system.system import System
+from astronverse.system.system_ops import SystemOps
+from astronverse.system.work_queue import WorkQueue
 
 LANGS = ("zh_CN", "en_US")
 
@@ -24,6 +27,9 @@ if __name__ == "__main__":
     atomicMg.register(Folder, group_key="Folder", version=version)
     atomicMg.register(Process, group_key="System", version=version)
     atomicMg.register(System, group_key="System", version=version)
+    atomicMg.register(SystemOps, group_key="System", version=version)
+    atomicMg.register(AppOps, group_key="System", version=version)
+    atomicMg.register(WorkQueue, group_key="System", version=version)
     atomicMg.meta()
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

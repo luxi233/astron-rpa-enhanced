@@ -1,0 +1,126 @@
+{
+  "DesktopProbe.detect_jab_runtime": {
+    "title": "检测 Java JAB 运行环境",
+    "comment": "检测 Java JAB 运行环境",
+    "inputList": {
+      "java_home": {
+        "title": "JAVA_HOME 目录",
+        "tip": "可选：自定义 JDK/JRE 安装目录"
+      }
+    },
+    "outputList": {
+      "jab_status": {
+        "title": "JAB 环境状态",
+        "tip": "包含是否可用与 DLL 路径的检测结果"
+      }
+    }
+  },
+  "DesktopProbe.detect_qt_accessibility": {
+    "title": "检测 Qt 无障碍支持",
+    "comment": "检测 Qt 无障碍支持",
+    "inputList": {
+      "env_map": {
+        "title": "环境变量字典",
+        "tip": "可选：用于检测的环境变量映射"
+      }
+    },
+    "outputList": {
+      "qt_status": {
+        "title": "Qt 无障碍状态",
+        "tip": "Qt 无障碍环境变量检测结果"
+      }
+    }
+  },
+  "DesktopProbe.inspect_jab_tree": {
+    "title": "探测 Java (JAB) 控件树",
+    "comment": "探测 Java (JAB) 控件树",
+    "inputList": {
+      "window_title": {
+        "title": "目标窗口标题",
+        "tip": "可选：按窗口标题过滤待探测窗口"
+      },
+      "max_depth": {
+        "title": "最大探测深度",
+        "tip": "控件树递归遍历的最大层级"
+      }
+    },
+    "outputList": {
+      "tree": {
+        "title": "控件树结构",
+        "tip": "探测到的层级控件树字典"
+      }
+    }
+  },
+  "DesktopProbe.inspect_qt_tree": {
+    "title": "探测 Qt 控件树",
+    "comment": "探测 Qt 控件树",
+    "inputList": {
+      "window_title": {
+        "title": "目标窗口标题",
+        "tip": "可选：按窗口标题过滤待探测窗口"
+      },
+      "max_depth": {
+        "title": "最大探测深度",
+        "tip": "控件树递归遍历的最大层级"
+      }
+    },
+    "outputList": {
+      "tree": {
+        "title": "控件树结构",
+        "tip": "探测到的层级控件树字典"
+      }
+    }
+  },
+  "DesktopProbe.ui_explorer_export_snapshot": {
+    "title": "导出 UI 控件树快照",
+    "comment": "导出 UI 控件树快照",
+    "inputList": {
+      "tree_nodes": {
+        "title": "控件树节点列表",
+        "tip": "探测获取的 UI 控件树节点列表"
+      },
+      "output_path": {
+        "title": "快照输出路径",
+        "tip": "选择或输入导出 JSON/HTML 快照的文件路径"
+      },
+      "title": {
+        "title": "快照标题",
+        "tip": "可选：导出快照的展示标题"
+      }
+    },
+    "outputList": {
+      "snapshot": {
+        "title": "快照导出结果",
+        "tip": "包含输出路径与节点统计的字典"
+      }
+    }
+  },
+  "DesktopProbe.ui_explorer_search": {
+    "title": "搜索 UI 控件树节点",
+    "comment": "搜索 UI 控件树节点",
+    "inputList": {
+      "tree_nodes": {
+        "title": "控件树节点列表",
+        "tip": "探测获取的 UI 控件树节点列表"
+      },
+      "query": {
+        "title": "搜索关键词",
+        "tip": "按名称、文本或属性搜索控件"
+      },
+      "role": {
+        "title": "控件角色过滤",
+        "tip": "可选：按控件类型/Role 过滤"
+      },
+      "exact": {
+        "title": "精确匹配",
+        "tip": "开启后要求完整精确匹配关键词"
+      }
+    },
+    "outputList": {
+      "matches": {
+        "title": "匹配节点列表",
+        "tip": "符合搜索条件的控件节点列表"
+      }
+    }
+  }
+}

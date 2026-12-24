@@ -1,0 +1,16 @@
+atomic:
+  DesktopIM.render_message_template:
+    icon: "chat"
+    path: ["桌面IM辅助", "消息模板与群发"]
+  DesktopIM.build_broadcast_plan:
+    icon: "chat"
+    path: ["桌面IM辅助", "消息模板与群发"]
+  DesktopIM.detect_im_window:
+    icon: "chat"
+    path: ["桌面IM辅助", "无障碍窗口适配"]
+  DesktopIM.send_via_uia_adapter:
+    icon: "chat"
+    path: ["桌面IM辅助", "无障碍窗口适配"]
+  DesktopIM.parse_chat_export:
+    icon: "chat"
+    path: ["桌面IM辅助", "聊天记录解析"]

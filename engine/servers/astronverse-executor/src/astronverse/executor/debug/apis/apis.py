@@ -52,3 +52,17 @@ def debug_next(msg: BaseMsg, svc):
     if svc:
         svc.debug_handler.cmd_next()
     return {"status": "ok"}
+
+
+@wsmg.event("flow", "pause")
+def runtime_pause(msg: BaseMsg, svc):
+    if svc and hasattr(svc.debug_handler, "cmd_pause"):
+        svc.debug_handler.cmd_pause()
+    return {"status": "ok"}
+
+
+@wsmg.event("flow", "resume")
+def runtime_resume(msg: BaseMsg, svc):
+    if svc and hasattr(svc.debug_handler, "cmd_continue"):
+        svc.debug_handler.cmd_continue()
+    return {"status": "ok"}

@@ -1,0 +1,6 @@
+FtpTransfer.list_files: "列出远程FTP/SFTP文件"
+FtpTransfer.upload_file: "上传文件到FTP/SFTP"
+FtpTransfer.download_file: "从FTP/SFTP下载文件"
+FtpTransfer.delete_file: "删除远程FTP/SFTP文件"
+FtpTransfer.make_dir: "创建远程FTP/SFTP目录"
+FtpTransfer.sync_directory: "同步目录到FTP/SFTP"

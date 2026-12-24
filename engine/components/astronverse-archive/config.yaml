@@ -1,0 +1,19 @@
+atomic:
+  Archive.compress_zip:
+    icon: "archive"
+    path: ["压缩与归档", "ZIP压缩"]
+  Archive.extract_zip:
+    icon: "archive"
+    path: ["压缩与归档", "ZIP压缩"]
+  Archive.compress_tar:
+    icon: "archive"
+    path: ["压缩与归档", "TAR归档"]
+  Archive.extract_tar:
+    icon: "archive"
+    path: ["压缩与归档", "TAR归档"]
+  Archive.list_archive:
+    icon: "archive"
+    path: ["压缩与归档", "检查与校验"]
+  Archive.verify_archive_integrity:
+    icon: "archive"
+    path: ["压缩与归档", "检查与校验"]

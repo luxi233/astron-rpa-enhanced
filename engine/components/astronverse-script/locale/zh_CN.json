@@ -1,41 +1,70 @@
 {
-  "Script.process": {
-    "title": "运行子流程",
-    "comment": "运行子流程 @{process:子流程}",
-    "inputList": {
-      "process": {
-        "title": "选择子流程",
-        "tip": "选择要运行的子流程"
-      },
-      "process_param": {
-        "title": "输入参数"
-      }
+    "Script.process": {
+        "title": "运行子流程",
+        "comment": "运行子流程 @{process:子流程}",
+        "inputList": {
+            "process": {
+                "title": "选择子流程",
+                "tip": "选择要运行的子流程"
+            },
+            "process_param": {
+                "title": "输入参数"
+            }
+        },
+        "outputList": {
+            "process_res": {
+                "title": "保存流程输出结果"
+            }
+        }
     },
-    "outputList": {
-      "process_res": {
-        "title": "保存流程输出结果"
-      }
+    "Script.module": {
+        "title": "运行Python模块",
+        "comment": "运行Python模块 @{content:Python模块}",
+        "inputList": {
+            "content": {
+                "title": "选择Python模块"
+            },
+            "module_param": {
+                "title": "输入参数"
+            }
+        },
+        "outputList": {
+            "program_script": {
+                "title": "脚本内容"
+            }
+        }
+    },
+    "Script.component": {
+        "title": "运行组件",
+        "comment": "运行组件 @{component:组件}",
+        "inputList": {
+            "component": {
+                "title": "选择组件"
+            }
+        }
+    },
+    "Script.run_python_snippet": {
+        "title": "插入代码段(Python)",
+        "comment": "执行 Python 代码段并保存结果至 @{snippet_result}",
+        "inputList": {
+            "code": {
+                "title": "Python 代码段",
+                "tip": "输入待执行的 Python 代码，可将结果赋值给 result 变量或使用 print 输出"
+            },
+            "inputs": {
+                "title": "输入变量字典",
+                "tip": "传入代码段的局部变量字典（键值可在代码中直接使用）"
+            },
+            "timeout_seconds": {
+                "title": "超时时间（秒）",
+                "tip": "可选：限制代码段执行的最大时长（秒），0 表示不限制"
+            }
+        },
+        "outputList": {
+            "snippet_result": {
+                "title": "保存执行结果至",
+                "tip": "返回包含 result、stdout、variables 的字典"
+            }
+        }
     }
-  },
-  "Script.module": {
-    "title": "运行Python模块",
-    "comment": "运行Python模块 @{content:Python模块}",
-    "inputList": {
-      "content": {
-        "title": "选择Python模块"
-      },
-      "module_param": {
-        "title": "输入参数"
-      }
-    }
-  },
-  "Script.component": {
-    "title": "运行组件",
-    "comment": "运行组件 @{component:组件}",
-    "inputList": {
-      "component": {
-        "title": "选择组件"
-      }
-    }
-  }
 }

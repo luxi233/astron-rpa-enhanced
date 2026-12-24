@@ -1,0 +1,55 @@
+atomic:
+  WpsOnlineSheet.web_open_sheet:
+    icon: "excel"
+    path: ["WPS在线表格", "免资质网页模式"]
+  WpsOnlineSheet.web_select_range:
+    icon: "excel"
+    path: ["WPS在线表格", "免资质网页模式"]
+  WpsOnlineSheet.web_read_range:
+    icon: "excel"
+    path: ["WPS在线表格", "免资质网页模式"]
+  WpsOnlineSheet.web_write_range:
+    icon: "excel"
+    path: ["WPS在线表格", "免资质网页模式"]
+  WpsOnlineSheet.web_list_sheets:
+    icon: "excel"
+    path: ["WPS在线表格", "免资质网页模式"]
+  WpsOnlineSheet.web_switch_sheet:
+    icon: "excel"
+    path: ["WPS在线表格", "免资质网页模式"]
+  WpsOnlineSheet.airscript_invoke:
+    icon: "excel"
+    path: ["WPS在线表格", "AirScript免资质模式"]
+  WpsOnlineSheet.airscript_read_range:
+    icon: "excel"
+    path: ["WPS在线表格", "AirScript免资质模式"]
+  WpsOnlineSheet.airscript_write_range:
+    icon: "excel"
+    path: ["WPS在线表格", "AirScript免资质模式"]
+  WpsOnlineSheet.airscript_append_rows:
+    icon: "excel"
+    path: ["WPS在线表格", "AirScript免资质模式"]
+  WpsOnlineSheet.airscript_insert_rows:
+    icon: "excel"
+    path: ["WPS在线表格", "AirScript免资质模式"]
+  WpsOnlineSheet.airscript_delete_rows:
+    icon: "excel"
+    path: ["WPS在线表格", "AirScript免资质模式"]
+  WpsOnlineSheet.airscript_clear_range:
+    icon: "excel"
+    path: ["WPS在线表格", "AirScript免资质模式"]
+  WpsOnlineSheet.airscript_find_replace:
+    icon: "excel"
+    path: ["WPS在线表格", "AirScript免资质模式"]
+  WpsOnlineSheet.airscript_list_sheets:
+    icon: "excel"
+    path: ["WPS在线表格", "AirScript免资质模式"]
+  WpsOnlineSheet.generate_airscript_template:
+    icon: "excel"
+    path: ["WPS在线表格", "AirScript免资质模式"]
+  WpsOnlineSheet.openapi_read_range:
+    icon: "excel"
+    path: ["WPS在线表格", "企业OpenAPI模式"]
+  WpsOnlineSheet.openapi_write_range:
+    icon: "excel"
+    path: ["WPS在线表格", "企业OpenAPI模式"]

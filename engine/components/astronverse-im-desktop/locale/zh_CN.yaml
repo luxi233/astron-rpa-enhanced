@@ -1,0 +1,15 @@
+DesktopIM.render_message_template:
+  title: "渲染个性化IM消息模板"
+  comment: "将 {{变量}} 占位符替换为联系人上下文，生成待发送消息文本"
+DesktopIM.build_broadcast_plan:
+  title: "生成限流群发任务计划"
+  comment: "对接收人去重、设置每条发送间隔与最大上限，输出可预览的群发计划"
+DesktopIM.detect_im_window:
+  title: "探测桌面IM客户端窗口"
+  comment: "通过标准无障碍/窗口枚举接口查找微信、企微、钉钉、飞书等主窗口"
+DesktopIM.send_via_uia_adapter:
+  title: "通过标准无障碍适配层发送消息"
+  comment: "以搜索联系人+输入+发送的标准无障碍流程发送消息（支持 dry_run 演练）"
+DesktopIM.parse_chat_export:
+  title: "解析导出的聊天记录文件"
+  comment: "解析文本聊天导出记录为结构化列表，支持按发送人或关键词筛选"

@@ -1,0 +1,134 @@
+{
+  "Archive.compress_zip": {
+    "title": "压缩为 ZIP",
+    "comment": "将 @{source_paths} 压缩为 ZIP 文件 @{output_zip}，结果保存至 @{result}",
+    "inputList": {
+      "source_paths": {
+        "title": "待压缩路径列表",
+        "tip": "传入一个或多个待压缩的文件或文件夹路径列表"
+      },
+      "output_zip": {
+        "title": "输出 ZIP 路径",
+        "tip": "选择或输入目标 .zip 文件保存路径"
+      },
+      "exclude_patterns": {
+        "title": "排除匹配规则",
+        "tip": "可选：通配符列表（如 [\"*.tmp\", \"__pycache__\"]）"
+      },
+      "compress_level": {
+        "title": "压缩级别（0-9）",
+        "tip": "0 为仅存储不压缩，9 为最高压缩率，默认 6"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "压缩结果",
+        "tip": "包含输出路径、文件数和字节大小的字典"
+      }
+    }
+  },
+  "Archive.extract_zip": {
+    "title": "解压 ZIP 文件",
+    "comment": "将 @{zip_path} 安全解压至 @{extract_dir}，结果保存至 @{result}",
+    "inputList": {
+      "zip_path": {
+        "title": "ZIP 压缩包路径",
+        "tip": "选择或输入待解压的 .zip 文件"
+      },
+      "extract_dir": {
+        "title": "解压目标目录",
+        "tip": "选择或输入解压输出目录（自动防路径穿越）"
+      },
+      "password": {
+        "title": "解压密码",
+        "tip": "可选：若 ZIP 压缩包加密则填写密码"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "解压结果",
+        "tip": "包含解压目录、解压文件数和文件路径列表的字典"
+      }
+    }
+  },
+  "Archive.compress_tar": {
+    "title": "压缩为 TAR 归档",
+    "comment": "将 @{source_paths} 打包为 @{output_tar}（@{compression}），结果保存至 @{result}",
+    "inputList": {
+      "source_paths": {
+        "title": "待打包路径列表",
+        "tip": "传入一个或多个待打包的文件或文件夹路径列表"
+      },
+      "output_tar": {
+        "title": "输出 TAR 路径",
+        "tip": "选择或输入目标 .tar/.tar.gz/.tar.bz2/.tar.xz 路径"
+      },
+      "compression": {
+        "title": "压缩算法",
+        "tip": "选择 TAR 压缩格式（默认 GZIP）"
+      },
+      "exclude_patterns": {
+        "title": "排除匹配规则",
+        "tip": "可选：通配符排除列表"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "打包结果",
+        "tip": "包含输出路径、压缩方式、文件数与字节大小的字典"
+      }
+    }
+  },
+  "Archive.extract_tar": {
+    "title": "解压 TAR 归档",
+    "comment": "将 @{tar_path} 安全解压至 @{extract_dir}，结果保存至 @{result}",
+    "inputList": {
+      "tar_path": {
+        "title": "TAR 归档路径",
+        "tip": "选择或输入待解压的 .tar/.tar.gz/.tar.bz2/.tar.xz 文件"
+      },
+      "extract_dir": {
+        "title": "解压目标目录",
+        "tip": "选择或输入解压目录（内置防路径穿越与软链保护）"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "解压结果",
+        "tip": "包含解压目录、文件数与解压文件路径列表的字典"
+      }
+    }
+  },
+  "Archive.list_archive": {
+    "title": "列出压缩包内容",
+    "comment": "列出压缩包 @{archive_path} 内条目并保存至 @{entries}",
+    "inputList": {
+      "archive_path": {
+        "title": "压缩包路径",
+        "tip": "选择或输入 ZIP 或 TAR 压缩包路径"
+      }
+    },
+    "outputList": {
+      "entries": {
+        "title": "条目列表",
+        "tip": "包含每个条目的名称、原始大小、压缩大小和是否目录"
+      }
+    }
+  },
+  "Archive.verify_archive_integrity": {
+    "title": "校验压缩包完整性",
+    "comment": "校验 @{archive_path} 完整性与 SHA-256，结果保存至 @{report}",
+    "inputList": {
+      "archive_path": {
+        "title": "压缩包路径",
+        "tip": "选择或输入待校验的 ZIP 或 TAR 文件"
+      }
+    },
+    "outputList": {
+      "report": {
+        "title": "校验报告",
+        "tip": "包含格式、是否完整、损坏条目、条目数和 SHA-256 摘要的字典"
+      }
+    }
+  }
+}

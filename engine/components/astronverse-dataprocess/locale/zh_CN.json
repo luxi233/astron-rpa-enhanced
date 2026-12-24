@@ -1056,5 +1056,41 @@
       "month": "月",
       "year": "年"
     }
+  },
+  "TimeProcess.parse_datetime": {
+    "title": "解析日期时间文本",
+    "comment": "将日期时间文本解析为标准 Date 对象（支持自定义格式与自动识别）",
+    "inputList": {
+      "time_text": {
+        "title": "日期时间文本",
+        "tip": "待解析的日期或时间字符串"
+      },
+      "input_format": {
+        "title": "输入格式",
+        "tip": "可选的 strptime 格式字符串，留空则自动识别"
+      }
+    },
+    "outputList": {
+      "parsed_time": {
+        "title": "解析结果",
+        "tip": "解析后的标准 Date 对象"
+      }
+    }
+  },
+  "TimeProcess.get_datetime_details": {
+    "title": "提取日期时间详情",
+    "comment": "提取日期时间的年、月、日、时、分、秒、星期、年内第几天、周数、季度与闰年信息",
+    "inputList": {
+      "time": {
+        "title": "日期时间",
+        "tip": "Date 对象、datetime 或日期时间字符串"
+      }
+    },
+    "outputList": {
+      "datetime_details": {
+        "title": "日期时间详情",
+        "tip": "包含各时间分量与日历属性的字典"
+      }
+    }
   }
 }

@@ -1,0 +1,91 @@
+atomic:
+  MobileDevice.list_devices:
+    icon: "mobile"
+    path: ["手机自动化", "设备管理"]
+  MobileDevice.connect_device:
+    icon: "mobile"
+    path: ["手机自动化", "设备管理"]
+  MobileDevice.disconnect_device:
+    icon: "mobile"
+    path: ["手机自动化", "设备管理"]
+  MobileDevice.get_device_info:
+    icon: "mobile"
+    path: ["手机自动化", "设备管理"]
+  MobileDevice.list_users:
+    icon: "mobile"
+    path: ["手机自动化", "设备管理"]
+  MobileDevice.start_app:
+    icon: "mobile"
+    path: ["手机自动化", "应用控制"]
+  MobileDevice.stop_app:
+    icon: "mobile"
+    path: ["手机自动化", "应用控制"]
+  MobileDevice.tap:
+    icon: "mobile"
+    path: ["手机自动化", "触控操作"]
+  MobileDevice.swipe:
+    icon: "mobile"
+    path: ["手机自动化", "触控操作"]
+  MobileDevice.input_text:
+    icon: "mobile"
+    path: ["手机自动化", "触控操作"]
+  MobileDevice.press_key:
+    icon: "mobile"
+    path: ["手机自动化", "触控操作"]
+  MobileDevice.take_screenshot:
+    icon: "mobile"
+    path: ["手机自动化", "界面识别"]
+  MobileDevice.dump_ui_hierarchy:
+    icon: "mobile"
+    path: ["手机自动化", "界面识别"]
+  MobileDevice.tap_element_by_text:
+    icon: "mobile"
+    path: ["手机自动化", "界面识别"]
+  MobileDevice.contains_element_or_text:
+    icon: "mobile"
+    path: ["手机自动化", "界面识别"]
+  MobileDevice.image_exists:
+    icon: "mobile"
+    path: ["手机自动化", "界面识别"]
+  MobileDevice.find_similar_elements:
+    icon: "mobile"
+    path: ["手机自动化", "界面识别"]
+  MobileDevice.loop_similar_elements:
+    icon: "mobile"
+    path: ["手机自动化", "界面识别"]
+  MobileDevice.wait_image:
+    icon: "mobile"
+    path: ["手机自动化", "界面识别"]
+  MobileDevice.wait_element:
+    icon: "mobile"
+    path: ["手机自动化", "界面识别"]
+  MobileDevice.get_element:
+    icon: "mobile"
+    path: ["手机自动化", "界面识别"]
+  MobileDevice.get_element_info:
+    icon: "mobile"
+    path: ["手机自动化", "界面识别"]
+  MobileDevice.screenshot_element:
+    icon: "mobile"
+    path: ["手机自动化", "界面识别"]
+  MobileDevice.get_clipboard:
+    icon: "mobile"
+    path: ["手机自动化", "系统与文件"]
+  MobileDevice.set_clipboard:
+    icon: "mobile"
+    path: ["手机自动化", "系统与文件"]
+  MobileDevice.get_screen_orientation:
+    icon: "mobile"
+    path: ["手机自动化", "系统与文件"]
+  MobileDevice.set_screen_orientation:
+    icon: "mobile"
+    path: ["手机自动化", "系统与文件"]
+  MobileDevice.set_screen_lock:
+    icon: "mobile"
+    path: ["手机自动化", "系统与文件"]
+  MobileDevice.push_file:
+    icon: "mobile"
+    path: ["手机自动化", "系统与文件"]
+  MobileDevice.pull_file:
+    icon: "mobile"
+    path: ["手机自动化", "系统与文件"]

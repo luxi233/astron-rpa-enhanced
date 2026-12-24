@@ -1,0 +1,21 @@
+atomic:
+  Database.connect_database:
+    icon: database
+    path:
+    - /atomicTree/database
+  Database.disconnect_database:
+    icon: database
+    path:
+    - /atomicTree/database
+  Database.execute_sql:
+    icon: database
+    path:
+    - /atomicTree/database
+  Database.query_sql:
+    icon: database
+    path:
+    - /atomicTree/database
+  Database.batch_insert:
+    icon: database
+    path:
+    - /atomicTree/database

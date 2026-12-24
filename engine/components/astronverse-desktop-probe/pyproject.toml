@@ -1,0 +1,19 @@
+[project]
+name = "astronverse-desktop-probe"
+version = "1.0.1"
+description = "Legacy enterprise desktop accessibility probes (Java Access Bridge, Qt Accessibility, UI Explorer) for AstronRPA."
+requires-python = ">=3.13"
+
+dependencies = [
+    "astronverse-actionlib",
+]
+
+[tool.uv.sources]
+astronverse-actionlib = {path = "../../shared/astronverse-actionlib", editable = true}
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/astronverse"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

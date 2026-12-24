@@ -1,0 +1,8 @@
+DesktopProbe:
+  name: Legacy Desktop Probe & UI Explorer
+  detect_jab_runtime: Detect JAB Runtime
+  inspect_jab_tree: Inspect Java UI Tree
+  detect_qt_accessibility: Detect Qt Accessibility
+  inspect_qt_tree: Inspect Qt UI Tree
+  ui_explorer_search: UI Explorer Search
+  ui_explorer_export_snapshot: Export UI Explorer Snapshot

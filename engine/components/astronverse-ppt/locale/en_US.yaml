@@ -1,0 +1,24 @@
+PowerPoint.create_presentation:
+  title: "Create PowerPoint Presentation"
+  comment: "Create a new .pptx deck with optional cover title and subtitle"
+PowerPoint.add_slide:
+  title: "Add Content Slide"
+  comment: "Append a slide with title, bullet points, and speaker notes"
+PowerPoint.add_table_slide:
+  title: "Add Table Slide"
+  comment: "Append a slide containing a 2D table"
+PowerPoint.add_image_slide:
+  title: "Add Image Slide"
+  comment: "Append a slide containing a title and embedded local image"
+PowerPoint.read_slides_text:
+  title: "Read Slides Text & Tables"
+  comment: "Extract titles, body paragraphs, tables, and notes from each slide"
+PowerPoint.replace_placeholders:
+  title: "Replace PPT Template Placeholders"
+  comment: "Batch replace {{key}} tokens across all slides and tables"
+PowerPoint.merge_presentations:
+  title: "Merge Presentations"
+  comment: "Merge slides from multiple .pptx files into a single deck"
+PowerPoint.export_outline_markdown:
+  title: "Export PPT Outline to Markdown"
+  comment: "Export slide structure and text to Markdown"

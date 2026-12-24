@@ -89,6 +89,15 @@ class DatabaseCore(IDatabaseCore):
                 rf"PWD={db_info_dict.get('password', '')};"
             )
             db_conn = pyodbc.connect(conn_str)
+        elif db_type == DatabaseType.DM:
+            dmPython = _load_driver("dmPython", "dmPython", "Dameng (达梦)")
+            db_conn = dmPython.connect(
+                user=db_info_dict.get("user", ""),
+                password=db_info_dict.get("password", ""),
+                server=db_info_dict.get("host", "127.0.0.1"),
+                port=int(db_info_dict.get("port", 5236)),
+                autoCommit=bool(db_info_dict.get("auto_commit", False)),
+            )
         elif db_type == DatabaseType.DB2:
             raise NotImplementedError("DB2 connections are not implemented")
             # db_conn = ibm_db_dbi.connect(

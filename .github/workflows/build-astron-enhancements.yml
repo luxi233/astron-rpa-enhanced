@@ -1,0 +1,124 @@
+name: AstronRPA Enhancements CI (Python + Frontend + Windows PiP & Credential Provider)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  engine-and-frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+      - name: Run Python ruff & full Wave 1-6 enhancement test suite
+        run: |
+          uv run --python 3.13 \
+            --with pytest --with fastapi --with httpx --with pydantic \
+            --with pyyaml --with pillow --with requests --with python-multipart \
+            --with keyring --with uvicorn --with loguru --with python-dateutil \
+            --with pycryptodome --with python-docx --with openpyxl --with ruff \
+            bash -c '
+              set -e
+              FILES=(
+                engine/servers/astronverse-local-mcp/src
+                engine/servers/astronverse-runner/src
+                engine/servers/astronverse-scheduler/src/astronverse/scheduler/utils/dependency_scanner.py
+                engine/servers/astronverse-scheduler/src/astronverse/scheduler/apis/route.py
+                engine/components/astronverse-ai/src/astronverse/ai/ai_ops.py
+                engine/components/astronverse-ai/src/astronverse/ai/screen_agent.py
+                engine/components/astronverse-ai/meta.py
+                engine/components/astronverse-vision/src/astronverse/vision/color.py
+                engine/components/astronverse-vision/src/astronverse/vision/offline_ocr.py
+                engine/components/astronverse-browser/src/astronverse/browser/core/cdp_backend.py
+                engine/components/astronverse-browser/src/astronverse/browser/core/smart_locator.py
+                engine/components/astronverse-browser/src/astronverse/browser/core/web_scraper.py
+                engine/components/astronverse-control/src/astronverse/control/concurrency.py
+                engine/components/astronverse-control/src/astronverse/control/conditions.py
+                engine/components/astronverse-window/src/astronverse/window/window_ops.py
+                engine/components/astronverse-winelement/src/astronverse/winelement/win_ele_ops.py
+                engine/components/astronverse-sap/src
+                engine/components/astronverse-sap/meta.py
+                engine/components/astronverse-system/src/astronverse/system/app_ops.py
+                engine/components/astronverse-system/src/astronverse/system/system_ops.py
+                engine/components/astronverse-system/src/astronverse/system/work_queue.py
+                engine/components/astronverse-system/meta.py
+                engine/components/astronverse-database/src/astronverse/database/__init__.py
+                engine/components/astronverse-database/src/astronverse/database/core_unix.py
+                engine/components/astronverse-database/src/astronverse/database/core_win.py
+                engine/components/astronverse-dataprocess/src/astronverse/dataprocess/time.py
+                engine/components/astronverse-datatable/src/astronverse/datatable/bivartable.py
+                engine/components/astronverse-dialog/src/astronverse/dialog/dialog_ops.py
+                engine/components/astronverse-dialog/meta.py
+                engine/components/astronverse-excel/src/astronverse/excel/excel_ops.py
+                engine/components/astronverse-desktop-probe/src
+                engine/components/astronverse-feishu/src
+                engine/components/astronverse-dingtalk/src
+                engine/components/astronverse-wecom/src
+                engine/components/astronverse-photoshop/src
+                engine/components/astronverse-word/src/astronverse/word/wps_compat.py
+                engine/components/astronverse-word/src/astronverse/word/wps_online.py
+                engine/components/astronverse-wpsonline/src
+                engine/components/astronverse-mobile/src
+                engine/components/astronverse-ftp/src
+                engine/components/astronverse-archive/src
+                engine/components/astronverse-archive/meta.py
+                engine/components/astronverse-cloudsheet/src
+                engine/components/astronverse-cloudsheet/meta.py
+                engine/components/astronverse-ppt/src
+                engine/components/astronverse-ppt/meta.py
+                engine/components/astronverse-finance/src
+                engine/components/astronverse-finance/meta.py
+                engine/components/astronverse-ecommerce/src
+                engine/components/astronverse-ecommerce/meta.py
+                engine/components/astronverse-im-desktop/src
+                engine/components/astronverse-im-desktop/meta.py
+                engine/components/astronverse-desktop-probe/meta.py
+                engine/components/astronverse-mobile/meta.py
+                engine/components/astronverse-ftp/meta.py
+                engine/native/win-virtual-desktop/virtual_engine.py
+                engine/native/win-credential-provider/unattended_unlock.py
+                engine/tests/test_astron_enhancements.py
+              )
+              ruff format --config engine/.ruff.toml --check "${FILES[@]}"
+              ruff check --config engine/.ruff.toml "${FILES[@]}"
+              pytest -v engine/tests/test_astron_enhancements.py
+            '
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Build frontend web-app
+        working-directory: frontend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @rpa/web-app build
+
+  windows-native-pip-and-cred-provider:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Windows Child Session PiP host (astron_pip_host.exe)
+        working-directory: engine/native/win-virtual-desktop
+        run: |
+          cmake -B build -G "Visual Studio 17 2022" -A x64
+          cmake --build build --config Release
+      - name: Build Enterprise Windows Credential Provider (astron_cred_provider.dll)
+        working-directory: engine/native/win-credential-provider
+        run: |
+          cmake -B build -G "Visual Studio 17 2022" -A x64
+          cmake --build build --config Release
+      - name: Upload Windows native artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: astron-win64-native-binaries
+          path: |
+            engine/native/win-virtual-desktop/build/Release/astron_pip_host.exe
+            engine/native/win-credential-provider/build/Release/astron_cred_provider.dll

@@ -939,6 +939,146 @@
       }
     }
   },
+  "WorkQueue.add_queue_item": {
+    "title": "新增队列项",
+    "comment": "向队列 @{queue_name} 新增任务项并保存至 @{queue_item}",
+    "inputList": {
+      "queue_name": {
+        "title": "队列名称",
+        "tip": "输入目标工作队列名称（不存在时自动创建）"
+      },
+      "payload": {
+        "title": "队列项内容",
+        "tip": "待入队的业务数据，支持字符串、字典或列表（自动 JSON 序列化）"
+      },
+      "priority": {
+        "title": "优先级",
+        "tip": "数值越大越优先被消费，默认为 0"
+      },
+      "dedup_key": {
+        "title": "去重业务键",
+        "tip": "可选：订单号或流水号等唯一业务去重键，重复入队时自动去重"
+      },
+      "delay_seconds": {
+        "title": "延迟生效时间（秒）",
+        "tip": "可选：延迟多少秒后才允许被消费，默认 0 表示立即可用"
+      },
+      "max_retries": {
+        "title": "最大重试次数",
+        "tip": "允许重新排队的最大重试次数，默认 3"
+      },
+      "db_path": {
+        "title": "队列数据库路径",
+        "tip": "可选：自定义本地 SQLite 队列库路径，留空使用默认工作目录队列库"
+      }
+    },
+    "outputList": {
+      "queue_item": {
+        "title": "新增队列项对象",
+        "tip": "包含 item_id、queue_name、status 与 payload 的队列项字典"
+      }
+    }
+  },
+  "WorkQueue.fetch_queue_items": {
+    "title": "循环获取队列项",
+    "comment": "从队列 @{queue_name} 获取 @{status_filter} 状态队列项并保存至 @{items}",
+    "inputList": {
+      "queue_name": {
+        "title": "队列名称",
+        "tip": "输入要读取的工作队列名称"
+      },
+      "status_filter": {
+        "title": "筛选状态",
+        "tip": "按队列项状态筛选（默认仅获取待处理 pending 项）"
+      },
+      "max_items": {
+        "title": "最大获取条数",
+        "tip": "单次最多拉取的队列项数量，默认 100"
+      },
+      "lock_items": {
+        "title": "获取时自动锁定",
+        "tip": "开启后将拉取的队列项标记为处理中（in_progress），防止并发重复消费"
+      },
+      "worker_id": {
+        "title": "执行器标识",
+        "tip": "开启自动锁定时可指定当前机器人或工作节点标识"
+      },
+      "db_path": {
+        "title": "队列数据库路径",
+        "tip": "可选：自定义本地 SQLite 队列库路径"
+      }
+    },
+    "outputList": {
+      "items": {
+        "title": "队列项列表",
+        "tip": "按优先级与入队顺序返回的队列项字典列表"
+      }
+    }
+  },
+  "WorkQueue.update_queue_item": {
+    "title": "更新队列项",
+    "comment": "更新队列项 @{item_id} 状态为 @{status}，结果保存至 @{queue_item}",
+    "inputList": {
+      "item_id": {
+        "title": "队列项 ID",
+        "tip": "传入目标队列项的唯一 ID"
+      },
+      "status": {
+        "title": "处理结果状态",
+        "tip": "选择更新后的状态：处理完成、异常报错、处理中或待处理"
+      },
+      "output_data": {
+        "title": "结果注释 / 输出数据",
+        "tip": "可选：记录处理结果注释或业务返回数据（支持文本、字典或列表）"
+      },
+      "error_message": {
+        "title": "异常原因",
+        "tip": "状态为「异常报错」时显示：记录失败详情便于排查与重试"
+      },
+      "db_path": {
+        "title": "队列数据库路径",
+        "tip": "可选：自定义本地 SQLite 队列库路径"
+      }
+    },
+    "outputList": {
+      "queue_item": {
+        "title": "更新后队列项",
+        "tip": "更新完成后的队列项字典"
+      }
+    }
+  },
+  "WorkQueue.requeue_item": {
+    "title": "队列项重新排队",
+    "comment": "将队列项 @{item_id} 重新排队（延迟 @{delay_seconds} 秒），结果保存至 @{requeue_result}",
+    "inputList": {
+      "item_id": {
+        "title": "队列项 ID",
+        "tip": "传入需要重新放回队列的任务项 ID"
+      },
+      "delay_seconds": {
+        "title": "延迟重试时间（秒）",
+        "tip": "可选：重新排队后延迟多少秒再次消费，默认 0"
+      },
+      "priority": {
+        "title": "新优先级",
+        "tip": "可选：重新排队时调整优先级，留空保持原优先级"
+      },
+      "error_message": {
+        "title": "重排原因 / 异常说明",
+        "tip": "可选：记录本次重新排队的原因或异常说明"
+      },
+      "db_path": {
+        "title": "队列数据库路径",
+        "tip": "可选：自定义本地 SQLite 队列库路径"
+      }
+    },
+    "outputList": {
+      "requeue_result": {
+        "title": "重排结果",
+        "tip": "包含是否重排成功、最新状态与重试次数的结果字典"
+      }
+    }
+  },
   "options": {
     "ContentType": {
       "msg": "文本内容",
@@ -1099,6 +1239,343 @@
     "MarginType": {
       "custom": "自定义",
       "default": "默认"
+    }
+  },
+  "AppOps.get_app_params": {
+    "title": "获取应用启动参数",
+    "comment": "读取当前 RPA 应用的运行时启动参数",
+    "inputList": {
+      "param_name": {
+        "title": "参数名称",
+        "tip": "要读取的参数名，留空返回全部参数"
+      },
+      "default": {
+        "title": "默认值",
+        "tip": "键不存在时返回的默认值"
+      },
+      "env_prefix": {
+        "title": "环境变量前缀",
+        "tip": "读取环境变量参数时的前缀"
+      },
+      "params_file": {
+        "title": "参数文件路径",
+        "tip": "可选的 JSON 启动参数文件路径"
+      }
+    },
+    "outputList": {
+      "app_params": {
+        "title": "应用启动参数",
+        "tip": "读取到的应用参数值或参数字典"
+      }
+    }
+  },
+  "AppOps.terminate_app": {
+    "title": "终止当前应用",
+    "comment": "记录退出状态与原因并终止当前 RPA 应用执行",
+    "inputList": {
+      "reason": {
+        "title": "终止原因",
+        "tip": "应用终止的说明信息"
+      },
+      "exit_code": {
+        "title": "退出码",
+        "tip": "进程退出状态码"
+      },
+      "status": {
+        "title": "退出状态",
+        "tip": "应用结束状态（success/failed/cancelled）"
+      },
+      "raise_exit": {
+        "title": "抛出退出信号",
+        "tip": "是否立即抛出终止异常中断流程"
+      }
+    },
+    "outputList": {
+      "terminate_result": {
+        "title": "终止结果",
+        "tip": "应用退出状态与原因记录字典"
+      }
+    }
+  },
+  "AppOps.save_custom_data": {
+    "title": "保存应用自定义数据",
+    "comment": "在应用作用域的本地 JSON 存储中持久化键值对",
+    "inputList": {
+      "data_key": {
+        "title": "数据键名",
+        "tip": "自定义数据的唯一键名"
+      },
+      "value": {
+        "title": "比较/写入值",
+        "tip": "目标值或数据内容"
+      },
+      "namespace": {
+        "title": "命名空间",
+        "tip": "隔离数据的应用命名空间"
+      },
+      "store_dir": {
+        "title": "存储目录",
+        "tip": "自定义数据 JSON 存储目录"
+      }
+    },
+    "outputList": {
+      "save_result": {
+        "title": "保存结果",
+        "tip": "自定义数据持久化保存状态字典"
+      }
+    }
+  },
+  "AppOps.read_custom_data": {
+    "title": "读取应用自定义数据",
+    "comment": "从应用作用域的本地 JSON 存储中读取指定键或全部数据",
+    "inputList": {
+      "data_key": {
+        "title": "数据键名",
+        "tip": "自定义数据的唯一键名"
+      },
+      "default": {
+        "title": "默认值",
+        "tip": "键不存在时返回的默认值"
+      },
+      "namespace": {
+        "title": "命名空间",
+        "tip": "隔离数据的应用命名空间"
+      },
+      "store_dir": {
+        "title": "存储目录",
+        "tip": "自定义数据 JSON 存储目录"
+      }
+    },
+    "outputList": {
+      "custom_data": {
+        "title": "自定义数据",
+        "tip": "读取到的自定义键值或命名空间字典"
+      }
+    }
+  },
+  "AppOps.get_resource_path": {
+    "title": "获取应用资源路径",
+    "comment": "解析应用内置资源文件的本地绝对路径",
+    "inputList": {
+      "resource_name": {
+        "title": "资源文件名",
+        "tip": "应用内置资源文件名称"
+      },
+      "resource_dir": {
+        "title": "资源目录",
+        "tip": "可选的自定义资源目录路径"
+      }
+    },
+    "outputList": {
+      "resource_path": {
+        "title": "资源绝对路径",
+        "tip": "解析并校验后的资源文件本地路径"
+      }
+    }
+  },
+  "AppOps.read_resource_file": {
+    "title": "读取应用资源文件",
+    "comment": "以文本、JSON 或 Base64 模式读取应用内置资源文件",
+    "inputList": {
+      "resource_name": {
+        "title": "资源文件名",
+        "tip": "应用内置资源文件名称"
+      },
+      "mode": {
+        "title": "模式",
+        "tip": "执行或读取模式"
+      },
+      "encoding": {
+        "title": "文件编码",
+        "tip": "文件字符编码（默认 utf-8-sig）"
+      },
+      "resource_dir": {
+        "title": "资源目录",
+        "tip": "可选的自定义资源目录路径"
+      }
+    },
+    "outputList": {
+      "resource_content": {
+        "title": "资源文件内容",
+        "tip": "读取到的文本、JSON 对象或 Base64 字符串"
+      }
+    }
+  },
+  "AppOps.copy_resource_file": {
+    "title": "复制应用资源文件",
+    "comment": "将应用内置资源文件复制到目标文件或目录",
+    "inputList": {
+      "resource_name": {
+        "title": "资源文件名",
+        "tip": "应用内置资源文件名称"
+      },
+      "target_path": {
+        "title": "目标路径",
+        "tip": "复制资源文件的目标路径"
+      },
+      "overwrite": {
+        "title": "覆盖已有文件",
+        "tip": "目标文件已存在时是否允许覆盖"
+      },
+      "resource_dir": {
+        "title": "资源目录",
+        "tip": "可选的自定义资源目录路径"
+      }
+    },
+    "outputList": {
+      "copied_path": {
+        "title": "复制目标路径",
+        "tip": "资源文件复制后的目标路径"
+      }
+    }
+  },
+  "AppOps.copy_resource_to_clipboard": {
+    "title": "复制资源到剪贴板",
+    "comment": "将应用内置资源文件引用写入系统剪贴板",
+    "inputList": {
+      "resource_name": {
+        "title": "资源文件名",
+        "tip": "应用内置资源文件名称"
+      },
+      "resource_dir": {
+        "title": "资源目录",
+        "tip": "可选的自定义资源目录路径"
+      }
+    },
+    "outputList": {
+      "clipboard_result": {
+        "title": "剪贴板结果",
+        "tip": "写入系统剪贴板的状态字典"
+      }
+    }
+  },
+  "SystemOps.get_selected_paths": {
+    "title": "获取资源管理器选中路径",
+    "comment": "获取系统文件管理器中当前选中的文件或文件夹路径",
+    "inputList": {
+      "include_files": {
+        "title": "包含文件",
+        "tip": "是否包含选中的文件路径"
+      },
+      "include_folders": {
+        "title": "包含文件夹",
+        "tip": "是否包含选中的文件夹路径"
+      }
+    },
+    "outputList": {
+      "selected_paths": {
+        "title": "选中路径列表",
+        "tip": "资源管理器当前选中的文件/文件夹路径列表"
+      }
+    }
+  },
+  "SystemOps.get_system_folder_path": {
+    "title": "获取系统特殊文件夹路径",
+    "comment": "获取桌面、文档、下载、临时目录等系统标准文件夹路径",
+    "inputList": {
+      "folder_type": {
+        "title": "系统目录类型",
+        "tip": "目标系统特殊目录类型"
+      }
+    },
+    "outputList": {
+      "folder_path": {
+        "title": "系统目录路径",
+        "tip": "解析得到的操作系统标准文件夹绝对路径"
+      }
+    }
+  },
+  "SystemOps.get_input_method": {
+    "title": "获取当前输入法",
+    "comment": "获取当前激活的系统输入法与键盘布局信息",
+    "inputList": {},
+    "outputList": {
+      "input_method_info": {
+        "title": "输入法信息",
+        "tip": "当前激活输入法与键盘布局详情字典"
+      }
+    }
+  },
+  "SystemOps.set_input_method": {
+    "title": "切换输入法状态",
+    "comment": "切换系统输入法或中英文输入模式",
+    "inputList": {
+      "input_method": {
+        "title": "输入法名称",
+        "tip": "目标输入法名称或布局 ID"
+      },
+      "mode": {
+        "title": "模式",
+        "tip": "执行或读取模式"
+      }
+    },
+    "outputList": {
+      "input_method_result": {
+        "title": "切换结果",
+        "tip": "输入法切换执行结果字典"
+      }
+    }
+  },
+  "SystemOps.start_screen_saver": {
+    "title": "启动屏保/防干扰遮罩",
+    "comment": "启动系统屏保或 RPA 运行防干扰提示遮罩",
+    "inputList": {
+      "tip_text": {
+        "title": "屏保提示文本",
+        "tip": "显示在 RPA 防干扰遮罩上的提示内容"
+      },
+      "mode": {
+        "title": "模式",
+        "tip": "执行或读取模式"
+      }
+    },
+    "outputList": {
+      "screen_saver_state": {
+        "title": "屏保状态",
+        "tip": "当前屏保或防干扰遮罩的状态字典"
+      }
+    }
+  },
+  "SystemOps.set_screen_saver_tip": {
+    "title": "更新屏保提示文本",
+    "comment": "设置或更新 RPA 防干扰屏保上的状态提示与进度",
+    "inputList": {
+      "tip_text": {
+        "title": "屏保提示文本",
+        "tip": "显示在 RPA 防干扰遮罩上的提示内容"
+      },
+      "progress": {
+        "title": "进度百分比",
+        "tip": "可选的任务进度数值（0~100）"
+      }
+    },
+    "outputList": {
+      "screen_saver_state": {
+        "title": "屏保状态",
+        "tip": "当前屏保或防干扰遮罩的状态字典"
+      }
+    }
+  },
+  "SystemOps.clear_screen_saver_tip": {
+    "title": "清空屏保提示文本",
+    "comment": "清空 RPA 防干扰屏保上的状态提示文本",
+    "inputList": {},
+    "outputList": {
+      "screen_saver_state": {
+        "title": "屏保状态",
+        "tip": "当前屏保或防干扰遮罩的状态字典"
+      }
+    }
+  },
+  "SystemOps.stop_screen_saver": {
+    "title": "关闭屏保/防干扰遮罩",
+    "comment": "关闭当前活动的系统屏保或 RPA 防干扰遮罩",
+    "inputList": {},
+    "outputList": {
+      "screen_saver_state": {
+        "title": "屏保状态",
+        "tip": "当前屏保或防干扰遮罩的状态字典"
+      }
     }
   }
 }

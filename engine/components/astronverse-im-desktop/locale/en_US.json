@@ -1,0 +1,118 @@
+{
+  "DesktopIM.render_message_template": {
+    "title": "Render Message Template",
+    "comment": "Render template with @{variables} into @{message}",
+    "inputList": {
+      "template": {
+        "title": "Message Template",
+        "tip": "Text template supporting {{key}} placeholders"
+      },
+      "variables": {
+        "title": "Template Variables",
+        "tip": "Dictionary of placeholder key-value pairs"
+      }
+    },
+    "outputList": {
+      "message": {
+        "title": "Rendered Message",
+        "tip": "Final message text with all placeholders replaced"
+      }
+    }
+  },
+  "DesktopIM.build_broadcast_plan": {
+    "title": "Build Rate-Limited Broadcast Plan",
+    "comment": "Build broadcast plan for @{recipients} into @{plan}",
+    "inputList": {
+      "recipients": {
+        "title": "Recipients",
+        "tip": "List of recipient dicts (each containing target or name)"
+      },
+      "template": {
+        "title": "Message Template",
+        "tip": "Template with {{key}} placeholders rendered per recipient"
+      },
+      "interval_seconds": {
+        "title": "Interval (Seconds)",
+        "tip": "Delay between messages (minimum 0.5s, default 2.0s)"
+      },
+      "max_recipients": {
+        "title": "Max Recipients",
+        "tip": "Maximum recipients cap per plan (default: 100)"
+      }
+    },
+    "outputList": {
+      "plan": {
+        "title": "Broadcast Plan",
+        "tip": "Dictionary with deduplicated items, skipped_duplicates, and estimated duration"
+      }
+    }
+  },
+  "DesktopIM.detect_im_window": {
+    "title": "Detect Desktop IM Window",
+    "comment": "Detect @{app_name} desktop window into @{window}",
+    "inputList": {
+      "app_name": {
+        "title": "IM Client",
+        "tip": "Select the desktop IM application to detect"
+      }
+    },
+    "outputList": {
+      "window": {
+        "title": "Window Info",
+        "tip": "Dictionary with found flag and matched window metadata"
+      }
+    }
+  },
+  "DesktopIM.send_via_uia_adapter": {
+    "title": "Send Desktop IM via UIA",
+    "comment": "Send message via @{app_name} to @{recipient} and save result to @{result}",
+    "inputList": {
+      "app_name": {
+        "title": "IM Client",
+        "tip": "Select the target desktop IM client"
+      },
+      "recipient": {
+        "title": "Recipient / Group",
+        "tip": "Contact name, alias, or group chat name"
+      },
+      "message": {
+        "title": "Message Text",
+        "tip": "Message content to send"
+      },
+      "dry_run": {
+        "title": "Dry Run (Preview Only)",
+        "tip": "Defaults to True to preview safely; disable for live UIA sending"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Send Result",
+        "tip": "Dictionary with ok status, dry_run flag, and message preview"
+      }
+    }
+  },
+  "DesktopIM.parse_chat_export": {
+    "title": "Parse Exported Chat Log",
+    "comment": "Parse chat log @{log_path} into @{messages}",
+    "inputList": {
+      "log_path": {
+        "title": "Chat Log Path",
+        "tip": "Select or enter the exported plain-text chat log file"
+      },
+      "keyword": {
+        "title": "Keyword Filter",
+        "tip": "Optional: keep only messages containing this keyword"
+      },
+      "sender": {
+        "title": "Sender Filter",
+        "tip": "Optional: keep only messages from this sender"
+      }
+    },
+    "outputList": {
+      "messages": {
+        "title": "Parsed Messages",
+        "tip": "List of structured message dicts with timestamp, sender, and content"
+      }
+    }
+  }
+}

@@ -1,0 +1,69 @@
+atomic:
+  Feishu.get_tenant_access_token:
+    icon: feishu-auth
+    path:
+    - /atomicTree/enterprise/feishu
+  Feishu.send_webhook_message:
+    icon: feishu-bot
+    path:
+    - /atomicTree/enterprise/feishu
+  Feishu.send_message:
+    icon: feishu-msg
+    path:
+    - /atomicTree/enterprise/feishu
+  Feishu.bitable_list_records:
+    icon: feishu-bitable
+    path:
+    - /atomicTree/enterprise/feishu
+  Feishu.bitable_create_record:
+    icon: feishu-bitable
+    path:
+    - /atomicTree/enterprise/feishu
+  Feishu.bitable_update_record:
+    icon: feishu-bitable
+    path:
+    - /atomicTree/enterprise/feishu
+  Feishu.docx_get_raw_content:
+    icon: feishu-doc
+    path:
+    - /atomicTree/enterprise/feishu
+  Feishu.sheets_read_range:
+    icon: feishu-sheet
+    path:
+    - /atomicTree/enterprise/feishu
+  Feishu.sheets_write_range:
+    icon: feishu-sheet
+    path:
+    - /atomicTree/enterprise/feishu
+  Feishu.bitable_delete_record:
+    icon: feishu-bitable
+    path:
+    - /atomicTree/enterprise/feishu
+  Feishu.send_interactive_card:
+    icon: feishu-bot
+    path:
+    - /atomicTree/enterprise/feishu
+  Feishu.bitable_list_tables:
+    title: 列出飞书多维表格数据表
+    comment: 列出飞书多维表格应用中的所有数据表
+    icon: feishu
+  Feishu.bitable_create_table:
+    title: 新建飞书多维表格数据表
+    comment: 在飞书多维表格应用中新建数据表
+    icon: feishu
+  Feishu.bitable_list_fields:
+    title: 列出飞书多维表格字段
+    comment: 获取飞书多维表格指定数据表的所有字段定义
+    icon: feishu
+  Feishu.bitable_create_field:
+    title: 新建飞书多维表格字段
+    comment: 在飞书多维表格数据表中新建列字段
+    icon: feishu
+  Feishu.bitable_list_views:
+    title: 列出飞书多维表格视图
+    comment: 获取飞书多维表格指定数据表中的所有视图
+    icon: feishu
+  Feishu.bitable_batch_create_records:
+    title: 批量新增飞书多维表格记录
+    comment: 向飞书多维表格数据表批量插入多条记录
+    icon: feishu

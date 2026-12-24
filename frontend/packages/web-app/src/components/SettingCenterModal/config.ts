@@ -3,6 +3,7 @@ import type { Component } from 'vue'
 import About from './components/about.vue'
 import ApiKeyManage from './components/apiKeyManage/index.vue'
 import CommonSetting from './components/commonSetting/index.vue'
+import LocalApiMcp from './components/localApiMcp/index.vue'
 // import MsgNotify from './components/msgNotify.vue'
 import PluginInstall from './components/pluginInstall/index.vue'
 import ShortCut from './components/shortCut/index.vue'
@@ -53,6 +54,12 @@ export const menuConfig: MenuItem[] = [
     icon: 'api-key',
     name: 'apiKeyMg',
     component: ApiKeyManage,
+  },
+  {
+    key: 'localApiMcp',
+    icon: 'api-key',
+    name: 'localApiMcp',
+    component: LocalApiMcp,
   },
   {
     key: 'voucher',

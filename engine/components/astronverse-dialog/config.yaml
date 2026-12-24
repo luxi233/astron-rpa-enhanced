@@ -23,3 +23,11 @@ atomic:
     icon: custom-dialog
     path:
     - /atomicTree/dialog
+  DialogOps.data_table_box:
+    title: 数据表格对话框
+    comment: 弹出可浏览、编辑或勾选行的二维数据表格对话框
+    icon: dialog
+  DialogOps.notify:
+    title: 桌面消息通知
+    comment: 发送非阻塞桌面气泡或系统级消息通知
+    icon: dialog

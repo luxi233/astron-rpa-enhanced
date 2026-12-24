@@ -9,3 +9,4 @@ class DatabaseType(Enum):
     SQLite = "SQLite"
     Access = "Access"
     DB2 = "DB2"
+    DM = "DM"

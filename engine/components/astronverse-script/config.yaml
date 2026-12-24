@@ -13,3 +13,8 @@ atomic:
     path:
     - /atomicTree/process
     hidden: true
+  Script.run_python_snippet:
+    icon: run-python-module
+    path:
+    - /atomicTree/process
+    - /atomicTree/script

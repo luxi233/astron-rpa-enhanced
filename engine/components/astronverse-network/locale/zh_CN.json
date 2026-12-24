@@ -368,5 +368,45 @@
       "yes": "保存",
       "no": "不保存"
     }
+  },
+  "Network.http_export_message": {
+    "title": "导出 HTTP 报文",
+    "comment": "执行 HTTP 请求并将完整请求/响应报文导出为 TXT、JSON 或 HAR 文件",
+    "inputList": {
+      "url": {
+        "title": "请求地址",
+        "tip": "目标 HTTP/HTTPS URL"
+      },
+      "output_path": {
+        "title": "导出文件路径",
+        "tip": "保存报文文件的目标路径"
+      },
+      "method": {
+        "title": "请求方法",
+        "tip": "HTTP 请求方法（GET/POST/PUT 等）"
+      },
+      "headers": {
+        "title": "请求头",
+        "tip": "可选的 HTTP 请求头字典"
+      },
+      "body": {
+        "title": "请求体",
+        "tip": "可选的请求正文内容"
+      },
+      "export_format": {
+        "title": "导出格式",
+        "tip": "报文导出格式（txt/json/har）"
+      },
+      "timeout": {
+        "title": "超时时间(秒)",
+        "tip": "HTTP 请求超时秒数"
+      }
+    },
+    "outputList": {
+      "export_result": {
+        "title": "导出结果",
+        "tip": "包含输出路径、状态码与字节数的结果字典"
+      }
+    }
   }
 }

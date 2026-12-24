@@ -1,0 +1,142 @@
+{
+  "FinanceOps.parse_einvoice_xml_or_ofd": {
+    "title": "解析数电发票（XML/OFD）",
+    "comment": "解析数电发票文件 @{file_path} 并保存结构化字段至 @{invoice}",
+    "inputList": {
+      "file_path": {
+        "title": "发票文件路径",
+        "tip": "选择或输入 .xml 或 .ofd 数电发票文件"
+      }
+    },
+    "outputList": {
+      "invoice": {
+        "title": "发票结构化信息",
+        "tip": "包含发票号码、开票日期、购销方税号及价税金额的字典"
+      }
+    }
+  },
+  "FinanceOps.parse_invoice_text": {
+    "title": "解析发票文本",
+    "comment": "从发票文本中提取关键字段并保存至 @{invoice}",
+    "inputList": {
+      "text": {
+        "title": "发票 OCR / PDF 文本",
+        "tip": "粘贴或传入 OCR 识别或 PDF 提取得到的发票纯文本"
+      }
+    },
+    "outputList": {
+      "invoice": {
+        "title": "提取的发票信息",
+        "tip": "包含发票号码、代码、开票日期、税号、税额与价税合计的字典"
+      }
+    }
+  },
+  "FinanceOps.build_invoice_ledger": {
+    "title": "汇总发票台账",
+    "comment": "对发票列表 @{invoices} 去重汇总并保存至 @{ledger}",
+    "inputList": {
+      "invoices": {
+        "title": "发票记录列表",
+        "tip": "传入解析得到的发票字典列表"
+      },
+      "output_csv": {
+        "title": "导出 CSV 台账路径",
+        "tip": "可选：填写后自动导出 UTF-8 BOM 编码的 CSV 台账"
+      }
+    },
+    "outputList": {
+      "ledger": {
+        "title": "台账汇总结果",
+        "tip": "包含有效张数、重复张数、合计金额及按销方统计的字典"
+      }
+    }
+  },
+  "FinanceOps.reconcile_statements": {
+    "title": "银行流水自动对账",
+    "comment": "核对银行流水 @{bank_rows} 与内部账目 @{ledger_rows}，输出对账报告 @{report}",
+    "inputList": {
+      "bank_rows": {
+        "title": "银行流水列表",
+        "tip": "传入银行对账单记录列表（字典列表）"
+      },
+      "ledger_rows": {
+        "title": "内部台账列表",
+        "tip": "传入内部财务台账记录列表（字典列表）"
+      },
+      "amount_key": {
+        "title": "金额字段名",
+        "tip": "记录字典中表示金额的键名，默认 amount"
+      },
+      "counterparty_key": {
+        "title": "交易对手字段名",
+        "tip": "记录字典中表示对手方名称的键名，默认 counterparty"
+      },
+      "tolerance": {
+        "title": "允许金额容差",
+        "tip": "对账匹配允许的最大金额误差，默认 0.01 元"
+      }
+    },
+    "outputList": {
+      "report": {
+        "title": "对账报告",
+        "tip": "包含已匹配、银行未达项和台账未达项明细及计数的字典"
+      }
+    }
+  },
+  "FinanceOps.amount_to_chinese_upper": {
+    "title": "金额转中文大写",
+    "comment": "将金额 @{amount} 转为财务中文大写并保存至 @{chinese_upper}",
+    "inputList": {
+      "amount": {
+        "title": "数字金额",
+        "tip": "输入待转换的数字金额（如 12345.67）"
+      }
+    },
+    "outputList": {
+      "chinese_upper": {
+        "title": "中文大写金额",
+        "tip": "符合财务规范的人民币中文大写字符串"
+      }
+    }
+  },
+  "FinanceOps.calculate_tax_breakdown": {
+    "title": "价税分离 / 税额计算",
+    "comment": "按 @{mode} 模式以税率 @{tax_rate} 计算 @{amount} 的价税明细至 @{breakdown}",
+    "inputList": {
+      "amount": {
+        "title": "输入金额",
+        "tip": "待计算的含税或不含税金额"
+      },
+      "tax_rate": {
+        "title": "税率",
+        "tip": "支持小数（如 0.13）或百分数（如 13）"
+      },
+      "mode": {
+        "title": "计算模式",
+        "tip": "选择由含税金额反算或由不含税金额正算"
+      }
+    },
+    "outputList": {
+      "breakdown": {
+        "title": "价税明细",
+        "tip": "包含不含税金额、税额、价税合计与标准化税率的字典"
+      }
+    }
+  },
+  "FinanceOps.validate_china_tax_id": {
+    "title": "校验纳税人识别号",
+    "comment": "校验税号 @{tax_id} 合法性并保存至 @{result}",
+    "inputList": {
+      "tax_id": {
+        "title": "税号 / 统一社会信用代码",
+        "tip": "支持 18 位 GB 32100-2015 统一社会信用代码与 15 位旧税号"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "校验结果",
+        "tip": "包含是否有效、类型及校验位信息的字典"
+      }
+    }
+  }
+}

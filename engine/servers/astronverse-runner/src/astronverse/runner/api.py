@@ -1,0 +1,867 @@
+"""Standard local HTTP OpenAPI router for AstronRPA standalone and scheduler modes."""
+
+from __future__ import annotations
+
+import secrets
+from collections.abc import Callable
+from pathlib import Path
+from typing import Annotated, Any
+
+from astronverse.local_mcp.catalog import AtomicCatalog, AtomicCatalogBuilder
+from astronverse.local_mcp.flow_schema import FlowSpec
+from astronverse.local_mcp.server import LocalMCPServer, create_mcp_router
+from astronverse.runner.console_html import CONSOLE_HTML
+from astronverse.runner.event_triggers import EventTriggerManager
+from astronverse.runner.ipaas_vault import IPaaSCredentialVault
+from astronverse.runner.offline_designer import create_offline_designer_router
+from astronverse.runner.offline_store import (
+    OfflineWorkspaceStore,
+    extract_mapped_params,
+    verify_webhook_signature,
+)
+from astronverse.runner.packager import (
+    build_standalone_exe_bundle,
+    export_share_archive,
+    preflight_package_check,
+)
+from astronverse.runner.robot_agent import LocalRobotAgentGateway, create_robot_agent_router
+from astronverse.runner.runtime import (
+    ControlAction,
+    ExistAction,
+    LocalExecutionManager,
+    LocalFileSandbox,
+    LocalFlowRepository,
+)
+from astronverse.runner.skills_manager import SkillsManager, validate_skill_dir
+from astronverse.runner.task_capture import TaskCaptureExporter, TaskCaptureExportRequest
+from astronverse.runner.updater import StandaloneAutoUpdater
+from astronverse.runner.uv_runtime import UvRuntimeManager
+from fastapi import APIRouter, Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import HTMLResponse
+from pydantic import BaseModel, Field
+
+
+class RunFlowRequest(BaseModel):
+    flow_id: str
+    init_params: dict[str, Any] = Field(default_factory=dict)
+    wait: bool = False
+    timeout_seconds: float | None = Field(default=None, gt=0, le=3600)
+    multi_run: bool = True
+    queue_mode: bool = False
+    callback_url: str = ""
+    return_params: list[str] | None = None
+    use_virtual_desktop: bool = False
+    trigger_type: str = "api"
+    trigger_name: str = ""
+    token: str | None = None
+
+
+class ImportFlowRequest(BaseModel):
+    flow: FlowSpec | None = None
+    flow_id: str | None = None
+    name: str | None = None
+    source_code: str | None = None
+    description: str = ""
+    overwrite: bool = True
+    token: str | None = None
+
+
+class DeleteFlowRequest(BaseModel):
+    flow_id: str
+    token: str | None = None
+
+
+class ExecutionStatusRequest(BaseModel):
+    execution_id: str
+    token: str | None = None
+
+
+class ExecutionControlRequest(BaseModel):
+    execution_id: str
+    action: ControlAction
+    token: str | None = None
+
+
+class FormSubmitRequest(BaseModel):
+    execution_id: str
+    input_json: dict[str, Any] = Field(default_factory=dict)
+    token: str | None = None
+
+
+class ExecutionHistoryRequest(BaseModel):
+    flow_id: str | None = None
+    limit: int = Field(default=20, ge=1, le=200)
+    token: str | None = None
+
+
+class SkillDirRequest(BaseModel):
+    skill_dir: str
+    overwrite: bool = True
+    token: str | None = None
+
+
+class ExportBuiltinSkillsRequest(BaseModel):
+    target_dir: str | None = None
+    token: str | None = None
+
+
+class CreateWebhookTriggerRequest(BaseModel):
+    flow_id: str
+    name: str
+    secret: str | None = None
+    param_mapping: dict[str, str] = Field(default_factory=dict)
+    enabled: bool = True
+    token: str | None = None
+
+
+class DeleteWebhookTriggerRequest(BaseModel):
+    trigger_id: str
+    token: str | None = None
+
+
+class WebhookAuditQueryRequest(BaseModel):
+    trigger_id: str | None = None
+    limit: int = Field(default=50, ge=1, le=200)
+    token: str | None = None
+
+
+class UpsertConnectorRequest(BaseModel):
+    connector_id: str
+    provider: str
+    name: str
+    config: dict[str, Any] = Field(default_factory=dict)
+    token: str | None = None
+
+
+class DeleteConnectorRequest(BaseModel):
+    connector_id: str
+    token: str | None = None
+
+
+class DeleteFileRequest(BaseModel):
+    path: str
+    token: str | None = None
+
+
+class CreateScheduleRequest(BaseModel):
+    flow_id: str
+    name: str
+    interval_seconds: int = Field(default=60, ge=5, le=86400 * 30)
+    init_params: dict[str, Any] = Field(default_factory=dict)
+    enabled: bool = True
+    weekdays: list[int] = Field(default_factory=list)
+    run_hours: list[int] = Field(default_factory=list)
+    must_run: bool = False
+    use_virtual_desktop: bool = False
+    notify_webhook_url: str = ""
+    token: str | None = None
+
+
+class DeleteScheduleRequest(BaseModel):
+    schedule_id: str
+    token: str | None = None
+
+
+class PackageFlowRequest(BaseModel):
+    flow_id: str
+    app_name: str | None = None
+    port: int = Field(default=18080, ge=1024, le=65535)
+    compile_exe: bool = False
+    run_as_admin: bool = False
+    auto_run: bool = False
+    delay_seconds: int = Field(default=0, ge=0, le=3600)
+    finish_exit: bool = False
+    update_url: str = ""
+    include_browser: bool | None = None
+    token: str | None = None
+
+
+class BindHotkeyRequest(BaseModel):
+    hotkey: str
+    flow_id: str
+    description: str = ""
+    enabled: bool = True
+    token: str | None = None
+
+
+class DeleteHotkeyRequest(BaseModel):
+    hotkey: str
+    token: str | None = None
+
+
+class AutostartConfigRequest(BaseModel):
+    enabled: bool
+    delay_seconds: int = Field(default=0, ge=0, le=3600)
+    token: str | None = None
+
+
+class ShareExportRequest(BaseModel):
+    flow_id: str
+    hide_source: bool = False
+    token: str | None = None
+
+
+class CheckUpdateRequest(BaseModel):
+    manifest_url: str
+    dry_run: bool = False
+    token: str | None = None
+
+
+class UvMcpCommandRequest(BaseModel):
+    package_name: str
+    extra_args: list[str] = Field(default_factory=list)
+    env: dict[str, str] = Field(default_factory=dict)
+    python_version: str = "3.13"
+    with_packages: list[str] = Field(default_factory=list)
+    token: str | None = None
+
+
+class CreateFileTriggerRequest(BaseModel):
+    flow_id: str
+    name: str
+    watch_dir: str
+    pattern: str = "*"
+    events: list[str] = Field(default_factory=lambda: ["created", "modified"])
+    token: str | None = None
+
+
+class PollFileTriggerRequest(BaseModel):
+    trigger_id: str | None = None
+    token: str | None = None
+
+
+class CreateEmailTriggerRequest(BaseModel):
+    flow_id: str
+    name: str
+    sender_contains: str = ""
+    subject_contains: str = ""
+    require_attachment: bool = False
+    token: str | None = None
+
+
+class EvaluateEmailTriggerRequest(BaseModel):
+    message: dict[str, Any]
+    token: str | None = None
+
+
+class DeleteEventTriggerRequest(BaseModel):
+    trigger_id: str
+    token: str | None = None
+
+
+def _verify_token(
+    request: Request,
+    expected_token_fn: Callable[[], str] | None,
+    body_token: str | None = None,
+) -> None:
+    if expected_token_fn is None:
+        return
+    expected = expected_token_fn()
+    if not expected:
+        return
+    supplied = request.headers.get("x-astron-token") or request.headers.get("x-scheduler-token") or body_token or ""
+    if not secrets.compare_digest(supplied, expected):
+        raise HTTPException(status_code=401, detail="Invalid or missing API token.")
+
+
+def create_local_api_router(
+    manager: LocalExecutionManager,
+    repo: LocalFlowRepository,
+    sandbox: LocalFileSandbox,
+    token_provider: Callable[[], str] | None = None,
+    offline_store: OfflineWorkspaceStore | None = None,
+    bundle_root: Path | None = None,
+    catalog: AtomicCatalog | None = None,
+    mcp_server: LocalMCPServer | None = None,
+) -> APIRouter:
+    """Create a FastAPI APIRouter exposing AstronRPA local execution and file OpenAPI."""
+    router = APIRouter()
+
+    def _guard_header(request: Request) -> None:
+        _verify_token(request, token_provider)
+
+    @router.post("/flows/list", dependencies=[Depends(_guard_header)])
+    def list_flows() -> dict[str, Any]:
+        flows = repo.list_flows()
+        return {"ok": True, "count": len(flows), "flows": flows}
+
+    @router.post("/flows/import")
+    def import_flow(req: ImportFlowRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        try:
+            if req.flow is not None:
+                meta = repo.import_flow_spec(req.flow, overwrite=req.overwrite)
+            elif req.flow_id and req.source_code is not None:
+                meta = repo.import_python_flow(
+                    flow_id=req.flow_id,
+                    name=req.name or req.flow_id,
+                    source_code=req.source_code,
+                    description=req.description,
+                    overwrite=req.overwrite,
+                )
+            else:
+                raise HTTPException(status_code=422, detail="Provide either 'flow' or ('flow_id' + 'source_code').")
+            return {"ok": True, "flow": meta}
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/flows/delete")
+    def delete_flow(req: DeleteFlowRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        try:
+            repo.delete_flow(req.flow_id)
+            return {"ok": True, "flow_id": req.flow_id}
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+        except (ValueError, PermissionError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/flows/schema")
+    def flow_schema(req: DeleteFlowRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        try:
+            return {"ok": True, "schema": repo.get_flow_schema(req.flow_id)}
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/flows/run")
+    def run_flow(req: RunFlowRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        try:
+            rec = manager.start(
+                flow_id=req.flow_id,
+                init_params=req.init_params,
+                wait=req.wait,
+                timeout_seconds=req.timeout_seconds,
+                multi_run=req.multi_run,
+                queue_mode=req.queue_mode,
+                callback_url=req.callback_url,
+                return_params=req.return_params,
+                use_virtual_desktop=req.use_virtual_desktop,
+                trigger_type=req.trigger_type,
+                trigger_name=req.trigger_name,
+            )
+            return {"ok": True, "execution": rec.to_dict()}
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+        except RuntimeError as exc:
+            raise HTTPException(status_code=409, detail=str(exc))
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/executions/running", dependencies=[Depends(_guard_header)])
+    def running_executions() -> dict[str, Any]:
+        items = manager.list_running()
+        return {"ok": True, "count": len(items), "executions": items}
+
+    @router.post("/executions/status")
+    def execution_status(req: ExecutionStatusRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        try:
+            rec = manager.get_status(req.execution_id)
+            return {"ok": True, "execution": rec.to_dict()}
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+
+    @router.post("/executions/control")
+    def execution_control(req: ExecutionControlRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        try:
+            rec = manager.control(req.execution_id, req.action)
+            return {"ok": True, "execution": rec.to_dict()}
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+
+    @router.post("/executions/form-submit")
+    def execution_form_submit(req: FormSubmitRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        try:
+            res = manager.submit_form(req.execution_id, req.input_json)
+            return {"ok": True, **res}
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+        except (ValueError, RuntimeError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/executions/history")
+    def execution_history(req: ExecutionHistoryRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        items = manager.list_history(flow_id=req.flow_id, limit=req.limit)
+        return {"ok": True, "count": len(items), "executions": items}
+
+    skills_mgr = SkillsManager((bundle_root or repo.root_dir.parent) / "skills")
+
+    @router.get("/skills/list", dependencies=[Depends(_guard_header)])
+    def skills_list() -> dict[str, Any]:
+        items = skills_mgr.list_skills()
+        return {"ok": True, "count": len(items), "skills": items}
+
+    @router.post("/skills/validate")
+    def skills_validate(req: SkillDirRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        return {"ok": True, **validate_skill_dir(req.skill_dir)}
+
+    @router.post("/skills/import")
+    def skills_import(req: SkillDirRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        try:
+            skill = skills_mgr.import_skill_dir(req.skill_dir, overwrite=req.overwrite)
+            return {"ok": True, "skill": skill}
+        except (ValueError, FileExistsError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/skills/export-builtin")
+    def skills_export_builtin(req: ExportBuiltinSkillsRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        active_cat = catalog if catalog is not None else manager.catalog
+        return {"ok": True, **skills_mgr.export_builtin_skills(active_cat, target_dir=req.target_dir)}
+
+    @router.post("/webhooks/list", dependencies=[Depends(_guard_header)])
+    def webhooks_list() -> dict[str, Any]:
+        if offline_store is None:
+            return {"ok": True, "count": 0, "webhooks": []}
+        items = [w.to_dict(include_secret=False) for w in offline_store.list_webhook_triggers()]
+        return {"ok": True, "count": len(items), "webhooks": items}
+
+    @router.post("/webhooks/create")
+    def webhooks_create(req: CreateWebhookTriggerRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        if offline_store is None:
+            raise HTTPException(status_code=503, detail="Offline store is not configured.")
+        trig = offline_store.create_webhook_trigger(
+            flow_id=req.flow_id,
+            name=req.name,
+            secret=req.secret,
+            param_mapping=req.param_mapping,
+            enabled=req.enabled,
+        )
+        return {
+            "ok": True,
+            "webhook": trig.to_dict(include_secret=True),
+            "trigger_path": f"/local-api/v1/webhooks/trigger/{trig.trigger_id}",
+        }
+
+    @router.post("/webhooks/delete")
+    def webhooks_delete(req: DeleteWebhookTriggerRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        if offline_store is None:
+            raise HTTPException(status_code=503, detail="Offline store is not configured.")
+        if not offline_store.delete_webhook_trigger(req.trigger_id):
+            raise HTTPException(status_code=404, detail=f"Webhook trigger '{req.trigger_id}' not found.")
+        return {"ok": True, "trigger_id": req.trigger_id}
+
+    @router.post("/webhooks/audits")
+    def webhooks_audits(req: WebhookAuditQueryRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        if offline_store is None:
+            return {"ok": True, "count": 0, "audits": []}
+        audits = offline_store.list_webhook_audits(trigger_id=req.trigger_id, limit=req.limit)
+        return {"ok": True, "count": len(audits), "audits": audits}
+
+    @router.post("/webhooks/trigger/{trigger_id}")
+    async def webhooks_trigger(trigger_id: str, request: Request, wait: bool = False) -> dict[str, Any]:
+        if offline_store is None:
+            raise HTTPException(status_code=503, detail="Offline store is not configured.")
+        trig = offline_store.get_webhook_trigger(trigger_id)
+        if trig is None:
+            raise HTTPException(status_code=404, detail=f"Webhook trigger '{trigger_id}' not found.")
+        if not trig.enabled:
+            offline_store.record_webhook_audit(trigger_id, trig.flow_id, status="rejected", detail="trigger_disabled")
+            raise HTTPException(status_code=403, detail=f"Webhook trigger '{trigger_id}' is disabled.")
+
+        raw_body = await request.body()
+        sig = request.headers.get("x-astron-signature") or request.headers.get("x-hub-signature-256") or ""
+        if not verify_webhook_signature(trig.secret, raw_body, sig):
+            offline_store.record_webhook_audit(trigger_id, trig.flow_id, status="rejected", detail="invalid_signature")
+            raise HTTPException(status_code=401, detail="Invalid webhook HMAC-SHA256 signature.")
+
+        try:
+            payload = await request.json() if raw_body else {}
+        except Exception:
+            payload = {}
+        mapped = extract_mapped_params(payload if isinstance(payload, dict) else {}, trig.param_mapping)
+        try:
+            rec = manager.start(
+                flow_id=trig.flow_id,
+                init_params=mapped,
+                wait=wait,
+                trigger_type="webhook",
+                trigger_name=trig.name,
+            )
+            audit = offline_store.record_webhook_audit(
+                trigger_id,
+                trig.flow_id,
+                status="triggered",
+                execution_id=rec.execution_id,
+                detail=f"mapped_keys={sorted(mapped.keys())}",
+            )
+            return {"ok": True, "execution": rec.to_dict(), "audit": audit}
+        except Exception as exc:
+            offline_store.record_webhook_audit(trigger_id, trig.flow_id, status="error", detail=str(exc))
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/capture/export")
+    def capture_export(req: TaskCaptureExportRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        dsl_draft = TaskCaptureExporter.generate_dsl_draft(
+            flow_id=req.flow_id,
+            name=req.title,
+            events=req.events,
+            description=req.description,
+        )
+        sop_info: dict[str, Any] | None = None
+        if req.export_docx:
+            out_dir = (bundle_root or repo.root_dir.parent) / "captures"
+            sop_info = TaskCaptureExporter.generate_sop_docx(
+                title=req.title,
+                events=req.events,
+                output_docx_path=out_dir / f"{req.flow_id}_sop.docx",
+                author=req.author,
+                description=req.description,
+            )
+        return {"ok": True, "dsl_draft": dsl_draft, "sop": sop_info}
+
+    ipaas_vault = IPaaSCredentialVault((bundle_root or repo.root_dir.parent) / "ipaas_vault.sqlite3")
+
+    @router.get("/ipaas/connectors/list", dependencies=[Depends(_guard_header)])
+    def ipaas_list_connectors(provider: str | None = None) -> dict[str, Any]:
+        items = [c.to_dict(mask_secrets=True) for c in ipaas_vault.list_connectors(provider=provider)]
+        return {"ok": True, "count": len(items), "connectors": items}
+
+    @router.post("/ipaas/connectors/upsert")
+    def ipaas_upsert_connector(req: UpsertConnectorRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        prof = ipaas_vault.upsert_connector(req.connector_id, req.provider, req.name, req.config)
+        return {"ok": True, "connector": prof.to_dict(mask_secrets=True)}
+
+    @router.post("/ipaas/connectors/delete")
+    def ipaas_delete_connector(req: DeleteConnectorRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        if not ipaas_vault.delete_connector(req.connector_id):
+            raise HTTPException(status_code=404, detail=f"Connector '{req.connector_id}' not found.")
+        return {"ok": True, "connector_id": req.connector_id}
+
+    @router.post("/files/upload")
+    async def upload_file(
+        request: Request,
+        file: Annotated[UploadFile, File(...)],
+        exist_action: Annotated[ExistAction, Form()] = ExistAction.RENAME,
+        token: Annotated[str | None, Form()] = None,
+    ) -> dict[str, Any]:
+        _verify_token(request, token_provider, token)
+        content = await file.read()
+        try:
+            info = sandbox.upload(file.filename or "upload.bin", content, exist_action=exist_action)
+            return {"ok": True, "file": info}
+        except FileExistsError as exc:
+            raise HTTPException(status_code=409, detail=str(exc))
+        except (ValueError, PermissionError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/files/delete")
+    def delete_file(req: DeleteFileRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        try:
+            sandbox.delete(req.path)
+            return {"ok": True, "path": req.path}
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+        except PermissionError as exc:
+            raise HTTPException(status_code=403, detail=str(exc))
+
+    @router.post("/schedules/list", dependencies=[Depends(_guard_header)])
+    def list_schedules() -> dict[str, Any]:
+        if offline_store is None:
+            return {"ok": True, "count": 0, "schedules": []}
+        items = [s.to_dict() for s in offline_store.list_schedules()]
+        return {"ok": True, "count": len(items), "schedules": items}
+
+    @router.post("/schedules/create")
+    def create_schedule(req: CreateScheduleRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        if offline_store is None:
+            raise HTTPException(status_code=503, detail="Offline schedule store is not configured.")
+        try:
+            sched = offline_store.create_schedule(
+                flow_id=req.flow_id,
+                name=req.name,
+                interval_seconds=req.interval_seconds,
+                init_params=req.init_params,
+                enabled=req.enabled,
+                weekdays=req.weekdays,
+                run_hours=req.run_hours,
+                must_run=req.must_run,
+                use_virtual_desktop=req.use_virtual_desktop,
+                notify_webhook_url=req.notify_webhook_url,
+            )
+            return {"ok": True, "schedule": sched.to_dict()}
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/schedules/delete")
+    def delete_schedule(req: DeleteScheduleRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        if offline_store is None:
+            raise HTTPException(status_code=503, detail="Offline schedule store is not configured.")
+        deleted = offline_store.delete_schedule(req.schedule_id)
+        if not deleted:
+            raise HTTPException(status_code=404, detail=f"Schedule '{req.schedule_id}' not found.")
+        return {"ok": True, "schedule_id": req.schedule_id}
+
+    @router.post("/flows/package/preflight")
+    def package_flow_preflight(req: DeleteFlowRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        try:
+            flow_dir = repo.get_flow_dir(req.flow_id)
+        except (FileNotFoundError, ValueError) as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+        return {"ok": True, "preflight": preflight_package_check(flow_dir)}
+
+    @router.post("/flows/package")
+    def package_flow(req: PackageFlowRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        try:
+            flow_dir = repo.get_flow_dir(req.flow_id)
+        except (FileNotFoundError, ValueError) as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+        dist_root = (bundle_root or repo.root_dir.parent) / "packages"
+        safe_name = (req.app_name or req.flow_id).strip()
+        if not safe_name or "/" in safe_name or "\\" in safe_name or ".." in safe_name:
+            raise HTTPException(status_code=400, detail="Invalid app_name for packaging.")
+        try:
+            result = build_standalone_exe_bundle(
+                flow_dir=flow_dir,
+                output_dir=dist_root / safe_name,
+                app_name=safe_name,
+                port=req.port,
+                compile_exe=req.compile_exe,
+                run_as_admin=req.run_as_admin,
+                auto_run=req.auto_run,
+                delay_seconds=req.delay_seconds,
+                finish_exit=req.finish_exit,
+                update_url=req.update_url,
+                include_browser=req.include_browser,
+            )
+            return {"ok": True, "package": result}
+        except RuntimeError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/hotkeys/list", dependencies=[Depends(_guard_header)])
+    def list_hotkeys() -> dict[str, Any]:
+        if offline_store is None:
+            return {"ok": True, "count": 0, "hotkeys": []}
+        items = offline_store.list_hotkeys()
+        return {"ok": True, "count": len(items), "hotkeys": items}
+
+    @router.post("/hotkeys/bind")
+    def bind_hotkey(req: BindHotkeyRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        if offline_store is None:
+            raise HTTPException(status_code=503, detail="Offline store is not configured.")
+        try:
+            item = offline_store.bind_hotkey(req.hotkey, req.flow_id, req.description, req.enabled)
+            return {"ok": True, "hotkey": item}
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/hotkeys/delete")
+    def delete_hotkey(req: DeleteHotkeyRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        if offline_store is None:
+            raise HTTPException(status_code=503, detail="Offline store is not configured.")
+        if not offline_store.delete_hotkey(req.hotkey):
+            raise HTTPException(status_code=404, detail=f"Hotkey '{req.hotkey}' not found.")
+        return {"ok": True, "hotkey": req.hotkey}
+
+    @router.get("/settings/autostart", dependencies=[Depends(_guard_header)])
+    def get_autostart() -> dict[str, Any]:
+        cfg = offline_store.get_setting("autostart", {"enabled": False, "delay_seconds": 0}) if offline_store else {}
+        return {"ok": True, "autostart": cfg}
+
+    @router.post("/settings/autostart")
+    def set_autostart(req: AutostartConfigRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        if offline_store is None:
+            raise HTTPException(status_code=503, detail="Offline store is not configured.")
+        cfg = {"enabled": bool(req.enabled), "delay_seconds": int(req.delay_seconds)}
+        offline_store.set_setting("autostart", cfg)
+        return {"ok": True, "autostart": cfg}
+
+    @router.post("/flows/share/export")
+    def share_export(req: ShareExportRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        try:
+            flow_dir = repo.get_flow_dir(req.flow_id)
+        except (FileNotFoundError, ValueError) as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+        share_root = (bundle_root or repo.root_dir.parent) / "shares"
+        out_path = share_root / f"{req.flow_id}.astron"
+        return {"ok": True, "share": export_share_archive(flow_dir, out_path, hide_source=req.hide_source)}
+
+    @router.post("/system/check-update")
+    def check_update(req: CheckUpdateRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        updater = StandaloneAutoUpdater(
+            bundle_dir=bundle_root or repo.root_dir.parent,
+            is_busy_fn=lambda: len(manager.list_running()) > 0,
+        )
+        try:
+            return {"ok": True, "update": updater.check_and_apply(req.manifest_url, dry_run=req.dry_run)}
+        except RuntimeError as exc:
+            raise HTTPException(status_code=409, detail=str(exc))
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    uv_mgr = UvRuntimeManager(bundle_dir=bundle_root or repo.root_dir.parent)
+
+    @router.get("/runtime/uv/status", dependencies=[Depends(_guard_header)])
+    def uv_runtime_status() -> dict[str, Any]:
+        return {"ok": True, "runtime": uv_mgr.get_runtime_status()}
+
+    @router.post("/runtime/uv/mcp-command")
+    def uv_runtime_mcp_command(req: UvMcpCommandRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        try:
+            spec = uv_mgr.build_mcp_launch_command(
+                package_name=req.package_name,
+                extra_args=req.extra_args,
+                env=req.env,
+                python_version=req.python_version,
+                with_packages=req.with_packages,
+            )
+            return {"ok": True, **spec}
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    def _dispatch_event_trigger(flow_id: str, payload: dict[str, Any], trigger_type: str) -> dict[str, Any]:
+        rec = manager.start(
+            flow_id=flow_id,
+            init_params=payload,
+            wait=True,
+            trigger_type=trigger_type,
+            trigger_name=str(payload.get("trigger_name", "")),
+        )
+        return rec.to_dict()
+
+    event_triggers = EventTriggerManager(dispatch_fn=_dispatch_event_trigger)
+
+    @router.post("/triggers/file/create")
+    def create_file_trigger(req: CreateFileTriggerRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        trig = event_triggers.create_file_trigger(
+            flow_id=req.flow_id,
+            name=req.name,
+            watch_dir=req.watch_dir,
+            pattern=req.pattern,
+            events=req.events,
+        )
+        return {"ok": True, "trigger": trig}
+
+    @router.post("/triggers/file/poll")
+    def poll_file_triggers(req: PollFileTriggerRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        fired = event_triggers.poll_file_triggers(trigger_id=req.trigger_id)
+        return {"ok": True, "fired_count": len(fired), "fired": fired}
+
+    @router.post("/triggers/email/create")
+    def create_email_trigger(req: CreateEmailTriggerRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        trig = event_triggers.create_email_trigger(
+            flow_id=req.flow_id,
+            name=req.name,
+            sender_contains=req.sender_contains,
+            subject_contains=req.subject_contains,
+            require_attachment=req.require_attachment,
+        )
+        return {"ok": True, "trigger": trig}
+
+    @router.post("/triggers/email/evaluate")
+    def evaluate_email_trigger(req: EvaluateEmailTriggerRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        matched = event_triggers.evaluate_email_message(req.message)
+        return {"ok": True, "matched_count": len(matched), "matched": matched}
+
+    @router.get("/triggers/list", dependencies=[Depends(_guard_header)])
+    def list_event_triggers() -> dict[str, Any]:
+        items = event_triggers.list_triggers()
+        return {"ok": True, "count": len(items), "triggers": items}
+
+    @router.post("/triggers/delete")
+    def delete_event_trigger(req: DeleteEventTriggerRequest, request: Request) -> dict[str, Any]:
+        _verify_token(request, token_provider, req.token)
+        if not event_triggers.delete_trigger(req.trigger_id):
+            raise HTTPException(status_code=404, detail=f"Event trigger '{req.trigger_id}' not found.")
+        return {"ok": True, "trigger_id": req.trigger_id}
+
+    if mcp_server is not None:
+        gateway = LocalRobotAgentGateway(mcp_server=mcp_server, manager=manager, repo=repo, sandbox=sandbox)
+        router.include_router(create_robot_agent_router(gateway), prefix="/agent", tags=["robot-agent"])
+
+    if offline_store is not None:
+        router.include_router(
+            create_offline_designer_router(offline_store.db_path, catalog=catalog),
+            prefix="/offline",
+            tags=["offline-designer"],
+        )
+
+    return router
+
+
+def create_standalone_app(
+    workspace_dir: Path | str,
+    components_dir: Path | str | None = None,
+    api_token: str = "",
+    catalog: AtomicCatalog | None = None,
+) -> FastAPI:
+    """Create a complete standalone FastAPI app bundling Local OpenAPI + Local MCP."""
+    root = Path(workspace_dir).resolve()
+    repo = LocalFlowRepository(root / "flows")
+    sandbox = LocalFileSandbox(root / "uploads")
+    active_catalog = catalog if catalog is not None else AtomicCatalogBuilder(components_dir).build()
+    manager = LocalExecutionManager(repo=repo, catalog=active_catalog, log_dir=root / "executions")
+    mcp_server = LocalMCPServer(
+        catalog=active_catalog,
+        experience_db=root / "experience.sqlite3",
+        execution_manager=manager,
+        flow_repo=repo,
+    )
+
+    token_fn = (lambda: api_token) if api_token else None
+
+    app = FastAPI(title="AstronRPA Local Runner & MCP", version="1.0.1")
+    offline_store = OfflineWorkspaceStore(root / "astron_local.sqlite3")
+    app.state.offline_store = offline_store
+    app.include_router(
+        create_local_api_router(
+            manager,
+            repo,
+            sandbox,
+            token_provider=token_fn,
+            offline_store=offline_store,
+            bundle_root=root,
+            catalog=active_catalog,
+            mcp_server=mcp_server,
+        ),
+        prefix="/local-api/v1",
+        tags=["local-api"],
+    )
+    app.include_router(create_mcp_router(mcp_server), prefix="/mcp", tags=["local-mcp"])
+
+    @app.get("/console", response_class=HTMLResponse)
+    def local_console() -> HTMLResponse:
+        return HTMLResponse(content=CONSOLE_HTML)
+
+    @app.get("/health")
+    def health() -> dict[str, Any]:
+        return {
+            "status": "ok",
+            "mode": "offline-standalone",
+            "flows": len(repo.list_flows()),
+            "running": len(manager.list_running()),
+            "schedules": len(offline_store.list_schedules()),
+            "atomics": active_catalog.total_count,
+        }
+
+    return app

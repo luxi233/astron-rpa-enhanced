@@ -1,0 +1,22 @@
+[project]
+name = "astronverse-ppt"
+version = "1.0.1"
+description = "PowerPoint (.pptx) presentation creation, template mail-merge, table/image insertion, and outline extraction for AstronRPA."
+requires-python = ">=3.13"
+
+dependencies = [
+    "astronverse-actionlib",
+]
+
+[project.optional-dependencies]
+pptx = ["python-pptx>=1.0.0"]
+
+[tool.uv.sources]
+astronverse-actionlib = {path = "../../shared/astronverse-actionlib", editable = true}
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/astronverse"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

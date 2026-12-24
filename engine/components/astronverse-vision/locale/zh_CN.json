@@ -1,184 +1,643 @@
 {
-  "CV.cv_click": {
-    "title": "点击图像",
-    "comment": "鼠标 @{btn_type} @{btn_model} 图像 @{input_data} 的 @{click_position}",
-    "inputList": {
-      "input_data": {
-        "title": "目标图像",
-        "tip": "支持从图形库中选择或拾取图像获取图像元素"
-      },
-      "btn_type": {
-        "title": "鼠标按键"
-      },
-      "btn_model": {
-        "title": "点击方式"
-      },
-      "click_position": {
-        "title": "点击位置",
-        "tip": "选择鼠标点击位置"
-      },
-      "specified_position": {
-        "title": "指定位置"
-      },
-      "horizontal_move": {
-        "title": "横向平移"
-      },
-      "vertical_move": {
-        "title": "纵向平移"
-      },
-      "move_type": {
-        "title": "鼠标移动方式"
-      },
-      "move_speed": {
-        "title": "鼠标移动速度"
-      },
-      "wait_time": {
-        "title": "等待图像出现时间(秒)",
-        "tip": "超过该时间停止等待，默认为10秒"
-      }
+    "CV.cv_click": {
+        "title": "点击图像",
+        "comment": "鼠标 @{btn_type} @{btn_model} 图像 @{input_data} 的 @{click_position}",
+        "inputList": {
+            "input_data": {
+                "title": "目标图像",
+                "tip": "支持从图形库中选择或拾取图像获取图像元素"
+            },
+            "btn_type": {
+                "title": "鼠标按键"
+            },
+            "btn_model": {
+                "title": "点击方式"
+            },
+            "click_position": {
+                "title": "点击位置",
+                "tip": "选择鼠标点击位置"
+            },
+            "specified_position": {
+                "title": "指定位置"
+            },
+            "horizontal_move": {
+                "title": "横向平移"
+            },
+            "vertical_move": {
+                "title": "纵向平移"
+            },
+            "move_type": {
+                "title": "鼠标移动方式"
+            },
+            "move_speed": {
+                "title": "鼠标移动速度"
+            },
+            "wait_time": {
+                "title": "等待图像出现时间(秒)",
+                "tip": "超过该时间停止等待，默认为10秒"
+            },
+            "match_similarity": {
+                "title": "匹配相似度"
+            }
+        }
+    },
+    "CV.hover_image": {
+        "title": "鼠标悬停在图像上",
+        "comment": "鼠标悬停在图像@{input_data}的@{click_position}",
+        "inputList": {
+            "input_data": {
+                "title": "目标图像",
+                "tip": "支持从图形库中选择或拾取图像获取图像元素"
+            },
+            "click_position": {
+                "title": "悬停位置"
+            },
+            "specified_position": {
+                "title": "指定位置",
+                "tip": "按照九宫格切割图像，支持选择九宫格任意一个区域，选择区域则悬停在目标图像对应区域的中心点位置"
+            },
+            "horizontal_move": {
+                "title": "横向平移"
+            },
+            "vertical_move": {
+                "title": "纵向平移"
+            },
+            "move_type": {
+                "title": "鼠标移动方式"
+            },
+            "move_speed": {
+                "title": "鼠标移动速度"
+            },
+            "wait_time": {
+                "title": "等待图像出现时间(秒)",
+                "tip": "超过该时间停止等待，默认为10秒"
+            },
+            "match_similarity": {
+                "title": "匹配相似度"
+            }
+        }
+    },
+    "CV.is_image_exist": {
+        "title": "IF图像存在",
+        "comment": "判断图像@{input_data}在当前界面@{exist_type}",
+        "inputList": {
+            "input_data": {
+                "title": "目标图像",
+                "tip": "支持从图形库中选择或拾取图像获取图像元素"
+            },
+            "exist_type": {
+                "title": "判断类型",
+                "tip": "判断图像存在或不存在，分别执行对应代码块内容"
+            },
+            "wait_time": {
+                "title": "等待图像时间(秒)",
+                "tip": "超过该时间停止等待，默认为10秒"
+            },
+            "match_similarity": {
+                "title": "匹配相似度"
+            }
+        }
+    },
+    "CV.wait_image": {
+        "title": "等待图像",
+        "comment": "等待图像 @{input_data} @{wait_type}",
+        "inputList": {
+            "input_data": {
+                "title": "目标图像",
+                "tip": "支持从图形库中选择或拾取图像获取图像元素"
+            },
+            "wait_type": {
+                "title": "等待类型",
+                "tip": "等待图像出现或消失"
+            },
+            "wait_time": {
+                "title": "等待时间(秒)",
+                "tip": "超过该时间停止等待，默认为10秒"
+            },
+            "match_similarity": {
+                "title": "匹配相似度"
+            }
+        },
+        "outputList": {
+            "image_wait_result": {
+                "title": "等待结果",
+                "tip": "目标图像是否出现/消失，在等待时间内出现/消失为true，反之为false"
+            }
+        }
+    },
+    "CV.image_input": {
+        "title": "图像输入框输入",
+        "comment": "拾取图像输入框@{input_data}以@{input_type}输入@{input_content}",
+        "inputList": {
+            "input_data": {
+                "title": "目标图像",
+                "tip": "支持从图形库中选择或拾取图像获取图像元素"
+            },
+            "input_type": {
+                "title": "输入方式"
+            },
+            "input_content": {
+                "title": "输入内容"
+            },
+            "simulate_flag": {
+                "title": "模拟人工输入"
+            },
+            "interval": {
+                "title": "输入间隔"
+            },
+            "wait_time": {
+                "title": "等待图像出现时间(秒)",
+                "tip": "超过该时间停止等待，默认为10秒"
+            },
+            "match_similarity": {
+                "title": "匹配相似度"
+            }
+        }
+    },
+    "options": {
+        "BtnType": {
+            "left": "左键",
+            "middle": "中键",
+            "right": "右键"
+        },
+        "BtnModel": {
+            "click": "单击",
+            "double_click": "双击"
+        },
+        "PositionType": {
+            "center": "中心点",
+            "random": "随机位置",
+            "specific": "指定位置"
+        },
+        "MoveType": {
+            "linear": "匀速直线",
+            "simulation": "模拟人工",
+            "teleportation": "瞬时移动"
+        },
+        "Speed": {
+            "slow": "慢速",
+            "normal": "正常",
+            "fast": "快速"
+        },
+        "ExistType": {
+            "exist": "存在",
+            "not_exist": "不存在"
+        },
+        "WaitType": {
+            "appear": "图像出现",
+            "disappear": "图像消失"
+        },
+        "InputType": {
+            "text": "字符输入",
+            "clip": "剪切板输入"
+        },
+        "Simulate_flag": {
+            "yes": "是",
+            "no": "否"
+        }
+    },
+    "ColorVision.get_pixel_color": {
+        "title": "获取像素颜色",
+        "comment": "读取图片中指定坐标 (x, y) 的 RGB 与十六进制颜色值",
+        "inputList": {
+            "image_path": {
+                "title": "图片路径",
+                "tip": "待识别或取色的本地图片路径"
+            },
+            "x": {
+                "title": "X 坐标",
+                "tip": "屏幕水平 X 像素坐标"
+            },
+            "y": {
+                "title": "Y 坐标",
+                "tip": "屏幕垂直 Y 像素坐标"
+            }
+        },
+        "outputList": {
+            "pixel_color": {
+                "title": "像素颜色",
+                "tip": "包含 RGB 与十六进制颜色值的字典"
+            }
+        }
+    },
+    "ColorVision.find_color": {
+        "title": "区域单点找色",
+        "comment": "在图片指定区域内按容差查找首个匹配颜色的像素坐标",
+        "inputList": {
+            "image_path": {
+                "title": "图片路径",
+                "tip": "待识别或取色的本地图片路径"
+            },
+            "target_hex": {
+                "title": "目标颜色值",
+                "tip": "十六进制颜色值（如 #FF0000）"
+            },
+            "tolerance": {
+                "title": "颜色容差",
+                "tip": "RGB 通道允许的最大偏差值（0~255）"
+            },
+            "region": {
+                "title": "检测区域",
+                "tip": "可选的检测区域 [x, y, w, h]"
+            }
+        },
+        "outputList": {
+            "found_point": {
+                "title": "匹配坐标",
+                "tip": "找到的目标颜色像素坐标字典"
+            }
+        }
+    },
+    "ColorVision.find_multi_color": {
+        "title": "区域多点找色",
+        "comment": "按主锚点颜色与多组相对偏移特征匹配目标位置",
+        "inputList": {
+            "image_path": {
+                "title": "图片路径",
+                "tip": "待识别或取色的本地图片路径"
+            },
+            "first_hex": {
+                "title": "主锚点颜色",
+                "tip": "多点找色的首个锚点十六进制颜色"
+            },
+            "offsets": {
+                "title": "偏移特征列表",
+                "tip": "相对偏移点列表 [[dx, dy, hex], ...]"
+            },
+            "tolerance": {
+                "title": "颜色容差",
+                "tip": "RGB 通道允许的最大偏差值（0~255）"
+            },
+            "region": {
+                "title": "检测区域",
+                "tip": "可选的检测区域 [x, y, w, h]"
+            }
+        },
+        "outputList": {
+            "found_anchor": {
+                "title": "匹配锚点",
+                "tip": "多点找色命中的锚点坐标字典"
+            }
+        }
+    },
+    "ColorVision.find_color_regions": {
+        "title": "查找连通色块区域",
+        "comment": "检测图片中大于最小像素面积的连通矩形色块区域",
+        "inputList": {
+            "image_path": {
+                "title": "图片路径",
+                "tip": "待识别或取色的本地图片路径"
+            },
+            "target_hex": {
+                "title": "目标颜色值",
+                "tip": "十六进制颜色值（如 #FF0000）"
+            },
+            "tolerance": {
+                "title": "颜色容差",
+                "tip": "RGB 通道允许的最大偏差值（0~255）"
+            },
+            "min_area": {
+                "title": "最小像素面积",
+                "tip": "连通色块的最小像素面积阈值"
+            },
+            "region": {
+                "title": "检测区域",
+                "tip": "可选的检测区域 [x, y, w, h]"
+            }
+        },
+        "outputList": {
+            "color_regions": {
+                "title": "色块区域列表",
+                "tip": "检测到的连通色块矩形区域列表"
+            }
+        }
+    },
+    "OfflineOCR.recognize_image": {
+        "title": "离线 OCR 图片识别",
+        "comment": "离线识别本地图片中的文本块与边界框",
+        "inputList": {
+            "image_path": {
+                "title": "图片路径",
+                "tip": "待识别或取色的本地图片路径"
+            },
+            "region": {
+                "title": "检测区域",
+                "tip": "可选的检测区域 [x, y, w, h]"
+            },
+            "min_score": {
+                "title": "最小置信度",
+                "tip": "匹配最低分数阈值（0~1）"
+            }
+        },
+        "outputList": {
+            "ocr_result": {
+                "title": "OCR 识别结果",
+                "tip": "包含文本块与坐标框的识别结果字典"
+            }
+        }
+    },
+    "OfflineOCR.find_text_position": {
+        "title": "离线 OCR 查找文本坐标",
+        "comment": "在图片中通过离线 OCR 定位目标文本中心坐标",
+        "inputList": {
+            "image_path": {
+                "title": "图片路径",
+                "tip": "待识别或取色的本地图片路径"
+            },
+            "target_text": {
+                "title": "目标文本",
+                "tip": "需要通过 OCR 查找或等待的文本"
+            },
+            "exact": {
+                "title": "精确匹配",
+                "tip": "是否要求文本完全一致"
+            },
+            "min_score": {
+                "title": "最小置信度",
+                "tip": "匹配最低分数阈值（0~1）"
+            }
+        },
+        "outputList": {
+            "matched_text": {
+                "title": "文本位置结果",
+                "tip": "匹配文本的中心坐标与置信度字典"
+            }
+        }
+    },
+    "OfflineOCR.recognize_captcha": {
+        "title": "离线验证码识别",
+        "comment": "使用 ddddocr 离线识别字母数字图形验证码",
+        "inputList": {
+            "image_path": {
+                "title": "图片路径",
+                "tip": "待识别或取色的本地图片路径"
+            },
+            "beta_model": {
+                "title": "启用 Beta 模型",
+                "tip": "是否使用 ddddocr 新版 Beta 识别模型"
+            }
+        },
+        "outputList": {
+            "captcha_text": {
+                "title": "验证码文本",
+                "tip": "识别出的字母数字验证码字符串"
+            }
+        }
+    },
+    "OfflineOCR.recognize_wechat_ocr": {
+        "title": "微信本地 OCR 识别",
+        "comment": "调用微信 PC 本地 OCR 引擎识别图片文字，支持回退 RapidOCR",
+        "inputList": {
+            "image_path": {
+                "title": "图片路径",
+                "tip": "待识别或取色的本地图片路径"
+            },
+            "wechat_ocr_dir": {
+                "title": "微信 OCR 目录",
+                "tip": "本地 WeChatOCR 可执行文件目录"
+            },
+            "wechat_dir": {
+                "title": "微信安装目录",
+                "tip": "本地微信客户端安装目录"
+            },
+            "fallback_to_rapidocr": {
+                "title": "回退 RapidOCR",
+                "tip": "微信 OCR 不可用时是否自动回退 RapidOCR"
+            }
+        },
+        "outputList": {
+            "ocr_result": {
+                "title": "OCR 识别结果",
+                "tip": "包含文本块与坐标框的识别结果字典"
+            }
+        }
+    },
+    "OfflineOCR.screen_contains_text": {
+        "title": "判断屏幕包含文本",
+        "comment": "通过离线 OCR 判断当前屏幕或截图是否包含指定文本",
+        "inputList": {
+            "target_text": {
+                "title": "目标文本",
+                "tip": "需要通过 OCR 查找或等待的文本"
+            },
+            "image_path": {
+                "title": "图片路径",
+                "tip": "待识别或取色的本地图片路径"
+            },
+            "exact": {
+                "title": "精确匹配",
+                "tip": "是否要求文本完全一致"
+            },
+            "min_score": {
+                "title": "最小置信度",
+                "tip": "匹配最低分数阈值（0~1）"
+            }
+        },
+        "outputList": {
+            "match_result": {
+                "title": "匹配结果",
+                "tip": "屏幕文本存在性检查结果字典"
+            }
+        }
+    },
+    "OfflineOCR.wait_text_ocr": {
+        "title": "等待屏幕出现文本",
+        "comment": "轮询 OCR 等待目标文本在屏幕上出现或消失",
+        "inputList": {
+            "target_text": {
+                "title": "目标文本",
+                "tip": "需要通过 OCR 查找或等待的文本"
+            },
+            "image_path": {
+                "title": "图片路径",
+                "tip": "待识别或取色的本地图片路径"
+            },
+            "expect_exists": {
+                "title": "等待出现",
+                "tip": "开启等待出现，关闭等待消失"
+            },
+            "timeout_seconds": {
+                "title": "超时时间(秒)",
+                "tip": "等待超时秒数"
+            },
+            "poll_interval": {
+                "title": "轮询间隔(秒)",
+                "tip": "每次轮询检测的时间间隔"
+            },
+            "exact": {
+                "title": "精确匹配",
+                "tip": "是否要求文本完全一致"
+            },
+            "min_score": {
+                "title": "最小置信度",
+                "tip": "匹配最低分数阈值（0~1）"
+            }
+        },
+        "outputList": {
+            "wait_result": {
+                "title": "等待结果",
+                "tip": "等待条件满足状态与耗时字典"
+            }
+        }
+    },
+    "OfflineOCR.click_text_ocr": {
+        "title": "OCR 定位并点击文本",
+        "comment": "通过离线 OCR 定位目标文本中心并执行鼠标点击",
+        "inputList": {
+            "target_text": {
+                "title": "目标文本",
+                "tip": "需要通过 OCR 查找或等待的文本"
+            },
+            "image_path": {
+                "title": "图片路径",
+                "tip": "待识别或取色的本地图片路径"
+            },
+            "button": {
+                "title": "鼠标按键",
+                "tip": "点击使用的鼠标按键（左键/右键/中键）"
+            },
+            "clicks": {
+                "title": "点击次数",
+                "tip": "连续点击次数（1=单击，2=双击）"
+            },
+            "offset_x": {
+                "title": "水平偏移(px)",
+                "tip": "X 轴方向像素偏移量"
+            },
+            "offset_y": {
+                "title": "垂直偏移(px)",
+                "tip": "Y 轴方向像素偏移量"
+            },
+            "exact": {
+                "title": "精确匹配",
+                "tip": "是否要求文本完全一致"
+            },
+            "min_score": {
+                "title": "最小置信度",
+                "tip": "匹配最低分数阈值（0~1）"
+            }
+        },
+        "outputList": {
+            "click_result": {
+                "title": "点击结果",
+                "tip": "OCR 定位并点击的执行结果字典"
+            }
+        }
+    },
+    "OfflineOCR.hover_text_ocr": {
+        "title": "OCR 定位并悬停文本",
+        "comment": "通过离线 OCR 定位目标文本中心并将鼠标悬停",
+        "inputList": {
+            "target_text": {
+                "title": "目标文本",
+                "tip": "需要通过 OCR 查找或等待的文本"
+            },
+            "image_path": {
+                "title": "图片路径",
+                "tip": "待识别或取色的本地图片路径"
+            },
+            "offset_x": {
+                "title": "水平偏移(px)",
+                "tip": "X 轴方向像素偏移量"
+            },
+            "offset_y": {
+                "title": "垂直偏移(px)",
+                "tip": "Y 轴方向像素偏移量"
+            },
+            "exact": {
+                "title": "精确匹配",
+                "tip": "是否要求文本完全一致"
+            },
+            "min_score": {
+                "title": "最小置信度",
+                "tip": "匹配最低分数阈值（0~1）"
+            }
+        },
+        "outputList": {
+            "hover_result": {
+                "title": "悬停结果",
+                "tip": "OCR 定位并悬停的执行结果字典"
+            }
+        }
+    },
+    "OfflineOCR.recognize_table": {
+        "title": "离线 OCR 表格识别",
+        "comment": "将图片中的 OCR 文本框按行列聚类为结构化表格并可选导出 Excel",
+        "inputList": {
+            "image_path": {
+                "title": "图片路径",
+                "tip": "待识别或取色的本地图片路径"
+            },
+            "row_tolerance": {
+                "title": "行聚类容差(px)",
+                "tip": "同一行文本块的 Y 坐标容差"
+            },
+            "col_tolerance": {
+                "title": "列聚类容差(px)",
+                "tip": "同一列文本块的 X 坐标容差"
+            },
+            "min_score": {
+                "title": "最小置信度",
+                "tip": "匹配最低分数阈值（0~1）"
+            },
+            "export_excel_path": {
+                "title": "导出 Excel 路径",
+                "tip": "可选的将识别表格导出为 .xlsx 的路径"
+            }
+        },
+        "outputList": {
+            "table_result": {
+                "title": "表格识别结果",
+                "tip": "识别出的行列结构与导出路径字典"
+            }
+        }
+    },
+    "OfflineOCR.recognize_card": {
+        "title": "离线 OCR 证照识别",
+        "comment": "识别身份证、银行卡、营业执照、驾驶证等结构化字段",
+        "inputList": {
+            "image_path": {
+                "title": "图片路径",
+                "tip": "待识别或取色的本地图片路径"
+            },
+            "card_type": {
+                "title": "证照类型",
+                "tip": "待识别证照类型（自动/身份证/银行卡等）"
+            },
+            "min_score": {
+                "title": "最小置信度",
+                "tip": "匹配最低分数阈值（0~1）"
+            }
+        },
+        "outputList": {
+            "card_result": {
+                "title": "证照识别结果",
+                "tip": "提取出的结构化证照字段字典"
+            }
+        }
+    },
+    "OfflineOCR.recognize_receipt": {
+        "title": "离线 OCR 票据识别",
+        "comment": "识别增值税发票、火车票及通用票据的结构化字段",
+        "inputList": {
+            "image_path": {
+                "title": "图片路径",
+                "tip": "待识别或取色的本地图片路径"
+            },
+            "receipt_type": {
+                "title": "票据类型",
+                "tip": "待识别票据类型（自动/增值税发票/火车票等）"
+            },
+            "min_score": {
+                "title": "最小置信度",
+                "tip": "匹配最低分数阈值（0~1）"
+            }
+        },
+        "outputList": {
+            "receipt_result": {
+                "title": "票据识别结果",
+                "tip": "提取出的结构化票据字段字典"
+            }
+        }
     }
-  },
-  "CV.hover_image": {
-    "title": "鼠标悬停在图像上",
-    "comment": "鼠标悬停在图像@{input_data}的@{click_position}",
-    "inputList": {
-      "input_data": {
-        "title": "目标图像",
-        "tip": "支持从图形库中选择或拾取图像获取图像元素"
-      },
-      "click_position": {
-        "title": "悬停位置"
-      },
-      "specified_position": {
-        "title": "指定位置",
-        "tip": "按照九宫格切割图像，支持选择九宫格任意一个区域，选择区域则悬停在目标图像对应区域的中心点位置"
-      },
-      "horizontal_move": {
-        "title": "横向平移"
-      },
-      "vertical_move": {
-        "title": "纵向平移"
-      },
-      "move_type": {
-        "title": "鼠标移动方式"
-      },
-      "move_speed": {
-        "title": "鼠标移动速度"
-      },
-      "wait_time": {
-        "title": "等待图像出现时间(秒)",
-        "tip": "超过该时间停止等待，默认为10秒"
-      }
-    }
-  },
-  "CV.is_image_exist": {
-    "title": "IF图像存在",
-    "comment": "判断图像@{input_data}在当前界面@{exist_type}",
-    "inputList": {
-      "input_data": {
-        "title": "目标图像",
-        "tip": "支持从图形库中选择或拾取图像获取图像元素"
-      },
-      "exist_type": {
-        "title": "判断类型",
-        "tip": "判断图像存在或不存在，分别执行对应代码块内容"
-      },
-      "wait_time": {
-        "title": "等待图像时间(秒)",
-        "tip": "超过该时间停止等待，默认为10秒"
-      }
-    }
-  },
-  "CV.wait_image": {
-    "title": "等待图像",
-    "comment": "等待图像 @{input_data} @{wait_type}",
-    "inputList": {
-      "input_data": {
-        "title": "目标图像",
-        "tip": "支持从图形库中选择或拾取图像获取图像元素"
-      },
-      "wait_type": {
-        "title": "等待类型",
-        "tip": "等待图像出现或消失"
-      },
-      "wait_time": {
-        "title": "等待时间(秒)",
-        "tip": "超过该时间停止等待，默认为10秒"
-      }
-    },
-    "outputList": {
-      "image_wait_result": {
-        "title": "等待结果",
-        "tip": "目标图像是否出现/消失，在等待时间内出现/消失为true，反之为false"
-      }
-    }
-  },
-  "CV.image_input": {
-    "title": "图像输入框输入",
-    "comment": "拾取图像输入框@{input_data}以@{input_type}输入@{input_content}",
-    "inputList": {
-      "input_data": {
-        "title": "目标图像",
-        "tip": "支持从图形库中选择或拾取图像获取图像元素"
-      },
-      "input_type": {
-        "title": "输入方式"
-      },
-      "input_content": {
-        "title": "输入内容"
-      },
-      "simulate_flag": {
-        "title": "模拟人工输入"
-      },
-      "interval": {
-        "title": "输入间隔"
-      },
-      "wait_time": {
-        "title": "等待图像出现时间(秒)",
-        "tip": "超过该时间停止等待，默认为10秒"
-      }
-    }
-  },
-  "options": {
-    "BtnType": {
-      "left": "左键",
-      "middle": "中键",
-      "right": "右键"
-    },
-    "BtnModel": {
-      "click": "单击",
-      "double_click": "双击"
-    },
-    "PositionType": {
-      "center": "中心点",
-      "random": "随机位置",
-      "specific": "指定位置"
-    },
-    "MoveType": {
-      "linear": "匀速直线",
-      "simulation": "模拟人工",
-      "teleportation": "瞬时移动"
-    },
-    "Speed": {
-      "slow": "慢速",
-      "normal": "正常",
-      "fast": "快速"
-    },
-    "ExistType": {
-      "exist": "存在",
-      "not_exist": "不存在"
-    },
-    "WaitType": {
-      "appear": "图像出现",
-      "disappear": "图像消失"
-    },
-    "InputType": {
-      "text": "字符输入",
-      "clip": "剪切板输入"
-    },
-    "Simulate_flag": {
-      "yes": "是",
-      "no": "否"
-    }
-  }
 }

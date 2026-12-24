@@ -12,6 +12,34 @@
       }
     }
   },
+  "Report.export_logs": {
+    "title": "导出日志",
+    "comment": "将运行日志按 @{export_format} 格式导出至 @{output_path}，结果保存至 @{export_result}",
+    "inputList": {
+      "output_path": {
+        "title": "导出文件路径",
+        "tip": "选择或输入日志导出的目标文件路径（支持 .txt / .json / .csv）"
+      },
+      "export_format": {
+        "title": "导出格式",
+        "tip": "选择日志文件导出格式：纯文本、JSON 或 CSV"
+      },
+      "level_filter": {
+        "title": "日志级别过滤",
+        "tip": "仅导出指定级别的日志，留空表示导出全部日志"
+      },
+      "records": {
+        "title": "自定义日志记录",
+        "tip": "可选：传入待导出的日志记录列表；留空时自动导出当前会话缓冲区日志"
+      }
+    },
+    "outputList": {
+      "export_result": {
+        "title": "导出结果",
+        "tip": "包含导出文件路径、格式与导出条数的字典"
+      }
+    }
+  },
   "options": {
     "ReportLevelType": {
       "info": "信息",

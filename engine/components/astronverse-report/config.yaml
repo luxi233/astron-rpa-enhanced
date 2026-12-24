@@ -3,3 +3,7 @@ atomic:
     icon: log-print
     path:
     - /atomicTree/code
+  Report.export_logs:
+    icon: log-print
+    path:
+    - /atomicTree/code

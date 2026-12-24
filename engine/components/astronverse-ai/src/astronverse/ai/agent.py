@@ -166,8 +166,8 @@ class Agent:
     @atomicMg.atomic(
         "Agent",
         inputList=[
-            atomicMg.param("app_key", types="Str"),
-            atomicMg.param("app_secret", types="Str"),
+            atomicMg.param("api_key", types="Str"),
+            atomicMg.param("api_secret", types="Str"),
             atomicMg.param("flow_id", types="Str"),
             atomicMg.param(
                 "input_value",

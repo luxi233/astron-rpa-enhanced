@@ -1,13 +1,59 @@
 """时间处理工具集。"""
 
+import calendar
 import copy
 from datetime import UTC, datetime
 
-from astronverse.actionlib import AtomicFormType, AtomicFormTypeMeta, DynamicsItem, TimeFormatType
+from astronverse.actionlib import AtomicFormType, AtomicFormTypeMeta, AtomicLevel, DynamicsItem, TimeFormatType
 from astronverse.actionlib.atomic import atomicMg
 from astronverse.actionlib.types import Date
 from astronverse.dataprocess import TimeChangeType, TimestampUnitType, TimeUnitType, TimeZoneType
+from dateutil import parser as dateutil_parser
 from dateutil.relativedelta import relativedelta
+
+_COMMON_DATETIME_FORMATS: tuple[str, ...] = (
+    "%Y-%m-%d %H:%M:%S",
+    "%Y/%m/%d %H:%M:%S",
+    "%Y-%m-%d %H:%M",
+    "%Y/%m/%d %H:%M",
+    "%Y-%m-%d",
+    "%Y/%m/%d",
+    "%Y年%m月%d日 %H时%M分%S秒",
+    "%Y年%m月%d日 %H:%M:%S",
+    "%Y年%m月%d日 %H:%M",
+    "%Y年%m月%d日",
+    "%Y%m%d%H%M%S",
+    "%Y%m%d",
+)
+
+_WEEKDAY_ZH: tuple[str, ...] = (
+    "星期一",
+    "星期二",
+    "星期三",
+    "星期四",
+    "星期五",
+    "星期六",
+    "星期日",
+)
+
+
+def _coerce_datetime(value: Date | datetime | str, input_format: str = "") -> datetime:
+    """Parse a Date, datetime, or string into a Python datetime object."""
+    if isinstance(value, Date):
+        return value.time
+    if isinstance(value, datetime):
+        return value
+    text = str(value).strip()
+    if not text:
+        raise ValueError("日期时间文本不能为空")
+    if input_format:
+        return datetime.strptime(text, input_format)
+    for fmt in _COMMON_DATETIME_FORMATS:
+        try:
+            return datetime.strptime(text, fmt)
+        except ValueError:
+            continue
+    return dateutil_parser.parse(text)
 
 
 class TimeProcess:
@@ -208,3 +254,62 @@ class TimeProcess:
         """格式化时间为字符串。"""
         time.format = format_type
         return str(time)
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TimeProcess",
+        inputList=[
+            atomicMg.param("time_text", types="Str", required=True),
+            atomicMg.param("input_format", types="Str", required=False, level=AtomicLevel.ADVANCED.value),
+        ],
+        outputList=[atomicMg.param("parsed_time", types="Date")],
+    )
+    def parse_datetime(
+        time_text: str,
+        input_format: str = "",
+        output_format: TimeFormatType = TimeFormatType.YMD_HMS,
+    ) -> Date:
+        """将日期时间文本解析为标准 Date 对象（支持指定格式、中文格式与自动识别）。"""
+        dt = _coerce_datetime(time_text, input_format=input_format)
+        res = Date()
+        res.time = dt
+        res.format = output_format
+        return res
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TimeProcess",
+        inputList=[
+            atomicMg.param(
+                "time",
+                types="Any",
+                required=True,
+                formType=AtomicFormTypeMeta(AtomicFormType.INPUT_VARIABLE_PYTHON_DATETIME.value),
+            ),
+        ],
+        outputList=[atomicMg.param("datetime_details", types="Dict")],
+    )
+    def get_datetime_details(time: Date | datetime | str) -> dict:
+        """提取日期时间的年、月、日、时、分、秒、星期、年内第几天、周数、季度、闰年等详细信息。"""
+        dt = _coerce_datetime(time)
+        weekday_idx = dt.weekday()  # 0=Mon .. 6=Sun
+        day_of_year = dt.timetuple().tm_yday
+        iso_cal = dt.isocalendar()
+        quarter = (dt.month - 1) // 3 + 1
+        return {
+            "year": dt.year,
+            "month": dt.month,
+            "day": dt.day,
+            "hour": dt.hour,
+            "minute": dt.minute,
+            "second": dt.second,
+            "microsecond": dt.microsecond,
+            "weekday": weekday_idx + 1,
+            "weekday_name": _WEEKDAY_ZH[weekday_idx],
+            "day_of_year": day_of_year,
+            "week_of_year": int(iso_cal.week),
+            "quarter": quarter,
+            "is_leap_year": calendar.isleap(dt.year),
+            "timestamp": int(dt.timestamp()),
+            "iso_format": dt.isoformat(),
+        }

@@ -1,0 +1,126 @@
+{
+  "DesktopProbe.detect_jab_runtime": {
+    "title": "Detect Java JAB Runtime",
+    "comment": "Detect Java JAB Runtime",
+    "inputList": {
+      "java_home": {
+        "title": "JAVA_HOME Directory",
+        "tip": "Optional custom JDK/JRE path"
+      }
+    },
+    "outputList": {
+      "jab_status": {
+        "title": "JAB Status",
+        "tip": "JAB availability and runtime path dict"
+      }
+    }
+  },
+  "DesktopProbe.detect_qt_accessibility": {
+    "title": "Detect Qt Accessibility",
+    "comment": "Detect Qt Accessibility",
+    "inputList": {
+      "env_map": {
+        "title": "Environment Variables",
+        "tip": "Optional environment variables dict"
+      }
+    },
+    "outputList": {
+      "qt_status": {
+        "title": "Qt Status",
+        "tip": "Qt accessibility environment status dict"
+      }
+    }
+  },
+  "DesktopProbe.inspect_jab_tree": {
+    "title": "Inspect Java (JAB) Tree",
+    "comment": "Inspect Java (JAB) Tree",
+    "inputList": {
+      "window_title": {
+        "title": "Window Title",
+        "tip": "Optional window title filter"
+      },
+      "max_depth": {
+        "title": "Max Depth",
+        "tip": "Maximum tree traversal depth"
+      }
+    },
+    "outputList": {
+      "tree": {
+        "title": "Control Tree",
+        "tip": "Hierarchical UI control tree dict"
+      }
+    }
+  },
+  "DesktopProbe.inspect_qt_tree": {
+    "title": "Inspect Qt Control Tree",
+    "comment": "Inspect Qt Control Tree",
+    "inputList": {
+      "window_title": {
+        "title": "Window Title",
+        "tip": "Optional window title filter"
+      },
+      "max_depth": {
+        "title": "Max Depth",
+        "tip": "Maximum tree traversal depth"
+      }
+    },
+    "outputList": {
+      "tree": {
+        "title": "Control Tree",
+        "tip": "Hierarchical UI control tree dict"
+      }
+    }
+  },
+  "DesktopProbe.ui_explorer_export_snapshot": {
+    "title": "Export UI Tree Snapshot",
+    "comment": "Export UI Tree Snapshot",
+    "inputList": {
+      "tree_nodes": {
+        "title": "Tree Nodes",
+        "tip": "List of UI control tree nodes"
+      },
+      "output_path": {
+        "title": "Output Path",
+        "tip": "Destination path for snapshot file"
+      },
+      "title": {
+        "title": "Snapshot Title",
+        "tip": "Optional title for the exported snapshot"
+      }
+    },
+    "outputList": {
+      "snapshot": {
+        "title": "Snapshot Result",
+        "tip": "Dict with exported file path and node count"
+      }
+    }
+  },
+  "DesktopProbe.ui_explorer_search": {
+    "title": "Search UI Tree Nodes",
+    "comment": "Search UI Tree Nodes",
+    "inputList": {
+      "tree_nodes": {
+        "title": "Tree Nodes",
+        "tip": "List of UI control tree nodes"
+      },
+      "query": {
+        "title": "Search Query",
+        "tip": "Keyword to search in node name/text"
+      },
+      "role": {
+        "title": "Role Filter",
+        "tip": "Optional control role filter"
+      },
+      "exact": {
+        "title": "Exact Match",
+        "tip": "Require exact string match when enabled"
+      }
+    },
+    "outputList": {
+      "matches": {
+        "title": "Matched Nodes",
+        "tip": "List of matching UI tree nodes"
+      }
+    }
+  }
+}

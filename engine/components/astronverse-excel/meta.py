@@ -9,6 +9,7 @@ from astronverse.actionlib.types import typesMg
 from astronverse.baseline.config.config import load_config
 from astronverse.excel.excel import Excel
 from astronverse.excel.excel_obj import ExcelObj
+from astronverse.excel.excel_ops import ExcelOps
 
 LANGS = ("zh_CN", "en_US")
 
@@ -17,6 +18,7 @@ if __name__ == "__main__":
     version = load_config("pyproject.toml")["project"]["version"]
     config.set_config_file("config.yaml")
     atomicMg.register(Excel, version=version)
+    atomicMg.register(ExcelOps, version=version)
     atomicMg.meta()
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

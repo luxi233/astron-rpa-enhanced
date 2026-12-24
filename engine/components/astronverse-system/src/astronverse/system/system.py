@@ -149,8 +149,10 @@ class System:
             atomicMg.param("screen_lock_result", types="Bool"),
         ],
     )
-    def screen_lock():
-        raise NotImplementedError()
+    def screen_lock(_locker=None, dry_run: bool = False):
+        from astronverse.system.system_ops import lock_screen_session
+
+        return lock_screen_session(_locker=_locker, dry_run=dry_run)
 
     @staticmethod
     @atomicMg.atomic(
@@ -186,8 +188,18 @@ class System:
         pwd_type: PwdType = PwdType.PASSWORD,
         password_text: str = "",
         password_rsa: str = "",
+        _unlocker=None,
+        dry_run: bool = False,
     ):
-        raise NotImplementedError()
+        from astronverse.system.system_ops import unlock_screen_session
+
+        secret = password_text if pwd_type == PwdType.PASSWORD else password_rsa
+        return unlock_screen_session(
+            user_name=user_name,
+            password=secret,
+            _unlocker=_unlocker,
+            dry_run=dry_run,
+        )
 
     @staticmethod
     @atomicMg.atomic(

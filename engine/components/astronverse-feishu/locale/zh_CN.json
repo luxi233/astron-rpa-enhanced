@@ -1,0 +1,421 @@
+{
+    "Feishu.get_tenant_access_token": {
+        "title": "获取飞书租户Token",
+        "comment": "使用应用 @{app_id} 获取飞书 tenant_access_token",
+        "inputList": {
+            "app_id": {
+                "title": "App ID"
+            },
+            "app_secret": {
+                "title": "App Secret"
+            },
+            "base_url": {
+                "title": "接口地址"
+            }
+        },
+        "outputList": {
+            "tenant_access_token": {
+                "title": "租户访问令牌"
+            }
+        }
+    },
+    "Feishu.send_webhook_message": {
+        "title": "发送飞书群机器人消息",
+        "comment": "向飞书 Webhook 发送文本消息 @{text}",
+        "inputList": {
+            "webhook_url": {
+                "title": "Webhook 地址"
+            },
+            "text": {
+                "title": "消息内容"
+            },
+            "secret": {
+                "title": "签名密钥"
+            }
+        },
+        "outputList": {
+            "response": {
+                "title": "响应结果"
+            }
+        }
+    },
+    "Feishu.send_message": {
+        "title": "发送飞书IM消息",
+        "comment": "向 @{receive_id} 发送飞书 @{msg_type} 消息",
+        "inputList": {
+            "tenant_access_token": {
+                "title": "租户 Token"
+            },
+            "receive_id": {
+                "title": "接收方 ID"
+            },
+            "content": {
+                "title": "消息体"
+            },
+            "receive_id_type": {
+                "title": "ID 类型"
+            },
+            "msg_type": {
+                "title": "消息类型"
+            }
+        },
+        "outputList": {
+            "message_result": {
+                "title": "消息发送结果"
+            }
+        }
+    },
+    "Feishu.bitable_list_records": {
+        "title": "查询飞书多维表格记录",
+        "comment": "查询多维表格 @{app_token}/@{table_id} 的记录",
+        "inputList": {
+            "tenant_access_token": {
+                "title": "租户 Token"
+            },
+            "app_token": {
+                "title": "多维表格 App Token"
+            },
+            "table_id": {
+                "title": "数据表 Table ID"
+            },
+            "page_size": {
+                "title": "分页数量"
+            },
+            "filter_expr": {
+                "title": "筛选表达式"
+            }
+        },
+        "outputList": {
+            "records": {
+                "title": "记录列表"
+            }
+        }
+    },
+    "Feishu.bitable_create_record": {
+        "title": "新增飞书多维表格记录",
+        "comment": "在多维表格 @{app_token}/@{table_id} 新增记录",
+        "inputList": {
+            "tenant_access_token": {
+                "title": "租户 Token"
+            },
+            "app_token": {
+                "title": "多维表格 App Token"
+            },
+            "table_id": {
+                "title": "数据表 Table ID"
+            },
+            "fields": {
+                "title": "字段字典"
+            }
+        },
+        "outputList": {
+            "record": {
+                "title": "记录数据"
+            }
+        }
+    },
+    "Feishu.bitable_update_record": {
+        "title": "更新飞书多维表格记录",
+        "comment": "更新多维表格记录 @{record_id}",
+        "inputList": {
+            "tenant_access_token": {
+                "title": "租户 Token"
+            },
+            "app_token": {
+                "title": "多维表格 App Token"
+            },
+            "table_id": {
+                "title": "数据表 Table ID"
+            },
+            "record_id": {
+                "title": "记录 Record ID"
+            },
+            "fields": {
+                "title": "更新字段字典"
+            }
+        },
+        "outputList": {
+            "record": {
+                "title": "记录数据"
+            }
+        }
+    },
+    "Feishu.docx_get_raw_content": {
+        "title": "读取飞书云文档纯文本",
+        "comment": "读取云文档 @{document_id} 的纯文本内容",
+        "inputList": {
+            "tenant_access_token": {
+                "title": "租户 Token"
+            },
+            "document_id": {
+                "title": "云文档 Document ID"
+            }
+        },
+        "outputList": {
+            "raw_content": {
+                "title": "原始内容"
+            }
+        }
+    },
+    "Feishu.sheets_read_range": {
+        "title": "读取飞书电子表格区域",
+        "comment": "读取电子表格 @{spreadsheet_token} 的 @{value_range} 区域",
+        "inputList": {
+            "tenant_access_token": {
+                "title": "租户 Token"
+            },
+            "spreadsheet_token": {
+                "title": "电子表格 Token"
+            },
+            "value_range": {
+                "title": "单元格区域"
+            },
+            "cell_range": {
+                "title": "单元格范围"
+            }
+        },
+        "outputList": {
+            "values": {
+                "title": "单元格值"
+            }
+        }
+    },
+    "Feishu.sheets_write_range": {
+        "title": "写入飞书电子表格区域",
+        "comment": "写入电子表格 @{spreadsheet_token} 的 @{value_range} 区域",
+        "inputList": {
+            "tenant_access_token": {
+                "title": "租户 Token"
+            },
+            "spreadsheet_token": {
+                "title": "电子表格 Token"
+            },
+            "value_range": {
+                "title": "单元格区域"
+            },
+            "values": {
+                "title": "二维数据列表"
+            },
+            "cell_range": {
+                "title": "单元格范围"
+            }
+        },
+        "outputList": {
+            "update_result": {
+                "title": "更新结果"
+            }
+        }
+    },
+    "Feishu.send_interactive_card": {
+        "title": "发送飞书交互卡片",
+        "comment": "通过飞书群机器人 Webhook 发送交互式消息卡片",
+        "inputList": {
+            "webhook_url": {
+                "title": "Webhook 地址",
+                "tip": "飞书群自定义机器人 Webhook URL"
+            },
+            "card": {
+                "title": "卡片内容",
+                "tip": "飞书交互式卡片 JSON 字典"
+            },
+            "secret": {
+                "title": "签名密钥",
+                "tip": "可选的机器人安全签名密钥"
+            }
+        },
+        "outputList": {
+            "response": {
+                "title": "响应结果",
+                "tip": "飞书 Webhook 接口返回字典"
+            }
+        }
+    },
+    "Feishu.bitable_delete_record": {
+        "title": "删除飞书多维表格记录",
+        "comment": "删除飞书多维表格指定数据表中的单条记录",
+        "inputList": {
+            "tenant_access_token": {
+                "title": "租户访问令牌",
+                "tip": "飞书 tenant_access_token"
+            },
+            "app_token": {
+                "title": "多维表格 app_token",
+                "tip": "目标多维表格应用的 app_token"
+            },
+            "table_id": {
+                "title": "数据表 ID",
+                "tip": "目标数据表 table_id"
+            },
+            "record_id": {
+                "title": "记录 ID",
+                "tip": "待删除记录的 record_id"
+            }
+        },
+        "outputList": {
+            "deleted": {
+                "title": "是否删除成功",
+                "tip": "记录是否已成功删除的布尔值"
+            }
+        }
+    },
+    "Feishu.bitable_list_tables": {
+        "title": "列出飞书多维表格数据表",
+        "comment": "列出飞书多维表格应用中的所有数据表",
+        "inputList": {
+            "tenant_access_token": {
+                "title": "租户访问令牌",
+                "tip": "飞书 tenant_access_token"
+            },
+            "app_token": {
+                "title": "多维表格 app_token",
+                "tip": "目标多维表格应用的 app_token"
+            },
+            "page_size": {
+                "title": "分页大小",
+                "tip": "每页返回的数据表数量（1~100）"
+            }
+        },
+        "outputList": {
+            "tables": {
+                "title": "数据表列表",
+                "tip": "应用内所有数据表的列表"
+            }
+        }
+    },
+    "Feishu.bitable_create_table": {
+        "title": "新建飞书多维表格数据表",
+        "comment": "在飞书多维表格应用中新建数据表",
+        "inputList": {
+            "tenant_access_token": {
+                "title": "租户访问令牌",
+                "tip": "飞书 tenant_access_token"
+            },
+            "app_token": {
+                "title": "多维表格 app_token",
+                "tip": "目标多维表格应用的 app_token"
+            },
+            "table_name": {
+                "title": "数据表名称",
+                "tip": "新建数据表的名称"
+            },
+            "fields": {
+                "title": "初始字段列表",
+                "tip": "可选的初始字段定义列表"
+            }
+        },
+        "outputList": {
+            "table": {
+                "title": "数据表信息",
+                "tip": "新建数据表的返回信息字典"
+            }
+        }
+    },
+    "Feishu.bitable_list_fields": {
+        "title": "列出飞书多维表格字段",
+        "comment": "获取飞书多维表格指定数据表的所有字段定义",
+        "inputList": {
+            "tenant_access_token": {
+                "title": "租户访问令牌",
+                "tip": "飞书 tenant_access_token"
+            },
+            "app_token": {
+                "title": "多维表格 app_token",
+                "tip": "目标多维表格应用的 app_token"
+            },
+            "table_id": {
+                "title": "数据表 ID",
+                "tip": "目标数据表 table_id"
+            }
+        },
+        "outputList": {
+            "fields": {
+                "title": "字段列表",
+                "tip": "数据表所有列字段的定义列表"
+            }
+        }
+    },
+    "Feishu.bitable_create_field": {
+        "title": "新建飞书多维表格字段",
+        "comment": "在飞书多维表格数据表中新建列字段",
+        "inputList": {
+            "tenant_access_token": {
+                "title": "租户访问令牌",
+                "tip": "飞书 tenant_access_token"
+            },
+            "app_token": {
+                "title": "多维表格 app_token",
+                "tip": "目标多维表格应用的 app_token"
+            },
+            "table_id": {
+                "title": "数据表 ID",
+                "tip": "目标数据表 table_id"
+            },
+            "field_name": {
+                "title": "字段名称",
+                "tip": "新列字段的名称"
+            },
+            "field_type": {
+                "title": "字段类型",
+                "tip": "字段类型编码（1=文本，2=数字等）"
+            }
+        },
+        "outputList": {
+            "field": {
+                "title": "字段信息",
+                "tip": "新建字段的元数据字典"
+            }
+        }
+    },
+    "Feishu.bitable_list_views": {
+        "title": "列出飞书多维表格视图",
+        "comment": "获取飞书多维表格指定数据表中的所有视图",
+        "inputList": {
+            "tenant_access_token": {
+                "title": "租户访问令牌",
+                "tip": "飞书 tenant_access_token"
+            },
+            "app_token": {
+                "title": "多维表格 app_token",
+                "tip": "目标多维表格应用的 app_token"
+            },
+            "table_id": {
+                "title": "数据表 ID",
+                "tip": "目标数据表 table_id"
+            }
+        },
+        "outputList": {
+            "views": {
+                "title": "视图列表",
+                "tip": "数据表内所有视图的列表"
+            }
+        }
+    },
+    "Feishu.bitable_batch_create_records": {
+        "title": "批量新增飞书多维表格记录",
+        "comment": "向飞书多维表格数据表批量插入多条记录",
+        "inputList": {
+            "tenant_access_token": {
+                "title": "租户访问令牌",
+                "tip": "飞书 tenant_access_token"
+            },
+            "app_token": {
+                "title": "多维表格 app_token",
+                "tip": "目标多维表格应用的 app_token"
+            },
+            "table_id": {
+                "title": "数据表 ID",
+                "tip": "目标数据表 table_id"
+            },
+            "records": {
+                "title": "记录列表",
+                "tip": "待批量插入的记录字典列表"
+            }
+        },
+        "outputList": {
+            "created_records": {
+                "title": "已创建记录列表",
+                "tip": "批量创建成功的记录列表"
+            }
+        }
+    }
+}

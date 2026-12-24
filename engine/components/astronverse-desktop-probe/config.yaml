@@ -1,0 +1,19 @@
+atomic:
+  DesktopProbe.detect_jab_runtime:
+    path: 桌面元素探测/Java (JAB)
+    icon: desktop
+  DesktopProbe.detect_qt_accessibility:
+    path: 桌面元素探测/Qt 无障碍
+    icon: desktop
+  DesktopProbe.inspect_jab_tree:
+    path: 桌面元素探测/Java (JAB)
+    icon: desktop
+  DesktopProbe.inspect_qt_tree:
+    path: 桌面元素探测/Qt 无障碍
+    icon: desktop
+  DesktopProbe.ui_explorer_search:
+    path: 桌面元素探测/UI 浏览器
+    icon: desktop
+  DesktopProbe.ui_explorer_export_snapshot:
+    path: 桌面元素探测/UI 浏览器
+    icon: desktop

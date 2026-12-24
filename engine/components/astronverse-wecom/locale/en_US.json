@@ -1,0 +1,119 @@
+{
+    "WeCom.get_access_token": {
+        "title": "Get WeCom Access Token",
+        "inputList": {
+            "corp_id": {
+                "title": "Corp ID"
+            },
+            "corp_secret": {
+                "title": "Corp Secret"
+            },
+            "base_url": {
+                "title": "Base URL"
+            }
+        },
+        "outputList": {
+            "access_token": {
+                "title": "Access Token"
+            }
+        }
+    },
+    "WeCom.send_webhook_text": {
+        "title": "Send WeCom Webhook Text",
+        "inputList": {
+            "webhook_url": {
+                "title": "Webhook URL"
+            },
+            "content": {
+                "title": "Content"
+            },
+            "mentioned_list": {
+                "title": "Mentioned Users"
+            },
+            "mentioned_mobile_list": {
+                "title": "Mentioned Mobiles"
+            }
+        },
+        "outputList": {
+            "response": {
+                "title": "Response"
+            }
+        }
+    },
+    "WeCom.send_webhook_markdown": {
+        "title": "Send WeCom Webhook Markdown",
+        "inputList": {
+            "webhook_url": {
+                "title": "Webhook URL"
+            },
+            "markdown_content": {
+                "title": "Markdown Content"
+            }
+        },
+        "outputList": {
+            "response": {
+                "title": "Response"
+            }
+        }
+    },
+    "WeCom.send_app_message": {
+        "title": "Send WeCom App Message",
+        "inputList": {
+            "access_token": {
+                "title": "Access Token"
+            },
+            "agent_id": {
+                "title": "Agent ID"
+            },
+            "content": {
+                "title": "Content"
+            },
+            "touser": {
+                "title": "Target Users"
+            },
+            "toparty": {
+                "title": "Target Departments"
+            },
+            "msg_type": {
+                "title": "Message Type"
+            }
+        },
+        "outputList": {
+            "send_result": {
+                "title": "Send Result"
+            }
+        }
+    },
+    "WeCom.get_userid_by_mobile": {
+        "title": "Get WeCom UserID by Mobile",
+        "inputList": {
+            "access_token": {
+                "title": "Access Token"
+            },
+            "mobile": {
+                "title": "Mobile Number"
+            }
+        },
+        "outputList": {
+            "userid": {
+                "title": "User ID"
+            }
+        }
+    },
+    "WeCom.get_approval_detail": {
+        "title": "Get WeCom Approval Detail",
+        "inputList": {
+            "access_token": {
+                "title": "Access Token"
+            },
+            "sp_no": {
+                "title": "Approval No"
+            }
+        },
+        "outputList": {
+            "approval_info": {
+                "title": "Approval Info"
+            }
+        }
+    }
+}

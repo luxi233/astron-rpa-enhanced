@@ -1,0 +1,300 @@
+{
+    "DingTalk.send_webhook_text": {
+        "title": "发送钉钉群机器人文本",
+        "comment": "向钉钉群机器人发送文本 @{content}",
+        "inputList": {
+            "webhook_url": {
+                "title": "Webhook 地址"
+            },
+            "content": {
+                "title": "文本内容"
+            },
+            "secret": {
+                "title": "加签密钥"
+            },
+            "at_mobiles": {
+                "title": "@手机号列表"
+            },
+            "is_at_all": {
+                "title": "是否@所有人"
+            }
+        },
+        "outputList": {
+            "response": {
+                "title": "响应结果"
+            }
+        }
+    },
+    "DingTalk.send_webhook_markdown": {
+        "title": "发送钉钉群机器人Markdown",
+        "comment": "向钉钉群机器人发送 Markdown @{title}",
+        "inputList": {
+            "webhook_url": {
+                "title": "Webhook 地址"
+            },
+            "title": {
+                "title": "消息标题"
+            },
+            "markdown_text": {
+                "title": "Markdown 内容"
+            },
+            "secret": {
+                "title": "加签密钥"
+            },
+            "is_at_all": {
+                "title": "是否@所有人"
+            }
+        },
+        "outputList": {
+            "response": {
+                "title": "响应结果"
+            }
+        }
+    },
+    "DingTalk.get_access_token": {
+        "title": "获取钉钉企业Token",
+        "comment": "使用 @{app_key} 获取钉钉 access_token",
+        "inputList": {
+            "app_key": {
+                "title": "App Key"
+            },
+            "app_secret": {
+                "title": "App Secret"
+            }
+        },
+        "outputList": {
+            "access_token": {
+                "title": "访问令牌"
+            }
+        }
+    },
+    "DingTalk.send_work_notice": {
+        "title": "发送钉钉工作通知",
+        "comment": "向 @{user_id_list} 发送钉钉工作通知",
+        "inputList": {
+            "access_token": {
+                "title": "企业 Token"
+            },
+            "agent_id": {
+                "title": "应用 AgentId"
+            },
+            "user_id_list": {
+                "title": "接收人 UserID 列表"
+            },
+            "msg": {
+                "title": "消息体 JSON"
+            }
+        },
+        "outputList": {
+            "task_id": {
+                "title": "任务 ID"
+            }
+        }
+    },
+    "DingTalkStream.parse_bot_message_event": {
+        "title": "解析钉钉Stream机器人事件",
+        "comment": "解析钉钉 Stream 长连接事件 @{event_payload}",
+        "inputList": {
+            "event_payload": {
+                "title": "事件原始载荷"
+            }
+        },
+        "outputList": {
+            "normalized_event": {
+                "title": "标准化事件"
+            }
+        }
+    },
+    "DingTalk.get_user_by_mobile": {
+        "title": "按手机号获取钉钉用户",
+        "comment": "根据手机号查询钉钉企业内部用户 ID",
+        "inputList": {
+            "access_token": {
+                "title": "访问令牌",
+                "tip": "钉钉企业内部应用 access_token"
+            },
+            "mobile": {
+                "title": "手机号",
+                "tip": "目标员工的手机号码"
+            }
+        },
+        "outputList": {
+            "userid": {
+                "title": "用户 ID",
+                "tip": "查询到的钉钉用户 userid"
+            }
+        }
+    },
+    "DingTalk.get_approval_instance": {
+        "title": "获取钉钉审批实例",
+        "comment": "获取钉钉审批流程实例的详情与当前状态",
+        "inputList": {
+            "access_token": {
+                "title": "访问令牌",
+                "tip": "钉钉企业内部应用 access_token"
+            },
+            "process_instance_id": {
+                "title": "审批实例 ID",
+                "tip": "钉钉审批实例唯一标识"
+            }
+        },
+        "outputList": {
+            "approval_instance": {
+                "title": "审批实例详情",
+                "tip": "审批实例状态、表单数据与审批记录字典"
+            }
+        }
+    },
+    "DingTalk.sheets_list_sheets": {
+        "title": "列出钉钉表格工作表",
+        "comment": "列出钉钉在线表格工作簿中的所有工作表",
+        "inputList": {
+            "access_token": {
+                "title": "访问令牌",
+                "tip": "钉钉新版 API 访问令牌"
+            },
+            "workbook_id": {
+                "title": "工作簿 ID",
+                "tip": "钉钉在线表格工作簿 ID"
+            },
+            "operator_id": {
+                "title": "操作者 unionId",
+                "tip": "当前操作用户的 unionId"
+            }
+        },
+        "outputList": {
+            "sheets": {
+                "title": "工作表列表",
+                "tip": "工作簿内所有工作表的元数据列表"
+            }
+        }
+    },
+    "DingTalk.sheets_create_sheet": {
+        "title": "新建钉钉表格工作表",
+        "comment": "在钉钉在线表格工作簿中新建工作表",
+        "inputList": {
+            "access_token": {
+                "title": "访问令牌",
+                "tip": "钉钉新版 API 访问令牌"
+            },
+            "workbook_id": {
+                "title": "工作簿 ID",
+                "tip": "钉钉在线表格工作簿 ID"
+            },
+            "sheet_name": {
+                "title": "工作表名称",
+                "tip": "新工作表的名称"
+            },
+            "operator_id": {
+                "title": "操作者 unionId",
+                "tip": "当前操作用户的 unionId"
+            }
+        },
+        "outputList": {
+            "sheet": {
+                "title": "工作表信息",
+                "tip": "新建工作表的元数据字典"
+            }
+        }
+    },
+    "DingTalk.sheets_read_range": {
+        "title": "读取钉钉表格区域",
+        "comment": "读取钉钉在线表格指定区域的单元格值",
+        "inputList": {
+            "access_token": {
+                "title": "访问令牌",
+                "tip": "钉钉新版 API 访问令牌"
+            },
+            "workbook_id": {
+                "title": "工作簿 ID",
+                "tip": "钉钉在线表格工作簿 ID"
+            },
+            "sheet_id": {
+                "title": "工作表 ID",
+                "tip": "目标工作表 ID 或名称"
+            },
+            "range_address": {
+                "title": "单元格区域",
+                "tip": "A1 表示法的区域地址，如 A1:C10"
+            },
+            "operator_id": {
+                "title": "操作者 unionId",
+                "tip": "当前操作用户的 unionId"
+            }
+        },
+        "outputList": {
+            "values": {
+                "title": "区域数据",
+                "tip": "读取到的二维列表数据"
+            }
+        }
+    },
+    "DingTalk.sheets_write_range": {
+        "title": "写入钉钉表格区域",
+        "comment": "向钉钉在线表格指定区域写入二维数据",
+        "inputList": {
+            "access_token": {
+                "title": "访问令牌",
+                "tip": "钉钉新版 API 访问令牌"
+            },
+            "workbook_id": {
+                "title": "工作簿 ID",
+                "tip": "钉钉在线表格工作簿 ID"
+            },
+            "sheet_id": {
+                "title": "工作表 ID",
+                "tip": "目标工作表 ID 或名称"
+            },
+            "range_address": {
+                "title": "单元格区域",
+                "tip": "A1 表示法的区域地址，如 A1:C10"
+            },
+            "values": {
+                "title": "写入数据",
+                "tip": "二维列表格式的单元格数据"
+            },
+            "operator_id": {
+                "title": "操作者 unionId",
+                "tip": "当前操作用户的 unionId"
+            }
+        },
+        "outputList": {
+            "update_result": {
+                "title": "写入结果",
+                "tip": "接口返回的更新结果字典"
+            }
+        }
+    },
+    "DingTalk.sheets_append_rows": {
+        "title": "追加钉钉表格行",
+        "comment": "向钉钉在线表格工作表末尾追加多行数据",
+        "inputList": {
+            "access_token": {
+                "title": "访问令牌",
+                "tip": "钉钉新版 API 访问令牌"
+            },
+            "workbook_id": {
+                "title": "工作簿 ID",
+                "tip": "钉钉在线表格工作簿 ID"
+            },
+            "sheet_id": {
+                "title": "工作表 ID",
+                "tip": "目标工作表 ID 或名称"
+            },
+            "rows": {
+                "title": "追加行数据",
+                "tip": "待追加的二维列表行数据"
+            },
+            "operator_id": {
+                "title": "操作者 unionId",
+                "tip": "当前操作用户的 unionId"
+            }
+        },
+        "outputList": {
+            "append_result": {
+                "title": "追加结果",
+                "tip": "接口返回的追加结果字典"
+            }
+        }
+    }
+}

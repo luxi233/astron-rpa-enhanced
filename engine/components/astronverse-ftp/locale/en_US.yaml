@@ -1,0 +1,6 @@
+FtpTransfer.list_files: "List Remote FTP/SFTP Files"
+FtpTransfer.upload_file: "Upload File via FTP/SFTP"
+FtpTransfer.download_file: "Download File via FTP/SFTP"
+FtpTransfer.delete_file: "Delete Remote FTP/SFTP File"
+FtpTransfer.make_dir: "Create Remote FTP/SFTP Directory"
+FtpTransfer.sync_directory: "Sync Directory via FTP/SFTP"

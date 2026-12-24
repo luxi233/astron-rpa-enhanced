@@ -1,0 +1,18 @@
+Archive.compress_zip:
+  title: "压缩为ZIP文件"
+  comment: "将指定文件或文件夹打包压缩为 .zip，支持按通配符排除"
+Archive.extract_zip:
+  title: "解压ZIP文件"
+  comment: "安全解压 .zip 到目标目录，内置路径穿越防护"
+Archive.compress_tar:
+  title: "打包为TAR归档"
+  comment: "将文件或目录打包为 .tar / .tar.gz / .tar.bz2 / .tar.xz"
+Archive.extract_tar:
+  title: "解压TAR归档"
+  comment: "安全解压 TAR 归档到目标目录，内置路径穿越防护"
+Archive.list_archive:
+  title: "列出压缩包内容"
+  comment: "查看 ZIP 或 TAR 归档内的文件列表、大小与压缩信息"
+Archive.verify_archive_integrity:
+  title: "校验压缩包完整性"
+  comment: "校验 ZIP/TAR 归档 CRC 完整性并计算 SHA-256 摘要"

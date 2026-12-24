@@ -102,6 +102,49 @@ function handleCheckboxChange(checkValue: boolean, id: string) {
   checkValue ? saveQAIds.value.push(id) : removeQAId(id)
 }
 
+function extractCanvasPatchOps(answer: string) {
+  if (!answer)
+    return null
+  const match = answer.match(/```(?:astron-canvas-patch|json)\s*([\s\S]*?)```/i)
+  if (!match)
+    return null
+  try {
+    const parsed = JSON.parse(match[1].trim())
+    if (Array.isArray(parsed) && parsed.length > 0 && parsed.every(op => op && typeof op.action === 'string')) {
+      return parsed
+    }
+  }
+  catch {
+    return null
+  }
+  return null
+}
+
+async function handleApplyAiCanvasPatch(answer: string) {
+  const ops = extractCanvasPatchOps(answer)
+  if (!ops) {
+    message.warning('未在回复中检测到有效的画布补丁 JSON')
+    return
+  }
+  const bridge = (window as any).__astronAiCanvas
+  if (!bridge?.patchLiveCanvas) {
+    message.warning('请在流程设计器打开状态下应用 AI 画布补丁')
+    return
+  }
+  try {
+    const res = await bridge.patchLiveCanvas(ops)
+    if (res) {
+      message.success(`已应用 ${res.applied_count} 条 AI 画布补丁`)
+    }
+    else {
+      message.warning('应用画布补丁失败')
+    }
+  }
+  catch {
+    message.error('应用 AI 画布补丁异常')
+  }
+}
+
 function handleCancel() {
   isSave.value = false
   saveQAIds.value = []
@@ -312,6 +355,15 @@ onBeforeUnmount(() => clearAllData())
                   <LoadingOutlined />{{ t('multiChat.thinking') }}
                 </span>
               </div>
+              <a-button
+                v-if="item.answer && extractCanvasPatchOps(item.answer)"
+                size="small"
+                type="primary"
+                class="mt-1 mr-2"
+                @click="handleApplyAiCanvasPatch(item.answer)"
+              >
+                应用到设计器画布
+              </a-button>
               <a-button
                 v-if="messagingId === item.id"
                 size="small"

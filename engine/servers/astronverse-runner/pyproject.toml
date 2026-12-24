@@ -1,0 +1,29 @@
+[project]
+name = "astronverse-runner"
+version = "1.0.1"
+description = "Standalone offline flow runner, local HTTP OpenAPI, and flow bundler for AstronRPA."
+requires-python = ">=3.13"
+
+dependencies = [
+    "astronverse-baseline",
+    "astronverse-local-mcp",
+    "fastapi",
+    "pydantic",
+    "python-multipart",
+    "uvicorn",
+]
+
+[project.scripts]
+astron-runner = "astronverse.runner.__main__:main"
+astron-cli = "astronverse.runner.cli_agent:cli_main"
+
+[tool.uv.sources]
+astronverse-baseline = {path = "../../shared/astronverse-baseline", editable = true}
+astronverse-local-mcp = {path = "../astronverse-local-mcp", editable = true}
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/astronverse"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

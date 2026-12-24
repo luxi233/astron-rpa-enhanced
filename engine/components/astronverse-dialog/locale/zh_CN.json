@@ -269,5 +269,85 @@
       ".ppt,.pptx": "PPT文件",
       ".zip,.rar": "压缩文件"
     }
+  },
+  "DialogOps.data_table_box": {
+    "title": "数据表格对话框",
+    "comment": "弹出可浏览、编辑或勾选行的二维数据表格对话框",
+    "inputList": {
+      "title": {
+        "title": "窗口标题",
+        "tip": "对话框顶部显示的标题文本"
+      },
+      "data": {
+        "title": "表格数据",
+        "tip": "二维列表、字典列表或 DataTable 数据"
+      },
+      "columns": {
+        "title": "列名列表",
+        "tip": "可选的自定义列标题列表"
+      },
+      "editable": {
+        "title": "允许编辑单元格",
+        "tip": "是否允许用户在对话框中直接修改单元格"
+      },
+      "allow_row_selection": {
+        "title": "允许勾选行",
+        "tip": "是否显示行勾选框并返回选中行"
+      },
+      "buttons": {
+        "title": "按钮列表",
+        "tip": "底部操作按钮名称列表"
+      },
+      "default_button": {
+        "title": "默认按钮",
+        "tip": "超时或无界面模式下默认返回的按钮"
+      },
+      "timeout_seconds": {
+        "title": "超时时间(秒)",
+        "tip": "自动关闭超时秒数，0 表示不超时"
+      }
+    },
+    "outputList": {
+      "table_dialog_result": {
+        "title": "对话框结果",
+        "tip": "包含按钮、编辑后数据与选中行的结果字典"
+      }
+    }
+  },
+  "DialogOps.notify": {
+    "title": "桌面消息通知",
+    "comment": "发送非阻塞桌面气泡或系统级消息通知",
+    "inputList": {
+      "title": {
+        "title": "通知标题",
+        "tip": "通知横幅的标题"
+      },
+      "message": {
+        "title": "通知正文",
+        "tip": "通知显示的正文内容"
+      },
+      "level": {
+        "title": "通知级别",
+        "tip": "通知类型（info/success/warning/error）"
+      },
+      "position": {
+        "title": "显示位置",
+        "tip": "通知弹窗在屏幕上的停靠位置"
+      },
+      "duration_seconds": {
+        "title": "持续时间(秒)",
+        "tip": "通知自动消失前的停留秒数"
+      },
+      "use_native_os": {
+        "title": "使用系统原生通知",
+        "tip": "是否调用操作系统原生通知中心"
+      }
+    },
+    "outputList": {
+      "notify_result": {
+        "title": "通知结果",
+        "tip": "通知发送状态与详情字典"
+      }
+    }
   }
 }

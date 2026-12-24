@@ -1,0 +1,755 @@
+{
+    "MobileDevice.list_devices": {
+        "title": "枚举已连接手机设备",
+        "comment": "获取当前已连接的 Android 设备列表并保存至 @{devices}",
+        "inputList": {
+            "adb_path": {
+                "title": "ADB 路径"
+            }
+        },
+        "outputList": {
+            "devices": {
+                "title": "设备列表"
+            }
+        }
+    },
+    "MobileDevice.start_app": {
+        "title": "启动手机应用",
+        "comment": "在设备 @{serial} 上启动应用 @{package_name}",
+        "inputList": {
+            "serial": {
+                "title": "设备序列号"
+            },
+            "package_name": {
+                "title": "应用包名"
+            },
+            "activity": {
+                "title": "应用界面名"
+            },
+            "adb_path": {
+                "title": "ADB 路径"
+            }
+        },
+        "outputList": {
+            "started": {
+                "title": "启动结果"
+            }
+        }
+    },
+    "MobileDevice.stop_app": {
+        "title": "停止手机应用",
+        "comment": "在设备 @{serial} 上停止应用 @{package_name}",
+        "inputList": {
+            "serial": {
+                "title": "设备序列号"
+            },
+            "package_name": {
+                "title": "应用包名"
+            },
+            "adb_path": {
+                "title": "ADB 路径"
+            }
+        },
+        "outputList": {
+            "stopped": {
+                "title": "停止结果"
+            }
+        }
+    },
+    "MobileDevice.tap": {
+        "title": "点击手机坐标",
+        "comment": "点击设备 @{serial} 屏幕坐标 (@{x}, @{y})",
+        "inputList": {
+            "serial": {
+                "title": "设备序列号"
+            },
+            "x": {
+                "title": "X 坐标"
+            },
+            "y": {
+                "title": "Y 坐标"
+            },
+            "adb_path": {
+                "title": "ADB 路径"
+            }
+        },
+        "outputList": {
+            "tapped": {
+                "title": "点击结果"
+            }
+        }
+    },
+    "MobileDevice.swipe": {
+        "title": "滑动手机屏幕",
+        "comment": "在设备 @{serial} 上从 (@{x1}, @{y1}) 滑动至 (@{x2}, @{y2})",
+        "inputList": {
+            "serial": {
+                "title": "设备序列号"
+            },
+            "x1": {
+                "title": "起点 X 坐标"
+            },
+            "y1": {
+                "title": "起点 Y 坐标"
+            },
+            "x2": {
+                "title": "终点 X 坐标"
+            },
+            "y2": {
+                "title": "终点 Y 坐标"
+            },
+            "duration_ms": {
+                "title": "持续时长(毫秒)"
+            },
+            "adb_path": {
+                "title": "ADB 路径"
+            }
+        },
+        "outputList": {
+            "swiped": {
+                "title": "滑动结果"
+            }
+        }
+    },
+    "MobileDevice.input_text": {
+        "title": "手机输入文本",
+        "comment": "在设备 @{serial} 当前焦点控件中输入 @{text}",
+        "inputList": {
+            "serial": {
+                "title": "设备序列号"
+            },
+            "text": {
+                "title": "文本内容"
+            },
+            "adb_path": {
+                "title": "ADB 路径"
+            }
+        },
+        "outputList": {
+            "typed": {
+                "title": "输入结果"
+            }
+        }
+    },
+    "MobileDevice.press_key": {
+        "title": "手机发送按键",
+        "comment": "向设备 @{serial} 发送按键事件 @{keycode}",
+        "inputList": {
+            "serial": {
+                "title": "设备序列号"
+            },
+            "keycode": {
+                "title": "按键编码"
+            },
+            "adb_path": {
+                "title": "ADB 路径"
+            }
+        },
+        "outputList": {
+            "sent": {
+                "title": "已发送状态"
+            }
+        }
+    },
+    "MobileDevice.take_screenshot": {
+        "title": "截取手机屏幕",
+        "comment": "截取设备 @{serial} 屏幕并保存至 @{output_path}",
+        "inputList": {
+            "serial": {
+                "title": "设备序列号"
+            },
+            "output_path": {
+                "title": "输出路径"
+            },
+            "adb_path": {
+                "title": "ADB 路径"
+            }
+        },
+        "outputList": {
+            "saved_path": {
+                "title": "保存路径"
+            }
+        }
+    },
+    "MobileDevice.dump_ui_hierarchy": {
+        "title": "获取手机控件树",
+        "comment": "导出设备 @{serial} 当前界面控件树并保存至 @{nodes}",
+        "inputList": {
+            "serial": {
+                "title": "设备序列号"
+            },
+            "adb_path": {
+                "title": "ADB 路径"
+            }
+        },
+        "outputList": {
+            "nodes": {
+                "title": "节点列表"
+            }
+        }
+    },
+    "MobileDevice.tap_element_by_text": {
+        "title": "按文本点击手机控件",
+        "comment": "在设备 @{serial} 上查找并点击文本 @{text}",
+        "inputList": {
+            "serial": {
+                "title": "设备序列号"
+            },
+            "text": {
+                "title": "文本内容"
+            },
+            "exact": {
+                "title": "精确匹配"
+            },
+            "adb_path": {
+                "title": "ADB 路径"
+            }
+        },
+        "outputList": {
+            "match": {
+                "title": "匹配结果"
+            }
+        }
+    },
+    "MobileDevice.contains_element_or_text": {
+        "title": "判断手机界面包含元素或文本",
+        "comment": "判断设备 @{serial} 当前界面是否包含匹配控件并保存至 @{contains_result}",
+        "inputList": {
+            "serial": {
+                "title": "设备序列号"
+            },
+            "text": {
+                "title": "文本内容"
+            },
+            "resource_id": {
+                "title": "资源 ID"
+            },
+            "class_name": {
+                "title": "控件类名"
+            },
+            "exact": {
+                "title": "精确匹配"
+            },
+            "adb_path": {
+                "title": "ADB 路径"
+            }
+        },
+        "outputList": {
+            "contains_result": {
+                "title": "包含判断结果"
+            }
+        }
+    },
+    "MobileDevice.image_exists": {
+        "title": "判断手机屏幕包含图像",
+        "comment": "判断设备 @{serial} 屏幕是否包含模板图像 @{template_path}",
+        "inputList": {
+            "serial": {
+                "title": "设备序列号"
+            },
+            "template_path": {
+                "title": "模板路径"
+            },
+            "tolerance": {
+                "title": "容差"
+            },
+            "adb_path": {
+                "title": "ADB 路径"
+            }
+        },
+        "outputList": {
+            "image_result": {
+                "title": "图像识别结果"
+            }
+        }
+    },
+    "MobileDevice.find_similar_elements": {
+        "title": "获取相似元素列表(手机)",
+        "comment": "在设备 @{serial} 上查找所有相似元素并保存至 @{elements}",
+        "inputList": {
+            "serial": {
+                "title": "设备序列号"
+            },
+            "resource_id": {
+                "title": "资源 ID"
+            },
+            "class_name": {
+                "title": "控件类名"
+            },
+            "text": {
+                "title": "文本内容"
+            },
+            "exact": {
+                "title": "精确匹配"
+            },
+            "adb_path": {
+                "title": "ADB 路径"
+            }
+        },
+        "outputList": {
+            "elements": {
+                "title": "元素列表"
+            }
+        }
+    },
+    "MobileDevice.loop_similar_elements": {
+        "title": "循环相似元素(手机)",
+        "comment": "遍历设备 @{serial} 上的相似元素并保存执行记录至 @{loop_result}",
+        "inputList": {
+            "serial": {
+                "title": "设备序列号"
+            },
+            "resource_id": {
+                "title": "资源 ID"
+            },
+            "class_name": {
+                "title": "控件类名"
+            },
+            "text": {
+                "title": "文本内容"
+            },
+            "tap_each": {
+                "title": "逐个点击"
+            },
+            "max_items": {
+                "title": "最大处理数量"
+            },
+            "adb_path": {
+                "title": "ADB 路径"
+            }
+        },
+        "outputList": {
+            "loop_result": {
+                "title": "循环执行结果"
+            }
+        }
+    },
+    "MobileDevice.connect_device": {
+        "title": "连接手机",
+        "comment": "连接手机设备 @{target} 并保存连接结果至 @{connection}",
+        "inputList": {
+            "target": {
+                "title": "设备地址或序列号",
+                "tip": "无线连接填 host:port（如 192.168.1.10:5555）；USB 连接填设备序列号，留空自动选择首个在线设备"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径，默认使用系统 PATH 中的 adb"
+            }
+        },
+        "outputList": {
+            "connection": {
+                "title": "手机连接对象",
+                "tip": "包含连接状态、设备序列号与连接模式（usb/wireless）的字典"
+            }
+        }
+    },
+    "MobileDevice.disconnect_device": {
+        "title": "断开手机连接",
+        "comment": "断开手机连接 @{target}，结果保存至 @{disconnected}",
+        "inputList": {
+            "target": {
+                "title": "设备地址",
+                "tip": "无线设备地址（host:port）；留空则断开全部无线 ADB 连接"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径"
+            }
+        },
+        "outputList": {
+            "disconnected": {
+                "title": "断开结果",
+                "tip": "包含断开状态与 ADB 返回信息的字典"
+            }
+        }
+    },
+    "MobileDevice.wait_image": {
+        "title": "等待图像(手机)",
+        "comment": "在设备 @{serial} 上等待图像 @{template_path}，结果保存至 @{wait_result}",
+        "inputList": {
+            "serial": {
+                "title": "手机设备序列号",
+                "tip": "输入或引用目标 Android 设备的序列号"
+            },
+            "template_path": {
+                "title": "目标模板图像",
+                "tip": "选择或输入待匹配的本地图片文件路径（PNG / JPG 等）"
+            },
+            "expect_exists": {
+                "title": "等待图像出现",
+                "tip": "开启表示等待图像出现，关闭表示等待图像消失"
+            },
+            "timeout_seconds": {
+                "title": "超时时间（秒）",
+                "tip": "最长等待时间，单位为秒，默认 10 秒"
+            },
+            "poll_interval": {
+                "title": "轮询间隔（秒）",
+                "tip": "每次截屏比对的时间间隔，默认 0.25 秒"
+            },
+            "tolerance": {
+                "title": "像素容差",
+                "tip": "RGB 通道允许的最大像素差值（0-255），默认 12"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径"
+            }
+        },
+        "outputList": {
+            "wait_result": {
+                "title": "等待结果",
+                "tip": "包含是否命中、尝试次数与匹配坐标的字典"
+            }
+        }
+    },
+    "MobileDevice.wait_element": {
+        "title": "等待元素(手机)",
+        "comment": "在设备 @{serial} 上等待元素 @{text||resource_id}，结果保存至 @{wait_result}",
+        "inputList": {
+            "serial": {
+                "title": "手机设备序列号",
+                "tip": "输入或引用目标 Android 设备的序列号"
+            },
+            "text": {
+                "title": "元素文本",
+                "tip": "按控件 text 或 content-desc 匹配"
+            },
+            "resource_id": {
+                "title": "资源 ID",
+                "tip": "按 Android 控件 resource-id 精确匹配（如 com.app:id/btn_ok）"
+            },
+            "class_name": {
+                "title": "控件类名",
+                "tip": "按 Android 控件类名过滤（如 android.widget.Button）"
+            },
+            "expect_exists": {
+                "title": "等待元素出现",
+                "tip": "开启表示等待元素出现，关闭表示等待元素消失"
+            },
+            "timeout_seconds": {
+                "title": "超时时间（秒）",
+                "tip": "最长等待时间，单位为秒，默认 10 秒"
+            },
+            "poll_interval": {
+                "title": "轮询间隔（秒）",
+                "tip": "每次检测界面控件树的时间间隔，默认 0.25 秒"
+            },
+            "exact": {
+                "title": "文本精确匹配",
+                "tip": "开启时要求文本完全一致，关闭时为包含匹配"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径"
+            }
+        },
+        "outputList": {
+            "wait_result": {
+                "title": "等待结果",
+                "tip": "包含是否命中、匹配数量、首个匹配元素及尝试次数的字典"
+            }
+        }
+    },
+    "MobileDevice.get_element": {
+        "title": "获取元素对象(手机)",
+        "comment": "在设备 @{serial} 上获取匹配元素对象并保存至 @{element}",
+        "inputList": {
+            "serial": {
+                "title": "手机设备序列号",
+                "tip": "输入或引用目标 Android 设备的序列号"
+            },
+            "text": {
+                "title": "元素文本",
+                "tip": "按控件 text 或 content-desc 匹配"
+            },
+            "resource_id": {
+                "title": "资源 ID",
+                "tip": "按 Android 控件 resource-id 过滤"
+            },
+            "class_name": {
+                "title": "控件类名",
+                "tip": "按 Android 控件类名过滤"
+            },
+            "exact": {
+                "title": "文本精确匹配",
+                "tip": "开启时要求文本完全一致，关闭时为包含匹配"
+            },
+            "index": {
+                "title": "匹配序号",
+                "tip": "多个元素匹配时返回第几个（从 0 开始），默认 0"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径"
+            }
+        },
+        "outputList": {
+            "element": {
+                "title": "元素对象",
+                "tip": "匹配到的手机控件节点字典（含 text、resource_id、bbox、center 等）"
+            }
+        }
+    },
+    "MobileDevice.get_element_info": {
+        "title": "获取手机元素信息",
+        "comment": "获取元素 @{element} 的 @{attribute} 信息并保存至 @{element_info}",
+        "inputList": {
+            "element": {
+                "title": "手机元素对象",
+                "tip": "传入由「获取元素对象(手机)」返回的控件字典"
+            },
+            "attribute": {
+                "title": "获取属性",
+                "tip": "选择要提取的单个属性，或选择「全部属性」返回完整信息字典"
+            }
+        },
+        "outputList": {
+            "element_info": {
+                "title": "元素信息",
+                "tip": "返回完整属性字典或包含 attribute/value 的单属性结果字典"
+            }
+        }
+    },
+    "MobileDevice.screenshot_element": {
+        "title": "元素截图(手机)",
+        "comment": "截取设备 @{serial} 上元素 @{element} 的区域并保存至 @{output_path}",
+        "inputList": {
+            "serial": {
+                "title": "手机设备序列号",
+                "tip": "输入或引用目标 Android 设备的序列号"
+            },
+            "element": {
+                "title": "目标元素对象",
+                "tip": "包含 bbox 边界坐标的手机控件字典"
+            },
+            "output_path": {
+                "title": "截图保存路径",
+                "tip": "选择或输入裁剪后图片的保存路径（如 /tmp/elem.png）"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径"
+            }
+        },
+        "outputList": {
+            "screenshot_info": {
+                "title": "截图结果",
+                "tip": "包含截图文件路径与裁剪区域 bbox 的字典"
+            }
+        }
+    },
+    "MobileDevice.list_users": {
+        "title": "获取手机用户列表",
+        "comment": "获取设备 @{serial} 的多用户列表并保存至 @{users}",
+        "inputList": {
+            "serial": {
+                "title": "手机设备序列号",
+                "tip": "输入或引用目标 Android 设备的序列号"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径"
+            }
+        },
+        "outputList": {
+            "users": {
+                "title": "用户列表",
+                "tip": "包含 user_id、name、flags 与 running 状态的用户字典列表"
+            }
+        }
+    },
+    "MobileDevice.get_clipboard": {
+        "title": "获取剪切板内容(手机)",
+        "comment": "读取设备 @{serial} 剪切板文本并保存至 @{text}",
+        "inputList": {
+            "serial": {
+                "title": "手机设备序列号",
+                "tip": "输入或引用目标 Android 设备的序列号"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径"
+            }
+        },
+        "outputList": {
+            "text": {
+                "title": "剪切板文本",
+                "tip": "手机当前剪切板中的文本内容"
+            }
+        }
+    },
+    "MobileDevice.set_clipboard": {
+        "title": "发送文本到剪切板(手机)",
+        "comment": "将文本写入设备 @{serial} 剪切板，结果保存至 @{copied}",
+        "inputList": {
+            "serial": {
+                "title": "手机设备序列号",
+                "tip": "输入或引用目标 Android 设备的序列号"
+            },
+            "text": {
+                "title": "待写入文本",
+                "tip": "输入要发送到手机剪切板的文本内容（支持多行）"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径"
+            }
+        },
+        "outputList": {
+            "copied": {
+                "title": "写入结果",
+                "tip": "布尔值，True 表示写入成功"
+            }
+        }
+    },
+    "MobileDevice.get_screen_orientation": {
+        "title": "获取手机屏幕方向",
+        "comment": "获取设备 @{serial} 当前屏幕方向并保存至 @{orientation}",
+        "inputList": {
+            "serial": {
+                "title": "手机设备序列号",
+                "tip": "输入或引用目标 Android 设备的序列号"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径"
+            }
+        },
+        "outputList": {
+            "orientation": {
+                "title": "屏幕方向信息",
+                "tip": "包含 orientation（portrait/landscape）、surface_orientation 与旋转角度 degrees 的字典"
+            }
+        }
+    },
+    "MobileDevice.set_screen_orientation": {
+        "title": "旋转手机屏幕",
+        "comment": "将设备 @{serial} 屏幕旋转为 @{orientation}，结果保存至 @{rotation_result}",
+        "inputList": {
+            "serial": {
+                "title": "手机设备序列号",
+                "tip": "输入或引用目标 Android 设备的序列号"
+            },
+            "orientation": {
+                "title": "目标屏幕方向",
+                "tip": "选择竖屏 (0°)、横屏 (90°)、倒置竖屏 (180°) 或倒置横屏 (270°)"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径"
+            }
+        },
+        "outputList": {
+            "rotation_result": {
+                "title": "旋转结果",
+                "tip": "包含旋转状态、目标方向与角度的字典"
+            }
+        }
+    },
+    "MobileDevice.set_screen_lock": {
+        "title": "锁定&解锁屏幕(手机)",
+        "comment": "对设备 @{serial} 执行 @{action} 操作，结果保存至 @{lock_result}",
+        "inputList": {
+            "serial": {
+                "title": "手机设备序列号",
+                "tip": "输入或引用目标 Android 设备的序列号"
+            },
+            "action": {
+                "title": "屏幕操作",
+                "tip": "选择「锁定屏幕」或「解锁屏幕」"
+            },
+            "pin": {
+                "title": "解锁密码 / PIN",
+                "tip": "仅解锁屏幕时显示：若设备设置了数字 PIN 锁屏，输入后自动键入解锁"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径"
+            }
+        },
+        "outputList": {
+            "lock_result": {
+                "title": "操作结果",
+                "tip": "包含执行状态与操作类型的字典"
+            }
+        }
+    },
+    "MobileDevice.push_file": {
+        "title": "发送文件到手机",
+        "comment": "将本地文件 @{local_path} 推送至设备 @{serial} 的 @{remote_path}",
+        "inputList": {
+            "serial": {
+                "title": "手机设备序列号",
+                "tip": "输入或引用目标 Android 设备的序列号"
+            },
+            "local_path": {
+                "title": "本地文件路径",
+                "tip": "选择或输入待发送到手机的本地文件"
+            },
+            "remote_path": {
+                "title": "手机目标路径",
+                "tip": "输入手机端目标存储路径（如 /sdcard/Download/sample.txt）"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径"
+            }
+        },
+        "outputList": {
+            "push_result": {
+                "title": "推送结果",
+                "tip": "包含本地路径、手机路径与 ADB 传输信息的字典"
+            }
+        }
+    },
+    "MobileDevice.pull_file": {
+        "title": "从手机获取文件",
+        "comment": "将设备 @{serial} 上的 @{remote_path} 拉取至本地 @{local_path}",
+        "inputList": {
+            "serial": {
+                "title": "手机设备序列号",
+                "tip": "输入或引用目标 Android 设备的序列号"
+            },
+            "remote_path": {
+                "title": "手机文件路径",
+                "tip": "输入手机端待拉取的文件路径（如 /sdcard/Download/report.csv）"
+            },
+            "local_path": {
+                "title": "本地保存路径",
+                "tip": "选择或输入文件在本地电脑的保存路径"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径"
+            }
+        },
+        "outputList": {
+            "pull_result": {
+                "title": "拉取结果",
+                "tip": "包含手机路径、本地保存路径与 ADB 传输信息的字典"
+            }
+        }
+    },
+    "MobileDevice.get_device_info": {
+        "title": "获取手机连接详情",
+        "comment": "获取设备 @{serial} 的硬件与系统详情并保存至 @{device_info}",
+        "inputList": {
+            "serial": {
+                "title": "手机设备序列号",
+                "tip": "输入或引用目标 Android 设备的序列号"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径"
+            }
+        },
+        "outputList": {
+            "device_info": {
+                "title": "设备连接详情",
+                "tip": "包含设备型号、品牌、Android 版本、SDK 版本与屏幕分辨率的字典"
+            }
+        }
+    }
+}

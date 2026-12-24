@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { createReusableTemplate } from '@vueuse/core'
 import { isFunction } from 'lodash-es'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 
 import useProjectDocStore from '@/stores/useProjectDocStore'
 import { useRunningStore } from '@/stores/useRunningStore'
 import type { ArrangeTools } from '@/views/Arrange/types/arrangeTools'
+import { useAiCanvasBridge } from '@/views/Arrange/utils/aiCanvasPatch'
 
 import ProjectName from '../../components/projectName/Index.vue'
+
+import AiCanvasModal from './AiCanvasModal.vue'
 
 import { useHotkey } from './hooks/useHotkey'
 import { useToolsBack } from './hooks/useToolsBack'
@@ -105,6 +108,8 @@ function toolItemFn(item: ArrangeTools) {
 }
 
 useHotkey(btnList, toolItemFn)
+useAiCanvasBridge()
+const aiCanvasModalOpen = ref(false)
 
 const [DefineTool, ReuseTool] = createReusableTemplate<{ item: ReturnType<typeof getComputedTool>['value'] }>()
 </script>
@@ -148,6 +153,9 @@ const [DefineTool, ReuseTool] = createReusableTemplate<{ item: ReturnType<typeof
       <ReuseTool :item="toolsRecorder" />
       <ReuseTool :item="toolsDataPick" />
       <ReuseTool :item="toolsCustomComp" />
+      <a-button size="small" type="link" class="mx-1" @click="aiCanvasModalOpen = true">
+        AI画布
+      </a-button>
     </section>
     <section class="tools-box flex items-center justify-center">
       <ReuseTool :item="toolDebug" />
@@ -160,6 +168,7 @@ const [DefineTool, ReuseTool] = createReusableTemplate<{ item: ReturnType<typeof
       <ReuseTool :item="toolsPublish" />
     </section>
   </nav>
+  <AiCanvasModal v-model:open="aiCanvasModalOpen" />
 </template>
 
 <style lang="scss" scoped>

@@ -1,0 +1,24 @@
+CloudSheet.google_read_range:
+  title: "Google Sheets读取区域"
+  comment: "通过 Google Sheets API v4 读取指定 A1 区域二维数据（支持直接传 URL 或 ID）"
+CloudSheet.google_write_range:
+  title: "Google Sheets写入区域"
+  comment: "通过 Google Sheets API v4 写入指定 A1 区域二维数据"
+CloudSheet.google_append_rows:
+  title: "Google Sheets追加多行"
+  comment: "向 Google Sheets 表尾追加多行记录"
+CloudSheet.google_batch_clear:
+  title: "Google Sheets批量清空区域"
+  comment: "批量清空 Google Sheets 中一个或多个 A1 区域内容"
+CloudSheet.google_list_sheets:
+  title: "Google Sheets获取工作表列表"
+  comment: "列出 Google Sheets 文档内全部工作表名称与 ID"
+CloudSheet.tencent_read_range:
+  title: "腾讯文档表格读取区域"
+  comment: "通过腾讯文档开放平台接口读取在线表格指定区域"
+CloudSheet.tencent_write_range:
+  title: "腾讯文档表格写入区域"
+  comment: "通过腾讯文档开放平台接口写入在线表格指定区域"
+CloudSheet.tencent_list_sheets:
+  title: "腾讯文档获取工作表列表"
+  comment: "列出腾讯文档在线表格的全部工作表元信息"

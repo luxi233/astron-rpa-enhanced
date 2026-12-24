@@ -583,5 +583,349 @@
       "csv": ".csv File",
       "json": ".json File"
     }
+  },
+  "DataTableOps.create_table": {
+    "title": "Create Table",
+    "comment": "Create a normalized in-memory 2D table from header names and row lists.",
+    "inputList": {
+      "columns": {
+        "title": "Columns",
+        "tip": "Parameter columns"
+      },
+      "rows": {
+        "title": "Rows",
+        "tip": "Parameter rows"
+      }
+    },
+    "outputList": {
+      "table": {
+        "title": "Table",
+        "tip": "Output table"
+      }
+    }
+  },
+  "DataTableOps.from_records": {
+    "title": "From Records",
+    "comment": "Convert a list of record dicts (e.g. from Bitable/JSON) into a 2D table.",
+    "inputList": {
+      "records": {
+        "title": "Records",
+        "tip": "Parameter records"
+      },
+      "columns": {
+        "title": "Columns",
+        "tip": "Parameter columns"
+      }
+    },
+    "outputList": {
+      "table": {
+        "title": "Table",
+        "tip": "Output table"
+      }
+    }
+  },
+  "DataTableOps.to_records": {
+    "title": "To Records",
+    "comment": "Convert a 2D table into a list of column-keyed dicts.",
+    "inputList": {
+      "table": {
+        "title": "Table",
+        "tip": "Parameter table"
+      }
+    },
+    "outputList": {
+      "records": {
+        "title": "Records",
+        "tip": "Output records"
+      }
+    }
+  },
+  "DataTableOps.filter_rows": {
+    "title": "Filter Rows",
+    "comment": "Filter rows by comparison or text predicate (==, !=, >, >=, <, <=, contains, is_empty, not_empty).",
+    "inputList": {
+      "table": {
+        "title": "Table",
+        "tip": "Parameter table"
+      },
+      "column": {
+        "title": "Column",
+        "tip": "Parameter column"
+      },
+      "operator": {
+        "title": "Operator",
+        "tip": "Parameter operator"
+      },
+      "value": {
+        "title": "Value",
+        "tip": "Parameter value"
+      }
+    },
+    "outputList": {
+      "filtered_table": {
+        "title": "Filtered Table",
+        "tip": "Output filtered_table"
+      }
+    }
+  },
+  "DataTableOps.sort_rows": {
+    "title": "Sort Rows",
+    "comment": "Sort table rows by one column (numeric-aware with empty values last).",
+    "inputList": {
+      "table": {
+        "title": "Table",
+        "tip": "Parameter table"
+      },
+      "column": {
+        "title": "Column",
+        "tip": "Parameter column"
+      },
+      "descending": {
+        "title": "Descending",
+        "tip": "Parameter descending"
+      }
+    },
+    "outputList": {
+      "sorted_table": {
+        "title": "Sorted Table",
+        "tip": "Output sorted_table"
+      }
+    }
+  },
+  "DataTableOps.deduplicate_rows": {
+    "title": "Deduplicate Rows",
+    "comment": "Remove duplicate rows based on all columns or ``subset_columns`` (keep='first'|'last').",
+    "inputList": {
+      "table": {
+        "title": "Table",
+        "tip": "Parameter table"
+      },
+      "subset_columns": {
+        "title": "Subset Columns",
+        "tip": "Parameter subset_columns"
+      },
+      "keep": {
+        "title": "Keep",
+        "tip": "Parameter keep"
+      }
+    },
+    "outputList": {
+      "deduped_table": {
+        "title": "Deduped Table",
+        "tip": "Output deduped_table"
+      }
+    }
+  },
+  "DataTableOps.fill_missing": {
+    "title": "Fill Missing",
+    "comment": "Handle missing/empty cells in a column (strategy='constant'|'ffill'|'mean'|'drop').",
+    "inputList": {
+      "table": {
+        "title": "Table",
+        "tip": "Parameter table"
+      },
+      "column": {
+        "title": "Column",
+        "tip": "Parameter column"
+      },
+      "strategy": {
+        "title": "Strategy",
+        "tip": "Parameter strategy"
+      },
+      "fill_value": {
+        "title": "Fill Value",
+        "tip": "Parameter fill_value"
+      }
+    },
+    "outputList": {
+      "cleaned_table": {
+        "title": "Cleaned Table",
+        "tip": "Output cleaned_table"
+      }
+    }
+  },
+  "DataTableOps.compute_column": {
+    "title": "Compute Column",
+    "comment": "Add or update a derived column using arithmetic (+, -, *, /) or string concat.",
+    "inputList": {
+      "table": {
+        "title": "Table",
+        "tip": "Parameter table"
+      },
+      "target_column": {
+        "title": "Target Column",
+        "tip": "Parameter target_column"
+      },
+      "left_column": {
+        "title": "Left Column",
+        "tip": "Parameter left_column"
+      },
+      "operator": {
+        "title": "Operator",
+        "tip": "Parameter operator"
+      },
+      "right": {
+        "title": "Right",
+        "tip": "Parameter right"
+      }
+    },
+    "outputList": {
+      "updated_table": {
+        "title": "Updated Table",
+        "tip": "Output updated_table"
+      }
+    }
+  },
+  "DataTableOps.group_aggregate": {
+    "title": "Group Aggregate",
+    "comment": "Group rows by ``group_by`` and aggregate ``agg_column`` (sum, avg, min, max, count).",
+    "inputList": {
+      "table": {
+        "title": "Table",
+        "tip": "Parameter table"
+      },
+      "group_by": {
+        "title": "Group By",
+        "tip": "Parameter group_by"
+      },
+      "agg_column": {
+        "title": "Agg Column",
+        "tip": "Parameter agg_column"
+      },
+      "agg_func": {
+        "title": "Agg Func",
+        "tip": "Parameter agg_func"
+      }
+    },
+    "outputList": {
+      "summary_table": {
+        "title": "Summary Table",
+        "tip": "Output summary_table"
+      }
+    }
+  },
+  "DataTableOps.pivot_table": {
+    "title": "Pivot Table",
+    "comment": "Generate a cross-tabulated pivot table from long-format rows.",
+    "inputList": {
+      "table": {
+        "title": "Table",
+        "tip": "Parameter table"
+      },
+      "index_col": {
+        "title": "Index Col",
+        "tip": "Parameter index_col"
+      },
+      "columns_col": {
+        "title": "Columns Col",
+        "tip": "Parameter columns_col"
+      },
+      "values_col": {
+        "title": "Values Col",
+        "tip": "Parameter values_col"
+      },
+      "agg_func": {
+        "title": "Agg Func",
+        "tip": "Parameter agg_func"
+      }
+    },
+    "outputList": {
+      "pivot": {
+        "title": "Pivot",
+        "tip": "Output pivot"
+      }
+    }
+  },
+  "DataTableOps.join_tables": {
+    "title": "Join Tables",
+    "comment": "Join two 2D tables on a shared key column (how='inner'|'left').",
+    "inputList": {
+      "left_table": {
+        "title": "Left Table",
+        "tip": "Parameter left_table"
+      },
+      "right_table": {
+        "title": "Right Table",
+        "tip": "Parameter right_table"
+      },
+      "on_column": {
+        "title": "On Column",
+        "tip": "Parameter on_column"
+      },
+      "how": {
+        "title": "How",
+        "tip": "Parameter how"
+      }
+    },
+    "outputList": {
+      "joined_table": {
+        "title": "Joined Table",
+        "tip": "Output joined_table"
+      }
+    }
+  },
+  "DataTableOps.read_csv_table": {
+    "title": "Read Csv Table",
+    "comment": "Load a CSV file into a normalized 2D table.",
+    "inputList": {
+      "csv_path": {
+        "title": "Csv Path",
+        "tip": "Parameter csv_path"
+      },
+      "encoding": {
+        "title": "Encoding",
+        "tip": "Parameter encoding"
+      }
+    },
+    "outputList": {
+      "table": {
+        "title": "Table",
+        "tip": "Output table"
+      }
+    }
+  },
+  "DataTableOps.write_csv_table": {
+    "title": "Write Csv Table",
+    "comment": "Persist a 2D table to a CSV file.",
+    "inputList": {
+      "table": {
+        "title": "Table",
+        "tip": "Parameter table"
+      },
+      "csv_path": {
+        "title": "Csv Path",
+        "tip": "Parameter csv_path"
+      },
+      "encoding": {
+        "title": "Encoding",
+        "tip": "Parameter encoding"
+      }
+    },
+    "outputList": {
+      "output_path": {
+        "title": "Output Path",
+        "tip": "Output output_path"
+      }
+    }
+  },
+  "DataTableOps.to_markdown": {
+    "title": "To Markdown",
+    "comment": "Render a 2D table as a GitHub-Flavored Markdown table for reports/IM cards.",
+    "inputList": {
+      "table": {
+        "title": "Table",
+        "tip": "Parameter table"
+      },
+      "max_rows": {
+        "title": "Max Rows",
+        "tip": "Parameter max_rows"
+      }
+    },
+    "outputList": {
+      "markdown": {
+        "title": "Markdown",
+        "tip": "Output markdown"
+      }
+    }
   }
 }

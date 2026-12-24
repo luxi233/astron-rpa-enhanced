@@ -1,0 +1,104 @@
+{
+    "Database.connect_database": {
+        "title": "Connect Database",
+        "comment": "Connect to @{db_type} database and save connection to @{database_obj}",
+        "inputList": {
+            "connect_info": {
+                "title": "Connection Config",
+                "tip": "Dictionary with host, port, user, password, and database name"
+            },
+            "db_type": {
+                "title": "Database Type",
+                "tip": "Select database engine type (MySQL, PostgreSQL, SQLite, Oracle, SQL Server, etc.)"
+            }
+        },
+        "outputList": {
+            "database_obj": {
+                "title": "Database Connection",
+                "tip": "Database connection handle for subsequent SQL operations"
+            },
+            "connect_db_obj": {
+                "title": "Database Connection"
+            }
+        }
+    },
+    "Database.disconnect_database": {
+        "title": "Disconnect Database",
+        "comment": "Close database connection @{database_obj}",
+        "inputList": {
+            "database_obj": {
+                "title": "Database Connection",
+                "tip": "Connection handle returned by Connect Database"
+            }
+        }
+    },
+    "Database.execute_sql": {
+        "title": "Execute SQL",
+        "comment": "Execute SQL statement on @{database_obj}",
+        "inputList": {
+            "database_obj": {
+                "title": "Database Connection",
+                "tip": "Active database connection handle"
+            },
+            "sql": {
+                "title": "SQL Statement",
+                "tip": "INSERT / UPDATE / DELETE / DDL SQL statement to execute"
+            }
+        }
+    },
+    "Database.query_sql": {
+        "title": "Query SQL",
+        "comment": "Query @{database_obj} and save rows to @{query_result}",
+        "inputList": {
+            "database_obj": {
+                "title": "Database Connection",
+                "tip": "Active database connection handle"
+            },
+            "sql": {
+                "title": "SELECT Query",
+                "tip": "SQL SELECT query to run"
+            }
+        },
+        "outputList": {
+            "query_result": {
+                "title": "Query Result",
+                "tip": "List of returned rows"
+            },
+            "query_db_result": {
+                "title": "Query Result"
+            }
+        }
+    },
+    "Database.batch_insert": {
+        "title": "Batch Insert Rows",
+        "comment": "Batch insert @{rows} into @{table_name} and save summary to @{insert_result}",
+        "inputList": {
+            "database_obj": {
+                "title": "Database Connection",
+                "tip": "Database connection handle from Connect Database or DB-API connection"
+            },
+            "table_name": {
+                "title": "Target Table Name",
+                "tip": "Destination table name (supports schema.table)"
+            },
+            "rows": {
+                "title": "Rows to Insert",
+                "tip": "List of dicts (e.g. [{\"col\": val}]) or 2D list (requires Target Columns)"
+            },
+            "columns": {
+                "title": "Target Columns",
+                "tip": "Optional for dict rows; required when rows is a 2D list"
+            },
+            "batch_size": {
+                "title": "Batch Commit Size",
+                "tip": "Maximum rows per executemany chunk (default: 500)"
+            }
+        },
+        "outputList": {
+            "insert_result": {
+                "title": "Batch Insert Result",
+                "tip": "Dictionary containing inserted row count, table name, columns, and status"
+            }
+        }
+    }
+}

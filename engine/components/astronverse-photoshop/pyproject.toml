@@ -1,0 +1,22 @@
+[project]
+name = "astronverse-photoshop"
+version = "1.0.1"
+description = "Adobe Photoshop document, text layer, and batch export automation component for AstronRPA."
+requires-python = ">=3.13"
+
+dependencies = [
+    "astronverse-actionlib",
+]
+
+[project.optional-dependencies]
+com = ["photoshop-python-api"]
+
+[tool.uv.sources]
+astronverse-actionlib = {path = "../../shared/astronverse-actionlib", editable = true}
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/astronverse"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

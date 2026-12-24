@@ -6,6 +6,7 @@ import { computed, ref } from 'vue'
 import i18next from '@/plugins/i18next'
 
 import { getTermianlStatus } from '@/api/engine'
+import { isOfflineStandaloneMode, OFFLINE_LOCAL_USER } from '@/api/offlineAdapter'
 import { taskNotify } from '@/api/task'
 import GlobalModal from '@/components/GlobalModal/index.ts'
 import { useRoutePush } from '@/hooks/useCommonRoute'
@@ -23,6 +24,10 @@ export const useUserStore = defineStore('user', () => {
 
   async function getUserInfo() {
     if (!currentUserInfo.value) {
+      if (isOfflineStandaloneMode()) {
+        currentUserInfo.value = { ...OFFLINE_LOCAL_USER }
+        return currentUserInfo.value
+      }
       const data = await Auth.userInfo()
       currentUserInfo.value = data
     }

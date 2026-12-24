@@ -12,6 +12,9 @@ from astronverse.browser.browser_dialog import BrowserDialog
 from astronverse.browser.browser_element import BrowserElement
 from astronverse.browser.browser_script import BrowserScript
 from astronverse.browser.browser_software import BrowserSoftware
+from astronverse.browser.core.cdp_backend import ControlledBrowser
+from astronverse.browser.core.smart_locator import SmartLocator
+from astronverse.browser.core.web_scraper import WebScraper
 
 LANGS = ("zh_CN", "en_US")
 
@@ -24,6 +27,9 @@ if __name__ == "__main__":
     atomicMg.register(BrowserSoftware, version=version)
     atomicMg.register(BrowserScript, version=version)
     atomicMg.register(BrowserDialog, version=version)
+    atomicMg.register(ControlledBrowser, version=version)
+    atomicMg.register(SmartLocator, version=version)
+    atomicMg.register(WebScraper, version=version)
     atomicMg.meta("meta.json")
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))
 

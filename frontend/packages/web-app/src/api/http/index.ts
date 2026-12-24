@@ -13,6 +13,8 @@ import { promiseWithResolvers } from '@/utils/common'
 
 import { ERROR_CODES, SUCCESS_CODES, UN_AUTHORIZED_CODES } from '@/constants'
 
+import { buildOfflineAxiosAdapter } from '../offlineAdapter'
+
 import { getBaseURL, unauthorize } from './env'
 
 export type { AxiosProgressEvent } from 'axios'
@@ -90,6 +92,12 @@ class HttpClient {
             headers: new AxiosHeaders({ 'content-type': 'application/json' }),
             config, // 包含原始的请求配置
           })
+        }
+      }
+      else {
+        const offlineAdapter = buildOfflineAxiosAdapter(config)
+        if (offlineAdapter) {
+          config.adapter = offlineAdapter
         }
       }
 

@@ -68,5 +68,297 @@
       "max": "最大化",
       "min": "最小化"
     }
+  },
+  "WindowOps.window_contains": {
+    "title": "判断窗口包含元素",
+    "comment": "检查桌面窗口中是否包含匹配文本/角色/名称的子控件",
+    "inputList": {
+      "window_title": {
+        "title": "窗口标题",
+        "tip": "目标桌面窗口标题或关键字"
+      },
+      "text_contains": {
+        "title": "包含文本",
+        "tip": "子控件包含的文本关键字"
+      },
+      "role": {
+        "title": "控件角色",
+        "tip": "元素语义角色（如 button、textbox）"
+      },
+      "name": {
+        "title": "名称",
+        "tip": "目标名称或 Cookie/控件名称"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "操作执行结果字典"
+      }
+    }
+  },
+  "WindowOps.wait_window": {
+    "title": "等待窗口出现或消失",
+    "comment": "轮询等待指定桌面窗口出现或消失",
+    "inputList": {
+      "window_title": {
+        "title": "窗口标题",
+        "tip": "目标桌面窗口标题或关键字"
+      },
+      "expect_exists": {
+        "title": "等待出现",
+        "tip": "开启等待出现，关闭等待消失"
+      },
+      "timeout_seconds": {
+        "title": "超时时间(秒)",
+        "tip": "等待超时秒数"
+      },
+      "poll_interval": {
+        "title": "轮询间隔(秒)",
+        "tip": "每次轮询检测的时间间隔"
+      }
+    },
+    "outputList": {
+      "wait_result": {
+        "title": "等待结果",
+        "tip": "等待条件满足状态与耗时字典"
+      }
+    }
+  },
+  "WindowOps.wait_win_element": {
+    "title": "等待窗口元素",
+    "comment": "轮询等待桌面窗口内指定 UIA 元素出现或消失",
+    "inputList": {
+      "window_title": {
+        "title": "窗口标题",
+        "tip": "目标桌面窗口标题或关键字"
+      },
+      "element_query": {
+        "title": "元素查询条件",
+        "tip": "目标桌面元素的名称或查询条件"
+      },
+      "role": {
+        "title": "控件角色",
+        "tip": "元素语义角色（如 button、textbox）"
+      },
+      "expect_exists": {
+        "title": "等待出现",
+        "tip": "开启等待出现，关闭等待消失"
+      },
+      "timeout_seconds": {
+        "title": "超时时间(秒)",
+        "tip": "等待超时秒数"
+      },
+      "poll_interval": {
+        "title": "轮询间隔(秒)",
+        "tip": "每次轮询检测的时间间隔"
+      }
+    },
+    "outputList": {
+      "wait_result": {
+        "title": "等待结果",
+        "tip": "等待条件满足状态与耗时字典"
+      }
+    }
+  },
+  "WindowOps.loop_similar_win_elements": {
+    "title": "循环相似桌面元素",
+    "comment": "查找窗口内相似子控件并按序遍历",
+    "inputList": {
+      "window_title": {
+        "title": "窗口标题",
+        "tip": "目标桌面窗口标题或关键字"
+      },
+      "role": {
+        "title": "控件角色",
+        "tip": "元素语义角色（如 button、textbox）"
+      },
+      "text_contains": {
+        "title": "包含文本",
+        "tip": "子控件包含的文本关键字"
+      },
+      "max_items": {
+        "title": "最大提取条数",
+        "tip": "限制最多提取的条目数量"
+      }
+    },
+    "outputList": {
+      "loop_result": {
+        "title": "循环结果",
+        "tip": "相似子元素列表与遍历结果字典"
+      }
+    }
+  },
+  "WindowOps.handle_os_file_dialog": {
+    "title": "处理系统文件对话框",
+    "comment": "自动填写并确认系统原生打开/上传或另存为对话框",
+    "inputList": {
+      "mode": {
+        "title": "对话框模式",
+        "tip": "文件对话框模式（打开/上传 或 另存为/下载）"
+      },
+      "file_paths": {
+        "title": "文件路径列表",
+        "tip": "待填入对话框的文件路径列表"
+      },
+      "dialog_title": {
+        "title": "对话框标题",
+        "tip": "可选的文件对话框标题过滤"
+      },
+      "dry_run": {
+        "title": "演练模式",
+        "tip": "仅返回计划不执行真实界面操作"
+      }
+    },
+    "outputList": {
+      "dialog_result": {
+        "title": "对话框处理结果",
+        "tip": "系统文件对话框操作结果字典"
+      }
+    }
+  },
+  "WindowOps.list_window_objects": {
+    "title": "获取窗口对象列表",
+    "comment": "按标题、类名或进程名枚举匹配的桌面窗口",
+    "inputList": {
+      "title_contains": {
+        "title": "标题包含",
+        "tip": "窗口标题包含关键字"
+      },
+      "class_name": {
+        "title": "窗口类名",
+        "tip": "窗口系统类名过滤"
+      },
+      "process_name": {
+        "title": "进程名称",
+        "tip": "所属可执行进程名称过滤"
+      },
+      "only_visible": {
+        "title": "仅可见窗口",
+        "tip": "是否仅返回当前可见窗口"
+      }
+    },
+    "outputList": {
+      "windows": {
+        "title": "窗口列表",
+        "tip": "匹配的桌面窗口对象列表"
+      }
+    }
+  },
+  "WindowOps.get_window_object": {
+    "title": "获取单个窗口对象",
+    "comment": "按标题、类名或进程名获取首个匹配的桌面窗口",
+    "inputList": {
+      "title_contains": {
+        "title": "标题包含",
+        "tip": "窗口标题包含关键字"
+      },
+      "class_name": {
+        "title": "窗口类名",
+        "tip": "窗口系统类名过滤"
+      },
+      "process_name": {
+        "title": "进程名称",
+        "tip": "所属可执行进程名称过滤"
+      },
+      "only_visible": {
+        "title": "仅可见窗口",
+        "tip": "是否仅返回当前可见窗口"
+      }
+    },
+    "outputList": {
+      "window": {
+        "title": "窗口对象",
+        "tip": "首个匹配的桌面窗口对象字典"
+      }
+    }
+  },
+  "WindowOps.set_window_state": {
+    "title": "设置窗口状态",
+    "comment": "将窗口设为最大化、最小化、还原、置顶或取消置顶",
+    "inputList": {
+      "window_handle": {
+        "title": "窗口对象/句柄",
+        "tip": "窗口对象字典或系统句柄 HWND"
+      },
+      "state": {
+        "title": "窗口状态",
+        "tip": "目标窗口状态（最大化/最小化/还原/置顶等）"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "操作执行结果字典"
+      }
+    }
+  },
+  "WindowOps.set_window_visibility": {
+    "title": "设置窗口可见性",
+    "comment": "显示或隐藏指定桌面窗口",
+    "inputList": {
+      "window_handle": {
+        "title": "窗口对象/句柄",
+        "tip": "窗口对象字典或系统句柄 HWND"
+      },
+      "visible": {
+        "title": "是否显示",
+        "tip": "开启显示窗口，关闭隐藏窗口"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "操作执行结果字典"
+      }
+    }
+  },
+  "WindowOps.move_window": {
+    "title": "移动调整窗口",
+    "comment": "移动桌面窗口到指定屏幕坐标并可选调整宽高",
+    "inputList": {
+      "window_handle": {
+        "title": "窗口对象/句柄",
+        "tip": "窗口对象字典或系统句柄 HWND"
+      },
+      "x": {
+        "title": "X 坐标",
+        "tip": "屏幕水平 X 像素坐标"
+      },
+      "y": {
+        "title": "Y 坐标",
+        "tip": "屏幕垂直 Y 像素坐标"
+      },
+      "width": {
+        "title": "宽度(px)",
+        "tip": "可选的窗口新宽度"
+      },
+      "height": {
+        "title": "高度(px)",
+        "tip": "可选的窗口新高度"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "操作执行结果字典"
+      }
+    }
+  },
+  "WindowOps.get_window_info": {
+    "title": "获取窗口详细信息",
+    "comment": "获取窗口标题、类名、句柄、矩形区域与进程信息",
+    "inputList": {
+      "window_handle": {
+        "title": "窗口对象/句柄",
+        "tip": "窗口对象字典或系统句柄 HWND"
+      }
+    },
+    "outputList": {
+      "info": {
+        "title": "信息字典",
+        "tip": "窗口或元素的详细属性信息字典"
+      }
+    }
   }
 }

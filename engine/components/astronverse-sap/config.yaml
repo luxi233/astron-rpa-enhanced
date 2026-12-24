@@ -1,0 +1,34 @@
+atomic:
+  SapAutomation.start_transaction:
+    path: SAP 自动化/事务与导航
+    icon: sap
+  SapAutomation.wait_ready:
+    path: SAP 自动化/事务与导航
+    icon: sap
+  SapAutomation.get_status_bar_info:
+    path: SAP 自动化/事务与导航
+    icon: sap
+  SapAutomation.select_menu_item:
+    path: SAP 自动化/菜单与工具栏
+    icon: sap
+  SapAutomation.click_toolbar_button:
+    path: SAP 自动化/菜单与工具栏
+    icon: sap
+  SapAutomation.select_tree_node:
+    path: SAP 自动化/树与控件
+    icon: sap
+  SapAutomation.select_calendar_date:
+    path: SAP 自动化/树与控件
+    icon: sap
+  SapAutomation.get_table_row_count:
+    path: SAP 自动化/表格与网格
+    icon: sap
+  SapAutomation.get_table_column_count:
+    path: SAP 自动化/表格与网格
+    icon: sap
+  SapAutomation.get_table_cell:
+    path: SAP 自动化/表格与网格
+    icon: sap
+  SapAutomation.read_table_content:
+    path: SAP 自动化/表格与网格
+    icon: sap

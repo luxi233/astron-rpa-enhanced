@@ -1,0 +1,25 @@
+atomic:
+  WeCom.get_access_token:
+    icon: wecom-auth
+    path:
+    - /atomicTree/enterprise/wecom
+  WeCom.send_webhook_text:
+    icon: wecom-bot
+    path:
+    - /atomicTree/enterprise/wecom
+  WeCom.send_webhook_markdown:
+    icon: wecom-bot
+    path:
+    - /atomicTree/enterprise/wecom
+  WeCom.send_app_message:
+    icon: wecom-msg
+    path:
+    - /atomicTree/enterprise/wecom
+  WeCom.get_userid_by_mobile:
+    icon: wecom-msg
+    path:
+    - /atomicTree/enterprise/wecom
+  WeCom.get_approval_detail:
+    icon: wecom-msg
+    path:
+    - /atomicTree/enterprise/wecom

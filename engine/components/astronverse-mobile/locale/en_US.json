@@ -1,0 +1,755 @@
+{
+    "MobileDevice.list_devices": {
+        "title": "List Connected Mobile Devices",
+        "comment": "List connected Android devices and save to @{devices}",
+        "inputList": {
+            "adb_path": {
+                "title": "ADB Path"
+            }
+        },
+        "outputList": {
+            "devices": {
+                "title": "Devices"
+            }
+        }
+    },
+    "MobileDevice.start_app": {
+        "title": "Start Mobile App",
+        "comment": "Launch app @{package_name} on device @{serial}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial"
+            },
+            "package_name": {
+                "title": "Package Name"
+            },
+            "activity": {
+                "title": "Activity Name"
+            },
+            "adb_path": {
+                "title": "ADB Path"
+            }
+        },
+        "outputList": {
+            "started": {
+                "title": "Started"
+            }
+        }
+    },
+    "MobileDevice.stop_app": {
+        "title": "Stop Mobile App",
+        "comment": "Force-stop app @{package_name} on device @{serial}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial"
+            },
+            "package_name": {
+                "title": "Package Name"
+            },
+            "adb_path": {
+                "title": "ADB Path"
+            }
+        },
+        "outputList": {
+            "stopped": {
+                "title": "Stopped"
+            }
+        }
+    },
+    "MobileDevice.tap": {
+        "title": "Tap Screen Coordinates",
+        "comment": "Tap (@{x}, @{y}) on device @{serial}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial"
+            },
+            "x": {
+                "title": "X Coordinate"
+            },
+            "y": {
+                "title": "Y Coordinate"
+            },
+            "adb_path": {
+                "title": "ADB Path"
+            }
+        },
+        "outputList": {
+            "tapped": {
+                "title": "Tapped"
+            }
+        }
+    },
+    "MobileDevice.swipe": {
+        "title": "Swipe Screen",
+        "comment": "Swipe from (@{x1}, @{y1}) to (@{x2}, @{y2}) on device @{serial}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial"
+            },
+            "x1": {
+                "title": "Start X"
+            },
+            "y1": {
+                "title": "Start Y"
+            },
+            "x2": {
+                "title": "End X"
+            },
+            "y2": {
+                "title": "End Y"
+            },
+            "duration_ms": {
+                "title": "Duration (ms)"
+            },
+            "adb_path": {
+                "title": "ADB Path"
+            }
+        },
+        "outputList": {
+            "swiped": {
+                "title": "Swiped"
+            }
+        }
+    },
+    "MobileDevice.input_text": {
+        "title": "Input Text on Device",
+        "comment": "Type @{text} on device @{serial}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial"
+            },
+            "text": {
+                "title": "Text"
+            },
+            "adb_path": {
+                "title": "ADB Path"
+            }
+        },
+        "outputList": {
+            "typed": {
+                "title": "Typed"
+            }
+        }
+    },
+    "MobileDevice.press_key": {
+        "title": "Send Android Keyevent",
+        "comment": "Send keyevent @{keycode} to device @{serial}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial"
+            },
+            "keycode": {
+                "title": "Keycode"
+            },
+            "adb_path": {
+                "title": "ADB Path"
+            }
+        },
+        "outputList": {
+            "sent": {
+                "title": "Sent"
+            }
+        }
+    },
+    "MobileDevice.take_screenshot": {
+        "title": "Capture Mobile Screenshot",
+        "comment": "Save screenshot of device @{serial} to @{output_path}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial"
+            },
+            "output_path": {
+                "title": "Output Path"
+            },
+            "adb_path": {
+                "title": "ADB Path"
+            }
+        },
+        "outputList": {
+            "saved_path": {
+                "title": "Saved Path"
+            }
+        }
+    },
+    "MobileDevice.dump_ui_hierarchy": {
+        "title": "Dump Mobile UI Hierarchy",
+        "comment": "Dump UI hierarchy of device @{serial} to @{nodes}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial"
+            },
+            "adb_path": {
+                "title": "ADB Path"
+            }
+        },
+        "outputList": {
+            "nodes": {
+                "title": "Nodes"
+            }
+        }
+    },
+    "MobileDevice.tap_element_by_text": {
+        "title": "Tap UI Element by Text",
+        "comment": "Find and tap text @{text} on device @{serial}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial"
+            },
+            "text": {
+                "title": "Text"
+            },
+            "exact": {
+                "title": "Exact Match"
+            },
+            "adb_path": {
+                "title": "ADB Path"
+            }
+        },
+        "outputList": {
+            "match": {
+                "title": "Match Result"
+            }
+        }
+    },
+    "MobileDevice.contains_element_or_text": {
+        "title": "Check Mobile Element or Text Exists",
+        "comment": "Check whether device @{serial} screen contains matching element",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial"
+            },
+            "text": {
+                "title": "Text"
+            },
+            "resource_id": {
+                "title": "Resource ID"
+            },
+            "class_name": {
+                "title": "Class Name"
+            },
+            "exact": {
+                "title": "Exact Match"
+            },
+            "adb_path": {
+                "title": "ADB Path"
+            }
+        },
+        "outputList": {
+            "contains_result": {
+                "title": "Contains Result"
+            }
+        }
+    },
+    "MobileDevice.image_exists": {
+        "title": "Check Mobile Image Exists",
+        "comment": "Check whether template image @{template_path} appears on device @{serial}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial"
+            },
+            "template_path": {
+                "title": "Template Path"
+            },
+            "tolerance": {
+                "title": "Tolerance"
+            },
+            "adb_path": {
+                "title": "ADB Path"
+            }
+        },
+        "outputList": {
+            "image_result": {
+                "title": "Image Result"
+            }
+        }
+    },
+    "MobileDevice.find_similar_elements": {
+        "title": "Find Similar Mobile Elements",
+        "comment": "Find all matching UI elements on device @{serial}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial"
+            },
+            "resource_id": {
+                "title": "Resource ID"
+            },
+            "class_name": {
+                "title": "Class Name"
+            },
+            "text": {
+                "title": "Text"
+            },
+            "exact": {
+                "title": "Exact Match"
+            },
+            "adb_path": {
+                "title": "ADB Path"
+            }
+        },
+        "outputList": {
+            "elements": {
+                "title": "Elements"
+            }
+        }
+    },
+    "MobileDevice.loop_similar_elements": {
+        "title": "Loop Similar Mobile Elements",
+        "comment": "Iterate through matching UI elements on device @{serial}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial"
+            },
+            "resource_id": {
+                "title": "Resource ID"
+            },
+            "class_name": {
+                "title": "Class Name"
+            },
+            "text": {
+                "title": "Text"
+            },
+            "tap_each": {
+                "title": "Tap Each"
+            },
+            "max_items": {
+                "title": "Max Items"
+            },
+            "adb_path": {
+                "title": "ADB Path"
+            }
+        },
+        "outputList": {
+            "loop_result": {
+                "title": "Loop Result"
+            }
+        }
+    },
+    "MobileDevice.connect_device": {
+        "title": "Connect Mobile Device",
+        "comment": "Connect to mobile device @{target} and save info to @{connection}",
+        "inputList": {
+            "target": {
+                "title": "Device Endpoint or Serial",
+                "tip": "Enter host:port for wireless ADB or USB serial; leave empty to select first online device"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary (defaults to system PATH)"
+            }
+        },
+        "outputList": {
+            "connection": {
+                "title": "Connection Info",
+                "tip": "Dictionary with connection status, serial, and mode (usb/wireless)"
+            }
+        }
+    },
+    "MobileDevice.disconnect_device": {
+        "title": "Disconnect Mobile Device",
+        "comment": "Disconnect wireless ADB target @{target} and save result to @{disconnected}",
+        "inputList": {
+            "target": {
+                "title": "Device Endpoint",
+                "tip": "Wireless host:port to disconnect; leave empty to disconnect all wireless devices"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary"
+            }
+        },
+        "outputList": {
+            "disconnected": {
+                "title": "Disconnect Result",
+                "tip": "Dictionary with status and ADB output message"
+            }
+        }
+    },
+    "MobileDevice.wait_image": {
+        "title": "Wait for Image (Mobile)",
+        "comment": "Wait for image @{template_path} on device @{serial} and save result to @{wait_result}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial",
+                "tip": "Target Android device serial"
+            },
+            "template_path": {
+                "title": "Template Image Path",
+                "tip": "Select or enter the local template image file"
+            },
+            "expect_exists": {
+                "title": "Wait to Appear",
+                "tip": "Enable to wait for image to appear; disable to wait for disappearance"
+            },
+            "timeout_seconds": {
+                "title": "Timeout (Seconds)",
+                "tip": "Maximum wait duration in seconds (default: 10)"
+            },
+            "poll_interval": {
+                "title": "Poll Interval (Seconds)",
+                "tip": "Interval between screen checks (default: 0.25s)"
+            },
+            "tolerance": {
+                "title": "Pixel Tolerance",
+                "tip": "Allowed RGB channel difference (0-255, default: 12)"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary"
+            }
+        },
+        "outputList": {
+            "wait_result": {
+                "title": "Wait Result",
+                "tip": "Dictionary with match status, attempts, and location"
+            }
+        }
+    },
+    "MobileDevice.wait_element": {
+        "title": "Wait for Element (Mobile)",
+        "comment": "Wait for element @{text||resource_id} on device @{serial} and save result to @{wait_result}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial",
+                "tip": "Target Android device serial"
+            },
+            "text": {
+                "title": "Element Text",
+                "tip": "Match UI node text or content-desc"
+            },
+            "resource_id": {
+                "title": "Resource ID",
+                "tip": "Match Android resource-id (e.g. com.app:id/btn_ok)"
+            },
+            "class_name": {
+                "title": "Class Name",
+                "tip": "Filter by Android widget class (e.g. android.widget.Button)"
+            },
+            "expect_exists": {
+                "title": "Wait to Appear",
+                "tip": "Enable to wait for element to appear; disable to wait for disappearance"
+            },
+            "timeout_seconds": {
+                "title": "Timeout (Seconds)",
+                "tip": "Maximum wait duration in seconds (default: 10)"
+            },
+            "poll_interval": {
+                "title": "Poll Interval (Seconds)",
+                "tip": "Interval between UI hierarchy polls (default: 0.25s)"
+            },
+            "exact": {
+                "title": "Exact Text Match",
+                "tip": "Require exact text match instead of substring match"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary"
+            }
+        },
+        "outputList": {
+            "wait_result": {
+                "title": "Wait Result",
+                "tip": "Dictionary with match status, count, first_match, and attempts"
+            }
+        }
+    },
+    "MobileDevice.get_element": {
+        "title": "Get Mobile Element",
+        "comment": "Find UI element on device @{serial} and save to @{element}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial",
+                "tip": "Target Android device serial"
+            },
+            "text": {
+                "title": "Element Text",
+                "tip": "Match UI node text or content-desc"
+            },
+            "resource_id": {
+                "title": "Resource ID",
+                "tip": "Filter by Android resource-id"
+            },
+            "class_name": {
+                "title": "Class Name",
+                "tip": "Filter by Android widget class"
+            },
+            "exact": {
+                "title": "Exact Text Match",
+                "tip": "Require exact text match instead of substring match"
+            },
+            "index": {
+                "title": "Match Index",
+                "tip": "Zero-based index when multiple elements match (default: 0)"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary"
+            }
+        },
+        "outputList": {
+            "element": {
+                "title": "Element Object",
+                "tip": "Matched UI node dictionary (text, resource_id, bbox, center, etc.)"
+            }
+        }
+    },
+    "MobileDevice.get_element_info": {
+        "title": "Get Mobile Element Info",
+        "comment": "Read @{attribute} from mobile element @{element} and save to @{element_info}",
+        "inputList": {
+            "element": {
+                "title": "Mobile Element",
+                "tip": "Element dictionary returned by Get Mobile Element"
+            },
+            "attribute": {
+                "title": "Attribute",
+                "tip": "Choose a specific attribute or All Attributes for the full dict"
+            }
+        },
+        "outputList": {
+            "element_info": {
+                "title": "Element Info",
+                "tip": "Full attribute dict or single-attribute {attribute, value} dict"
+            }
+        }
+    },
+    "MobileDevice.screenshot_element": {
+        "title": "Screenshot Mobile Element",
+        "comment": "Crop element @{element} on device @{serial} and save to @{output_path}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial",
+                "tip": "Target Android device serial"
+            },
+            "element": {
+                "title": "Target Element",
+                "tip": "UI element dictionary containing bbox coordinates"
+            },
+            "output_path": {
+                "title": "Output Image Path",
+                "tip": "Destination path for cropped element screenshot"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary"
+            }
+        },
+        "outputList": {
+            "screenshot_info": {
+                "title": "Screenshot Result",
+                "tip": "Dictionary containing saved path and cropped bbox"
+            }
+        }
+    },
+    "MobileDevice.list_users": {
+        "title": "List Mobile Device Users",
+        "comment": "List user profiles on device @{serial} and save to @{users}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial",
+                "tip": "Target Android device serial"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary"
+            }
+        },
+        "outputList": {
+            "users": {
+                "title": "User List",
+                "tip": "List of Android user profile dictionaries"
+            }
+        }
+    },
+    "MobileDevice.get_clipboard": {
+        "title": "Get Mobile Clipboard",
+        "comment": "Read clipboard text from device @{serial} and save to @{text}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial",
+                "tip": "Target Android device serial"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary"
+            }
+        },
+        "outputList": {
+            "text": {
+                "title": "Clipboard Text",
+                "tip": "Current clipboard text on the device"
+            }
+        }
+    },
+    "MobileDevice.set_clipboard": {
+        "title": "Set Mobile Clipboard",
+        "comment": "Write text to clipboard on device @{serial} and save result to @{copied}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial",
+                "tip": "Target Android device serial"
+            },
+            "text": {
+                "title": "Clipboard Text",
+                "tip": "Text content to write to the device clipboard (supports multi-line)"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary"
+            }
+        },
+        "outputList": {
+            "copied": {
+                "title": "Copied Status",
+                "tip": "Boolean indicating whether clipboard update succeeded"
+            }
+        }
+    },
+    "MobileDevice.get_screen_orientation": {
+        "title": "Get Mobile Screen Orientation",
+        "comment": "Get current screen orientation of device @{serial} and save to @{orientation}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial",
+                "tip": "Target Android device serial"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary"
+            }
+        },
+        "outputList": {
+            "orientation": {
+                "title": "Screen Orientation",
+                "tip": "Dictionary with orientation (portrait/landscape), surface_orientation, and degrees"
+            }
+        }
+    },
+    "MobileDevice.set_screen_orientation": {
+        "title": "Rotate Mobile Screen",
+        "comment": "Rotate device @{serial} screen to @{orientation} and save result to @{rotation_result}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial",
+                "tip": "Target Android device serial"
+            },
+            "orientation": {
+                "title": "Target Orientation",
+                "tip": "Choose portrait (0°), landscape (90°), reverse portrait (180°), or reverse landscape (270°)"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary"
+            }
+        },
+        "outputList": {
+            "rotation_result": {
+                "title": "Rotation Result",
+                "tip": "Dictionary with rotation status, orientation, and degrees"
+            }
+        }
+    },
+    "MobileDevice.set_screen_lock": {
+        "title": "Lock / Unlock Mobile Screen",
+        "comment": "Perform @{action} on device @{serial} and save result to @{lock_result}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial",
+                "tip": "Target Android device serial"
+            },
+            "action": {
+                "title": "Screen Action",
+                "tip": "Choose Lock Screen or Unlock Screen"
+            },
+            "pin": {
+                "title": "Unlock PIN / Password",
+                "tip": "Shown when unlocking: optional PIN to enter after waking the device"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary"
+            }
+        },
+        "outputList": {
+            "lock_result": {
+                "title": "Lock Result",
+                "tip": "Dictionary with operation status and action"
+            }
+        }
+    },
+    "MobileDevice.push_file": {
+        "title": "Push File to Mobile",
+        "comment": "Push local file @{local_path} to @{remote_path} on device @{serial}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial",
+                "tip": "Target Android device serial"
+            },
+            "local_path": {
+                "title": "Local File Path",
+                "tip": "Select or enter the local file to send"
+            },
+            "remote_path": {
+                "title": "Remote Device Path",
+                "tip": "Destination path on device (e.g. /sdcard/Download/sample.txt)"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary"
+            }
+        },
+        "outputList": {
+            "push_result": {
+                "title": "Push Result",
+                "tip": "Dictionary with local path, remote path, and ADB transfer output"
+            }
+        }
+    },
+    "MobileDevice.pull_file": {
+        "title": "Pull File from Mobile",
+        "comment": "Pull @{remote_path} from device @{serial} to @{local_path}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial",
+                "tip": "Target Android device serial"
+            },
+            "remote_path": {
+                "title": "Remote Device Path",
+                "tip": "Source file path on device (e.g. /sdcard/Download/report.csv)"
+            },
+            "local_path": {
+                "title": "Local Save Path",
+                "tip": "Destination file path on local machine"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary"
+            }
+        },
+        "outputList": {
+            "pull_result": {
+                "title": "Pull Result",
+                "tip": "Dictionary with remote path, local path, and ADB transfer output"
+            }
+        }
+    },
+    "MobileDevice.get_device_info": {
+        "title": "Get Mobile Device Details",
+        "comment": "Get hardware and OS details of device @{serial} and save to @{device_info}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial",
+                "tip": "Target Android device serial"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary"
+            }
+        },
+        "outputList": {
+            "device_info": {
+                "title": "Device Details",
+                "tip": "Dictionary with model, brand, Android version, SDK version, and screen resolution"
+            }
+        }
+    }
+}

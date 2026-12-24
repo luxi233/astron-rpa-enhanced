@@ -1389,5 +1389,461 @@
       "funcDesc": "Total number of available rows",
       "resDesc": "Integer"
     }
+  },
+  "ExcelOps.export_to_pdf": {
+    "title": "Export To Pdf",
+    "comment": "Export an Excel workbook or specific worksheet to a PDF file.",
+    "inputList": {
+      "excel": {
+        "title": "Excel",
+        "tip": "Parameter excel"
+      },
+      "output_pdf_path": {
+        "title": "Output Pdf Path",
+        "tip": "Parameter output_pdf_path"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Parameter sheet_name"
+      },
+      "from_page": {
+        "title": "From Page",
+        "tip": "Parameter from_page"
+      },
+      "to_page": {
+        "title": "To Page",
+        "tip": "Parameter to_page"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Output result"
+      }
+    }
+  },
+  "ExcelOps.get_first_available_row_in_col": {
+    "title": "Get First Available Row In Col",
+    "comment": "Return the 1-based row index of the first empty cell in a specific column.",
+    "inputList": {
+      "excel": {
+        "title": "Excel",
+        "tip": "Parameter excel"
+      },
+      "col": {
+        "title": "Col",
+        "tip": "Parameter col"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Parameter sheet_name"
+      },
+      "start_row": {
+        "title": "Start Row",
+        "tip": "Parameter start_row"
+      }
+    },
+    "outputList": {
+      "row_index": {
+        "title": "Row Index",
+        "tip": "Output row_index"
+      }
+    }
+  },
+  "ExcelOps.get_first_available_col_in_row": {
+    "title": "Get First Available Col In Row",
+    "comment": "Return the first empty column (letter or 1-based index) in a specific row.",
+    "inputList": {
+      "excel": {
+        "title": "Excel",
+        "tip": "Parameter excel"
+      },
+      "row": {
+        "title": "Row",
+        "tip": "Parameter row"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Parameter sheet_name"
+      },
+      "start_col": {
+        "title": "Start Col",
+        "tip": "Parameter start_col"
+      },
+      "output_letter": {
+        "title": "Output Letter",
+        "tip": "Parameter output_letter"
+      }
+    },
+    "outputList": {
+      "col_result": {
+        "title": "Col Result",
+        "tip": "Output col_result"
+      }
+    }
+  },
+  "ExcelOps.delete_duplicate_rows": {
+    "title": "Delete Duplicate Rows",
+    "comment": "Remove duplicate rows from an Excel worksheet by all or selected columns.",
+    "inputList": {
+      "excel": {
+        "title": "Excel",
+        "tip": "Parameter excel"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Parameter sheet_name"
+      },
+      "columns": {
+        "title": "Columns",
+        "tip": "Parameter columns"
+      },
+      "has_header": {
+        "title": "Has Header",
+        "tip": "Parameter has_header"
+      },
+      "cell_range": {
+        "title": "Cell Range",
+        "tip": "Parameter cell_range"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Output result"
+      }
+    }
+  },
+  "ExcelOps.select_range": {
+    "title": "Select Range",
+    "comment": "Select a cell or range in a worksheet and record the active selection.",
+    "inputList": {
+      "excel": {
+        "title": "Excel",
+        "tip": "Parameter excel"
+      },
+      "cell_range": {
+        "title": "Cell Range",
+        "tip": "Parameter cell_range"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Parameter sheet_name"
+      }
+    },
+    "outputList": {
+      "selection": {
+        "title": "Selection",
+        "tip": "Output selection"
+      }
+    }
+  },
+  "ExcelOps.get_selected_range": {
+    "title": "Get Selected Range",
+    "comment": "Get the currently selected range address and bounds in the workbook.",
+    "inputList": {
+      "excel": {
+        "title": "Excel",
+        "tip": "Parameter excel"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Parameter sheet_name"
+      }
+    },
+    "outputList": {
+      "selection": {
+        "title": "Selection",
+        "tip": "Output selection"
+      }
+    }
+  },
+  "ExcelOps.set_row_col_hidden": {
+    "title": "Set Row Col Hidden",
+    "comment": "Hide or unhide specified rows or columns in an Excel worksheet.",
+    "inputList": {
+      "excel": {
+        "title": "Excel",
+        "tip": "Parameter excel"
+      },
+      "axis": {
+        "title": "Axis",
+        "tip": "Parameter axis"
+      },
+      "targets": {
+        "title": "Targets",
+        "tip": "Parameter targets"
+      },
+      "hidden": {
+        "title": "Hidden",
+        "tip": "Parameter hidden"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Parameter sheet_name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Output result"
+      }
+    }
+  },
+  "ExcelOps.activate_worksheet": {
+    "title": "Activate Worksheet",
+    "comment": "Activate a worksheet by name or 1-based index.",
+    "inputList": {
+      "excel": {
+        "title": "Excel",
+        "tip": "Parameter excel"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Parameter sheet_name"
+      },
+      "sheet_index": {
+        "title": "Sheet Index",
+        "tip": "Parameter sheet_index"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Output result"
+      }
+    }
+  },
+  "ExcelOps.run_macro": {
+    "title": "Run Macro",
+    "comment": "Execute a VBA macro in an open Excel/WPS COM workbook.",
+    "inputList": {
+      "excel": {
+        "title": "Excel",
+        "tip": "Parameter excel"
+      },
+      "macro_name": {
+        "title": "Macro Name",
+        "tip": "Parameter macro_name"
+      },
+      "args": {
+        "title": "Args",
+        "tip": "Parameter args"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Output result"
+      }
+    }
+  },
+  "ExcelOps.refresh_all_data": {
+    "title": "Refresh All Data",
+    "comment": "Refresh all external data connections, pivot caches, and formulas in a workbook.",
+    "inputList": {
+      "excel": {
+        "title": "Excel",
+        "tip": "Parameter excel"
+      },
+      "recalculate_formulas": {
+        "title": "Recalculate Formulas",
+        "tip": "Parameter recalculate_formulas"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Output result"
+      }
+    }
+  },
+  "ExcelOps.create_pivot_table": {
+    "title": "Create Pivot Table",
+    "comment": "Create a pivot table (COM PivotTable on Windows or computed summary sheet via openpyxl).",
+    "inputList": {
+      "excel": {
+        "title": "Excel",
+        "tip": "Parameter excel"
+      },
+      "source_sheet": {
+        "title": "Source Sheet",
+        "tip": "Parameter source_sheet"
+      },
+      "source_range": {
+        "title": "Source Range",
+        "tip": "Parameter source_range"
+      },
+      "dest_sheet": {
+        "title": "Dest Sheet",
+        "tip": "Parameter dest_sheet"
+      },
+      "dest_cell": {
+        "title": "Dest Cell",
+        "tip": "Parameter dest_cell"
+      },
+      "row_field": {
+        "title": "Row Field",
+        "tip": "Parameter row_field"
+      },
+      "col_field": {
+        "title": "Col Field",
+        "tip": "Parameter col_field"
+      },
+      "value_field": {
+        "title": "Value Field",
+        "tip": "Parameter value_field"
+      },
+      "agg_func": {
+        "title": "Agg Func",
+        "tip": "Parameter agg_func"
+      },
+      "table_name": {
+        "title": "Table Name",
+        "tip": "Parameter table_name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Output result"
+      }
+    }
+  },
+  "ExcelOps.refresh_pivot_table": {
+    "title": "Refresh Pivot Table",
+    "comment": "Refresh a specific pivot table or all pivot tables in the worksheet/workbook.",
+    "inputList": {
+      "excel": {
+        "title": "Excel",
+        "tip": "Parameter excel"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Parameter sheet_name"
+      },
+      "table_name": {
+        "title": "Table Name",
+        "tip": "Parameter table_name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Output result"
+      }
+    }
+  },
+  "ExcelOps.filter_pivot_table": {
+    "title": "Filter Pivot Table",
+    "comment": "Filter a pivot table field to keep only the specified values visible.",
+    "inputList": {
+      "excel": {
+        "title": "Excel",
+        "tip": "Parameter excel"
+      },
+      "field_name": {
+        "title": "Field Name",
+        "tip": "Parameter field_name"
+      },
+      "include_values": {
+        "title": "Include Values",
+        "tip": "Parameter include_values"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Parameter sheet_name"
+      },
+      "table_name": {
+        "title": "Table Name",
+        "tip": "Parameter table_name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Output result"
+      }
+    }
+  },
+  "ExcelOps.add_data_validation": {
+    "title": "Add Data Validation",
+    "comment": "Add Excel data validation rules (list, whole, decimal, date, textLength, custom).",
+    "inputList": {
+      "excel": {
+        "title": "Excel",
+        "tip": "Parameter excel"
+      },
+      "cell_range": {
+        "title": "Cell Range",
+        "tip": "Parameter cell_range"
+      },
+      "validation_type": {
+        "title": "Validation Type",
+        "tip": "Parameter validation_type"
+      },
+      "formula1": {
+        "title": "Formula1",
+        "tip": "Parameter formula1"
+      },
+      "formula2": {
+        "title": "Formula2",
+        "tip": "Parameter formula2"
+      },
+      "operator": {
+        "title": "Operator",
+        "tip": "Parameter operator"
+      },
+      "allow_blank": {
+        "title": "Allow Blank",
+        "tip": "Parameter allow_blank"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Parameter sheet_name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Output result"
+      }
+    }
+  },
+  "ExcelOps.sort_range": {
+    "title": "Sort Range",
+    "comment": "Sort an Excel range or used table by a target column (ascending or descending).",
+    "inputList": {
+      "excel": {
+        "title": "Excel",
+        "tip": "Parameter excel"
+      },
+      "cell_range": {
+        "title": "Cell Range",
+        "tip": "Parameter cell_range"
+      },
+      "sort_by": {
+        "title": "Sort By",
+        "tip": "Parameter sort_by"
+      },
+      "descending": {
+        "title": "Descending",
+        "tip": "Parameter descending"
+      },
+      "has_header": {
+        "title": "Has Header",
+        "tip": "Parameter has_header"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Parameter sheet_name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Output result"
+      }
+    }
   }
 }

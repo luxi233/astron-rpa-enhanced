@@ -1,0 +1,4 @@
+LIBRARY astron_cred_provider
+EXPORTS
+    DllCanUnloadNow     PRIVATE
+    DllGetClassObject   PRIVATE

@@ -1,41 +1,70 @@
 {
-  "Script.process": {
-    "title": "Run Subprocess",
-    "comment": "Run subprocess @{process:Subprocess}",
-    "inputList": {
-      "process": {
-        "title": "Select Subprocess",
-        "tip": "Select the subprocess to run"
-      },
-      "process_param": {
-        "title": "Input Parameters"
-      }
+    "Script.process": {
+        "title": "Run Subprocess",
+        "comment": "Run subprocess @{process:Subprocess}",
+        "inputList": {
+            "process": {
+                "title": "Select Subprocess",
+                "tip": "Select the subprocess to run"
+            },
+            "process_param": {
+                "title": "Input Parameters"
+            }
+        },
+        "outputList": {
+            "process_res": {
+                "title": "Save Process Output Result"
+            }
+        }
     },
-    "outputList": {
-      "process_res": {
-        "title": "Save Process Output Result"
-      }
+    "Script.module": {
+        "title": "Run Python Module",
+        "comment": "Run Python module @{content:Python Module}",
+        "inputList": {
+            "content": {
+                "title": "Select Python Module"
+            },
+            "module_param": {
+                "title": "Input Parameters"
+            }
+        },
+        "outputList": {
+            "program_script": {
+                "title": "Script Content"
+            }
+        }
+    },
+    "Script.component": {
+        "title": "Run Component",
+        "comment": "Run component @{component:Component}",
+        "inputList": {
+            "component": {
+                "title": "Select Component"
+            }
+        }
+    },
+    "Script.run_python_snippet": {
+        "title": "Run Python Code Snippet",
+        "comment": "Execute Python code snippet and save result to @{snippet_result}",
+        "inputList": {
+            "code": {
+                "title": "Python Code Snippet",
+                "tip": "Enter Python code to execute; assign to `result` or print to stdout"
+            },
+            "inputs": {
+                "title": "Input Variables (Dict)",
+                "tip": "Optional dictionary of variables injected into snippet local scope"
+            },
+            "timeout_seconds": {
+                "title": "Timeout (Seconds)",
+                "tip": "Optional execution timeout in seconds (0 means unlimited)"
+            }
+        },
+        "outputList": {
+            "snippet_result": {
+                "title": "Save Execution Result to",
+                "tip": "Dictionary containing result, stdout, and updated variables"
+            }
+        }
     }
-  },
-  "Script.module": {
-    "title": "Run Python Module",
-    "comment": "Run Python module @{content:Python Module}",
-    "inputList": {
-      "content": {
-        "title": "Select Python Module"
-      },
-      "module_param": {
-        "title": "Input Parameters"
-      }
-    }
-  },
-  "Script.component": {
-    "title": "Run Component",
-    "comment": "Run component @{component:Component}",
-    "inputList": {
-      "component": {
-        "title": "Select Component"
-      }
-    }
-  }
 }

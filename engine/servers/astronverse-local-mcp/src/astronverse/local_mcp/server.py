@@ -1,0 +1,1014 @@
+"""Local MCP JSON-RPC 2.0 server (Stdio + Streamable HTTP) for AstronRPA."""
+
+from __future__ import annotations
+
+import json
+import logging
+import sys
+import time
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+from astronverse.local_mcp.approval_policy import (
+    ApprovalDecision,
+    BoundedOutputCapture,
+    ToolApprovalPolicy,
+)
+from astronverse.local_mcp.canvas_patch import CanvasPatchEngine, CanvasPatchRequest
+from astronverse.local_mcp.catalog import AtomicCatalog, AtomicCatalogBuilder
+from astronverse.local_mcp.dsl_engine import WorkflowDslEngine
+from astronverse.local_mcp.experience import ExperienceStore
+from astronverse.local_mcp.flow_checker import CopilotWorkflowAssistant, FlowStaticChecker
+from astronverse.local_mcp.flow_schema import FlowBuilder, FlowSpec, FlowValidator
+from astronverse.local_mcp.ui_designer import DialogUIDesigner, inspect_desktop_windows
+from astronverse.local_mcp.wiki_store import LocalWikiStore
+from fastapi import APIRouter, FastAPI, Request
+from fastapi.responses import JSONResponse
+
+logger = logging.getLogger(__name__)
+
+PROTOCOL_VERSION = "2025-03-26"
+SERVER_INFO = {"name": "astron-rpa-local-mcp", "version": "1.1.0"}
+
+
+def _tool_defs() -> list[dict[str, Any]]:
+    return [
+        {
+            "name": "astron_catalog_list",
+            "description": "List AstronRPA component packages or search atomic operations by keyword/component.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string", "default": ""},
+                    "component": {"type": "string"},
+                    "limit": {"type": "integer", "minimum": 1, "maximum": 200, "default": 30},
+                    "offset": {"type": "integer", "minimum": 0, "default": 0},
+                    "components_only": {"type": "boolean", "default": False},
+                },
+            },
+        },
+        {
+            "name": "astron_catalog_get",
+            "description": "Get complete signature, inputs, outputs, and docstring for one atomic_id.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {"atomic_id": {"type": "string"}},
+                "required": ["atomic_id"],
+            },
+        },
+        {
+            "name": "astron_catalog_compact",
+            "description": "Return a token-compacted Markdown cheat sheet of AstronRPA atomics for LLM prompts.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "components": {"type": "array", "items": {"type": "string"}},
+                    "query": {"type": "string", "default": ""},
+                    "max_chars": {"type": "integer", "minimum": 500, "maximum": 60000, "default": 12000},
+                },
+            },
+        },
+        {
+            "name": "astron_flow_validate",
+            "description": "Validate a declarative FlowSpec against the live AstronRPA atomic catalog.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {"flow": {"type": "object"}},
+                "required": ["flow"],
+            },
+        },
+        {
+            "name": "astron_flow_build",
+            "description": "Validate and compile a declarative FlowSpec into standalone Python source code.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {"flow": {"type": "object"}},
+                "required": ["flow"],
+            },
+        },
+        {
+            "name": "astron_deps_scan",
+            "description": "AST-scan Python source code or a directory to identify missing third-party packages.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "source_code": {"type": "string"},
+                    "target_path": {"type": "string"},
+                },
+            },
+        },
+        {
+            "name": "astron_experience_record",
+            "description": "Persist a verified troubleshooting remedy for an RPA component/atomic failure.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "component": {"type": "string"},
+                    "atomic_id": {"type": "string"},
+                    "symptom": {"type": "string"},
+                    "remedy": {"type": "string"},
+                    "tags": {"type": "array", "items": {"type": "string"}},
+                },
+                "required": ["component", "atomic_id", "symptom", "remedy"],
+            },
+        },
+        {
+            "name": "astron_experience_query",
+            "description": "Search recorded RPA troubleshooting experiences by keyword, component, or atomic_id.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "keyword": {"type": "string", "default": ""},
+                    "component": {"type": "string"},
+                    "atomic_id": {"type": "string"},
+                    "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 10},
+                },
+            },
+        },
+        {
+            "name": "astron_canvas_semantics",
+            "description": "Compress designer flow canvas nodes into a compact LLM-friendly semantic outline.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {"nodes": {"type": "array", "items": {"type": "object"}}},
+                "required": ["nodes"],
+            },
+        },
+        {
+            "name": "astron_canvas_patch",
+            "description": (
+                "Validate and atomically apply add/update/delete/move/toggle patches to designer canvas nodes."
+            ),
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "nodes": {"type": "array", "items": {"type": "object"}},
+                    "ops": {"type": "array", "items": {"type": "object"}},
+                },
+                "required": ["nodes", "ops"],
+            },
+        },
+        {
+            "name": "astron_local_run",
+            "description": "Run a stored local flow (or inline FlowSpec) synchronously or asynchronously.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "flow_id": {"type": "string"},
+                    "flow": {"type": "object"},
+                    "init_params": {"type": "object"},
+                    "wait": {"type": "boolean", "default": True},
+                    "timeout_seconds": {"type": "number", "default": 60},
+                },
+            },
+        },
+        {
+            "name": "astron_local_status",
+            "description": "Get status of one local execution or list currently running local executions.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {"execution_id": {"type": "string"}},
+            },
+        },
+        {
+            "name": "astron_local_control",
+            "description": "Pause, resume, or stop a running local execution.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "execution_id": {"type": "string"},
+                    "action": {"type": "string", "enum": ["pause", "resume", "stop"]},
+                },
+                "required": ["execution_id", "action"],
+            },
+        },
+        {
+            "name": "astron_browser_inspect",
+            "description": (
+                "Inspect controlled CDP browser sessions: list sessions, validate selector, count iframes, or eval JS."
+            ),
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "enum": ["list", "validate_locator", "count_iframes", "eval_js"],
+                        "default": "list",
+                    },
+                    "session_id": {"type": "string"},
+                    "selector": {"type": "string"},
+                    "script": {"type": "string"},
+                },
+            },
+        },
+        {
+            "name": "astron_diagnose_chain",
+            "description": "Diagnose the complete local MCP -> runner -> catalog -> browser -> experience chain.",
+            "inputSchema": {"type": "object", "properties": {}},
+        },
+        {
+            "name": "astron_execution_latest_failure",
+            "description": "Return the most recent failed local execution along with suggested remedies.",
+            "inputSchema": {"type": "object", "properties": {"limit": {"type": "integer", "default": 5}}},
+        },
+        {
+            "name": "astron_canvas_repair_step",
+            "description": "Atomically repair a failed canvas step and optionally persist the remedy.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "nodes": {"type": "array", "items": {"type": "object"}},
+                    "failed_node_id": {"type": "string"},
+                    "replacement_args": {"type": "object"},
+                    "replacement_atomic_id": {"type": "string"},
+                    "alias": {"type": "string"},
+                    "disable_on_fallback": {"type": "boolean", "default": False},
+                    "record_symptom": {"type": "string"},
+                    "record_remedy": {"type": "string"},
+                },
+                "required": ["nodes", "failed_node_id"],
+            },
+        },
+        {
+            "name": "astron_flow_variables",
+            "description": "List, search, get, set, ensure, rename, or delete flow variables.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "variables": {"type": "array", "items": {"type": "object"}},
+                    "action": {
+                        "type": "string",
+                        "enum": ["list", "search", "get", "set", "ensure", "rename", "delete"],
+                    },
+                    "name": {"type": "string"},
+                    "value": {},
+                    "new_name": {"type": "string"},
+                    "var_type": {"type": "string", "default": "Str"},
+                    "query": {"type": "string"},
+                },
+                "required": ["variables", "action"],
+            },
+        },
+        {
+            "name": "astron_visual_validate",
+            "description": "Validate a hex color or target text against a local screenshot image.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "image_path": {"type": "string"},
+                    "target_hex": {"type": "string"},
+                    "tolerance": {"type": "integer", "default": 10},
+                },
+                "required": ["image_path"],
+            },
+        },
+        {
+            "name": "astron_ui_catalog",
+            "description": "List available custom dialog form controls and properties for AI UI authoring.",
+            "inputSchema": {"type": "object", "properties": {}},
+        },
+        {
+            "name": "astron_ui_snapshot",
+            "description": "Inspect or search components inside a custom RPA dialog UI spec.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "spec": {"type": "object"},
+                    "query": {"type": "string", "default": ""},
+                    "control_type": {"type": "string", "default": ""},
+                },
+            },
+        },
+        {
+            "name": "astron_ui_patch",
+            "description": "Create, update, delete, align components or configure window geometry in a dialog spec.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "spec": {"type": "object"},
+                    "ops": {"type": "array", "items": {"type": "object"}},
+                },
+                "required": ["ops"],
+            },
+        },
+        {
+            "name": "astron_desktop_inspect",
+            "description": "Enumerate and validate live desktop windows matching title/class filters.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "title_contains": {"type": "string", "default": ""},
+                    "class_name": {"type": "string", "default": ""},
+                },
+            },
+        },
+        {
+            "name": "astron_packager_preflight",
+            "description": "Pre-check missing dependencies, conflicts, and browser usage before EXE packaging.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {"flow_id": {"type": "string"}, "flow_dir": {"type": "string"}},
+            },
+        },
+        {
+            "name": "astron_dsl_guide",
+            "description": (
+                "Return a compact AstronRPA Workflow DSL v1.0 syntax guide plus matching atomic signatures."
+            ),
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "components": {"type": "array", "items": {"type": "string"}},
+                    "query": {"type": "string", "default": ""},
+                    "max_chars": {"type": "integer", "minimum": 1000, "maximum": 40000, "default": 8000},
+                },
+            },
+        },
+        {
+            "name": "astron_dsl_compile",
+            "description": "Parse, validate, and compile YAML Workflow DSL into FlowSpec, canvas nodes, and Python.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "dsl_text": {"type": "string"},
+                    "emit_python": {"type": "boolean", "default": True},
+                },
+                "required": ["dsl_text"],
+            },
+        },
+        {
+            "name": "astron_dsl_decompile",
+            "description": "Convert a FlowSpec or designer canvas nodes into clean YAML Workflow DSL.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "flow": {"type": "object"},
+                    "nodes": {"type": "array", "items": {"type": "object"}},
+                    "flow_id": {"type": "string", "default": "canvas_flow"},
+                    "name": {"type": "string", "default": "Canvas Flow"},
+                    "variables": {"type": "array", "items": {"type": "object"}},
+                },
+            },
+        },
+        {
+            "name": "astron_flow_check",
+            "description": (
+                "Run deep static schema, security (hardcoded secrets), and reliability checks on a workflow."
+            ),
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "flow": {"type": "object"},
+                    "dsl_text": {"type": "string"},
+                    "nodes": {"type": "array", "items": {"type": "object"}},
+                },
+            },
+        },
+        {
+            "name": "astron_copilot_spec",
+            "description": "Turn a natural-language automation requirement into a structured spec and DSL skeleton.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "requirement": {"type": "string"},
+                    "components_hint": {"type": "array", "items": {"type": "string"}},
+                    "flow_id": {"type": "string", "default": "draft_flow"},
+                },
+                "required": ["requirement"],
+            },
+        },
+        {
+            "name": "astron_copilot_explain",
+            "description": "Explain a FlowSpec, YAML DSL, or canvas nodes with dataflow and side-effect summary.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "flow": {"type": "object"},
+                    "dsl_text": {"type": "string"},
+                    "nodes": {"type": "array", "items": {"type": "object"}},
+                },
+            },
+        },
+        {
+            "name": "astron_copilot_appreview",
+            "description": "Produce an engineering review report (grade, score, security & retry audit) for a flow.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "flow": {"type": "object"},
+                    "dsl_text": {"type": "string"},
+                    "nodes": {"type": "array", "items": {"type": "object"}},
+                },
+            },
+        },
+        {
+            "name": "astron_wiki_search",
+            "description": "Full-text search the offline AstronRPA wiki.db (atomics + engineering guides).",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string", "default": ""},
+                    "category": {"type": "string"},
+                    "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 8},
+                },
+            },
+        },
+        {
+            "name": "astron_policy_evaluate",
+            "description": "Dry-run the tiered ToolApprovalPolicy for a target tool call and arguments.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "tool_name": {"type": "string"},
+                    "arguments": {"type": "object"},
+                    "approved": {"type": "boolean", "default": False},
+                },
+                "required": ["tool_name"],
+            },
+        },
+        {
+            "name": "astron_local_form_submit",
+            "description": "Submit validated JSON fields to resume a local execution suspended in pending_form.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "execution_id": {"type": "string"},
+                    "input_json": {"type": "object"},
+                },
+                "required": ["execution_id", "input_json"],
+            },
+        },
+        {
+            "name": "astron_skills_list",
+            "description": "List valid SKILL.md agent skill packages installed in the local workspace.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {"skills_dir": {"type": "string"}},
+            },
+        },
+        {
+            "name": "astron_skills_validate",
+            "description": "Validate a directory as a compliant Agent SKILL.md package.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {"skill_dir": {"type": "string"}},
+                "required": ["skill_dir"],
+            },
+        },
+    ]
+
+
+class LocalMCPServer:
+    """Stateless JSON-RPC 2.0 MCP server for local AstronRPA authoring and control."""
+
+    def __init__(
+        self,
+        catalog: AtomicCatalog | None = None,
+        components_dir: Path | str | None = None,
+        experience_db: Path | str | None = None,
+        wiki_db: Path | str | None = None,
+        approval_policy: ToolApprovalPolicy | None = None,
+        deps_scanner: Callable[..., dict[str, Any]] | None = None,
+        execution_manager: Any = None,
+        flow_repo: Any = None,
+        browser_manager: Any = None,
+        desktop_provider: Callable[[], list[dict[str, Any]]] | None = None,
+        max_response_bytes: int = 256_000,
+        slow_request_ms: float = 2000.0,
+    ):
+        self.catalog = catalog if catalog is not None else AtomicCatalogBuilder(components_dir).build()
+        self.validator = FlowValidator(self.catalog)
+        self.builder = FlowBuilder(self.catalog)
+        self.canvas = CanvasPatchEngine(self.catalog)
+        self.dsl = WorkflowDslEngine(self.catalog)
+        self.checker = FlowStaticChecker(self.catalog)
+        self.copilot = CopilotWorkflowAssistant(self.catalog, dsl_engine=self.dsl, checker=self.checker)
+        self.experience = ExperienceStore(experience_db)
+        resolved_wiki = wiki_db
+        if resolved_wiki is None and experience_db is not None:
+            resolved_wiki = Path(experience_db).parent / "wiki.db"
+        self.wiki = LocalWikiStore(resolved_wiki)
+        self._wiki_synced = False
+        self.approval_policy = approval_policy if approval_policy is not None else ToolApprovalPolicy()
+        self._deps_scanner = deps_scanner
+        self._execution_manager = execution_manager
+        self._flow_repo = flow_repo
+        self._browser_manager = browser_manager
+        self._desktop_provider = desktop_provider
+        self.max_response_bytes = max(1024, int(max_response_bytes))
+        self.output_capture = BoundedOutputCapture(max_bytes=self.max_response_bytes, max_lines=4000)
+        self.slow_request_ms = float(slow_request_ms)
+
+    def _ensure_wiki_synced(self) -> None:
+        if not self._wiki_synced:
+            self.wiki.sync_from_catalog(self.catalog)
+            self._wiki_synced = True
+
+    def _diagnose_chain(self) -> dict[str, Any]:
+        browser_count = 0
+        try:
+            mgr = self._browser_manager
+            if mgr is None:
+                from astronverse.browser.core.cdp_backend import _DEFAULT_MANAGER
+
+                mgr = _DEFAULT_MANAGER
+            browser_count = len(mgr.list_sessions())
+        except Exception:
+            browser_count = -1
+        return {
+            "status": "ok",
+            "server": SERVER_INFO,
+            "catalog_ready": self.catalog.total_count > 0,
+            "atomic_count": self.catalog.total_count,
+            "execution_manager_attached": self._execution_manager is not None,
+            "flow_repo_attached": self._flow_repo is not None,
+            "stored_flows": len(self._flow_repo.list_flows()) if self._flow_repo is not None else 0,
+            "browser_sessions": browser_count,
+            "max_response_bytes": self.max_response_bytes,
+        }
+
+    def _latest_failure(self, limit: int = 5) -> dict[str, Any]:
+        if self._execution_manager is None:
+            return {"found": False, "failure": None, "remedies": []}
+        records = list(getattr(self._execution_manager, "_records", {}).values())
+        failed = [r.to_dict() for r in records if getattr(r.state, "value", str(r.state)) == "failed"]
+        if not failed:
+            return {"found": False, "failure": None, "remedies": []}
+        failed.sort(key=lambda item: float(item.get("finished_at") or item.get("started_at") or 0.0), reverse=True)
+        latest = failed[0]
+        remedies = [
+            e.to_dict()
+            for e in self.experience.query(
+                keyword=str(latest.get("error") or ""),
+                atomic_id=str(latest.get("current_atomic") or "") or None,
+                limit=max(1, min(limit, 20)),
+            )
+        ]
+        return {"found": True, "failure": latest, "remedies": remedies}
+
+    def _inspect_browser(self, args: dict[str, Any]) -> dict[str, Any]:
+        mgr = self._browser_manager
+        if mgr is None:
+            from astronverse.browser.core.cdp_backend import _DEFAULT_MANAGER
+
+            mgr = _DEFAULT_MANAGER
+        action = str(args.get("action") or "list")
+        if action == "list":
+            sessions = mgr.list_sessions()
+            return {"count": len(sessions), "sessions": sessions}
+        session_id = str(args.get("session_id") or "")
+        if not session_id:
+            raise ValueError("session_id is required for browser inspection actions.")
+        sess = mgr.get(session_id)
+        if action == "validate_locator":
+            selector = str(args.get("selector") or "")
+            if not selector:
+                raise ValueError("selector is required for validate_locator.")
+            count = sess.page.locator(selector).count()
+            return {"session_id": session_id, "selector": selector, "count": count, "valid": count > 0}
+        if action == "count_iframes":
+            frames = list(getattr(sess.page, "frames", []))
+            return {
+                "session_id": session_id,
+                "total_frames": len(frames),
+                "iframe_count": max(0, len(frames) - 1),
+            }
+        if action == "eval_js":
+            script = str(args.get("script") or "")
+            return {"session_id": session_id, "result": sess.page.evaluate(script)}
+        raise ValueError(f"Unsupported browser inspect action: {action}")
+
+    def _scan_dependencies(self, arguments: dict[str, Any]) -> dict[str, Any]:
+        if self._deps_scanner is not None:
+            return self._deps_scanner(**arguments)
+        try:
+            from astronverse.scheduler.utils.dependency_scanner import scan_dependencies
+
+            return scan_dependencies(
+                source_code=arguments.get("source_code"),
+                target_path=arguments.get("target_path"),
+            )
+        except Exception as exc:
+            return {"error": f"Dependency scanner unavailable: {exc}"}
+
+    def list_resources(self) -> list[dict[str, Any]]:
+        return [
+            {
+                "uri": "astron://catalog/index",
+                "name": "AstronRPA Component Index",
+                "mimeType": "application/json",
+            },
+            {
+                "uri": "astron://catalog/compact",
+                "name": "AstronRPA Compact Atomic Reference",
+                "mimeType": "text/markdown",
+            },
+            {
+                "uri": "astron://schema/flow-v1",
+                "name": "AstronRPA Declarative FlowSpec JSON Schema",
+                "mimeType": "application/json",
+            },
+            {
+                "uri": "astron://dsl/guide",
+                "name": "AstronRPA Workflow DSL v1.0 Guide",
+                "mimeType": "text/markdown",
+            },
+        ]
+
+    def read_resource(self, uri: str) -> dict[str, Any]:
+        if uri == "astron://catalog/index":
+            text = json.dumps(self.catalog.list_components(), ensure_ascii=False, indent=2)
+            return {"contents": [{"uri": uri, "mimeType": "application/json", "text": text}]}
+        if uri == "astron://catalog/compact":
+            return {"contents": [{"uri": uri, "mimeType": "text/markdown", "text": self.catalog.compact_prompt()}]}
+        if uri == "astron://schema/flow-v1":
+            schema = FlowSpec.model_json_schema()
+            text = json.dumps(schema, ensure_ascii=False, indent=2)
+            return {"contents": [{"uri": uri, "mimeType": "application/json", "text": text}]}
+        if uri == "astron://dsl/guide":
+            return {"contents": [{"uri": uri, "mimeType": "text/markdown", "text": self.dsl.guide()}]}
+        raise KeyError(f"Unknown resource URI: {uri}")
+
+    def call_tool(self, name: str, arguments: dict[str, Any] | None = None) -> dict[str, Any]:
+        args = dict(arguments or {})
+        approved = bool(args.pop("_approved", False))
+        t0 = time.perf_counter()
+        try:
+            policy_eval = self.approval_policy.evaluate(name, args, approved=approved)
+            if policy_eval.decision != ApprovalDecision.ALLOW:
+                blocked = {
+                    "error": policy_eval.reason,
+                    "approval": policy_eval.to_dict(),
+                }
+                return {
+                    "isError": True,
+                    "content": [{"type": "text", "text": json.dumps(blocked, ensure_ascii=False)}],
+                    "structuredContent": blocked,
+                }
+            payload = self._dispatch_tool(name, args)
+            text = payload if isinstance(payload, str) else json.dumps(payload, ensure_ascii=False, indent=2)
+            captured = self.output_capture.capture(text)
+            text = captured.text
+            truncated = captured.truncated
+            elapsed_ms = round((time.perf_counter() - t0) * 1000, 2)
+            if elapsed_ms > self.slow_request_ms:
+                logger.warning("Slow MCP tool '%s' took %.2f ms", name, elapsed_ms)
+            result: dict[str, Any] = {
+                "isError": False,
+                "content": [{"type": "text", "text": text}],
+                "meta": {
+                    "duration_ms": elapsed_ms,
+                    "truncated": truncated,
+                    "original_bytes": captured.original_bytes,
+                    "risk_tier": policy_eval.risk_tier.value,
+                },
+            }
+            if isinstance(payload, dict) and not truncated:
+                result["structuredContent"] = payload
+            return result
+        except Exception as exc:
+            err_payload = {"error": str(exc)}
+            return {
+                "isError": True,
+                "content": [{"type": "text", "text": json.dumps(err_payload, ensure_ascii=False)}],
+                "structuredContent": err_payload,
+            }
+
+    def _dispatch_tool(self, name: str, args: dict[str, Any]) -> Any:
+        if name == "astron_catalog_list":
+            if args.get("components_only"):
+                return {"components": self.catalog.list_components(), "total_atomics": self.catalog.total_count}
+            return self.catalog.search(
+                query=str(args.get("query", "")),
+                component=args.get("component"),
+                limit=int(args.get("limit", 30)),
+                offset=int(args.get("offset", 0)),
+            )
+        if name == "astron_catalog_get":
+            atomic_id = str(args.get("atomic_id", ""))
+            spec = self.catalog.get(atomic_id)
+            if spec is None:
+                raise ValueError(f"Atomic operation not found: {atomic_id}")
+            return spec.to_dict()
+        if name == "astron_catalog_compact":
+            return self.catalog.compact_prompt(
+                components=args.get("components"),
+                query=str(args.get("query", "")),
+                max_chars=int(args.get("max_chars", 12000)),
+            )
+        if name == "astron_flow_validate":
+            flow = FlowSpec.model_validate(args["flow"])
+            return self.validator.validate(flow).model_dump()
+        if name == "astron_flow_build":
+            flow = FlowSpec.model_validate(args["flow"])
+            code = self.builder.build_python(flow)
+            validation = self.validator.validate(flow).model_dump()
+            return {"code": code, "validation": validation}
+        if name == "astron_deps_scan":
+            return self._scan_dependencies(args)
+        if name == "astron_experience_record":
+            entry = self.experience.record(
+                component=str(args["component"]),
+                atomic_id=str(args["atomic_id"]),
+                symptom=str(args["symptom"]),
+                remedy=str(args["remedy"]),
+                tags=args.get("tags"),
+            )
+            return entry.to_dict()
+        if name == "astron_experience_query":
+            entries = self.experience.query(
+                keyword=str(args.get("keyword", "")),
+                component=args.get("component"),
+                atomic_id=args.get("atomic_id"),
+                limit=int(args.get("limit", 10)),
+            )
+            return {"count": len(entries), "items": [e.to_dict() for e in entries]}
+        if name == "astron_canvas_semantics":
+            return self.canvas.extract_semantics(list(args.get("nodes") or []))
+        if name == "astron_canvas_patch":
+            req = CanvasPatchRequest.model_validate({"ops": args.get("ops") or []})
+            return self.canvas.apply_patch(list(args.get("nodes") or []), req)
+        if name == "astron_local_run":
+            if self._execution_manager is None:
+                raise RuntimeError("Local execution manager is not attached to this MCP server.")
+            flow_id = str(args.get("flow_id") or "")
+            if args.get("flow") is not None:
+                if self._flow_repo is None:
+                    raise RuntimeError("Local flow repository is not attached to this MCP server.")
+                spec = FlowSpec.model_validate(args["flow"])
+                meta = self._flow_repo.import_flow_spec(spec, overwrite=True)
+                flow_id = str(meta["id"])
+            if not flow_id:
+                raise ValueError("Provide either 'flow_id' or inline 'flow'.")
+            rec = self._execution_manager.start(
+                flow_id=flow_id,
+                init_params=dict(args.get("init_params") or {}),
+                wait=bool(args.get("wait", True)),
+                timeout_seconds=float(args.get("timeout_seconds", 60.0)),
+            )
+            return rec.to_dict()
+        if name == "astron_local_status":
+            if self._execution_manager is None:
+                raise RuntimeError("Local execution manager is not attached to this MCP server.")
+            exec_id = args.get("execution_id")
+            if exec_id:
+                return self._execution_manager.get_status(str(exec_id)).to_dict()
+            items = self._execution_manager.list_running()
+            return {"count": len(items), "executions": items}
+        if name == "astron_local_control":
+            if self._execution_manager is None:
+                raise RuntimeError("Local execution manager is not attached to this MCP server.")
+            rec = self._execution_manager.control(str(args["execution_id"]), str(args["action"]))
+            return rec.to_dict()
+        if name == "astron_browser_inspect":
+            return self._inspect_browser(args)
+        if name == "astron_diagnose_chain":
+            return self._diagnose_chain()
+        if name == "astron_execution_latest_failure":
+            return self._latest_failure(limit=int(args.get("limit", 5)))
+        if name == "astron_canvas_repair_step":
+            repaired = self.canvas.repair_failed_step(
+                nodes=list(args.get("nodes") or []),
+                failed_node_id=str(args["failed_node_id"]),
+                replacement_args=args.get("replacement_args"),
+                replacement_atomic_id=args.get("replacement_atomic_id"),
+                alias=args.get("alias"),
+                disable_on_fallback=bool(args.get("disable_on_fallback", False)),
+            )
+            symptom = str(args.get("record_symptom") or "").strip()
+            remedy = str(args.get("record_remedy") or "").strip()
+            if symptom and remedy:
+                atomic_id = str(repaired["after"].get("atomic_id") or "")
+                comp = atomic_id.split(".")[0] if "." in atomic_id else "canvas"
+                self.experience.record(component=comp, atomic_id=atomic_id, symptom=symptom, remedy=remedy)
+            return repaired
+        if name == "astron_flow_variables":
+            return self.canvas.manage_variables(
+                variables=list(args.get("variables") or []),
+                action=str(args["action"]),
+                name=str(args.get("name") or ""),
+                value=args.get("value"),
+                new_name=str(args.get("new_name") or ""),
+                var_type=str(args.get("var_type") or "Str"),
+                query=str(args.get("query") or ""),
+            )
+        if name == "astron_visual_validate":
+            from astronverse.vision.color import ColorVision
+
+            image_path = str(args["image_path"])
+            target_hex = str(args.get("target_hex") or "")
+            if not target_hex:
+                raise ValueError("astron_visual_validate requires 'target_hex'.")
+            match = ColorVision.find_color(
+                image_path=image_path,
+                target_hex=target_hex,
+                tolerance=int(args.get("tolerance", 10)),
+            )
+            return {"matched": match is not None, "target_hex": target_hex, "location": match}
+        if name == "astron_ui_catalog":
+            return DialogUIDesigner.catalog()
+        if name == "astron_ui_snapshot":
+            return DialogUIDesigner.snapshot(
+                spec=args.get("spec"),
+                query=str(args.get("query") or ""),
+                control_type=str(args.get("control_type") or ""),
+            )
+        if name == "astron_ui_patch":
+            return DialogUIDesigner.apply_patch(spec=args.get("spec"), ops=list(args.get("ops") or []))
+        if name == "astron_desktop_inspect":
+            return inspect_desktop_windows(
+                title_contains=str(args.get("title_contains") or ""),
+                class_name=str(args.get("class_name") or ""),
+                backend_provider=self._desktop_provider,
+            )
+        if name == "astron_packager_preflight":
+            from astronverse.runner.packager import preflight_package_check
+
+            target_dir = args.get("flow_dir")
+            if not target_dir and args.get("flow_id"):
+                if self._flow_repo is None:
+                    raise RuntimeError("Local flow repository is not attached.")
+                target_dir = str(self._flow_repo.get_flow_dir(str(args["flow_id"])))
+            if not target_dir:
+                raise ValueError("Provide either 'flow_id' or 'flow_dir'.")
+            return preflight_package_check(target_dir)
+        if name == "astron_dsl_guide":
+            return self.dsl.guide(
+                components=args.get("components"),
+                query=str(args.get("query", "")),
+                max_chars=int(args.get("max_chars", 8000)),
+            )
+        if name == "astron_dsl_compile":
+            return self.dsl.compile(
+                dsl_text=str(args["dsl_text"]),
+                emit_python=bool(args.get("emit_python", True)),
+            )
+        if name == "astron_dsl_decompile":
+            return {
+                "dsl": self.dsl.decompile(
+                    flow=args.get("flow"),
+                    nodes=args.get("nodes"),
+                    flow_id=str(args.get("flow_id") or "canvas_flow"),
+                    name=str(args.get("name") or "Canvas Flow"),
+                    variables=args.get("variables"),
+                )
+            }
+        if name == "astron_flow_check":
+            spec = self.copilot._resolve_flow(
+                flow=args.get("flow"),
+                dsl_text=args.get("dsl_text"),
+                nodes=args.get("nodes"),
+            )
+            return self.checker.check(spec).model_dump()
+        if name == "astron_copilot_spec":
+            return self.copilot.spec(
+                requirement=str(args["requirement"]),
+                components_hint=args.get("components_hint"),
+                flow_id=str(args.get("flow_id") or "draft_flow"),
+            )
+        if name == "astron_copilot_explain":
+            return self.copilot.explain(
+                flow=args.get("flow"),
+                dsl_text=args.get("dsl_text"),
+                nodes=args.get("nodes"),
+            )
+        if name == "astron_copilot_appreview":
+            return self.copilot.appreview(
+                flow=args.get("flow"),
+                dsl_text=args.get("dsl_text"),
+                nodes=args.get("nodes"),
+            )
+        if name == "astron_wiki_search":
+            self._ensure_wiki_synced()
+            hits = self.wiki.search(
+                query=str(args.get("query", "")),
+                category=args.get("category"),
+                limit=int(args.get("limit", 8)),
+            )
+            return {
+                "count": len(hits),
+                "items": [h.to_dict() for h in hits],
+                "stats": self.wiki.stats(),
+            }
+        if name == "astron_policy_evaluate":
+            evaluation = self.approval_policy.evaluate(
+                tool_name=str(args["tool_name"]),
+                args=args.get("arguments"),
+                approved=bool(args.get("approved", False)),
+            )
+            return evaluation.to_dict()
+        if name == "astron_local_form_submit":
+            if self._execution_manager is None:
+                raise RuntimeError("Local execution manager is not attached to this MCP server.")
+            return self._execution_manager.submit_form(
+                str(args["execution_id"]),
+                dict(args.get("input_json") or {}),
+            )
+        if name == "astron_skills_list":
+            from astronverse.runner.skills_manager import SkillsManager
+
+            default_dir = (
+                (self._flow_repo.root_dir.parent / "skills")
+                if self._flow_repo is not None
+                else (Path.home() / ".astron-rpa" / "skills")
+            )
+            mgr = SkillsManager(args.get("skills_dir") or default_dir)
+            items = mgr.list_skills()
+            return {"count": len(items), "skills": items}
+        if name == "astron_skills_validate":
+            from astronverse.runner.skills_manager import validate_skill_dir
+
+            return validate_skill_dir(str(args["skill_dir"]))
+        raise ValueError(f"Unknown tool: {name}")
+
+    def handle_jsonrpc(self, message: dict[str, Any]) -> dict[str, Any] | None:
+        req_id = message.get("id")
+        method = message.get("method", "")
+        params = message.get("params") or {}
+
+        # Notifications have no id and require no reply
+        if method.startswith("notifications/"):
+            return None
+
+        try:
+            if method == "initialize":
+                result: Any = {
+                    "protocolVersion": PROTOCOL_VERSION,
+                    "capabilities": {"tools": {}, "resources": {}},
+                    "serverInfo": SERVER_INFO,
+                }
+            elif method == "ping":
+                result = {}
+            elif method == "tools/list":
+                result = {"tools": _tool_defs()}
+            elif method == "tools/call":
+                result = self.call_tool(str(params.get("name", "")), params.get("arguments"))
+            elif method == "resources/list":
+                result = {"resources": self.list_resources()}
+            elif method == "resources/read":
+                result = self.read_resource(str(params.get("uri", "")))
+            else:
+                return {
+                    "jsonrpc": "2.0",
+                    "id": req_id,
+                    "error": {"code": -32601, "message": f"Method not found: {method}"},
+                }
+            return {"jsonrpc": "2.0", "id": req_id, "result": result}
+        except KeyError as exc:
+            return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32602, "message": str(exc)}}
+        except Exception as exc:
+            logger.exception("Local MCP RPC error for method %s", method)
+            return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32603, "message": str(exc)}}
+
+    def run_stdio(self) -> None:
+        """Serve MCP JSON-RPC messages over newline-delimited stdin/stdout."""
+        for raw_line in sys.stdin:
+            line = raw_line.strip()
+            if not line:
+                continue
+            try:
+                msg = json.loads(line)
+            except json.JSONDecodeError as exc:
+                resp = {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": str(exc)}}
+                sys.stdout.write(json.dumps(resp, ensure_ascii=False) + "\n")
+                sys.stdout.flush()
+                continue
+            reply = self.handle_jsonrpc(msg)
+            if reply is not None:
+                sys.stdout.write(json.dumps(reply, ensure_ascii=False) + "\n")
+                sys.stdout.flush()
+
+
+def create_mcp_router(server: LocalMCPServer | None = None) -> APIRouter:
+    """Create a FastAPI APIRouter exposing Streamable HTTP MCP at ``POST /``."""
+    mcp_server = server if server is not None else LocalMCPServer()
+    router = APIRouter()
+
+    @router.post("")
+    @router.post("/")
+    async def mcp_http_endpoint(request: Request) -> JSONResponse:
+        body = await request.json()
+        if isinstance(body, list):
+            replies = [r for r in (mcp_server.handle_jsonrpc(item) for item in body) if r is not None]
+            return JSONResponse(content=replies)
+        reply = mcp_server.handle_jsonrpc(body)
+        if reply is None:
+            return JSONResponse(status_code=202, content={"accepted": True})
+        return JSONResponse(content=reply)
+
+    @router.get("/health")
+    async def mcp_health() -> dict[str, Any]:
+        return {
+            "status": "ok",
+            "server": SERVER_INFO,
+            "atomic_count": mcp_server.catalog.total_count,
+        }
+
+    return router
+
+
+def create_mcp_app(server: LocalMCPServer | None = None) -> FastAPI:
+    app = FastAPI(title="AstronRPA Local MCP Server", version=SERVER_INFO["version"])
+    app.include_router(create_mcp_router(server), prefix="/mcp", tags=["local-mcp"])
+    return app

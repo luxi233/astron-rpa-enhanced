@@ -1377,17 +1377,473 @@
   "ExcelObj": {
     "desc": "Excel对象",
     "template": "Excel对象",
-    "ExcelObj.get_full_name":{
-        "funcDesc": "文件所在位置",
-        "resDesc": "字符串"
-      },
-    "ExcelObj.get_first_free_row": {
-        "funcDesc": "第一个可用行",
-        "resDesc": "整数"
+    "ExcelObj.get_full_name": {
+      "funcDesc": "文件所在位置",
+      "resDesc": "字符串"
     },
-    "ExcelObj.get_row_count":{
+    "ExcelObj.get_first_free_row": {
+      "funcDesc": "第一个可用行",
+      "resDesc": "整数"
+    },
+    "ExcelObj.get_row_count": {
       "funcDesc": "可用行的总行数",
       "resDesc": "整数"
+    }
+  },
+  "ExcelOps.export_to_pdf": {
+    "title": "Excel 导出 PDF",
+    "comment": "将 Excel 工作簿或指定工作表导出为 PDF 文件",
+    "inputList": {
+      "excel": {
+        "title": "Excel 对象",
+        "tip": "已打开的 Excel 工作簿对象"
+      },
+      "output_pdf_path": {
+        "title": "导出 PDF 路径",
+        "tip": "目标 PDF 文件保存路径"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "目标工作表名称，留空使用当前活动表"
+      },
+      "from_page": {
+        "title": "起始页码",
+        "tip": "可选的导出起始页码"
+      },
+      "to_page": {
+        "title": "结束页码",
+        "tip": "可选的导出结束页码"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "操作执行结果字典"
+      }
+    }
+  },
+  "ExcelOps.get_first_available_row_in_col": {
+    "title": "获取指定列首个空行",
+    "comment": "返回指定列中第一个空单元格的 1-based 行号",
+    "inputList": {
+      "excel": {
+        "title": "Excel 对象",
+        "tip": "已打开的 Excel 工作簿对象"
+      },
+      "col": {
+        "title": "列号/列字母",
+        "tip": "目标列字母（如 A）或 1-based 列号"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "目标工作表名称，留空使用当前活动表"
+      },
+      "start_row": {
+        "title": "起始行号",
+        "tip": "开始检测的 1-based 行号"
+      }
+    },
+    "outputList": {
+      "row_index": {
+        "title": "首个空行号",
+        "tip": "指定列中第一个空单元格的 1-based 行号"
+      }
+    }
+  },
+  "ExcelOps.get_first_available_col_in_row": {
+    "title": "获取指定行首个空列",
+    "comment": "返回指定行中第一个空单元格的列字母或列号",
+    "inputList": {
+      "excel": {
+        "title": "Excel 对象",
+        "tip": "已打开的 Excel 工作簿对象"
+      },
+      "row": {
+        "title": "行号",
+        "tip": "目标 1-based 行号"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "目标工作表名称，留空使用当前活动表"
+      },
+      "start_col": {
+        "title": "起始列",
+        "tip": "开始检测的列字母或 1-based 列号"
+      },
+      "output_letter": {
+        "title": "返回列字母",
+        "tip": "开启返回列字母（如 D），关闭返回列号"
+      }
+    },
+    "outputList": {
+      "col_result": {
+        "title": "首个空列",
+        "tip": "指定行中第一个空单元格的列字母或列号"
+      }
+    }
+  },
+  "ExcelOps.delete_duplicate_rows": {
+    "title": "删除 Excel 重复行",
+    "comment": "按全部列或指定列删除工作表中的重复行",
+    "inputList": {
+      "excel": {
+        "title": "Excel 对象",
+        "tip": "已打开的 Excel 工作簿对象"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "目标工作表名称，留空使用当前活动表"
+      },
+      "columns": {
+        "title": "列名列表",
+        "tip": "参与操作的列名列表"
+      },
+      "has_header": {
+        "title": "包含表头行",
+        "tip": "首行是否为列标题"
+      },
+      "cell_range": {
+        "title": "单元格区域",
+        "tip": "A1 表示法的单元格或区域地址"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "操作执行结果字典"
+      }
+    }
+  },
+  "ExcelOps.select_range": {
+    "title": "选中 Excel 区域",
+    "comment": "在工作表中选中指定单元格或区域",
+    "inputList": {
+      "excel": {
+        "title": "Excel 对象",
+        "tip": "已打开的 Excel 工作簿对象"
+      },
+      "cell_range": {
+        "title": "单元格区域",
+        "tip": "A1 表示法的单元格或区域地址"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "目标工作表名称，留空使用当前活动表"
+      }
+    },
+    "outputList": {
+      "selection": {
+        "title": "选中区域信息",
+        "tip": "工作表当前选中区域地址与边界字典"
+      }
+    }
+  },
+  "ExcelOps.get_selected_range": {
+    "title": "获取当前选中区域",
+    "comment": "获取工作簿中当前选中区域的地址与边界",
+    "inputList": {
+      "excel": {
+        "title": "Excel 对象",
+        "tip": "已打开的 Excel 工作簿对象"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "目标工作表名称，留空使用当前活动表"
+      }
+    },
+    "outputList": {
+      "selection": {
+        "title": "选中区域信息",
+        "tip": "工作表当前选中区域地址与边界字典"
+      }
+    }
+  },
+  "ExcelOps.set_row_col_hidden": {
+    "title": "隐藏/取消隐藏行列",
+    "comment": "隐藏或取消隐藏工作表中的指定行或列",
+    "inputList": {
+      "excel": {
+        "title": "Excel 对象",
+        "tip": "已打开的 Excel 工作簿对象"
+      },
+      "axis": {
+        "title": "行/列方向",
+        "tip": "操作方向（row 或 col）"
+      },
+      "targets": {
+        "title": "目标行/列列表",
+        "tip": "待隐藏或显示的行号或列字母列表"
+      },
+      "hidden": {
+        "title": "是否隐藏",
+        "tip": "开启隐藏，关闭取消隐藏"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "目标工作表名称，留空使用当前活动表"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "操作执行结果字典"
+      }
+    }
+  },
+  "ExcelOps.activate_worksheet": {
+    "title": "激活指定工作表",
+    "comment": "按工作表名称或 1-based 索引激活工作表",
+    "inputList": {
+      "excel": {
+        "title": "Excel 对象",
+        "tip": "已打开的 Excel 工作簿对象"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "目标工作表名称，留空使用当前活动表"
+      },
+      "sheet_index": {
+        "title": "工作表索引",
+        "tip": "1-based 工作表序号"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "操作执行结果字典"
+      }
+    }
+  },
+  "ExcelOps.run_macro": {
+    "title": "执行 Excel 宏",
+    "comment": "在已打开的 Excel/WPS 工作簿中执行 VBA 宏",
+    "inputList": {
+      "excel": {
+        "title": "Excel 对象",
+        "tip": "已打开的 Excel 工作簿对象"
+      },
+      "macro_name": {
+        "title": "宏名称",
+        "tip": "待执行的 VBA 宏名称"
+      },
+      "args": {
+        "title": "宏参数列表",
+        "tip": "传递给 VBA 宏的参数列表"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "操作执行结果字典"
+      }
+    }
+  },
+  "ExcelOps.refresh_all_data": {
+    "title": "刷新全部数据与公式",
+    "comment": "刷新工作簿中的所有外部数据连接、透视表缓存与公式",
+    "inputList": {
+      "excel": {
+        "title": "Excel 对象",
+        "tip": "已打开的 Excel 工作簿对象"
+      },
+      "recalculate_formulas": {
+        "title": "重新计算公式",
+        "tip": "刷新后是否强制重算全部公式"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "操作执行结果字典"
+      }
+    }
+  },
+  "ExcelOps.create_pivot_table": {
+    "title": "创建数据透视表",
+    "comment": "在 Excel 中创建数据透视表（支持 COM 或 openpyxl 汇总表）",
+    "inputList": {
+      "excel": {
+        "title": "Excel 对象",
+        "tip": "已打开的 Excel 工作簿对象"
+      },
+      "source_sheet": {
+        "title": "源工作表",
+        "tip": "源数据所在工作表名称"
+      },
+      "source_range": {
+        "title": "源数据区域",
+        "tip": "源数据区域地址"
+      },
+      "dest_sheet": {
+        "title": "目标工作表",
+        "tip": "透视表输出工作表名称"
+      },
+      "dest_cell": {
+        "title": "目标起始单元格",
+        "tip": "透视表左上角起始单元格"
+      },
+      "row_field": {
+        "title": "行字段",
+        "tip": "透视表行维度字段名"
+      },
+      "col_field": {
+        "title": "列字段",
+        "tip": "可选的透视表列维度字段名"
+      },
+      "value_field": {
+        "title": "值字段",
+        "tip": "透视表汇总数值字段名"
+      },
+      "agg_func": {
+        "title": "聚合函数",
+        "tip": "汇总方式（sum/avg/min/max/count）"
+      },
+      "table_name": {
+        "title": "透视表名称",
+        "tip": "数据透视表名称"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "操作执行结果字典"
+      }
+    }
+  },
+  "ExcelOps.refresh_pivot_table": {
+    "title": "刷新数据透视表",
+    "comment": "刷新指定数据透视表或工作簿中的全部数据透视表",
+    "inputList": {
+      "excel": {
+        "title": "Excel 对象",
+        "tip": "已打开的 Excel 工作簿对象"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "目标工作表名称，留空使用当前活动表"
+      },
+      "table_name": {
+        "title": "透视表名称",
+        "tip": "数据透视表名称"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "操作执行结果字典"
+      }
+    }
+  },
+  "ExcelOps.filter_pivot_table": {
+    "title": "筛选数据透视表",
+    "comment": "按指定字段值筛选数据透视表显示项",
+    "inputList": {
+      "excel": {
+        "title": "Excel 对象",
+        "tip": "已打开的 Excel 工作簿对象"
+      },
+      "field_name": {
+        "title": "筛选字段名",
+        "tip": "待筛选的透视表字段名"
+      },
+      "include_values": {
+        "title": "保留值列表",
+        "tip": "筛选后保持可见的值列表"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "目标工作表名称，留空使用当前活动表"
+      },
+      "table_name": {
+        "title": "透视表名称",
+        "tip": "数据透视表名称"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "操作执行结果字典"
+      }
+    }
+  },
+  "ExcelOps.add_data_validation": {
+    "title": "添加数据有效性校验",
+    "comment": "为 Excel 区域添加下拉列表、数值、日期或自定义数据校验",
+    "inputList": {
+      "excel": {
+        "title": "Excel 对象",
+        "tip": "已打开的 Excel 工作簿对象"
+      },
+      "cell_range": {
+        "title": "单元格区域",
+        "tip": "A1 表示法的单元格或区域地址"
+      },
+      "validation_type": {
+        "title": "校验类型",
+        "tip": "数据有效性类型（list/whole/decimal/date 等）"
+      },
+      "formula1": {
+        "title": "校验公式/值 1",
+        "tip": "校验规则主参数或下拉选项"
+      },
+      "formula2": {
+        "title": "校验公式/值 2",
+        "tip": "区间校验规则的第二个参数"
+      },
+      "operator": {
+        "title": "运算符",
+        "tip": "比较或计算运算符"
+      },
+      "allow_blank": {
+        "title": "允许空值",
+        "tip": "是否允许单元格留空"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "目标工作表名称，留空使用当前活动表"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "操作执行结果字典"
+      }
+    }
+  },
+  "ExcelOps.sort_range": {
+    "title": "Excel 区域排序",
+    "comment": "按目标列对 Excel 指定区域或数据表进行升序/降序排序",
+    "inputList": {
+      "excel": {
+        "title": "Excel 对象",
+        "tip": "已打开的 Excel 工作簿对象"
+      },
+      "cell_range": {
+        "title": "单元格区域",
+        "tip": "A1 表示法的单元格或区域地址"
+      },
+      "sort_by": {
+        "title": "排序列",
+        "tip": "作为排序依据的列名或列字母"
+      },
+      "descending": {
+        "title": "降序排列",
+        "tip": "开启降序，关闭升序"
+      },
+      "has_header": {
+        "title": "包含表头行",
+        "tip": "首行是否为列标题"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "目标工作表名称，留空使用当前活动表"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "操作执行结果字典"
+      }
     }
   }
 }

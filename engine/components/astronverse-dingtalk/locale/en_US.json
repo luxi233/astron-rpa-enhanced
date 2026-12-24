@@ -1,0 +1,295 @@
+{
+    "DingTalk.send_webhook_text": {
+        "title": "Send DingTalk Webhook Text",
+        "inputList": {
+            "webhook_url": {
+                "title": "Webhook URL"
+            },
+            "content": {
+                "title": "Content"
+            },
+            "secret": {
+                "title": "Secret"
+            },
+            "at_mobiles": {
+                "title": "Mentioned Mobiles"
+            },
+            "is_at_all": {
+                "title": "Mention All"
+            }
+        },
+        "outputList": {
+            "response": {
+                "title": "Response"
+            }
+        }
+    },
+    "DingTalk.send_webhook_markdown": {
+        "title": "Send DingTalk Webhook Markdown",
+        "inputList": {
+            "webhook_url": {
+                "title": "Webhook URL"
+            },
+            "title": {
+                "title": "Title"
+            },
+            "markdown_text": {
+                "title": "Markdown Text"
+            },
+            "secret": {
+                "title": "Secret"
+            },
+            "is_at_all": {
+                "title": "Mention All"
+            }
+        },
+        "outputList": {
+            "response": {
+                "title": "Response"
+            }
+        }
+    },
+    "DingTalk.get_access_token": {
+        "title": "Get DingTalk Access Token",
+        "inputList": {
+            "app_key": {
+                "title": "App Key"
+            },
+            "app_secret": {
+                "title": "App Secret"
+            }
+        },
+        "outputList": {
+            "access_token": {
+                "title": "Access Token"
+            }
+        }
+    },
+    "DingTalk.send_work_notice": {
+        "title": "Send DingTalk Work Notice",
+        "inputList": {
+            "access_token": {
+                "title": "Access Token"
+            },
+            "agent_id": {
+                "title": "Agent ID"
+            },
+            "user_id_list": {
+                "title": "User ID List"
+            },
+            "msg": {
+                "title": "Message"
+            }
+        },
+        "outputList": {
+            "task_id": {
+                "title": "Task ID"
+            }
+        }
+    },
+    "DingTalkStream.parse_bot_message_event": {
+        "title": "Parse DingTalk Stream Bot Event",
+        "inputList": {
+            "event_payload": {
+                "title": "Event Payload"
+            }
+        },
+        "outputList": {
+            "normalized_event": {
+                "title": "Normalized Event"
+            }
+        }
+    },
+    "DingTalk.get_user_by_mobile": {
+        "title": "Get DingTalk User by Mobile",
+        "comment": "Look up a DingTalk enterprise user ID by mobile number",
+        "inputList": {
+            "access_token": {
+                "title": "Access Token",
+                "tip": "DingTalk internal app access_token"
+            },
+            "mobile": {
+                "title": "Mobile Number",
+                "tip": "Target employee mobile phone number"
+            }
+        },
+        "outputList": {
+            "userid": {
+                "title": "User ID",
+                "tip": "Matched DingTalk user ID"
+            }
+        }
+    },
+    "DingTalk.get_approval_instance": {
+        "title": "Get DingTalk Approval Instance",
+        "comment": "Fetch details and status of a DingTalk approval workflow instance",
+        "inputList": {
+            "access_token": {
+                "title": "Access Token",
+                "tip": "DingTalk internal app access_token"
+            },
+            "process_instance_id": {
+                "title": "Process Instance ID",
+                "tip": "DingTalk approval instance ID"
+            }
+        },
+        "outputList": {
+            "approval_instance": {
+                "title": "Approval Instance",
+                "tip": "Dict of approval status, form fields, and tasks"
+            }
+        }
+    },
+    "DingTalk.sheets_list_sheets": {
+        "title": "List DingTalk Worksheets",
+        "comment": "List all worksheets inside a DingTalk online workbook",
+        "inputList": {
+            "access_token": {
+                "title": "Access Token",
+                "tip": "DingTalk new-API access token"
+            },
+            "workbook_id": {
+                "title": "Workbook ID",
+                "tip": "DingTalk online workbook ID"
+            },
+            "operator_id": {
+                "title": "Operator unionId",
+                "tip": "Operator user unionId"
+            }
+        },
+        "outputList": {
+            "sheets": {
+                "title": "Worksheets",
+                "tip": "List of worksheet metadata dicts"
+            }
+        }
+    },
+    "DingTalk.sheets_create_sheet": {
+        "title": "Create DingTalk Worksheet",
+        "comment": "Create a new worksheet inside a DingTalk online workbook",
+        "inputList": {
+            "access_token": {
+                "title": "Access Token",
+                "tip": "DingTalk new-API access token"
+            },
+            "workbook_id": {
+                "title": "Workbook ID",
+                "tip": "DingTalk online workbook ID"
+            },
+            "sheet_name": {
+                "title": "Sheet Name",
+                "tip": "Name of the new worksheet"
+            },
+            "operator_id": {
+                "title": "Operator unionId",
+                "tip": "Operator user unionId"
+            }
+        },
+        "outputList": {
+            "sheet": {
+                "title": "Worksheet Info",
+                "tip": "Metadata dict of the created worksheet"
+            }
+        }
+    },
+    "DingTalk.sheets_read_range": {
+        "title": "Read DingTalk Sheet Range",
+        "comment": "Read cell values from a DingTalk online spreadsheet range",
+        "inputList": {
+            "access_token": {
+                "title": "Access Token",
+                "tip": "DingTalk new-API access token"
+            },
+            "workbook_id": {
+                "title": "Workbook ID",
+                "tip": "DingTalk online workbook ID"
+            },
+            "sheet_id": {
+                "title": "Sheet ID",
+                "tip": "Target worksheet ID or name"
+            },
+            "range_address": {
+                "title": "Range Address",
+                "tip": "A1-notation range address, e.g. A1:C10"
+            },
+            "operator_id": {
+                "title": "Operator unionId",
+                "tip": "Operator user unionId"
+            }
+        },
+        "outputList": {
+            "values": {
+                "title": "Cell Values",
+                "tip": "2D list of cell values"
+            }
+        }
+    },
+    "DingTalk.sheets_write_range": {
+        "title": "Write DingTalk Sheet Range",
+        "comment": "Write a 2D list of values into a DingTalk online spreadsheet range",
+        "inputList": {
+            "access_token": {
+                "title": "Access Token",
+                "tip": "DingTalk new-API access token"
+            },
+            "workbook_id": {
+                "title": "Workbook ID",
+                "tip": "DingTalk online workbook ID"
+            },
+            "sheet_id": {
+                "title": "Sheet ID",
+                "tip": "Target worksheet ID or name"
+            },
+            "range_address": {
+                "title": "Range Address",
+                "tip": "A1-notation range address, e.g. A1:C10"
+            },
+            "values": {
+                "title": "Values",
+                "tip": "2D list of values to write"
+            },
+            "operator_id": {
+                "title": "Operator unionId",
+                "tip": "Operator user unionId"
+            }
+        },
+        "outputList": {
+            "update_result": {
+                "title": "Update Result",
+                "tip": "API response dict for the range update"
+            }
+        }
+    },
+    "DingTalk.sheets_append_rows": {
+        "title": "Append DingTalk Sheet Rows",
+        "comment": "Append rows to a DingTalk online worksheet",
+        "inputList": {
+            "access_token": {
+                "title": "Access Token",
+                "tip": "DingTalk new-API access token"
+            },
+            "workbook_id": {
+                "title": "Workbook ID",
+                "tip": "DingTalk online workbook ID"
+            },
+            "sheet_id": {
+                "title": "Sheet ID",
+                "tip": "Target worksheet ID or name"
+            },
+            "rows": {
+                "title": "Rows",
+                "tip": "2D list of rows to append"
+            },
+            "operator_id": {
+                "title": "Operator unionId",
+                "tip": "Operator user unionId"
+            }
+        },
+        "outputList": {
+            "append_result": {
+                "title": "Append Result",
+                "tip": "API response dict for the row append"
+            }
+        }
+    }
+}

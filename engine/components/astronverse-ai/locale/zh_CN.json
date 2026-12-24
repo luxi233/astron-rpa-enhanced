@@ -1,692 +1,1311 @@
 {
-  "SemanticAI.choose": {
-    "title": "语义选择",
-    "comment": "根据判断说明 @{instruction} 对文本进行分类，输出所选候选或无法判断。",
-    "inputList": {
-      "instruction": {
-        "title": "判断说明",
-        "tip": "描述分类标准；无法确定时返回 abstain。"
-      },
-      "text": {
-        "title": "待判断文本",
-        "tip": "输入文本或引用网页提取的文本变量。"
-      },
-      "options": {
-        "title": "候选列表",
-        "tip": "引用 List 变量，每项为包含 id 和 label 的字典；id 必须唯一，不能使用 __abstain__。"
-      }
+    "SemanticAI.choose": {
+        "title": "语义选择",
+        "comment": "根据判断说明 @{instruction} 对文本进行分类，输出所选候选或无法判断。",
+        "inputList": {
+            "instruction": {
+                "title": "判断说明",
+                "tip": "描述分类标准；无法确定时返回 abstain。"
+            },
+            "text": {
+                "title": "待判断文本",
+                "tip": "输入文本或引用网页提取的文本变量。"
+            },
+            "options": {
+                "title": "候选列表",
+                "tip": "引用 List 变量，每项为包含 id 和 label 的字典；id 必须唯一，不能使用 __abstain__。"
+            }
+        },
+        "outputList": {
+            "semantic_result": {
+                "title": "语义选择结果",
+                "subTitle": "AI生成",
+                "tip": "字典包含 status、selected_id、confidence；网络或服务错误走节点异常处理。"
+            }
+        }
     },
-    "outputList": {
-      "semantic_result": {
-        "title": "语义选择结果",
-        "subTitle": "AI生成",
-        "tip": "字典包含 status、selected_id、confidence；网络或服务错误走节点异常处理。"
-      }
+    "Agent.call_dify": {
+        "title": "调用Dify工作流",
+        "comment": "调用Dify工作流 @{app_token} ，完成您指定的任务",
+        "inputList": {
+            "user": {
+                "title": "用户名"
+            },
+            "app_token": {
+                "title": "Dify流程密钥",
+                "tip": "Dify流程密钥"
+            },
+            "app_url": {
+                "title": "Dify流程地址",
+                "tip": "Dify流程地址"
+            },
+            "file_flag": {
+                "title": "是否上传文件"
+            },
+            "variable_name": {
+                "title": "变量名"
+            },
+            "variable_value": {
+                "title": "变量值"
+            },
+            "file_path": {
+                "title": "文件路径"
+            },
+            "file_type": {
+                "title": "文件类型"
+            }
+        },
+        "outputList": {
+            "dify_result": {
+                "title": "Dify流程结果输出"
+            }
+        }
+    },
+    "Agent.call_dify_chatflow": {
+        "title": "调用Dify对话流",
+        "comment": "调用Dify对话流 @{app_token} ，完成您指定的任务",
+        "inputList": {
+            "user": {
+                "title": "用户名"
+            },
+            "app_token": {
+                "title": "Dify流程密钥",
+                "tip": "Dify流程密钥"
+            },
+            "app_url": {
+                "title": "Dify流程地址",
+                "tip": "Dify流程地址"
+            },
+            "query": {
+                "title": "用户输入",
+                "tip": "对话式的用户输入"
+            },
+            "file_flag": {
+                "title": "是否上传文件"
+            },
+            "variable_name": {
+                "title": "变量名"
+            },
+            "variable_value": {
+                "title": "变量值"
+            },
+            "file_path": {
+                "title": "文件路径"
+            },
+            "file_type": {
+                "title": "文件类型"
+            }
+        },
+        "outputList": {
+            "dify_result": {
+                "title": "Dify流程结果输出"
+            }
+        }
+    },
+    "Agent.call_xcagent": {
+        "title": "调用星辰Agent流程",
+        "comment": "调用星辰Agent流程 @{flow_id} ，完成您指定的任务",
+        "inputList": {
+            "api_key": {
+                "title": "API Key"
+            },
+            "api_secret": {
+                "title": "API Secret"
+            },
+            "flow_id": {
+                "title": "流程ID"
+            },
+            "input_value": {
+                "title": "工作流默认输入"
+            },
+            "file_flag": {
+                "title": "是否上传文件"
+            },
+            "variable_name": {
+                "title": "变量名"
+            },
+            "variable_value": {
+                "title": "变量值"
+            },
+            "file_path": {
+                "title": "文件路径"
+            }
+        },
+        "outputList": {
+            "xcagent_result": {
+                "title": "星辰Agent返回值"
+            }
+        }
+    },
+    "Agent.call_astron_agent": {
+        "title": "获取并调用星辰Agent流程",
+        "comment": "根据您的配置获取星辰Agent流程，完成您指定的任务。",
+        "inputList": {
+            "astron_workflow": {
+                "title": "星辰Agent流程配置"
+            }
+        },
+        "outputList": {
+            "astron_agent_result": {
+                "title": "星辰Agent返回值"
+            }
+        }
+    },
+    "ChatAI.chat": {
+        "title": "多轮会话",
+        "comment": "大模型将扮演角色，并进行最多 @{max_turns} 轮问答",
+        "inputList": {
+            "is_save": {
+                "title": "保存会话",
+                "tip": "是否在对话结束时保存对话"
+            },
+            "title": {
+                "title": "窗口标题",
+                "tip": "定义对话窗口标题"
+            },
+            "max_turns": {
+                "title": "最大问答次数",
+                "tip": "最大问答次数，完整的Q&A（question & answer）为一次"
+            },
+            "model": {
+                "title": "模型选择",
+                "tip": "可以选择使用的模型"
+            },
+            "custom_model": {
+                "title": "自定义模型ID"
+            }
+        },
+        "outputList": {
+            "chat_res": {
+                "title": "对话聊天记录输出",
+                "tip": "将对话聊天记录输出为变量"
+            }
+        }
+    },
+    "ChatAI.knowledge_chat": {
+        "title": "知识问答",
+        "comment": "大模型将读取位于 @{file_path} 的文件进行知识问答",
+        "inputList": {
+            "file_path": {
+                "title": "文件路径",
+                "tip": "请选择需要进行知识问答的文件路径"
+            },
+            "is_save": {
+                "title": "保存会话",
+                "tip": "是否在对话结束时保存对话"
+            },
+            "max_turns": {
+                "title": "最大问答次数",
+                "tip": "最大问答次数，完整的Q&A（question & answer）为一次"
+            }
+        },
+        "outputList": {
+            "knowledge_chat_res": {
+                "title": "对话聊天记录输出",
+                "tip": "将对话聊天记录输出为变量"
+            }
+        }
+    },
+    "ChatAI.llm_chat": {
+        "title": "AI大语言模型",
+        "comment": "大模型将根据提示词 @{prompt} 进行回答",
+        "inputList": {
+            "model_select": {
+                "title": "模型选择"
+            },
+            "file_path": {
+                "title": "文件路径"
+            },
+            "prompt": {
+                "title": "提示词"
+            }
+        },
+        "outputList": {
+            "AI_Chat_res": {
+                "title": "对话结果输出"
+            }
+        }
+    },
+    "ContractAI.get_factors": {
+        "title": "合同要素提取",
+        "comment": "提取合同 @{contract_content} 中的要素",
+        "inputList": {
+            "contract_type": {
+                "title": "输入合同方式"
+            },
+            "contract_path": {
+                "title": "合同路径"
+            },
+            "contract_content": {
+                "title": "合同文本内容",
+                "tip": "合同内容"
+            },
+            "custom_factors": {
+                "title": "要素"
+            },
+            "contract_validate": {
+                "title": "效果验证"
+            },
+            "model": {
+                "title": "模型ID"
+            }
+        },
+        "outputList": {
+            "factor_result": {
+                "title": "返回要素结果"
+            }
+        }
+    },
+    "DocumentAI.theme_expand": {
+        "title": "主题扩写",
+        "comment": "大模型将根据您给定的主题 @{theme} 和提示词 @{prompt} 进行扩写",
+        "inputList": {
+            "model_select": {
+                "title": "模型选择"
+            },
+            "prompt": {
+                "title": "提示词"
+            },
+            "theme": {
+                "title": "主题"
+            },
+            "model": {
+                "title": "模型名称"
+            }
+        },
+        "outputList": {
+            "theme_expanded_res": {
+                "title": "主题扩展结果输出"
+            },
+            "theme_expand_res": {
+                "title": "主题扩写结果"
+            }
+        }
+    },
+    "DocumentAI.sentence_expand": {
+        "title": "段落扩写",
+        "comment": "大模型将根据您给定的段落 @{paragraph_text} 和提示词 @{prompt} 进行扩写",
+        "inputList": {
+            "model_select": {
+                "title": "模型选择"
+            },
+            "prompt": {
+                "title": "提示词"
+            },
+            "paragraph_text": {
+                "title": "段落"
+            },
+            "model": {
+                "title": "模型名称"
+            }
+        },
+        "outputList": {
+            "sentence_expanded_res": {
+                "title": "段落扩展结果输出"
+            },
+            "sentence_expand_res": {
+                "title": "扩写结果"
+            }
+        }
+    },
+    "DocumentAI.sentence_reduce": {
+        "title": "段落缩写",
+        "comment": "大模型将根据您给定的段落 @{paragraph_text} 和提示词 @{prompt} 进行缩写",
+        "inputList": {
+            "model_select": {
+                "title": "模型选择"
+            },
+            "prompt": {
+                "title": "提示词"
+            },
+            "paragraph_text": {
+                "title": "段落"
+            },
+            "model": {
+                "title": "模型名称"
+            }
+        },
+        "outputList": {
+            "sentence_reduce_res": {
+                "title": "段落缩写结果输出"
+            }
+        }
+    },
+    "DocumentAI.organize_notes": {
+        "title": "自动整理笔记",
+        "comment": "自动整理笔记内容，支持文本和思维导图两种输出形式",
+        "inputList": {
+            "model_select": {
+                "title": "模型选择"
+            },
+            "prompt_text": {
+                "title": "提示词",
+                "tip": "定义文本整理风格、输出结构、重点关注内容等（≤5000字符）"
+            },
+            "prompt_mindmap": {
+                "title": "提示词",
+                "tip": "定义思维导图的整理风格、节点层级、重点关注内容等（≤5000字符）"
+            },
+            "input_mode": {
+                "title": "输入方式"
+            },
+            "document_path": {
+                "title": "文档路径",
+                "tip": "支持.doc/.docx/.ppt/.pptx/.pdf，大小≤100MB"
+            },
+            "note_content": {
+                "title": "笔记内容",
+                "tip": "输入原始笔记内容（≤100000字符）"
+            },
+            "output_type": {
+                "title": "输出类型",
+                "tip": "选择文本形式或思维导图"
+            },
+            "image_output_path": {
+                "title": "图片输出路径",
+                "tip": "思维导图图片保存路径（png格式）"
+            }
+        },
+        "outputList": {
+            "AI_text_organization_res": {
+                "title": "自动整理笔记结果",
+                "tip": "整理后的笔记内容或思维导图路径"
+            }
+        }
+    },
+    "DocumentAI.summarize_document": {
+        "title": "文档总结",
+        "comment": "根据提示词 @{prompt} 对文档内容进行智能总结",
+        "inputList": {
+            "model_select": {
+                "title": "模型选择"
+            },
+            "prompt": {
+                "title": "提示词",
+                "tip": "定义总结要求、重点关注内容等（≤5000字符）"
+            },
+            "input_mode": {
+                "title": "输入方式"
+            },
+            "document_path": {
+                "title": "文档路径",
+                "tip": "支持.doc/.docx/.ppt/.pptx/.pdf，大小≤100MB"
+            },
+            "document_content": {
+                "title": "文档内容",
+                "tip": "输入需要总结的文档内容（≤100000字符）"
+            }
+        },
+        "outputList": {
+            "document_summary_res": {
+                "title": "文档总结结果",
+                "tip": "总结后的文本内容"
+            }
+        }
+    },
+    "DocumentAI.analyze_document": {
+        "title": "文档分析",
+        "comment": "根据提示词 @{prompt} 对文档内容进行深度分析",
+        "inputList": {
+            "model_select": {
+                "title": "模型选择"
+            },
+            "prompt": {
+                "title": "提示词",
+                "tip": "定义分析维度、关注重点等（≤5000字符）"
+            },
+            "input_mode": {
+                "title": "输入方式"
+            },
+            "document_path": {
+                "title": "文档路径",
+                "tip": "支持.doc/.docx/.ppt/.pptx/.pdf，大小≤100MB"
+            },
+            "document_content": {
+                "title": "文档内容",
+                "tip": "输入需要分析的文档内容（≤100000字符）"
+            }
+        },
+        "outputList": {
+            "document_analysis_text": {
+                "title": "文档分析结果",
+                "tip": "分析后的文本内容"
+            }
+        }
+    },
+    "DocumentAI.polish_document": {
+        "title": "文档润色",
+        "comment": "根据提示词 @{prompt} 对文档内容进行润色优化",
+        "inputList": {
+            "model_select": {
+                "title": "模型选择"
+            },
+            "prompt": {
+                "title": "提示词",
+                "tip": "定义润色风格、优化方向等（≤5000字符）"
+            },
+            "input_mode": {
+                "title": "输入方式"
+            },
+            "document_path": {
+                "title": "文档路径",
+                "tip": "支持.doc/.docx/.ppt/.pptx/.pdf，大小≤100MB"
+            },
+            "document_content": {
+                "title": "文档内容",
+                "tip": "输入需要润色的文档内容（≤100000字符）"
+            }
+        },
+        "outputList": {
+            "AI_text_polishing_res": {
+                "title": "文档润色结果",
+                "tip": "润色后的文本内容"
+            }
+        }
+    },
+    "DocumentAI.format_document": {
+        "title": "AI排版",
+        "comment": "对文档进行智能结构化解析与自动排版美化",
+        "inputList": {
+            "input_mode": {
+                "title": "输入方式"
+            },
+            "document_path": {
+                "title": "文档路径",
+                "tip": "支持.doc/.docx/.txt/.json，大小≤100MB"
+            },
+            "document_content": {
+                "title": "文档内容"
+            },
+            "template_select": {
+                "title": "模板选择"
+            },
+            "save_type": {
+                "title": "保存类型"
+            },
+            "output_path": {
+                "title": "文档输出路径",
+                "tip": "选择输出文件夹路径"
+            },
+            "output_filename": {
+                "title": "文档输出文件名",
+                "tip": "输出文件名（不含扩展名）"
+            }
+        }
+    },
+    "ImageAI.generate_image": {
+        "title": "文生图",
+        "comment": "根据提示词 @{prompt} 生成高质量图像",
+        "inputList": {
+            "model_select": {
+                "title": "模型选择"
+            },
+            "prompt": {
+                "title": "提示词",
+                "tip": "定义AI的角色和回答要求。如：扮演IT专家，回答要专业严谨"
+            },
+            "negative_prompt": {
+                "title": "负向提示词",
+                "tip": "排除不希望出现的元素，如模糊、低质量、畸形等（≤5000字符）"
+            },
+            "aspect_ratio": {
+                "title": "图片比例",
+                "tip": "选择生成图像的宽高比"
+            },
+            "image_size": {
+                "title": "图片大小",
+                "tip": "选择图像分辨率"
+            },
+            "image_output_path": {
+                "title": "图片输出路径"
+            },
+            "image_filename": {
+                "title": "图片名称"
+            }
+        }
+    },
+    "ImageAI.understand_image": {
+        "title": "图像理解",
+        "comment": "对图片 @{image_path} 进行深度视觉理解与分析",
+        "inputList": {
+            "model_select": {
+                "title": "模型选择"
+            },
+            "prompt": {
+                "title": "提示词",
+                "tip": "定义AI的角色和回答要求。如：扮演IT专家，回答要专业严谨"
+            },
+            "image_path": {
+                "title": "图片路径",
+                "tip": "支持.jpg/.jpeg/.png，大小≤20MB，最多1张图片"
+            }
+        },
+        "outputList": {
+            "AI_image_analysis_res": {
+                "title": "图像理解输出结果",
+                "tip": "对图片的完整分析描述或回答"
+            }
+        }
+    },
+    "RecruitAI.generate_keywords": {
+        "title": "职位关键词生成",
+        "comment": "根据职位描述 @{job_description} 生成关键词",
+        "inputList": {
+            "job_name": {
+                "title": "职位名称"
+            },
+            "job_description": {
+                "title": "职位描述"
+            },
+            "job_website": {
+                "title": "招聘网站"
+            },
+            "model": {
+                "title": "模型ID"
+            }
+        },
+        "outputList": {
+            "recruit_keywords": {
+                "title": "职位关键词"
+            }
+        }
+    },
+    "RecruitAI.rating_resume": {
+        "title": "简历评分",
+        "comment": "根据简历 @{resume_content} 评分",
+        "inputList": {
+            "job_name": {
+                "title": "职位名称"
+            },
+            "resume_input_type": {
+                "title": "简历输入方式"
+            },
+            "resume_file_path": {
+                "title": "简历文件路径"
+            },
+            "resume_content": {
+                "title": "简历文本内容"
+            },
+            "job_description": {
+                "title": "职位描述"
+            },
+            "rating_system": {
+                "title": "岗位评分体系"
+            },
+            "rating_dimensions": {
+                "title": "岗位评分画像"
+            },
+            "model": {
+                "title": "模型ID"
+            }
+        },
+        "outputList": {
+            "recruit_rating": {
+                "title": "简历匹配结果"
+            }
+        }
+    },
+    "ChatAI.single_turn_chat": {
+        "title": "单轮会话",
+        "comment": "大模型将对你提出的问题： @{query} 进行回答。",
+        "inputList": {
+            "query": {
+                "title": "用户输入",
+                "tip": "用户输入的问题。"
+            },
+            "model": {
+                "title": "模型选择",
+                "tip": "可以选择使用的模型。"
+            },
+            "custom_model": {
+                "title": "自定义模型ID"
+            }
+        },
+        "outputList": {
+            "single_chat_res": {
+                "title": "答案输出",
+                "subTitle": "AI生成",
+                "tip": "将大模型生成的答案输出为变量。"
+            }
+        }
+    },
+    "options": {
+        "Bool": {
+            "True": "是",
+            "False": "否"
+        },
+        "DifyFileTypes": {
+            "document": "文档",
+            "image": "图像",
+            "video": "视频",
+            "audio": "音频",
+            "custom": "其他格式"
+        },
+        "LLMModelTypes": {
+            "xopdeepseekv32": "DeepSeek-V3.2",
+            "xopkimik25": "Kimi-K2.5",
+            "xopkimik2blins": "Kimi-K2-Instruct",
+            "xopqwen35397b": "Qwen-3.5-397B-A17B",
+            "xop3qwen235b": "Qwen3-235B-A22B",
+            "xop3qwen30b2507": "Qwen3-30B-A3B-Instruct-2507",
+            "xminimaxm25": "MiniMax-M2.5",
+            "xminimaxm2": "MiniMax-M2.1",
+            "xopglm5": "GLM-5",
+            "xopglmv47flash": "GLM-4.7-Flash",
+            "custom": "自定义模型"
+        },
+        "InputType": {
+            "file": "文件形式",
+            "text": "文本形式"
+        },
+        "JobWebsitesTypes": {
+            "boss": "BOSS直聘",
+            "liepin": "猎聘",
+            "zhilian": "智联招聘"
+        },
+        "RatingSystemTypes": {
+            "default": "根据岗位描述生成",
+            "custom": "自定义判断标准"
+        },
+        "OutputType": {
+            "text": "文本形式",
+            "mindmap": "思维导图"
+        },
+        "SaveType": {
+            "保存": "保存",
+            "另存为": "另存为"
+        },
+        "TemplateType": {
+            "通用公文": "通用公文",
+            "学术论文": "学术论文",
+            "合同协议": "合同协议"
+        },
+        "LLMMultiModalModelTypes": {
+            "xopqwentti20b": "Qwen-Image-2512",
+            "xskolorss2b6": "Kolors",
+            "xssdxl": "StableDiffusion-XL-Base-1"
+        },
+        "VLLMModelTypes": {
+            "xqwen2d5s32bvl": "QWEN2.5-VL-32B-Instruct",
+            "xop3qwen32bvl": "QWEN3-VL-32B-Instruct",
+            "xopdeepseekocr": "DeepSeek_OCR"
+        },
+        "AspectRatio": {
+            "1:1": "1:1",
+            "3:4": "3:4",
+            "4:3": "4:3",
+            "4:7": "4:7",
+            "7:4": "7:4",
+            "9:16": "9:16",
+            "16:9": "16:9"
+        },
+        "ImageSize": {
+            "1024p": "1024p",
+            "720p": "720p"
+        }
+    },
+    "AIOps.create_ai_engine": {
+        "title": "创建 AI 引擎配置",
+        "comment": "创建并注册可复用的大模型/AI 服务连接配置",
+        "inputList": {
+            "provider": {
+                "title": "模型服务商",
+                "tip": "AI 大模型服务提供商"
+            },
+            "api_key": {
+                "title": "API Key",
+                "tip": "大模型或工作流平台 API 密钥"
+            },
+            "api_secret": {
+                "title": "API Secret",
+                "tip": "可选的服务端密钥"
+            },
+            "base_url": {
+                "title": "接口基础地址",
+                "tip": "可选的自定义 API Base URL"
+            },
+            "model": {
+                "title": "模型名称",
+                "tip": "指定调用的模型 ID"
+            },
+            "app_id": {
+                "title": "应用 ID",
+                "tip": "平台应用 AppID"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时秒数"
+            },
+            "extra_headers": {
+                "title": "附加请求头",
+                "tip": "可选的自定义 HTTP 请求头字典"
+            }
+        },
+        "outputList": {
+            "ai_engine": {
+                "title": "AI 引擎对象",
+                "tip": "已注册的可复用 AI 引擎配置字典"
+            }
+        }
+    },
+    "AIOps.extract_from_text": {
+        "title": "AI 文本结构化提取",
+        "comment": "从非结构化文本中按字段提取结构化数据",
+        "inputList": {
+            "text": {
+                "title": "输入文本",
+                "tip": "待处理的文本内容"
+            },
+            "fields": {
+                "title": "提取字段定义",
+                "tip": "需要提取的字段名列表或 Schema 字典"
+            },
+            "instruction": {
+                "title": "指令说明",
+                "tip": "自然语言操作或提取指令"
+            },
+            "engine": {
+                "title": "AI 引擎对象",
+                "tip": "由 create_ai_engine 创建的引擎配置"
+            },
+            "model": {
+                "title": "模型名称",
+                "tip": "指定调用的模型 ID"
+            }
+        },
+        "outputList": {
+            "extracted_data": {
+                "title": "提取结果",
+                "tip": "按字段提取出的结构化数据字典"
+            }
+        }
+    },
+    "AIOps.translate_text": {
+        "title": "AI 文本翻译",
+        "comment": "调用大模型翻译文本并支持术语表与风格控制",
+        "inputList": {
+            "text": {
+                "title": "输入文本",
+                "tip": "待处理的文本内容"
+            },
+            "target_language": {
+                "title": "目标语言",
+                "tip": "翻译目标语言（如 en、zh-CN）"
+            },
+            "source_language": {
+                "title": "源语言",
+                "tip": "可选的源语言，留空自动识别"
+            },
+            "style": {
+                "title": "文本风格",
+                "tip": "翻译或润色的目标语气风格"
+            },
+            "glossary": {
+                "title": "术语表",
+                "tip": "可选的专有名词对照字典"
+            },
+            "engine": {
+                "title": "AI 引擎对象",
+                "tip": "由 create_ai_engine 创建的引擎配置"
+            },
+            "model": {
+                "title": "模型名称",
+                "tip": "指定调用的模型 ID"
+            }
+        },
+        "outputList": {
+            "translation_result": {
+                "title": "翻译结果",
+                "tip": "包含译文与语言信息的字典"
+            }
+        }
+    },
+    "AIOps.analyze_text": {
+        "title": "AI 文本综合分析",
+        "comment": "分析文本的情感、关键词、分类标签与实体",
+        "inputList": {
+            "text": {
+                "title": "输入文本",
+                "tip": "待处理的文本内容"
+            },
+            "tasks": {
+                "title": "分析任务列表",
+                "tip": "待执行的分析子任务列表"
+            },
+            "categories": {
+                "title": "候选分类列表",
+                "tip": "文本分类的候选标签列表"
+            },
+            "engine": {
+                "title": "AI 引擎对象",
+                "tip": "由 create_ai_engine 创建的引擎配置"
+            },
+            "model": {
+                "title": "模型名称",
+                "tip": "指定调用的模型 ID"
+            }
+        },
+        "outputList": {
+            "analysis_result": {
+                "title": "分析结果",
+                "tip": "包含情感、关键词、分类与实体的字典"
+            }
+        }
+    },
+    "AIOps.polish_text": {
+        "title": "AI 文本润色改写",
+        "comment": "按指定风格和要求对文本进行语法修正与润色改写",
+        "inputList": {
+            "text": {
+                "title": "输入文本",
+                "tip": "待处理的文本内容"
+            },
+            "style": {
+                "title": "文本风格",
+                "tip": "翻译或润色的目标语气风格"
+            },
+            "instruction": {
+                "title": "指令说明",
+                "tip": "自然语言操作或提取指令"
+            },
+            "engine": {
+                "title": "AI 引擎对象",
+                "tip": "由 create_ai_engine 创建的引擎配置"
+            },
+            "model": {
+                "title": "模型名称",
+                "tip": "指定调用的模型 ID"
+            }
+        },
+        "outputList": {
+            "polished_result": {
+                "title": "润色结果",
+                "tip": "包含润色后文本与修改说明的字典"
+            }
+        }
+    },
+    "AIOps.segment_text": {
+        "title": "中英文分词",
+        "comment": "对中英文文本执行分词并可选过滤停用词",
+        "inputList": {
+            "text": {
+                "title": "输入文本",
+                "tip": "待处理的文本内容"
+            },
+            "mode": {
+                "title": "模式",
+                "tip": "执行或读取模式"
+            },
+            "remove_stopwords": {
+                "title": "过滤停用词",
+                "tip": "是否移除常见中英文停用词"
+            }
+        },
+        "outputList": {
+            "segment_result": {
+                "title": "分词结果",
+                "tip": "包含分词词元列表与统计信息的字典"
+            }
+        }
+    },
+    "AIOps.extract_entities": {
+        "title": "命名实体抽取",
+        "comment": "从文本中抽取邮箱、手机号、网址、日期、金额、身份证等实体",
+        "inputList": {
+            "text": {
+                "title": "输入文本",
+                "tip": "待处理的文本内容"
+            },
+            "entity_types": {
+                "title": "实体类型列表",
+                "tip": "需要抽取的实体类别列表"
+            }
+        },
+        "outputList": {
+            "entity_result": {
+                "title": "实体抽取结果",
+                "tip": "按类别归类的命名实体字典"
+            }
+        }
+    },
+    "AIOps.analyze_sentiment": {
+        "title": "文本情感分析",
+        "comment": "分析文本的情感极性（正向/中性/负向）与置信度",
+        "inputList": {
+            "text": {
+                "title": "输入文本",
+                "tip": "待处理的文本内容"
+            }
+        },
+        "outputList": {
+            "sentiment_result": {
+                "title": "情感分析结果",
+                "tip": "包含情感极性与置信度分数的字典"
+            }
+        }
+    },
+    "AIOps.text_similarity": {
+        "title": "文本相似度计算",
+        "comment": "计算两段文本之间的词法或序列相似度（0.0~1.0）",
+        "inputList": {
+            "text_a": {
+                "title": "文本 A",
+                "tip": "参与相似度比较的第一段文本"
+            },
+            "text_b": {
+                "title": "文本 B",
+                "tip": "参与相似度比较的第二段文本"
+            },
+            "method": {
+                "title": "算法方式",
+                "tip": "相似度计算算法"
+            }
+        },
+        "outputList": {
+            "similarity_result": {
+                "title": "相似度结果",
+                "tip": "包含相似度分数（0.0~1.0）与算法信息的字典"
+            }
+        }
+    },
+    "ScreenAgent.ai_operate_screen": {
+        "title": "AI 操作屏幕",
+        "comment": "运行多步视觉 AI 屏幕操作循环并记录动作轨迹",
+        "inputList": {
+            "instruction": {
+                "title": "指令说明",
+                "tip": "自然语言操作或提取指令"
+            },
+            "max_steps": {
+                "title": "最大执行步数",
+                "tip": "AI 屏幕操作循环的最大步数上限"
+            },
+            "vlm_base_url": {
+                "title": "视觉模型地址",
+                "tip": "多模态视觉模型 API Base URL"
+            },
+            "vlm_api_key": {
+                "title": "视觉模型密钥",
+                "tip": "多模态视觉模型 API Key"
+            },
+            "vlm_model": {
+                "title": "视觉模型名称",
+                "tip": "多模态视觉模型 ID"
+            },
+            "screenshot_path": {
+                "title": "截图路径",
+                "tip": "可选的本地屏幕截图路径"
+            },
+            "dry_run": {
+                "title": "演练模式",
+                "tip": "仅规划不执行真实键鼠操作"
+            },
+            "timeout_sec": {
+                "title": "超时时间(秒)",
+                "tip": "接口或任务超时秒数"
+            }
+        },
+        "outputList": {
+            "agent_result": {
+                "title": "屏幕操作结果",
+                "tip": "包含多步执行状态与动作轨迹的字典"
+            }
+        }
+    },
+    "ScreenAgent.run_dify_workflow_v2": {
+        "title": "运行 Dify 工作流",
+        "comment": "调用已发布的 Dify Workflow 并支持多键值 inputs 传参",
+        "inputList": {
+            "api_key": {
+                "title": "API Key",
+                "tip": "大模型或工作流平台 API 密钥"
+            },
+            "inputs": {
+                "title": "输入参数字典",
+                "tip": "工作流多键值输入参数字典"
+            },
+            "user": {
+                "title": "用户标识",
+                "tip": "调用方用户唯一标识"
+            },
+            "base_url": {
+                "title": "接口基础地址",
+                "tip": "可选的自定义 API Base URL"
+            },
+            "response_mode": {
+                "title": "响应模式",
+                "tip": "阻塞等待或流式响应"
+            },
+            "timeout_sec": {
+                "title": "超时时间(秒)",
+                "tip": "接口或任务超时秒数"
+            }
+        },
+        "outputList": {
+            "workflow_result": {
+                "title": "工作流执行结果",
+                "tip": "工作流返回的输出数据与状态字典"
+            }
+        }
+    },
+    "ScreenAgent.run_coze_workflow": {
+        "title": "运行 Coze 扣子工作流",
+        "comment": "通过 Coze OpenAPI v1 执行已发布的扣子工作流",
+        "inputList": {
+            "api_token": {
+                "title": "API Token",
+                "tip": "Coze 平台访问令牌"
+            },
+            "workflow_id": {
+                "title": "工作流 ID",
+                "tip": "目标工作流唯一标识"
+            },
+            "parameters": {
+                "title": "工作流参数",
+                "tip": "传递给工作流的参数字典"
+            },
+            "bot_id": {
+                "title": "Bot ID",
+                "tip": "可选的关联机器人 ID"
+            },
+            "base_url": {
+                "title": "接口基础地址",
+                "tip": "可选的自定义 API Base URL"
+            },
+            "is_async": {
+                "title": "异步执行",
+                "tip": "是否以异步方式触发工作流"
+            },
+            "timeout_sec": {
+                "title": "超时时间(秒)",
+                "tip": "接口或任务超时秒数"
+            }
+        },
+        "outputList": {
+            "workflow_result": {
+                "title": "工作流执行结果",
+                "tip": "工作流返回的输出数据与状态字典"
+            }
+        }
+    },
+    "ScreenAgent.run_fastgpt_workflow": {
+        "title": "运行 FastGPT 工作流",
+        "comment": "调用 FastGPT 或 OpenAI 兼容工作流并传入结构化变量",
+        "inputList": {
+            "api_key": {
+                "title": "API Key",
+                "tip": "大模型或工作流平台 API 密钥"
+            },
+            "prompt": {
+                "title": "提示词",
+                "tip": "发送给 FastGPT 工作流的提示文本"
+            },
+            "variables": {
+                "title": "变量字典",
+                "tip": "传递给工作流的全局变量字典"
+            },
+            "base_url": {
+                "title": "接口基础地址",
+                "tip": "可选的自定义 API Base URL"
+            },
+            "chat_id": {
+                "title": "会话 ID",
+                "tip": "可选的多轮对话会话 ID"
+            },
+            "timeout_sec": {
+                "title": "超时时间(秒)",
+                "tip": "接口或任务超时秒数"
+            }
+        },
+        "outputList": {
+            "workflow_result": {
+                "title": "工作流执行结果",
+                "tip": "工作流返回的输出数据与状态字典"
+            }
+        }
+    },
+    "ScreenAgent.magic_generate_step": {
+        "title": "AI 生成魔法指令",
+        "comment": "生成并静态 AST 校验单个可复用的魔法步骤代码片段",
+        "inputList": {
+            "description": {
+                "title": "步骤需求描述",
+                "tip": "描述需要生成的魔法步骤功能"
+            },
+            "input_schema": {
+                "title": "输入参数定义",
+                "tip": "步骤输入参数的 Schema 字典"
+            },
+            "custom_code": {
+                "title": "自定义代码",
+                "tip": "可选的直接传入校验的 Python 代码"
+            }
+        },
+        "outputList": {
+            "magic_step": {
+                "title": "魔法步骤代码",
+                "tip": "通过 AST 校验的可复用步骤代码与元信息字典"
+            }
+        }
+    },
+    "ScreenAgent.ai_select_dropdown": {
+        "title": "选择下拉选项(AI)",
+        "comment": "通过视觉 AI 识别并选择屏幕上的下拉框选项",
+        "inputList": {
+            "dropdown_label": {
+                "title": "下拉框标签",
+                "tip": "目标下拉框的可见名称或标签"
+            },
+            "option_text": {
+                "title": "目标选项文本",
+                "tip": "需要选中的下拉选项文本"
+            },
+            "options": {
+                "title": "候选选项列表",
+                "tip": "可选的已知下拉选项列表"
+            },
+            "vlm_base_url": {
+                "title": "视觉模型地址",
+                "tip": "多模态视觉模型 API Base URL"
+            },
+            "vlm_api_key": {
+                "title": "视觉模型密钥",
+                "tip": "多模态视觉模型 API Key"
+            },
+            "vlm_model": {
+                "title": "视觉模型名称",
+                "tip": "多模态视觉模型 ID"
+            },
+            "screenshot_path": {
+                "title": "截图路径",
+                "tip": "可选的本地屏幕截图路径"
+            },
+            "dry_run": {
+                "title": "演练模式",
+                "tip": "仅规划不执行真实键鼠操作"
+            }
+        },
+        "outputList": {
+            "select_result": {
+                "title": "下拉选择结果",
+                "tip": "AI 下拉选项匹配与点击结果字典"
+            }
+        }
+    },
+    "ScreenAgent.ai_screen_condition": {
+        "title": "IF 屏幕满足条件(AI)",
+        "comment": "使用视觉 AI 判断当前屏幕是否满足自然语言条件",
+        "inputList": {
+            "condition": {
+                "title": "判断条件",
+                "tip": "自然语言描述的屏幕判断条件"
+            },
+            "screen_text": {
+                "title": "屏幕文本上下文",
+                "tip": "可选的已识别屏幕文本"
+            },
+            "vlm_base_url": {
+                "title": "视觉模型地址",
+                "tip": "多模态视觉模型 API Base URL"
+            },
+            "vlm_api_key": {
+                "title": "视觉模型密钥",
+                "tip": "多模态视觉模型 API Key"
+            },
+            "vlm_model": {
+                "title": "视觉模型名称",
+                "tip": "多模态视觉模型 ID"
+            },
+            "screenshot_path": {
+                "title": "截图路径",
+                "tip": "可选的本地屏幕截图路径"
+            }
+        },
+        "outputList": {
+            "condition_result": {
+                "title": "条件判断结果",
+                "tip": "AI 屏幕条件评估布尔值与理由字典"
+            }
+        }
+    },
+    "ScreenAgent.ai_extract_screen_data": {
+        "title": "提取屏幕数据(AI)",
+        "comment": "通过视觉 AI 按字段指令从屏幕提取结构化数据",
+        "inputList": {
+            "instruction": {
+                "title": "指令说明",
+                "tip": "自然语言操作或提取指令"
+            },
+            "fields": {
+                "title": "提取字段定义",
+                "tip": "需要提取的字段名列表或 Schema 字典"
+            },
+            "screen_text": {
+                "title": "屏幕文本上下文",
+                "tip": "可选的已识别屏幕文本"
+            },
+            "vlm_base_url": {
+                "title": "视觉模型地址",
+                "tip": "多模态视觉模型 API Base URL"
+            },
+            "vlm_api_key": {
+                "title": "视觉模型密钥",
+                "tip": "多模态视觉模型 API Key"
+            },
+            "vlm_model": {
+                "title": "视觉模型名称",
+                "tip": "多模态视觉模型 ID"
+            },
+            "screenshot_path": {
+                "title": "截图路径",
+                "tip": "可选的本地屏幕截图路径"
+            }
+        },
+        "outputList": {
+            "extracted_data": {
+                "title": "提取结果",
+                "tip": "按字段提取出的结构化数据字典"
+            }
+        }
+    },
+    "ScreenAgent.ai_fill_form": {
+        "title": "填写表单(AI)",
+        "comment": "使用视觉 AI 自动识别并填写多字段界面表单",
+        "inputList": {
+            "form_data": {
+                "title": "表单数据字典",
+                "tip": "字段标签到填写值的映射字典"
+            },
+            "submit_label": {
+                "title": "提交按钮标签",
+                "tip": "可选的填写完成后点击的提交按钮文本"
+            },
+            "vlm_base_url": {
+                "title": "视觉模型地址",
+                "tip": "多模态视觉模型 API Base URL"
+            },
+            "vlm_api_key": {
+                "title": "视觉模型密钥",
+                "tip": "多模态视觉模型 API Key"
+            },
+            "vlm_model": {
+                "title": "视觉模型名称",
+                "tip": "多模态视觉模型 ID"
+            },
+            "screenshot_path": {
+                "title": "截图路径",
+                "tip": "可选的本地屏幕截图路径"
+            },
+            "dry_run": {
+                "title": "演练模式",
+                "tip": "仅规划不执行真实键鼠操作"
+            }
+        },
+        "outputList": {
+            "fill_result": {
+                "title": "表单填写结果",
+                "tip": "AI 表单各字段填写状态与汇总字典"
+            }
+        }
     }
-  },
-  "Agent.call_dify": {
-    "title": "调用Dify工作流",
-    "comment": "调用Dify工作流 @{app_token} ，完成您指定的任务",
-    "inputList": {
-      "user": {
-        "title": "用户名"
-      },
-      "app_token": {
-        "title": "Dify流程密钥",
-        "tip": "Dify流程密钥"
-      },
-      "app_url": {
-        "title": "Dify流程地址",
-        "tip": "Dify流程地址"
-      },
-      "file_flag": {
-        "title": "是否上传文件"
-      },
-      "variable_name": {
-        "title": "变量名"
-      },
-      "variable_value": {
-        "title": "变量值"
-      },
-      "file_path": {
-        "title": "文件路径"
-      },
-      "file_type": {
-        "title": "文件类型"
-      }
-    },
-    "outputList": {
-      "dify_result": {
-        "title": "Dify流程结果输出"
-      }
-    }
-  },
-  "Agent.call_dify_chatflow": {
-    "title": "调用Dify对话流",
-    "comment": "调用Dify对话流 @{app_token} ，完成您指定的任务",
-    "inputList": {
-      "user": {
-        "title": "用户名"
-      },
-      "app_token": {
-        "title": "Dify流程密钥",
-        "tip": "Dify流程密钥"
-      },
-      "app_url": {
-        "title": "Dify流程地址",
-        "tip": "Dify流程地址"
-      },
-      "query": {
-        "title": "用户输入",
-        "tip": "对话式的用户输入"
-      },
-      "file_flag": {
-        "title": "是否上传文件"
-      },
-      "variable_name": {
-        "title": "变量名"
-      },
-      "variable_value": {
-        "title": "变量值"
-      },
-      "file_path": {
-        "title": "文件路径"
-      },
-      "file_type": {
-        "title": "文件类型"
-      }
-    },
-    "outputList": {
-      "dify_result": {
-        "title": "Dify流程结果输出"
-      }
-    }
-  },
-  "Agent.call_xcagent": {
-    "title": "调用星辰Agent流程",
-    "comment": "调用星辰Agent流程 @{flow_id} ，完成您指定的任务",
-    "inputList": {
-      "api_key": {
-        "title": "API Key"
-      },
-      "api_secret": {
-        "title": "API Secret"
-      },
-      "flow_id": {
-        "title": "流程ID"
-      },
-      "input_value": {
-        "title": "工作流默认输入"
-      },
-      "file_flag": {
-        "title": "是否上传文件"
-      },
-      "variable_name": {
-        "title": "变量名"
-      },
-      "variable_value": {
-        "title": "变量值"
-      },
-      "file_path": {
-        "title": "文件路径"
-      }
-    },
-    "outputList": {
-      "xcagent_result": {
-        "title": "星辰Agent返回值"
-      }
-    }
-  },
-  "Agent.call_astron_agent": {
-    "title": "获取并调用星辰Agent流程",
-    "comment": "根据您的配置获取星辰Agent流程，完成您指定的任务。",
-    "inputList": {
-      "astron_workflow": {
-        "title": "星辰Agent流程配置"
-      }
-    },
-    "outputList": {
-      "astron_agent_result": {
-        "title": "星辰Agent返回值"
-      }
-    }
-  },
-  "ChatAI.chat": {
-    "title": "多轮会话",
-    "comment": "大模型将扮演角色，并进行最多 @{max_turns} 轮问答",
-    "inputList": {
-      "is_save": {
-        "title": "保存会话",
-        "tip": "是否在对话结束时保存对话"
-      },
-      "title": {
-        "title": "窗口标题",
-        "tip": "定义对话窗口标题"
-      },
-      "max_turns": {
-        "title": "最大问答次数",
-        "tip": "最大问答次数，完整的Q&A（question & answer）为一次"
-      },
-      "model": {
-        "title": "模型选择",
-        "tip": "可以选择使用的模型"
-      },
-      "custom_model": {
-        "title": "自定义模型ID"
-      }
-    },
-    "outputList": {
-      "chat_res": {
-        "title": "对话聊天记录输出",
-        "tip": "将对话聊天记录输出为变量"
-      }
-    }
-  },
-  "ChatAI.knowledge_chat": {
-    "title": "知识问答",
-    "comment": "大模型将读取位于 @{file_path} 的文件进行知识问答",
-    "inputList": {
-      "file_path": {
-        "title": "文件路径",
-        "tip": "请选择需要进行知识问答的文件路径"
-      },
-      "is_save": {
-        "title": "保存会话",
-        "tip": "是否在对话结束时保存对话"
-      },
-      "max_turns": {
-        "title": "最大问答次数",
-        "tip": "最大问答次数，完整的Q&A（question & answer）为一次"
-      }
-    },
-    "outputList": {
-      "knowledge_chat_res": {
-        "title": "对话聊天记录输出",
-        "tip": "将对话聊天记录输出为变量"
-      }
-    }
-  },
-  "ChatAI.llm_chat": {
-    "title": "AI大语言模型",
-    "comment": "大模型将根据提示词 @{prompt} 进行回答",
-    "inputList": {
-      "model_select": {
-        "title": "模型选择"
-      },
-      "file_path": {
-        "title": "文件路径"
-      },
-      "prompt": {
-        "title": "提示词"
-      }
-    },
-    "outputList": {
-      "AI_Chat_res": {
-        "title": "对话结果输出"
-      }
-    }
-  },
-  "ContractAI.get_factors": {
-    "title": "合同要素提取",
-    "comment": "提取合同 @{contract_content} 中的要素",
-    "inputList": {
-      "contract_type": {
-        "title": "输入合同方式"
-      },
-      "contract_path": {
-        "title": "合同路径"
-      },
-      "contract_content": {
-        "title": "合同文本内容",
-        "tip": "合同内容"
-      },
-      "custom_factors": {
-        "title": "要素"
-      },
-      "contract_validate": {
-        "title": "效果验证"
-      },
-      "model": {
-        "title": "模型ID"
-      }
-    },
-    "outputList": {
-      "factor_result": {
-        "title": "返回要素结果"
-      }
-    }
-  },
-  "DocumentAI.theme_expand": {
-    "title": "主题扩写",
-    "comment": "大模型将根据您给定的主题 @{theme} 和提示词 @{prompt} 进行扩写",
-    "inputList": {
-      "model_select": {
-        "title": "模型选择"
-      },
-      "prompt": {
-        "title": "提示词"
-      },
-      "theme": {
-        "title": "主题"
-      }
-    },
-    "outputList": {
-      "theme_expanded_res": {
-        "title": "主题扩展结果输出"
-      }
-    }
-  },
-  "DocumentAI.sentence_expand": {
-    "title": "段落扩写",
-    "comment": "大模型将根据您给定的段落 @{paragraph_text} 和提示词 @{prompt} 进行扩写",
-    "inputList": {
-      "model_select": {
-        "title": "模型选择"
-      },
-      "prompt": {
-        "title": "提示词"
-      },
-      "paragraph_text": {
-        "title": "段落"
-      }
-    },
-    "outputList": {
-      "sentence_expanded_res": {
-        "title": "段落扩展结果输出"
-      }
-    }
-  },
-  "DocumentAI.sentence_reduce": {
-    "title": "段落缩写",
-    "comment": "大模型将根据您给定的段落 @{paragraph_text} 和提示词 @{prompt} 进行缩写",
-    "inputList": {
-      "model_select": {
-        "title": "模型选择"
-      },
-      "prompt": {
-        "title": "提示词"
-      },
-      "paragraph_text": {
-        "title": "段落"
-      }
-    },
-    "outputList": {
-      "sentence_reduce_res": {
-        "title": "段落缩写结果输出"
-      }
-    }
-  },
-  "DocumentAI.organize_notes": {
-    "title": "自动整理笔记",
-    "comment": "自动整理笔记内容，支持文本和思维导图两种输出形式",
-    "inputList": {
-      "model_select": {
-        "title": "模型选择"
-      },
-      "prompt_text": {
-        "title": "提示词",
-        "tip": "定义文本整理风格、输出结构、重点关注内容等（≤5000字符）"
-      },
-      "prompt_mindmap": {
-        "title": "提示词",
-        "tip": "定义思维导图的整理风格、节点层级、重点关注内容等（≤5000字符）"
-      },
-      "input_mode": {
-        "title": "输入方式"
-      },
-      "document_path": {
-        "title": "文档路径",
-        "tip": "支持.doc/.docx/.ppt/.pptx/.pdf，大小≤100MB"
-      },
-      "note_content": {
-        "title": "笔记内容",
-        "tip": "输入原始笔记内容（≤100000字符）"
-      },
-      "output_type": {
-        "title": "输出类型",
-        "tip": "选择文本形式或思维导图"
-      },
-      "image_output_path": {
-        "title": "图片输出路径",
-        "tip": "思维导图图片保存路径（png格式）"
-      }
-    },
-    "outputList": {
-      "AI_text_organization_res": {
-        "title": "自动整理笔记结果",
-        "tip": "整理后的笔记内容或思维导图路径"
-      }
-    }
-  },
-  "DocumentAI.summarize_document": {
-    "title": "文档总结",
-    "comment": "根据提示词 @{prompt} 对文档内容进行智能总结",
-    "inputList": {
-      "model_select": {
-        "title": "模型选择"
-      },
-      "prompt": {
-        "title": "提示词",
-        "tip": "定义总结要求、重点关注内容等（≤5000字符）"
-      },
-      "input_mode": {
-        "title": "输入方式"
-      },
-      "document_path": {
-        "title": "文档路径",
-        "tip": "支持.doc/.docx/.ppt/.pptx/.pdf，大小≤100MB"
-      },
-      "document_content": {
-        "title": "文档内容",
-        "tip": "输入需要总结的文档内容（≤100000字符）"
-      }
-    },
-    "outputList": {
-      "document_summary_res": {
-        "title": "文档总结结果",
-        "tip": "总结后的文本内容"
-      }
-    }
-  },
-  "DocumentAI.analyze_document": {
-    "title": "文档分析",
-    "comment": "根据提示词 @{prompt} 对文档内容进行深度分析",
-    "inputList": {
-      "model_select": {
-        "title": "模型选择"
-      },
-      "prompt": {
-        "title": "提示词",
-        "tip": "定义分析维度、关注重点等（≤5000字符）"
-      },
-      "input_mode": {
-        "title": "输入方式"
-      },
-      "document_path": {
-        "title": "文档路径",
-        "tip": "支持.doc/.docx/.ppt/.pptx/.pdf，大小≤100MB"
-      },
-      "document_content": {
-        "title": "文档内容",
-        "tip": "输入需要分析的文档内容（≤100000字符）"
-      }
-    },
-    "outputList": {
-      "document_analysis_text": {
-        "title": "文档分析结果",
-        "tip": "分析后的文本内容"
-      }
-    }
-  },
-  "DocumentAI.polish_document": {
-    "title": "文档润色",
-    "comment": "根据提示词 @{prompt} 对文档内容进行润色优化",
-    "inputList": {
-      "model_select": {
-        "title": "模型选择"
-      },
-      "prompt": {
-        "title": "提示词",
-        "tip": "定义润色风格、优化方向等（≤5000字符）"
-      },
-      "input_mode": {
-        "title": "输入方式"
-      },
-      "document_path": {
-        "title": "文档路径",
-        "tip": "支持.doc/.docx/.ppt/.pptx/.pdf，大小≤100MB"
-      },
-      "document_content": {
-        "title": "文档内容",
-        "tip": "输入需要润色的文档内容（≤100000字符）"
-      }
-    },
-    "outputList": {
-      "AI_text_polishing_res": {
-        "title": "文档润色结果",
-        "tip": "润色后的文本内容"
-      }
-    }
-  },
-  "DocumentAI.format_document": {
-    "title": "AI排版",
-    "comment": "对文档进行智能结构化解析与自动排版美化",
-    "inputList": {
-      "input_mode": {
-        "title": "输入方式"
-      },
-      "document_path": {
-        "title": "文档路径",
-        "tip": "支持.doc/.docx/.txt/.json，大小≤100MB"
-      },
-      "document_content": {
-        "title": "文档内容"
-      },
-      "template_select": {
-        "title": "模板选择"
-      },
-      "save_type": {
-        "title": "保存类型"
-      },
-      "output_path": {
-        "title": "文档输出路径",
-        "tip": "选择输出文件夹路径"
-      },
-      "output_filename": {
-        "title": "文档输出文件名",
-        "tip": "输出文件名（不含扩展名）"
-      }
-    }
-  },
-  "ImageAI.generate_image": {
-    "title": "文生图",
-    "comment": "根据提示词 @{prompt} 生成高质量图像",
-    "inputList": {
-      "model_select": {
-        "title": "模型选择"
-      },
-      "prompt": {
-        "title": "提示词",
-        "tip": "定义AI的角色和回答要求。如：扮演IT专家，回答要专业严谨"
-      },
-      "negative_prompt": {
-        "title": "负向提示词",
-        "tip": "排除不希望出现的元素，如模糊、低质量、畸形等（≤5000字符）"
-      },
-      "aspect_ratio": {
-        "title": "图片比例",
-        "tip": "选择生成图像的宽高比"
-      },
-      "image_size": {
-        "title": "图片大小",
-        "tip": "选择图像分辨率"
-      },
-      "image_output_path": {
-        "title": "图片输出路径"
-      },
-      "image_filename": {
-        "title": "图片名称"
-      }
-    }
-  },
-  "ImageAI.understand_image": {
-    "title": "图像理解",
-    "comment": "对图片 @{image_path} 进行深度视觉理解与分析",
-    "inputList": {
-      "model_select": {
-        "title": "模型选择"
-      },
-      "prompt": {
-        "title": "提示词",
-        "tip": "定义AI的角色和回答要求。如：扮演IT专家，回答要专业严谨"
-      },
-      "image_path": {
-        "title": "图片路径",
-        "tip": "支持.jpg/.jpeg/.png，大小≤20MB，最多1张图片"
-      }
-    },
-    "outputList": {
-      "AI_image_analysis_res": {
-        "title": "图像理解输出结果",
-        "tip": "对图片的完整分析描述或回答"
-      }
-    }
-  },
-  "RecruitAI.generate_keywords": {
-    "title": "职位关键词生成",
-    "comment": "根据职位描述 @{job_description} 生成关键词",
-    "inputList": {
-      "job_name": {
-        "title": "职位名称"
-      },
-      "job_description": {
-        "title": "职位描述"
-      },
-      "job_website": {
-        "title": "招聘网站"
-      },
-      "model": {
-        "title": "模型ID"
-      }
-    },
-    "outputList": {
-      "recruit_keywords": {
-        "title": "职位关键词"
-      }
-    }
-  },
-  "RecruitAI.rating_resume": {
-    "title": "简历评分",
-    "comment": "根据简历 @{resume_content} 评分",
-    "inputList": {
-      "job_name": {
-        "title": "职位名称"
-      },
-      "resume_input_type": {
-        "title": "简历输入方式"
-      },
-      "resume_file_path": {
-        "title": "简历文件路径"
-      },
-      "resume_content": {
-        "title": "简历文本内容"
-      },
-      "job_description": {
-        "title": "职位描述"
-      },
-      "rating_system": {
-        "title": "岗位评分体系"
-      },
-      "rating_dimensions": {
-        "title": "岗位评分画像"
-      },
-      "model": {
-        "title": "模型ID"
-      }
-    },
-    "outputList": {
-      "recruit_rating": {
-        "title": "简历匹配结果"
-      }
-    }
-  },
-  "ChatAI.single_turn_chat": {
-    "title": "单轮会话",
-    "comment": "大模型将对你提出的问题： @{query} 进行回答。",
-    "inputList": {
-      "query": {
-        "title": "用户输入",
-        "tip": "用户输入的问题。"
-      },
-      "model": {
-        "title": "模型选择",
-        "tip": "可以选择使用的模型。"
-      },
-      "custom_model": {
-        "title": "自定义模型ID"
-      }
-    },
-    "outputList": {
-      "single_chat_res": {
-        "title": "答案输出",
-        "subTitle": "AI生成",
-        "tip": "将大模型生成的答案输出为变量。"
-      }
-    }
-  },
-  "options": {
-    "Bool": {
-      "True": "是",
-      "False": "否"
-    },
-    "DifyFileTypes": {
-      "document": "文档",
-      "image": "图像",
-      "video": "视频",
-      "audio": "音频",
-      "custom": "其他格式"
-    },
-    "LLMModelTypes": {
-      "xopdeepseekv32": "DeepSeek-V3.2",
-      "xopkimik25": "Kimi-K2.5",
-      "xopkimik2blins": "Kimi-K2-Instruct",
-      "xopqwen35397b": "Qwen-3.5-397B-A17B",
-      "xop3qwen235b": "Qwen3-235B-A22B",
-      "xop3qwen30b2507": "Qwen3-30B-A3B-Instruct-2507",
-      "xminimaxm25": "MiniMax-M2.5",
-      "xminimaxm2": "MiniMax-M2.1",
-      "xopglm5": "GLM-5",
-      "xopglmv47flash": "GLM-4.7-Flash",
-      "custom": "自定义模型"
-    },
-    "InputType": {
-      "file": "文件形式",
-      "text": "文本形式"
-    },
-    "JobWebsitesTypes": {
-      "boss": "BOSS直聘",
-      "liepin": "猎聘",
-      "zhilian": "智联招聘"
-    },
-    "RatingSystemTypes": {
-      "default": "根据岗位描述生成",
-      "custom": "自定义判断标准"
-    },
-    "OutputType": {
-      "text": "文本形式",
-      "mindmap": "思维导图"
-    },
-    "SaveType": {
-      "保存": "保存",
-      "另存为": "另存为"
-    },
-    "TemplateType": {
-      "通用公文": "通用公文",
-      "学术论文": "学术论文",
-      "合同协议": "合同协议"
-    },
-    "LLMMultiModalModelTypes": {
-      "xopqwentti20b": "Qwen-Image-2512",
-      "xskolorss2b6": "Kolors",
-      "xssdxl": "StableDiffusion-XL-Base-1"
-    },
-    "VLLMModelTypes": {
-      "xqwen2d5s32bvl": "QWEN2.5-VL-32B-Instruct",
-      "xop3qwen32bvl": "QWEN3-VL-32B-Instruct",
-      "xopdeepseekocr": "DeepSeek_OCR"
-    },
-    "AspectRatio": {
-      "1:1": "1:1",
-      "3:4": "3:4",
-      "4:3": "4:3",
-      "4:7": "4:7",
-      "7:4": "7:4",
-      "9:16": "9:16",
-      "16:9": "16:9"
-    },
-    "ImageSize": {
-      "1024p": "1024p",
-      "720p": "720p"
-    }
-  }
 }

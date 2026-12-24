@@ -1,0 +1,190 @@
+{
+  "PowerPoint.create_presentation": {
+    "title": "创建演示文稿",
+    "comment": "创建 PPTX 文件 @{file_path}，并保存结果至 @{result}",
+    "inputList": {
+      "file_path": {
+        "title": "保存文件路径",
+        "tip": "选择或输入新建 .pptx 文件的保存路径"
+      },
+      "title": {
+        "title": "封面主标题",
+        "tip": "可选：填写后自动生成封面页"
+      },
+      "subtitle": {
+        "title": "封面副标题",
+        "tip": "可选：封面页副标题文本"
+      },
+      "widescreen": {
+        "title": "宽屏比例（16:9）",
+        "tip": "开启使用 16:9 宽屏，关闭使用 4:3 标准比例"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "创建结果",
+        "tip": "包含文件路径、页数和页面比例的字典"
+      }
+    }
+  },
+  "PowerPoint.add_slide": {
+    "title": "新增内容幻灯片",
+    "comment": "向 @{file_path} 追加标题为 @{title} 的内容页，保存结果至 @{result}",
+    "inputList": {
+      "file_path": {
+        "title": "PPTX 文件路径",
+        "tip": "选择或输入目标 .pptx 文件路径"
+      },
+      "title": {
+        "title": "幻灯片标题",
+        "tip": "输入当前页标题"
+      },
+      "bullets": {
+        "title": "要点列表",
+        "tip": "可选：字符串列表，每项作为一行正文要点"
+      },
+      "notes": {
+        "title": "演讲者备注",
+        "tip": "可选：添加到该页备注栏的文本"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "追加结果",
+        "tip": "包含文件路径、新增页码与总页数的字典"
+      }
+    }
+  },
+  "PowerPoint.add_table_slide": {
+    "title": "新增表格幻灯片",
+    "comment": "向 @{file_path} 追加表格页 @{title}，保存结果至 @{result}",
+    "inputList": {
+      "file_path": {
+        "title": "PPTX 文件路径",
+        "tip": "选择或输入目标 .pptx 文件路径"
+      },
+      "title": {
+        "title": "幻灯片标题",
+        "tip": "输入表格页标题"
+      },
+      "rows": {
+        "title": "表格二维数据",
+        "tip": "传入二维列表，第一行自动作为加粗表头"
+      },
+      "notes": {
+        "title": "演讲者备注",
+        "tip": "可选：添加到该页备注栏的文本"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "追加结果",
+        "tip": "包含文件路径、页码、行数与总页数的字典"
+      }
+    }
+  },
+  "PowerPoint.add_image_slide": {
+    "title": "新增图片幻灯片",
+    "comment": "向 @{file_path} 插入图片 @{image_path}，保存结果至 @{result}",
+    "inputList": {
+      "file_path": {
+        "title": "PPTX 文件路径",
+        "tip": "选择或输入目标 .pptx 文件路径"
+      },
+      "title": {
+        "title": "幻灯片标题",
+        "tip": "输入图片页标题"
+      },
+      "image_path": {
+        "title": "图片路径",
+        "tip": "选择要嵌入的本地图片文件（PNG/JPG/BMP/WebP/GIF）"
+      },
+      "caption": {
+        "title": "图片说明文字",
+        "tip": "可选：显示在图片下方的图注"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "插入结果",
+        "tip": "包含文件路径、页码、媒体名与总页数的字典"
+      }
+    }
+  },
+  "PowerPoint.read_slides_text": {
+    "title": "读取幻灯片文本",
+    "comment": "读取 @{file_path} 全部幻灯片内容并保存至 @{slides}",
+    "inputList": {
+      "file_path": {
+        "title": "PPTX 文件路径",
+        "tip": "选择或输入待读取的 .pptx 文件路径"
+      }
+    },
+    "outputList": {
+      "slides": {
+        "title": "幻灯片内容列表",
+        "tip": "按页返回包含标题、段落、表格和备注的字典列表"
+      }
+    }
+  },
+  "PowerPoint.replace_placeholders": {
+    "title": "替换幻灯片占位符",
+    "comment": "批量替换 @{file_path} 中的占位符，结果保存至 @{result}",
+    "inputList": {
+      "file_path": {
+        "title": "模板 PPTX 路径",
+        "tip": "选择或输入包含占位符的 .pptx 模板路径"
+      },
+      "replacements": {
+        "title": "替换映射字典",
+        "tip": "键值对字典，例如 {\"{{company}}\": \"星辰科技\"}"
+      },
+      "output_path": {
+        "title": "另存为路径",
+        "tip": "可选：留空则原地覆盖源 PPTX 文件"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "替换结果",
+        "tip": "包含输出路径、总页数与替换次数的字典"
+      }
+    }
+  },
+  "PowerPoint.merge_presentations": {
+    "title": "合并演示文稿",
+    "comment": "将多个 PPTX 合并输出至 @{output_path}，结果保存至 @{result}",
+    "inputList": {
+      "source_files": {
+        "title": "源 PPTX 文件列表",
+        "tip": "按顺序传入待合并的 .pptx 文件路径列表"
+      },
+      "output_path": {
+        "title": "合并输出路径",
+        "tip": "选择或输入合并后的 .pptx 保存路径"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "合并结果",
+        "tip": "包含输出路径、源文件数与总页数的字典"
+      }
+    }
+  },
+  "PowerPoint.export_outline_markdown": {
+    "title": "导出 Markdown 大纲",
+    "comment": "将 @{file_path} 导出为 Markdown 大纲并保存至 @{markdown}",
+    "inputList": {
+      "file_path": {
+        "title": "PPTX 文件路径",
+        "tip": "选择或输入待导出的 .pptx 文件路径"
+      }
+    },
+    "outputList": {
+      "markdown": {
+        "title": "Markdown 文本",
+        "tip": "包含每页标题、要点、表格与备注的 Markdown 字符串"
+      }
+    }
+  }
+}

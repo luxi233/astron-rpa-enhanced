@@ -1,0 +1,134 @@
+{
+  "Archive.compress_zip": {
+    "title": "Compress to ZIP",
+    "comment": "Compress @{source_paths} into ZIP archive @{output_zip} and save result to @{result}",
+    "inputList": {
+      "source_paths": {
+        "title": "Source Paths",
+        "tip": "List of file or directory paths to compress"
+      },
+      "output_zip": {
+        "title": "Output ZIP Path",
+        "tip": "Select or enter the destination .zip file path"
+      },
+      "exclude_patterns": {
+        "title": "Exclude Patterns",
+        "tip": "Optional glob patterns to exclude (e.g. [\"*.tmp\"])"
+      },
+      "compress_level": {
+        "title": "Compression Level (0-9)",
+        "tip": "0 = store only, 9 = max compression (default: 6)"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Compression Result",
+        "tip": "Dictionary with output_zip, file_count, and size_bytes"
+      }
+    }
+  },
+  "Archive.extract_zip": {
+    "title": "Extract ZIP Archive",
+    "comment": "Safely extract @{zip_path} to @{extract_dir} and save result to @{result}",
+    "inputList": {
+      "zip_path": {
+        "title": "ZIP File Path",
+        "tip": "Select or enter the .zip archive to extract"
+      },
+      "extract_dir": {
+        "title": "Destination Directory",
+        "tip": "Select or enter the target extraction folder (with Zip Slip protection)"
+      },
+      "password": {
+        "title": "Password",
+        "tip": "Optional password for encrypted ZIP archives"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Extraction Result",
+        "tip": "Dictionary with extract_dir, extracted_count, and files"
+      }
+    }
+  },
+  "Archive.compress_tar": {
+    "title": "Compress to TAR Archive",
+    "comment": "Pack @{source_paths} into @{output_tar} (@{compression}) and save result to @{result}",
+    "inputList": {
+      "source_paths": {
+        "title": "Source Paths",
+        "tip": "List of file or directory paths to archive"
+      },
+      "output_tar": {
+        "title": "Output TAR Path",
+        "tip": "Select or enter the destination .tar/.tar.gz/.tar.bz2/.tar.xz path"
+      },
+      "compression": {
+        "title": "Compression Format",
+        "tip": "Select TAR compression algorithm (default: gz)"
+      },
+      "exclude_patterns": {
+        "title": "Exclude Patterns",
+        "tip": "Optional glob patterns to exclude"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Archive Result",
+        "tip": "Dictionary with output_tar, compression, file_count, and size_bytes"
+      }
+    }
+  },
+  "Archive.extract_tar": {
+    "title": "Extract TAR Archive",
+    "comment": "Safely extract @{tar_path} to @{extract_dir} and save result to @{result}",
+    "inputList": {
+      "tar_path": {
+        "title": "TAR Archive Path",
+        "tip": "Select or enter the .tar/.tar.gz/.tar.bz2/.tar.xz file"
+      },
+      "extract_dir": {
+        "title": "Destination Directory",
+        "tip": "Select or enter the target folder (blocks path traversal and symlinks)"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Extraction Result",
+        "tip": "Dictionary with extract_dir, extracted_count, and files"
+      }
+    }
+  },
+  "Archive.list_archive": {
+    "title": "List Archive Entries",
+    "comment": "List entries in @{archive_path} into @{entries}",
+    "inputList": {
+      "archive_path": {
+        "title": "Archive Path",
+        "tip": "Select or enter a ZIP or TAR archive file"
+      }
+    },
+    "outputList": {
+      "entries": {
+        "title": "Archive Entries",
+        "tip": "List of entry dicts with name, size, compressed_size, and is_dir"
+      }
+    }
+  },
+  "Archive.verify_archive_integrity": {
+    "title": "Verify Archive Integrity",
+    "comment": "Verify integrity and SHA-256 of @{archive_path} into @{report}",
+    "inputList": {
+      "archive_path": {
+        "title": "Archive Path",
+        "tip": "Select or enter a ZIP or TAR archive to verify"
+      }
+    },
+    "outputList": {
+      "report": {
+        "title": "Verification Report",
+        "tip": "Dictionary with format, valid flag, bad_entry, entry_count, and sha256"
+      }
+    }
+  }
+}

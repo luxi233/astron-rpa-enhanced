@@ -38,8 +38,9 @@ class CustomBdb(bdb.Bdb):
         self._go_event.set()
         self._first_stop = True
 
-        # 强制中断标志
+        # 强制中断标志与运行期暂停请求
         self._force_stop = False
+        self._pause_requested = False
 
     def _load_all_maps(self):
         """加载project目录下所有.py文件的.map文件"""
@@ -166,11 +167,27 @@ class CustomBdb(bdb.Bdb):
         finally:
             os.chdir(original_cwd)
 
+    def cmd_pause(self):
+        """运行期暂停（非调试模式亦可在下一条指令边界生效）"""
+        self._pause_requested = True
+        self.paused = True
+        self._go_event.clear()
+        if getattr(self, "botframe", None) is not None:
+            self.set_step()
+
     def cmd_continue(self):
         """继续执行"""
-        self.set_continue()
+        self._pause_requested = False
+        if getattr(self, "botframe", None) is not None:
+            self.set_continue()
         self.paused = False
         self._go_event.set()
+
+    def pause_checkpoint(self):
+        """供外部执行循环在指令边界检查暂停/中止信号"""
+        if self._pause_requested and not self._force_stop:
+            self.paused = True
+            self._go_event.wait()
 
     def cmd_next(self):
         """单步执行"""

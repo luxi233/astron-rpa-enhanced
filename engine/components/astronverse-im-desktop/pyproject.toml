@@ -1,0 +1,19 @@
+[project]
+name = "astronverse-im-desktop"
+version = "1.0.1"
+description = "Clean-room desktop IM accessibility orchestration, template rendering, rate-limited broadcast planning, and chat log parsing for AstronRPA."
+requires-python = ">=3.13"
+
+dependencies = [
+    "astronverse-actionlib",
+]
+
+[tool.uv.sources]
+astronverse-actionlib = {path = "../../shared/astronverse-actionlib", editable = true}
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/astronverse"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

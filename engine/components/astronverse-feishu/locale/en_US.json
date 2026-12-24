@@ -1,0 +1,406 @@
+{
+    "Feishu.get_tenant_access_token": {
+        "title": "Get Feishu Tenant Token",
+        "inputList": {
+            "app_id": {
+                "title": "App ID"
+            },
+            "app_secret": {
+                "title": "App Secret"
+            },
+            "base_url": {
+                "title": "Base URL"
+            }
+        },
+        "outputList": {
+            "tenant_access_token": {
+                "title": "Tenant Access Token"
+            }
+        }
+    },
+    "Feishu.send_webhook_message": {
+        "title": "Send Feishu Webhook Message",
+        "inputList": {
+            "webhook_url": {
+                "title": "Webhook URL"
+            },
+            "text": {
+                "title": "Text"
+            },
+            "secret": {
+                "title": "Secret"
+            }
+        },
+        "outputList": {
+            "response": {
+                "title": "Response"
+            }
+        }
+    },
+    "Feishu.send_message": {
+        "title": "Send Feishu IM Message",
+        "inputList": {
+            "tenant_access_token": {
+                "title": "Tenant Access Token"
+            },
+            "receive_id": {
+                "title": "Receiver ID"
+            },
+            "content": {
+                "title": "Content"
+            },
+            "receive_id_type": {
+                "title": "Receiver ID Type"
+            },
+            "msg_type": {
+                "title": "Message Type"
+            }
+        },
+        "outputList": {
+            "message_result": {
+                "title": "Message Result"
+            }
+        }
+    },
+    "Feishu.bitable_list_records": {
+        "title": "List Feishu Bitable Records",
+        "inputList": {
+            "tenant_access_token": {
+                "title": "Tenant Access Token"
+            },
+            "app_token": {
+                "title": "App Token"
+            },
+            "table_id": {
+                "title": "Table ID"
+            },
+            "page_size": {
+                "title": "Page Size"
+            },
+            "filter_expr": {
+                "title": "Filter Expression"
+            }
+        },
+        "outputList": {
+            "records": {
+                "title": "Records"
+            }
+        }
+    },
+    "Feishu.bitable_create_record": {
+        "title": "Create Feishu Bitable Record",
+        "inputList": {
+            "tenant_access_token": {
+                "title": "Tenant Access Token"
+            },
+            "app_token": {
+                "title": "App Token"
+            },
+            "table_id": {
+                "title": "Table ID"
+            },
+            "fields": {
+                "title": "Fields"
+            }
+        },
+        "outputList": {
+            "record": {
+                "title": "Record"
+            }
+        }
+    },
+    "Feishu.bitable_update_record": {
+        "title": "Update Feishu Bitable Record",
+        "inputList": {
+            "tenant_access_token": {
+                "title": "Tenant Access Token"
+            },
+            "app_token": {
+                "title": "App Token"
+            },
+            "table_id": {
+                "title": "Table ID"
+            },
+            "record_id": {
+                "title": "Record ID"
+            },
+            "fields": {
+                "title": "Fields"
+            }
+        },
+        "outputList": {
+            "record": {
+                "title": "Record"
+            }
+        }
+    },
+    "Feishu.docx_get_raw_content": {
+        "title": "Get Feishu Docx Raw Content",
+        "inputList": {
+            "tenant_access_token": {
+                "title": "Tenant Access Token"
+            },
+            "document_id": {
+                "title": "Document ID"
+            }
+        },
+        "outputList": {
+            "raw_content": {
+                "title": "Raw Content"
+            }
+        }
+    },
+    "Feishu.sheets_read_range": {
+        "title": "Read Feishu Sheet Range",
+        "inputList": {
+            "tenant_access_token": {
+                "title": "Tenant Access Token"
+            },
+            "spreadsheet_token": {
+                "title": "Spreadsheet Token"
+            },
+            "cell_range": {
+                "title": "Cell Range"
+            }
+        },
+        "outputList": {
+            "values": {
+                "title": "Values"
+            }
+        }
+    },
+    "Feishu.sheets_write_range": {
+        "title": "Write Feishu Sheet Range",
+        "inputList": {
+            "tenant_access_token": {
+                "title": "Tenant Access Token"
+            },
+            "spreadsheet_token": {
+                "title": "Spreadsheet Token"
+            },
+            "cell_range": {
+                "title": "Cell Range"
+            },
+            "values": {
+                "title": "Values"
+            }
+        },
+        "outputList": {
+            "update_result": {
+                "title": "Update Result"
+            }
+        }
+    },
+    "Feishu.bitable_delete_record": {
+        "title": "Delete Feishu Bitable Record",
+        "comment": "Delete a record from a Feishu Bitable table",
+        "inputList": {
+            "tenant_access_token": {
+                "title": "Tenant Access Token",
+                "tip": "Feishu tenant_access_token"
+            },
+            "app_token": {
+                "title": "App Token",
+                "tip": "Feishu Bitable app_token"
+            },
+            "table_id": {
+                "title": "Table ID",
+                "tip": "Target Bitable table_id"
+            },
+            "record_id": {
+                "title": "Record ID",
+                "tip": "Record ID to delete"
+            }
+        },
+        "outputList": {
+            "deleted": {
+                "title": "Deleted",
+                "tip": "Boolean indicating whether the record was deleted"
+            }
+        }
+    },
+    "Feishu.send_interactive_card": {
+        "title": "Send Feishu Interactive Card",
+        "comment": "Send an interactive card message to a Feishu group webhook",
+        "inputList": {
+            "webhook_url": {
+                "title": "Webhook URL",
+                "tip": "Feishu group bot webhook URL"
+            },
+            "card": {
+                "title": "Card Payload",
+                "tip": "Feishu interactive card JSON dict"
+            },
+            "secret": {
+                "title": "Signing Secret",
+                "tip": "Optional bot security signing secret"
+            }
+        },
+        "outputList": {
+            "response": {
+                "title": "Response",
+                "tip": "Feishu webhook API response dict"
+            }
+        }
+    },
+    "Feishu.bitable_list_tables": {
+        "title": "List Feishu Bitable Tables",
+        "comment": "List data tables inside a Feishu Bitable app",
+        "inputList": {
+            "tenant_access_token": {
+                "title": "Tenant Access Token",
+                "tip": "Feishu tenant_access_token"
+            },
+            "app_token": {
+                "title": "App Token",
+                "tip": "Feishu Bitable app_token"
+            },
+            "page_size": {
+                "title": "Page Size",
+                "tip": "Number of tables per page (1-100)"
+            }
+        },
+        "outputList": {
+            "tables": {
+                "title": "Tables",
+                "tip": "List of data table metadata dicts"
+            }
+        }
+    },
+    "Feishu.bitable_create_table": {
+        "title": "Create Feishu Bitable Table",
+        "comment": "Create a new data table inside a Feishu Bitable app",
+        "inputList": {
+            "tenant_access_token": {
+                "title": "Tenant Access Token",
+                "tip": "Feishu tenant_access_token"
+            },
+            "app_token": {
+                "title": "App Token",
+                "tip": "Feishu Bitable app_token"
+            },
+            "table_name": {
+                "title": "Table Name",
+                "tip": "Name of the new table"
+            },
+            "fields": {
+                "title": "Initial Fields",
+                "tip": "Optional list of initial field definitions"
+            }
+        },
+        "outputList": {
+            "table": {
+                "title": "Table Info",
+                "tip": "Metadata dict of the created table"
+            }
+        }
+    },
+    "Feishu.bitable_list_fields": {
+        "title": "List Feishu Bitable Fields",
+        "comment": "List field definitions of a Feishu Bitable table",
+        "inputList": {
+            "tenant_access_token": {
+                "title": "Tenant Access Token",
+                "tip": "Feishu tenant_access_token"
+            },
+            "app_token": {
+                "title": "App Token",
+                "tip": "Feishu Bitable app_token"
+            },
+            "table_id": {
+                "title": "Table ID",
+                "tip": "Target Bitable table_id"
+            }
+        },
+        "outputList": {
+            "fields": {
+                "title": "Fields",
+                "tip": "List of column field definitions"
+            }
+        }
+    },
+    "Feishu.bitable_create_field": {
+        "title": "Create Feishu Bitable Field",
+        "comment": "Create a new column field inside a Feishu Bitable table",
+        "inputList": {
+            "tenant_access_token": {
+                "title": "Tenant Access Token",
+                "tip": "Feishu tenant_access_token"
+            },
+            "app_token": {
+                "title": "App Token",
+                "tip": "Feishu Bitable app_token"
+            },
+            "table_id": {
+                "title": "Table ID",
+                "tip": "Target Bitable table_id"
+            },
+            "field_name": {
+                "title": "Field Name",
+                "tip": "Name of the new column field"
+            },
+            "field_type": {
+                "title": "Field Type",
+                "tip": "Field type code (1=Text, 2=Number, etc.)"
+            }
+        },
+        "outputList": {
+            "field": {
+                "title": "Field Info",
+                "tip": "Metadata dict of the created field"
+            }
+        }
+    },
+    "Feishu.bitable_list_views": {
+        "title": "List Feishu Bitable Views",
+        "comment": "List views configured on a Feishu Bitable table",
+        "inputList": {
+            "tenant_access_token": {
+                "title": "Tenant Access Token",
+                "tip": "Feishu tenant_access_token"
+            },
+            "app_token": {
+                "title": "App Token",
+                "tip": "Feishu Bitable app_token"
+            },
+            "table_id": {
+                "title": "Table ID",
+                "tip": "Target Bitable table_id"
+            }
+        },
+        "outputList": {
+            "views": {
+                "title": "Views",
+                "tip": "List of view metadata dicts"
+            }
+        }
+    },
+    "Feishu.bitable_batch_create_records": {
+        "title": "Batch Create Feishu Bitable Records",
+        "comment": "Batch-insert multiple records into a Feishu Bitable table",
+        "inputList": {
+            "tenant_access_token": {
+                "title": "Tenant Access Token",
+                "tip": "Feishu tenant_access_token"
+            },
+            "app_token": {
+                "title": "App Token",
+                "tip": "Feishu Bitable app_token"
+            },
+            "table_id": {
+                "title": "Table ID",
+                "tip": "Target Bitable table_id"
+            },
+            "records": {
+                "title": "Records",
+                "tip": "List of record dicts to insert"
+            }
+        },
+        "outputList": {
+            "created_records": {
+                "title": "Created Records",
+                "tip": "List of newly created records"
+            }
+        }
+    }
+}

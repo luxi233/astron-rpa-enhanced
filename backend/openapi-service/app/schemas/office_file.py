@@ -130,6 +130,24 @@ OFFICE_FILE_COMPONENTS = {
         "OpenApi.vat_invoice",
     ),
     "astronverse-email": ("Email.receive_email",),
+    "astronverse-ppt": (
+        "PowerPoint.add_image_slide",
+        "PowerPoint.add_slide",
+        "PowerPoint.add_table_slide",
+        "PowerPoint.create_presentation",
+        "PowerPoint.export_outline_markdown",
+        "PowerPoint.merge_presentations",
+        "PowerPoint.read_slides_text",
+        "PowerPoint.replace_placeholders",
+    ),
+    "astronverse-archive": (
+        "Archive.compress_tar",
+        "Archive.compress_zip",
+        "Archive.extract_tar",
+        "Archive.extract_zip",
+        "Archive.list_archive",
+        "Archive.verify_archive_integrity",
+    ),
 }
 
 OFFICE_FILE_OPERATIONS = frozenset(op for operations in OFFICE_FILE_COMPONENTS.values() for op in operations)

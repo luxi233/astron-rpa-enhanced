@@ -952,15 +952,6 @@ class Docx:
                     )
                 ],
             ),
-            atomicMg.param(
-                "delete_idx",
-                dynamics=[
-                    DynamicsItem(
-                        key="$this.delete_idx.show",
-                        expression="return $this.str_delete_all.value == false",
-                    )
-                ],
-            ),
         ],
         outputList=[],
     )

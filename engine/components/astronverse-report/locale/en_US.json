@@ -12,6 +12,34 @@
       }
     }
   },
+  "Report.export_logs": {
+    "title": "Export Logs",
+    "comment": "Export runtime logs as @{export_format} to @{output_path} and save result to @{export_result}",
+    "inputList": {
+      "output_path": {
+        "title": "Output File Path",
+        "tip": "Select or enter the destination file path (.txt / .json / .csv)"
+      },
+      "export_format": {
+        "title": "Export Format",
+        "tip": "Choose output format: Plain Text, JSON, or CSV"
+      },
+      "level_filter": {
+        "title": "Log Level Filter",
+        "tip": "Filter by log level; leave empty to export all levels"
+      },
+      "records": {
+        "title": "Custom Log Records",
+        "tip": "Optional list of log records to export; defaults to current session buffer"
+      }
+    },
+    "outputList": {
+      "export_result": {
+        "title": "Export Result",
+        "tip": "Dictionary containing output path, format, and exported record count"
+      }
+    }
+  },
   "options": {
     "ReportLevelType": {
       "info": "Info",

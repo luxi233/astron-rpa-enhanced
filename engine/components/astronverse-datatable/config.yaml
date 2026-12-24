@@ -63,3 +63,59 @@ atomic:
     icon: export_data_table
     path:
     - /atomicTree/datatable
+  DataTableOps.create_table:
+    title: 创建数据表格
+    comment: 由列名和行数据创建标准内存二维数据表格
+    icon: datatable
+  DataTableOps.from_records:
+    title: 字典列表转数据表格
+    comment: 将记录字典列表（如多维表格/JSON）转换为二维数据表格
+    icon: datatable
+  DataTableOps.to_records:
+    title: 数据表格转字典列表
+    comment: 将二维数据表格转换为以列名为键的字典列表
+    icon: datatable
+  DataTableOps.filter_rows:
+    title: 筛选数据表格行
+    comment: 按比较运算符或文本条件筛选数据表格行
+    icon: datatable
+  DataTableOps.sort_rows:
+    title: 数据表格排序
+    comment: 按指定列对数据表格行进行排序（支持数值识别）
+    icon: datatable
+  DataTableOps.deduplicate_rows:
+    title: 数据表格去重
+    comment: 按全部列或指定子集列去除重复行
+    icon: datatable
+  DataTableOps.fill_missing:
+    title: 填充数据表格缺失值
+    comment: 按常量、前向填充、均值或删除行处理缺失单元格
+    icon: datatable
+  DataTableOps.compute_column:
+    title: 计算派生列
+    comment: 通过算术运算或字符串拼接新增或更新计算列
+    icon: datatable
+  DataTableOps.group_aggregate:
+    title: 分组聚合统计
+    comment: 按分组列汇总并计算目标列的求和/均值/最值/计数
+    icon: datatable
+  DataTableOps.pivot_table:
+    title: 数据表格透视
+    comment: 将长表数据交叉透视为二维汇总透视表
+    icon: datatable
+  DataTableOps.join_tables:
+    title: 关联合拼数据表格
+    comment: 按公共键列对两个数据表格执行内连接或左连接
+    icon: datatable
+  DataTableOps.read_csv_table:
+    title: 读取 CSV 为数据表格
+    comment: 从本地 CSV 文件加载标准二维数据表格
+    icon: datatable
+  DataTableOps.write_csv_table:
+    title: 导出数据表格为 CSV
+    comment: 将二维数据表格保存为本地 CSV 文件
+    icon: datatable
+  DataTableOps.to_markdown:
+    title: 数据表格转 Markdown
+    comment: 将二维数据表格渲染为 Markdown 表格文本
+    icon: datatable

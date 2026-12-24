@@ -68,5 +68,297 @@
       "max": "Maximize",
       "min": "Minimize"
     }
+  },
+  "WindowOps.window_contains": {
+    "title": "Window Contains",
+    "comment": "Check whether a desktop window contains a child control matching text/role/name.",
+    "inputList": {
+      "window_title": {
+        "title": "Window Title",
+        "tip": "Target desktop window title or keyword"
+      },
+      "text_contains": {
+        "title": "Text Contains",
+        "tip": "Parameter text_contains"
+      },
+      "role": {
+        "title": "Role",
+        "tip": "Parameter role"
+      },
+      "name": {
+        "title": "Name",
+        "tip": "Parameter name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Output result"
+      }
+    }
+  },
+  "WindowOps.wait_window": {
+    "title": "Wait Window",
+    "comment": "Poll until a desktop window appears or disappears within ``timeout_seconds``.",
+    "inputList": {
+      "window_title": {
+        "title": "Window Title",
+        "tip": "Target desktop window title or keyword"
+      },
+      "expect_exists": {
+        "title": "Expect Exists",
+        "tip": "Parameter expect_exists"
+      },
+      "timeout_seconds": {
+        "title": "Timeout Seconds",
+        "tip": "Parameter timeout_seconds"
+      },
+      "poll_interval": {
+        "title": "Poll Interval",
+        "tip": "Parameter poll_interval"
+      }
+    },
+    "outputList": {
+      "wait_result": {
+        "title": "Wait Result",
+        "tip": "Output wait_result"
+      }
+    }
+  },
+  "WindowOps.wait_win_element": {
+    "title": "Wait Win Element",
+    "comment": "Poll until a desktop UIA element appears or disappears inside a window.",
+    "inputList": {
+      "window_title": {
+        "title": "Window Title",
+        "tip": "Target desktop window title or keyword"
+      },
+      "element_query": {
+        "title": "Element Query",
+        "tip": "Parameter element_query"
+      },
+      "role": {
+        "title": "Role",
+        "tip": "Parameter role"
+      },
+      "expect_exists": {
+        "title": "Expect Exists",
+        "tip": "Parameter expect_exists"
+      },
+      "timeout_seconds": {
+        "title": "Timeout Seconds",
+        "tip": "Parameter timeout_seconds"
+      },
+      "poll_interval": {
+        "title": "Poll Interval",
+        "tip": "Parameter poll_interval"
+      }
+    },
+    "outputList": {
+      "wait_result": {
+        "title": "Wait Result",
+        "tip": "Output wait_result"
+      }
+    }
+  },
+  "WindowOps.loop_similar_win_elements": {
+    "title": "Loop Similar Win Elements",
+    "comment": "Find similar desktop child controls and iterate through them in order.",
+    "inputList": {
+      "window_title": {
+        "title": "Window Title",
+        "tip": "Target desktop window title or keyword"
+      },
+      "role": {
+        "title": "Role",
+        "tip": "Parameter role"
+      },
+      "text_contains": {
+        "title": "Text Contains",
+        "tip": "Parameter text_contains"
+      },
+      "max_items": {
+        "title": "Max Items",
+        "tip": "Parameter max_items"
+      }
+    },
+    "outputList": {
+      "loop_result": {
+        "title": "Loop Result",
+        "tip": "Output loop_result"
+      }
+    }
+  },
+  "WindowOps.handle_os_file_dialog": {
+    "title": "Handle Os File Dialog",
+    "comment": "Fill and confirm a native OS Open (upload) or Save As (download) file dialog.",
+    "inputList": {
+      "mode": {
+        "title": "Mode",
+        "tip": "Parameter mode"
+      },
+      "file_paths": {
+        "title": "File Paths",
+        "tip": "Parameter file_paths"
+      },
+      "dialog_title": {
+        "title": "Dialog Title",
+        "tip": "Parameter dialog_title"
+      },
+      "dry_run": {
+        "title": "Dry Run",
+        "tip": "Parameter dry_run"
+      }
+    },
+    "outputList": {
+      "dialog_result": {
+        "title": "Dialog Result",
+        "tip": "Output dialog_result"
+      }
+    }
+  },
+  "WindowOps.list_window_objects": {
+    "title": "List Window Objects",
+    "comment": "Enumerate desktop windows matching title/class/process filters.",
+    "inputList": {
+      "title_contains": {
+        "title": "Title Contains",
+        "tip": "Parameter title_contains"
+      },
+      "class_name": {
+        "title": "Class Name",
+        "tip": "Parameter class_name"
+      },
+      "process_name": {
+        "title": "Process Name",
+        "tip": "Parameter process_name"
+      },
+      "only_visible": {
+        "title": "Only Visible",
+        "tip": "Parameter only_visible"
+      }
+    },
+    "outputList": {
+      "windows": {
+        "title": "Windows",
+        "tip": "Output windows"
+      }
+    }
+  },
+  "WindowOps.get_window_object": {
+    "title": "Get Window Object",
+    "comment": "Find and return the first desktop window matching title/class/process.",
+    "inputList": {
+      "title_contains": {
+        "title": "Title Contains",
+        "tip": "Parameter title_contains"
+      },
+      "class_name": {
+        "title": "Class Name",
+        "tip": "Parameter class_name"
+      },
+      "process_name": {
+        "title": "Process Name",
+        "tip": "Parameter process_name"
+      },
+      "only_visible": {
+        "title": "Only Visible",
+        "tip": "Parameter only_visible"
+      }
+    },
+    "outputList": {
+      "window": {
+        "title": "Window",
+        "tip": "Output window"
+      }
+    }
+  },
+  "WindowOps.set_window_state": {
+    "title": "Set Window State",
+    "comment": "Set window state: ``maximize``, ``minimize``, ``restore``, ``topmost``, or ``untopmost``.",
+    "inputList": {
+      "window_handle": {
+        "title": "Window Handle",
+        "tip": "Window object dict or native HWND"
+      },
+      "state": {
+        "title": "State",
+        "tip": "Parameter state"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Output result"
+      }
+    }
+  },
+  "WindowOps.set_window_visibility": {
+    "title": "Set Window Visibility",
+    "comment": "Show or hide a desktop window (``SW_SHOW`` / ``SW_HIDE``).",
+    "inputList": {
+      "window_handle": {
+        "title": "Window Handle",
+        "tip": "Window object dict or native HWND"
+      },
+      "visible": {
+        "title": "Visible",
+        "tip": "Parameter visible"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Output result"
+      }
+    }
+  },
+  "WindowOps.move_window": {
+    "title": "Move Window",
+    "comment": "Move a desktop window to screen coordinates ``(x, y)`` (optionally resizing).",
+    "inputList": {
+      "window_handle": {
+        "title": "Window Handle",
+        "tip": "Window object dict or native HWND"
+      },
+      "x": {
+        "title": "X",
+        "tip": "Parameter x"
+      },
+      "y": {
+        "title": "Y",
+        "tip": "Parameter y"
+      },
+      "width": {
+        "title": "Width",
+        "tip": "Parameter width"
+      },
+      "height": {
+        "title": "Height",
+        "tip": "Parameter height"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Output result"
+      }
+    }
+  },
+  "WindowOps.get_window_info": {
+    "title": "Get Window Info",
+    "comment": "Retrieve desktop window metadata: title, class name, handle, rect, process, state.",
+    "inputList": {
+      "window_handle": {
+        "title": "Window Handle",
+        "tip": "Window object dict or native HWND"
+      }
+    },
+    "outputList": {
+      "info": {
+        "title": "Info",
+        "tip": "Output info"
+      }
+    }
   }
 }

@@ -1,0 +1,21 @@
+EcommerceOps.shopify_list_orders:
+  title: "Shopify List Orders"
+  comment: "Fetch store orders via Shopify Admin REST API"
+EcommerceOps.shopify_update_inventory:
+  title: "Shopify Update Inventory"
+  comment: "Set available inventory quantity for a Shopify location via Admin REST API"
+EcommerceOps.normalize_orders:
+  title: "Normalize Multi-Platform Orders"
+  comment: "Map Taobao, Douyin, PDD, JD, or Shopify order rows into a unified schema"
+EcommerceOps.aggregate_sales_summary:
+  title: "Aggregate E-Commerce Sales & GMV"
+  comment: "Compute GMV, order count, AOV, refund rate, and top SKUs"
+EcommerceOps.extract_tracking_numbers:
+  title: "Extract Express Tracking Numbers"
+  comment: "Detect and classify SF, YTO, ZTO, Yunda, JD, EMS, and UPS tracking numbers"
+EcommerceOps.classify_customer_reviews:
+  title: "Classify Customer Reviews"
+  comment: "Tag buyer reviews with sentiment and logistics/quality/size/service categories"
+EcommerceOps.generate_price_monitor_diff:
+  title: "Compare SKU Price & Stock Snapshots"
+  comment: "Detect price drops, price hikes, and out-of-stock alerts across two snapshots"

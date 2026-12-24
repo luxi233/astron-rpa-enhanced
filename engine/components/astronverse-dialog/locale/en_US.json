@@ -269,5 +269,85 @@
       ".ppt,.pptx": "PPT File",
       ".zip,.rar": "Archive File"
     }
+  },
+  "DialogOps.data_table_box": {
+    "title": "Data Table Dialog",
+    "comment": "Display an interactive 2D data table dialog with optional editing and row selection",
+    "inputList": {
+      "title": {
+        "title": "Window Title",
+        "tip": "Dialog window title"
+      },
+      "data": {
+        "title": "Table Data",
+        "tip": "2D list, list of dicts, or DataTable object"
+      },
+      "columns": {
+        "title": "Column Headers",
+        "tip": "Optional custom column header list"
+      },
+      "editable": {
+        "title": "Editable Cells",
+        "tip": "Allow inline cell editing in the dialog"
+      },
+      "allow_row_selection": {
+        "title": "Allow Row Selection",
+        "tip": "Enable row checkboxes and return selected rows"
+      },
+      "buttons": {
+        "title": "Buttons",
+        "tip": "List of action button labels"
+      },
+      "default_button": {
+        "title": "Default Button",
+        "tip": "Default button returned on timeout or headless mode"
+      },
+      "timeout_seconds": {
+        "title": "Timeout (s)",
+        "tip": "Auto-close timeout in seconds (0 disables timeout)"
+      }
+    },
+    "outputList": {
+      "table_dialog_result": {
+        "title": "Dialog Result",
+        "tip": "Dict with clicked button, updated rows, and selected rows"
+      }
+    }
+  },
+  "DialogOps.notify": {
+    "title": "Desktop Notification",
+    "comment": "Send a non-blocking desktop toast or native OS notification",
+    "inputList": {
+      "title": {
+        "title": "Title",
+        "tip": "Notification title"
+      },
+      "message": {
+        "title": "Message",
+        "tip": "Notification body text"
+      },
+      "level": {
+        "title": "Level",
+        "tip": "Notification severity (info/success/warning/error)"
+      },
+      "position": {
+        "title": "Position",
+        "tip": "Screen corner or center position"
+      },
+      "duration_seconds": {
+        "title": "Duration (s)",
+        "tip": "Display duration in seconds"
+      },
+      "use_native_os": {
+        "title": "Use Native OS",
+        "tip": "Send via native operating system notification center"
+      }
+    },
+    "outputList": {
+      "notify_result": {
+        "title": "Notification Result",
+        "tip": "Dict with delivery status and metadata"
+      }
+    }
   }
 }

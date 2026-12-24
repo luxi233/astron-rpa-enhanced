@@ -1,197 +1,371 @@
 {
-  "Code.If": {
-    "title": "IF条件",
-    "comment": "如果 @{args1}  @{condition}  @{args2} ，则执行以下操作",
-    "inputList": {
-      "args1": {
-        "title": "对象1"
-      },
-      "condition": {
-        "title": "关系"
-      },
-      "args2": {
-        "title": "对象2"
-      }
-    }
-  },
-  "Code.ElseIf": {
-    "title": "ELSE IF条件",
-    "comment": "如果 @{args1}  @{condition}  @{args2} ，则执行以下操作",
-    "inputList": {
-      "args1": {
-        "title": "对象1"
-      },
-      "condition": {
-        "title": "关系"
-      },
-      "args2": {
-        "title": "对象2"
-      }
-    }
-  },
-  "Code.Else": {
-    "title": "Else条件",
-    "comment": "Else条件"
-  },
-  "Code.IfEnd": {
-    "title": "判断结束",
-    "comment": "判断结束"
-  },
-  "Code.ElseEnd": {
-    "title": "判断结束",
-    "comment": "判断结束"
-  },
-  "Code.ElseIfEnd": {
-    "title": "判断结束",
-    "comment": "判断结束"
-  },
-  "Code.While": {
-    "title": "While循环",
-    "comment": "当 @{args1}  @{condition}  @{args2} 时，执行以下操作",
-    "inputList": {
-      "args1": {
-        "title": "对象1"
-      },
-      "condition": {
-        "title": "关系"
-      },
-      "args2": {
-        "title": "对象2"
-      }
-    }
-  },
-  "Code.WhileEnd": {
-    "title": "循环结束",
-    "comment": "循环结束"
-  },
-  "Code.ForList": {
-    "title": "列表For循环",
-    "comment": "遍历列表 @{list_obj}",
-    "inputList": {
-      "list_obj": {
-        "title": "列表对象"
-      }
+    "Code.If": {
+        "title": "IF条件",
+        "comment": "如果 @{args1}  @{condition}  @{args2} ，则执行以下操作",
+        "inputList": {
+            "args1": {
+                "title": "对象1"
+            },
+            "condition": {
+                "title": "关系"
+            },
+            "args2": {
+                "title": "对象2"
+            }
+        }
     },
-    "outputList": {
-      "index": {
-        "title": "索引"
-      },
-      "item": {
-        "title": "元素"
-      }
-    }
-  },
-  "Code.ForListEnd": {
-    "title": "列表For循环结束",
-    "comment": "列表For循环结束"
-  },
-  "Code.ForDict": {
-    "title": "字典For循环",
-    "comment": "遍历字典 @{dicts}",
-    "inputList": {
-      "dicts": {
-        "title": "字典对象"
-      }
+    "Code.ElseIf": {
+        "title": "ELSE IF条件",
+        "comment": "如果 @{args1}  @{condition}  @{args2} ，则执行以下操作",
+        "inputList": {
+            "args1": {
+                "title": "对象1"
+            },
+            "condition": {
+                "title": "关系"
+            },
+            "args2": {
+                "title": "对象2"
+            }
+        }
     },
-    "outputList": {
-      "key": {
-        "title": "键"
-      },
-      "value": {
-        "title": "值"
-      }
-    }
-  },
-  "Code.ForDictEnd": {
-    "title": "字典For循环结束",
-    "comment": "字典For循环结束"
-  },
-  "Code.ForStep": {
-    "title": "计数For循环",
-    "comment": "从 @{start} 到 @{end}，步长 @{step}",
-    "inputList": {
-      "start": {
-        "title": "起始值"
-      },
-      "end": {
-        "title": "结束值"
-      },
-      "step": {
-        "title": "步长"
-      }
+    "Code.Else": {
+        "title": "Else条件",
+        "comment": "Else条件"
     },
-    "outputList": {
-      "index": {
-        "title": "索引"
-      }
+    "Code.IfEnd": {
+        "title": "判断结束",
+        "comment": "判断结束"
+    },
+    "Code.ElseEnd": {
+        "title": "判断结束",
+        "comment": "判断结束"
+    },
+    "Code.ElseIfEnd": {
+        "title": "判断结束",
+        "comment": "判断结束"
+    },
+    "Code.While": {
+        "title": "While循环",
+        "comment": "当 @{args1}  @{condition}  @{args2} 时，执行以下操作",
+        "inputList": {
+            "args1": {
+                "title": "对象1"
+            },
+            "condition": {
+                "title": "关系"
+            },
+            "args2": {
+                "title": "对象2"
+            }
+        }
+    },
+    "Code.WhileEnd": {
+        "title": "循环结束",
+        "comment": "循环结束"
+    },
+    "Code.ForList": {
+        "title": "列表For循环",
+        "comment": "遍历列表 @{list_obj}",
+        "inputList": {
+            "list_obj": {
+                "title": "列表对象"
+            }
+        },
+        "outputList": {
+            "index": {
+                "title": "索引"
+            },
+            "item": {
+                "title": "元素"
+            }
+        }
+    },
+    "Code.ForListEnd": {
+        "title": "列表For循环结束",
+        "comment": "列表For循环结束"
+    },
+    "Code.ForDict": {
+        "title": "字典For循环",
+        "comment": "遍历字典 @{dicts}",
+        "inputList": {
+            "dicts": {
+                "title": "字典对象"
+            }
+        },
+        "outputList": {
+            "key": {
+                "title": "键"
+            },
+            "value": {
+                "title": "值"
+            }
+        }
+    },
+    "Code.ForDictEnd": {
+        "title": "字典For循环结束",
+        "comment": "字典For循环结束"
+    },
+    "Code.ForStep": {
+        "title": "计数For循环",
+        "comment": "从 @{start} 到 @{end}，步长 @{step}",
+        "inputList": {
+            "start": {
+                "title": "起始值"
+            },
+            "end": {
+                "title": "结束值"
+            },
+            "step": {
+                "title": "步长"
+            }
+        },
+        "outputList": {
+            "index": {
+                "title": "索引"
+            }
+        }
+    },
+    "Code.ForStepEnd": {
+        "title": "计数For循环结束",
+        "comment": "计数For循环结束"
+    },
+    "Code.ForEnd": {
+        "title": "循环结束",
+        "comment": "循环结束"
+    },
+    "Code.Break": {
+        "title": "退出循环（Break）",
+        "comment": "退出该次循环"
+    },
+    "Code.Continue": {
+        "title": "继续下次循环（Continue）",
+        "comment": "继续下一次循环"
+    },
+    "Code.Return": {
+        "title": "退出流程（Return）",
+        "comment": "退出当前流程"
+    },
+    "Code.Try": {
+        "title": "捕获异常（Try）",
+        "comment": "捕获异常"
+    },
+    "Code.TryEnd": {
+        "title": "捕获结束",
+        "comment": "捕获结束"
+    },
+    "Code.Catch": {
+        "title": "捕获异常（Catch）",
+        "comment": "捕获异常"
+    },
+    "Code.CatchEnd": {
+        "title": "捕获结束",
+        "comment": "捕获结束"
+    },
+    "Code.Finally": {
+        "title": "捕获异常（Finally）",
+        "comment": "捕获异常"
+    },
+    "Code.FinallyEnd": {
+        "title": "捕获结束",
+        "comment": "捕获结束"
+    },
+    "Code.Raise": {
+        "title": "抛出异常（Raise）",
+        "comment": "抛出 @{error_type} 异常：@{message}",
+        "inputList": {
+            "message": {
+                "title": "异常原因",
+                "tip": "输入抛出的异常描述信息，可被外层 Try/Catch 捕获"
+            },
+            "error_type": {
+                "title": "异常类型",
+                "tip": "选择要抛出的 Python 异常类型，默认为 RuntimeError"
+            },
+            "error_code": {
+                "title": "错误码",
+                "tip": "可选：附加自定义业务错误码（将前缀至异常信息）"
+            }
+        }
+    },
+    "Code.Group": {
+        "title": "编组开始",
+        "comment": "编组开始"
+    },
+    "Code.GroupEnd": {
+        "title": "编组结束",
+        "comment": "编组结束"
+    },
+    "options": {
+        "ConditionType": {
+            "==": "等于",
+            "!=": "不等于",
+            ">": "大于",
+            ">=": "大于等于",
+            "<": "小于",
+            "<=": "小于等于",
+            "in": "包含",
+            "notin": "不包含",
+            "empty": "为空",
+            "notempty": "不为空",
+            "true": "为真",
+            "false": "为假"
+        }
+    },
+    "Concurrency.run_parallel_tasks": {
+        "title": "线程池并发执行任务组",
+        "inputList": {
+            "tasks": {
+                "title": "任务列表"
+            },
+            "max_workers": {
+                "title": "最大并发数"
+            },
+            "timeout_seconds": {
+                "title": "超时时间(秒)"
+            }
+        },
+        "outputList": {
+            "task_results": {
+                "title": "任务结果列表"
+            }
+        }
+    },
+    "Concurrency.parallel_map": {
+        "title": "线程池并发批处理列表",
+        "inputList": {
+            "items": {
+                "title": "数据项列表"
+            },
+            "worker": {
+                "title": "执行函数"
+            },
+            "max_workers": {
+                "title": "最大并发数"
+            },
+            "timeout_seconds": {
+                "title": "超时时间(秒)"
+            }
+        },
+        "outputList": {
+            "mapped_results": {
+                "title": "并行映射结果"
+            }
+        }
+    },
+    "ConditionOps.eval_multi_condition": {
+        "title": "多条件组合判断",
+        "comment": "按 AND/OR 逻辑评估多组条件表达式",
+        "inputList": {
+            "conditions": {
+                "title": "条件列表",
+                "tip": "条件子句列表 [{left, op, right}, ...]"
+            },
+            "logic": {
+                "title": "组合逻辑",
+                "tip": "多条件组合方式（AND 或 OR）"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "执行结果",
+                "tip": "操作执行结果字典"
+            }
+        }
+    },
+    "ConditionOps.if_file_exists": {
+        "title": "IF 文件存在判断",
+        "comment": "一步判断指定本地文件是否存在",
+        "inputList": {
+            "file_path": {
+                "title": "文件路径",
+                "tip": "待检测的本地文件路径"
+            },
+            "expect_exists": {
+                "title": "期望存在",
+                "tip": "开启判断存在，关闭判断不存在"
+            }
+        },
+        "outputList": {
+            "matched": {
+                "title": "是否满足条件",
+                "tip": "条件判断结果的布尔值"
+            }
+        }
+    },
+    "ConditionOps.if_folder_exists": {
+        "title": "IF 文件夹存在判断",
+        "comment": "一步判断指定本地文件夹是否存在",
+        "inputList": {
+            "folder_path": {
+                "title": "文件夹路径",
+                "tip": "待检测的本地文件夹路径"
+            },
+            "expect_exists": {
+                "title": "期望存在",
+                "tip": "开启判断存在，关闭判断不存在"
+            }
+        },
+        "outputList": {
+            "matched": {
+                "title": "是否满足条件",
+                "tip": "条件判断结果的布尔值"
+            }
+        }
+    },
+    "ConditionOps.wait_seconds": {
+        "title": "等待指定或随机秒数",
+        "comment": "暂停执行固定秒数或指定区间内的随机秒数",
+        "inputList": {
+            "seconds": {
+                "title": "等待秒数",
+                "tip": "固定等待秒数或随机等待下限"
+            },
+            "max_seconds": {
+                "title": "最大等待秒数",
+                "tip": "可选的随机等待上限秒数"
+            }
+        },
+        "outputList": {
+            "slept_seconds": {
+                "title": "实际等待秒数",
+                "tip": "本次实际暂停等待的秒数"
+            }
+        }
+    },
+    "ConditionOps.start_human_simulation": {
+        "title": "开启拟人操作模拟",
+        "comment": "启用全局拟人随机延时与鼠标微抖动配置",
+        "inputList": {
+            "min_delay_ms": {
+                "title": "最小延时(ms)",
+                "tip": "拟人操作最小随机延时毫秒数"
+            },
+            "max_delay_ms": {
+                "title": "最大延时(ms)",
+                "tip": "拟人操作最大随机延时毫秒数"
+            },
+            "jitter_px": {
+                "title": "鼠标抖动(px)",
+                "tip": "拟人鼠标轨迹随机抖动像素范围"
+            }
+        },
+        "outputList": {
+            "state": {
+                "title": "模拟状态",
+                "tip": "当前拟人操作模拟开关与参数字典"
+            }
+        }
+    },
+    "ConditionOps.stop_human_simulation": {
+        "title": "关闭拟人操作模拟",
+        "comment": "关闭全局拟人操作模拟配置",
+        "inputList": {},
+        "outputList": {
+            "state": {
+                "title": "模拟状态",
+                "tip": "当前拟人操作模拟开关与参数字典"
+            }
+        }
     }
-  },
-  "Code.ForStepEnd": {
-    "title": "计数For循环结束",
-    "comment": "计数For循环结束"
-  },
-  "Code.ForEnd": {
-    "title": "循环结束",
-    "comment": "循环结束"
-  },
-  "Code.Break": {
-    "title": "退出循环（Break）",
-    "comment": "退出该次循环"
-  },
-  "Code.Continue": {
-    "title": "继续下次循环（Continue）",
-    "comment": "继续下一次循环"
-  },
-  "Code.Return": {
-    "title": "退出流程（Return）",
-    "comment": "退出当前流程"
-  },
-  "Code.Try": {
-    "title": "捕获异常（Try）",
-    "comment": "捕获异常"
-  },
-  "Code.TryEnd": {
-    "title": "捕获结束",
-    "comment": "捕获结束"
-  },
-  "Code.Catch": {
-    "title": "捕获异常（Catch）",
-    "comment": "捕获异常"
-  },
-  "Code.CatchEnd": {
-    "title": "捕获结束",
-    "comment": "捕获结束"
-  },
-  "Code.Finally": {
-    "title": "捕获异常（Finally）",
-    "comment": "捕获异常"
-  },
-  "Code.FinallyEnd": {
-    "title": "捕获结束",
-    "comment": "捕获结束"
-  },
-  "Code.Group": {
-    "title": "编组开始",
-    "comment": "编组开始"
-  },
-  "Code.GroupEnd": {
-    "title": "编组结束",
-    "comment": "编组结束"
-  },
-  "options": {
-    "ConditionType": {
-      "==": "等于",
-      "!=": "不等于",
-      ">": "大于",
-      ">=": "大于等于",
-      "<": "小于",
-      "<=": "小于等于",
-      "in": "包含",
-      "notin": "不包含",
-      "empty": "为空",
-      "notempty": "不为空",
-      "true": "为真",
-      "false": "为假"
-    }
-  }
 }

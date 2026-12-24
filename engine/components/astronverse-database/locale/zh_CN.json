@@ -1,0 +1,104 @@
+{
+    "Database.connect_database": {
+        "title": "连接数据库",
+        "comment": "连接 @{db_type} 数据库并保存连接对象至 @{database_obj}",
+        "inputList": {
+            "connect_info": {
+                "title": "连接配置",
+                "tip": "包含主机、端口、用户名、密码、库名等连接参数的字典"
+            },
+            "db_type": {
+                "title": "数据库类型",
+                "tip": "选择目标数据库类型（MySQL / PostgreSQL / SQLite / Oracle / SQL Server 等）"
+            }
+        },
+        "outputList": {
+            "database_obj": {
+                "title": "数据库连接对象",
+                "tip": "输出已建立的数据库连接句柄，供后续 SQL 执行与批量插入使用"
+            },
+            "connect_db_obj": {
+                "title": "数据库连接对象"
+            }
+        }
+    },
+    "Database.disconnect_database": {
+        "title": "关闭数据库",
+        "comment": "关闭数据库连接 @{database_obj}",
+        "inputList": {
+            "database_obj": {
+                "title": "数据库连接对象",
+                "tip": "传入由「连接数据库」返回的连接对象"
+            }
+        }
+    },
+    "Database.execute_sql": {
+        "title": "执行SQL语句",
+        "comment": "在数据库 @{database_obj} 中执行 SQL 语句",
+        "inputList": {
+            "database_obj": {
+                "title": "数据库连接对象",
+                "tip": "传入已建立的数据库连接对象"
+            },
+            "sql": {
+                "title": "SQL 语句",
+                "tip": "输入待执行的 INSERT / UPDATE / DELETE / DDL 等 SQL 语句"
+            }
+        }
+    },
+    "Database.query_sql": {
+        "title": "查询SQL数据",
+        "comment": "在数据库 @{database_obj} 中执行查询并保存结果至 @{query_result}",
+        "inputList": {
+            "database_obj": {
+                "title": "数据库连接对象",
+                "tip": "传入已建立的数据库连接对象"
+            },
+            "sql": {
+                "title": "查询 SQL",
+                "tip": "输入 SELECT 查询语句"
+            }
+        },
+        "outputList": {
+            "query_result": {
+                "title": "查询结果",
+                "tip": "返回查询记录列表"
+            },
+            "query_db_result": {
+                "title": "查询结果"
+            }
+        }
+    },
+    "Database.batch_insert": {
+        "title": "数据库批量插入数据",
+        "comment": "向表 @{table_name} 批量插入 @{rows}，结果保存至 @{insert_result}",
+        "inputList": {
+            "database_obj": {
+                "title": "数据库连接对象",
+                "tip": "传入由「连接数据库」返回的连接对象或 DB-API 连接句柄"
+            },
+            "table_name": {
+                "title": "目标数据表名",
+                "tip": "输入要插入数据的表名（支持 schema.table 格式）"
+            },
+            "rows": {
+                "title": "待插入数据",
+                "tip": "支持字典列表（如 [{\"col\": val}]）或二维列表（需配合「目标列名列表」）"
+            },
+            "columns": {
+                "title": "目标列名列表",
+                "tip": "可选：二维列表时必填，指定每列对应的数据库字段名；字典列表时自动推断"
+            },
+            "batch_size": {
+                "title": "单批提交行数",
+                "tip": "每次 executemany 提交的最大行数，默认 500"
+            }
+        },
+        "outputList": {
+            "insert_result": {
+                "title": "批量插入结果",
+                "tip": "包含插入总行数、表名、列名列表与执行状态的字典"
+            }
+        }
+    }
+}

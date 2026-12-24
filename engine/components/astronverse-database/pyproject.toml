@@ -16,6 +16,7 @@ sqlserver = ["pyodbc"]
 access = ["pyodbc"]
 oracle = ["cx_Oracle"]
 postgresql = ["psycopg2-binary"]
+dm = ["dmPython"]
 
 [tool.uv.sources]
 astronverse-actionlib = {path = "../../shared/astronverse-actionlib", editable = true}

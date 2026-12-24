@@ -148,5 +148,221 @@
       "True": "是",
       "False": "否"
     }
+  },
+  "WinEleOps.drag_element": {
+    "title": "拖拽桌面元素",
+    "comment": "将桌面 UI 元素拖拽至目标元素或指定偏移位置",
+    "inputList": {
+      "source_element": {
+        "title": "源元素对象",
+        "tip": "待拖拽的桌面 UI 元素对象"
+      },
+      "target_element": {
+        "title": "目标元素对象",
+        "tip": "拖拽放置的目标 UI 元素对象"
+      },
+      "offset_x": {
+        "title": "水平偏移(px)",
+        "tip": "X 轴方向像素偏移量"
+      },
+      "offset_y": {
+        "title": "垂直偏移(px)",
+        "tip": "Y 轴方向像素偏移量"
+      },
+      "duration_seconds": {
+        "title": "拖拽耗时(秒)",
+        "tip": "鼠标拖拽移动持续时间"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "操作执行结果字典"
+      }
+    }
+  },
+  "WinEleOps.set_combobox": {
+    "title": "设置下拉框选项",
+    "comment": "按文本或索引选中桌面下拉框中的选项",
+    "inputList": {
+      "element": {
+        "title": "桌面元素对象",
+        "tip": "目标桌面 UI 元素对象"
+      },
+      "option_text": {
+        "title": "选项文本",
+        "tip": "下拉框中要选中的选项文本"
+      },
+      "option_index": {
+        "title": "选项索引",
+        "tip": "下拉框选项的从 0 开始索引"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "操作执行结果字典"
+      }
+    }
+  },
+  "WinEleOps.set_checkbox": {
+    "title": "设置复选框状态",
+    "comment": "对桌面复选框执行勾选、取消勾选或切换操作",
+    "inputList": {
+      "element": {
+        "title": "桌面元素对象",
+        "tip": "目标桌面 UI 元素对象"
+      },
+      "action": {
+        "title": "勾选动作",
+        "tip": "复选框操作（勾选/取消勾选/切换）"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "操作执行结果字典"
+      }
+    }
+  },
+  "WinEleOps.set_element_value": {
+    "title": "设置桌面元素值",
+    "comment": "直接通过 UIA ValuePattern 写入桌面控件的值",
+    "inputList": {
+      "element": {
+        "title": "桌面元素对象",
+        "tip": "目标桌面 UI 元素对象"
+      },
+      "value": {
+        "title": "设置值",
+        "tip": "待直接写入控件的值文本"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "操作执行结果字典"
+      }
+    }
+  },
+  "WinEleOps.get_element_object": {
+    "title": "获取桌面元素对象",
+    "comment": "按窗口标题、名称、AutomationId 或控件类型定位桌面元素",
+    "inputList": {
+      "window_title": {
+        "title": "窗口标题",
+        "tip": "目标桌面窗口标题或关键字"
+      },
+      "name": {
+        "title": "名称",
+        "tip": "目标名称或 Cookie/控件名称"
+      },
+      "automation_id": {
+        "title": "AutomationId",
+        "tip": "UIA 控件的 AutomationId 属性"
+      },
+      "control_type": {
+        "title": "控件类型",
+        "tip": "UIA 控件类型（如 Button、Edit）"
+      }
+    },
+    "outputList": {
+      "element": {
+        "title": "元素对象",
+        "tip": "定位到的桌面 UI 元素对象字典"
+      }
+    }
+  },
+  "WinEleOps.get_relative_element": {
+    "title": "获取关联桌面元素",
+    "comment": "获取桌面元素的父元素、子元素或兄弟元素",
+    "inputList": {
+      "element": {
+        "title": "桌面元素对象",
+        "tip": "目标桌面 UI 元素对象"
+      },
+      "relation": {
+        "title": "亲属关系",
+        "tip": "相对元素方向（父/子/兄弟元素）"
+      },
+      "index": {
+        "title": "索引序号",
+        "tip": "可选的子元素或兄弟索引"
+      }
+    },
+    "outputList": {
+      "relative": {
+        "title": "关联元素",
+        "tip": "查找到的父/子/兄弟元素对象或列表"
+      }
+    }
+  },
+  "WinEleOps.get_element_info": {
+    "title": "获取桌面元素信息",
+    "comment": "读取桌面元素的完整 UIA 属性或指定属性",
+    "inputList": {
+      "element": {
+        "title": "桌面元素对象",
+        "tip": "目标桌面 UI 元素对象"
+      },
+      "attribute": {
+        "title": "属性名",
+        "tip": "可选的指定读取属性名"
+      }
+    },
+    "outputList": {
+      "info": {
+        "title": "信息字典",
+        "tip": "窗口或元素的详细属性信息字典"
+      }
+    }
+  },
+  "WinEleOps.get_element_rect": {
+    "title": "获取桌面元素位置",
+    "comment": "获取桌面 UI 元素的边界框和中心点坐标",
+    "inputList": {
+      "element": {
+        "title": "桌面元素对象",
+        "tip": "目标桌面 UI 元素对象"
+      }
+    },
+    "outputList": {
+      "rect": {
+        "title": "元素矩形区域",
+        "tip": "包含边界框与中心坐标的字典"
+      }
+    }
+  },
+  "WinEleOps.get_combobox_options": {
+    "title": "获取下拉框所有选项",
+    "comment": "读取桌面下拉框的全部可选项与当前选中值",
+    "inputList": {
+      "element": {
+        "title": "桌面元素对象",
+        "tip": "目标桌面 UI 元素对象"
+      }
+    },
+    "outputList": {
+      "options_info": {
+        "title": "下拉选项信息",
+        "tip": "下拉框所有选项与当前选中项字典"
+      }
+    }
+  },
+  "WinEleOps.get_selected_text": {
+    "title": "获取当前选中文本",
+    "comment": "读取当前激活窗口中选中的文本并可选保留剪贴板",
+    "inputList": {
+      "restore_clipboard": {
+        "title": "恢复剪贴板",
+        "tip": "读取选中文本后是否恢复原剪贴板内容"
+      }
+    },
+    "outputList": {
+      "selected_text": {
+        "title": "选中文本",
+        "tip": "当前激活窗口中选中的文本内容"
+      }
+    }
   }
 }

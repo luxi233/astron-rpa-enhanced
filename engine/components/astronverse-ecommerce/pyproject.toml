@@ -1,0 +1,20 @@
+[project]
+name = "astronverse-ecommerce"
+version = "1.0.1"
+description = "E-commerce operations (Shopify REST API, multi-platform order normalization, GMV analytics, tracking extraction, review classification, price monitoring) for AstronRPA."
+requires-python = ">=3.13"
+
+dependencies = [
+    "astronverse-actionlib",
+    "requests>=2.31.0",
+]
+
+[tool.uv.sources]
+astronverse-actionlib = {path = "../../shared/astronverse-actionlib", editable = true}
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/astronverse"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

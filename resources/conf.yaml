@@ -4,5 +4,6 @@ remote_addr: http://127.0.0.1:32742/
 scheduler_bind_host: 127.0.0.1
 scheduler_api_token: ""
 skip_engine_start: false
+offline_standalone_mode: false
 app_auth_type: casdoor
 app_edition: saas

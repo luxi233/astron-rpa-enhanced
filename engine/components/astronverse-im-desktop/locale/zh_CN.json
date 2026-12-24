@@ -1,0 +1,118 @@
+{
+  "DesktopIM.render_message_template": {
+    "title": "渲染消息模板",
+    "comment": "使用变量 @{variables} 渲染消息模板并保存至 @{message}",
+    "inputList": {
+      "template": {
+        "title": "消息模板",
+        "tip": "支持 {{key}} 占位符的文本模板"
+      },
+      "variables": {
+        "title": "模板变量字典",
+        "tip": "用于替换占位符的键值对字典"
+      }
+    },
+    "outputList": {
+      "message": {
+        "title": "渲染后消息",
+        "tip": "替换完所有占位符后的最终消息文本"
+      }
+    }
+  },
+  "DesktopIM.build_broadcast_plan": {
+    "title": "生成限速群发计划",
+    "comment": "为 @{recipients} 生成限速群发计划并保存至 @{plan}",
+    "inputList": {
+      "recipients": {
+        "title": "接收人列表",
+        "tip": "字典列表，每项至少包含 target 或 name 字段"
+      },
+      "template": {
+        "title": "群发消息模板",
+        "tip": "支持按接收人字段渲染的 {{key}} 占位符模板"
+      },
+      "interval_seconds": {
+        "title": "发送间隔（秒）",
+        "tip": "每条消息之间的限速间隔（最低 0.5 秒，默认 2.0 秒）"
+      },
+      "max_recipients": {
+        "title": "最大发送人数上限",
+        "tip": "单次计划允许的最大接收人数，默认 100"
+      }
+    },
+    "outputList": {
+      "plan": {
+        "title": "群发计划",
+        "tip": "包含去重后待发列表、跳过重复数和预计耗时的字典"
+      }
+    }
+  },
+  "DesktopIM.detect_im_window": {
+    "title": "检测桌面 IM 窗口",
+    "comment": "检测 @{app_name} 客户端窗口并保存至 @{window}",
+    "inputList": {
+      "app_name": {
+        "title": "IM 客户端",
+        "tip": "选择要检测的桌面通讯客户端"
+      }
+    },
+    "outputList": {
+      "window": {
+        "title": "窗口检测结果",
+        "tip": "包含是否找到及窗口信息的字典"
+      }
+    }
+  },
+  "DesktopIM.send_via_uia_adapter": {
+    "title": "通过 UIA 发送桌面消息",
+    "comment": "通过 @{app_name} 向 @{recipient} 发送消息，结果保存至 @{result}",
+    "inputList": {
+      "app_name": {
+        "title": "IM 客户端",
+        "tip": "选择目标桌面通讯软件"
+      },
+      "recipient": {
+        "title": "接收人 / 群名称",
+        "tip": "输入接收人昵称、备注或群名称"
+      },
+      "message": {
+        "title": "消息内容",
+        "tip": "输入待发送的文本消息内容"
+      },
+      "dry_run": {
+        "title": "仅演练预览（不实际发送）",
+        "tip": "默认开启演练模式以防误发，关闭后调用平台 UIA 驱动真实发送"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "发送结果",
+        "tip": "包含发送状态、是否演练模式及消息预览的字典"
+      }
+    }
+  },
+  "DesktopIM.parse_chat_export": {
+    "title": "解析导出聊天记录",
+    "comment": "解析聊天记录文件 @{log_path} 并保存至 @{messages}",
+    "inputList": {
+      "log_path": {
+        "title": "聊天记录文件路径",
+        "tip": "选择或输入导出的纯文本聊天记录文件"
+      },
+      "keyword": {
+        "title": "关键词过滤",
+        "tip": "可选：仅保留正文包含该关键词的记录"
+      },
+      "sender": {
+        "title": "发送人过滤",
+        "tip": "可选：仅保留指定发送人的消息"
+      }
+    },
+    "outputList": {
+      "messages": {
+        "title": "解析消息列表",
+        "tip": "包含 timestamp、sender、content 的结构化消息列表"
+      }
+    }
+  }
+}

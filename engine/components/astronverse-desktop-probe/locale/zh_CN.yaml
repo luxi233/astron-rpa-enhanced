@@ -1,0 +1,8 @@
+DesktopProbe:
+  name: 老旧桌面探针与 UI Explorer
+  detect_jab_runtime: 检测 JAB 环境
+  inspect_jab_tree: 采集 Java 控件树
+  detect_qt_accessibility: 检测 Qt 无障碍
+  inspect_qt_tree: 采集 Qt 控件树
+  ui_explorer_search: UI Explorer 控件检索
+  ui_explorer_export_snapshot: 导出控件快照

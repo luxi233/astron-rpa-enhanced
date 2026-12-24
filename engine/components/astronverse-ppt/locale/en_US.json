@@ -1,0 +1,190 @@
+{
+  "PowerPoint.create_presentation": {
+    "title": "Create Presentation",
+    "comment": "Create PPTX file @{file_path} and save result to @{result}",
+    "inputList": {
+      "file_path": {
+        "title": "Output File Path",
+        "tip": "Select or enter the path for the new .pptx file"
+      },
+      "title": {
+        "title": "Cover Title",
+        "tip": "Optional: generates a cover slide when provided"
+      },
+      "subtitle": {
+        "title": "Cover Subtitle",
+        "tip": "Optional subtitle for the cover slide"
+      },
+      "widescreen": {
+        "title": "Widescreen (16:9)",
+        "tip": "Enable for 16:9 widescreen, disable for 4:3 standard"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Creation Result",
+        "tip": "Dictionary with file_path, slide_count, and widescreen flag"
+      }
+    }
+  },
+  "PowerPoint.add_slide": {
+    "title": "Add Content Slide",
+    "comment": "Append slide @{title} to @{file_path} and save result to @{result}",
+    "inputList": {
+      "file_path": {
+        "title": "PPTX File Path",
+        "tip": "Select or enter the target .pptx file path"
+      },
+      "title": {
+        "title": "Slide Title",
+        "tip": "Heading text for the slide"
+      },
+      "bullets": {
+        "title": "Bullet Points",
+        "tip": "Optional list of strings rendered as body paragraphs"
+      },
+      "notes": {
+        "title": "Speaker Notes",
+        "tip": "Optional speaker notes attached to this slide"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Dictionary with file_path, slide_index, and slide_count"
+      }
+    }
+  },
+  "PowerPoint.add_table_slide": {
+    "title": "Add Table Slide",
+    "comment": "Append table slide @{title} to @{file_path} and save result to @{result}",
+    "inputList": {
+      "file_path": {
+        "title": "PPTX File Path",
+        "tip": "Select or enter the target .pptx file path"
+      },
+      "title": {
+        "title": "Slide Title",
+        "tip": "Heading text for the table slide"
+      },
+      "rows": {
+        "title": "Table Rows (2D List)",
+        "tip": "2D list of table rows; the first row is styled as a bold header"
+      },
+      "notes": {
+        "title": "Speaker Notes",
+        "tip": "Optional speaker notes attached to this slide"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Dictionary with file_path, slide_index, row_count, and slide_count"
+      }
+    }
+  },
+  "PowerPoint.add_image_slide": {
+    "title": "Add Image Slide",
+    "comment": "Insert image @{image_path} into @{file_path} and save result to @{result}",
+    "inputList": {
+      "file_path": {
+        "title": "PPTX File Path",
+        "tip": "Select or enter the target .pptx file path"
+      },
+      "title": {
+        "title": "Slide Title",
+        "tip": "Heading text for the image slide"
+      },
+      "image_path": {
+        "title": "Image File Path",
+        "tip": "Select a local image file (PNG/JPG/BMP/WebP/GIF)"
+      },
+      "caption": {
+        "title": "Image Caption",
+        "tip": "Optional caption displayed below the image"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Dictionary with file_path, slide_index, media_name, and slide_count"
+      }
+    }
+  },
+  "PowerPoint.read_slides_text": {
+    "title": "Read Slides Text",
+    "comment": "Read all slides from @{file_path} into @{slides}",
+    "inputList": {
+      "file_path": {
+        "title": "PPTX File Path",
+        "tip": "Select or enter the .pptx file to read"
+      }
+    },
+    "outputList": {
+      "slides": {
+        "title": "Slides Content",
+        "tip": "List of slide dicts containing title, paragraphs, tables, and notes"
+      }
+    }
+  },
+  "PowerPoint.replace_placeholders": {
+    "title": "Replace Slide Placeholders",
+    "comment": "Replace placeholders in @{file_path} and save result to @{result}",
+    "inputList": {
+      "file_path": {
+        "title": "Template PPTX Path",
+        "tip": "Select or enter the source template .pptx file"
+      },
+      "replacements": {
+        "title": "Replacement Mapping",
+        "tip": "Key-value dict, e.g. {\"{{company}}\": \"Astron\"}"
+      },
+      "output_path": {
+        "title": "Output File Path",
+        "tip": "Optional: leave empty to overwrite the source file in place"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Replacement Result",
+        "tip": "Dictionary with file_path, slide_count, and replaced_count"
+      }
+    }
+  },
+  "PowerPoint.merge_presentations": {
+    "title": "Merge Presentations",
+    "comment": "Merge presentations into @{output_path} and save result to @{result}",
+    "inputList": {
+      "source_files": {
+        "title": "Source PPTX Files",
+        "tip": "Ordered list of .pptx file paths to merge"
+      },
+      "output_path": {
+        "title": "Output PPTX Path",
+        "tip": "Select or enter the merged .pptx output path"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Merge Result",
+        "tip": "Dictionary with output_path, source_count, and slide_count"
+      }
+    }
+  },
+  "PowerPoint.export_outline_markdown": {
+    "title": "Export Markdown Outline",
+    "comment": "Export @{file_path} as Markdown outline into @{markdown}",
+    "inputList": {
+      "file_path": {
+        "title": "PPTX File Path",
+        "tip": "Select or enter the .pptx file to export"
+      }
+    },
+    "outputList": {
+      "markdown": {
+        "title": "Markdown Outline",
+        "tip": "Markdown string containing titles, bullets, tables, and notes"
+      }
+    }
+  }
+}

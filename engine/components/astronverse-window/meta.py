@@ -8,6 +8,7 @@ from astronverse.actionlib.locale import apply_locale, load_locale
 from astronverse.actionlib.tree import treeMg
 from astronverse.baseline.config.config import load_config
 from astronverse.window.window import Window
+from astronverse.window.window_ops import WindowOps
 
 MODULE_DIR = Path(__file__).resolve().parent
 LANGS = ("zh_CN", "en_US")
@@ -17,6 +18,7 @@ if __name__ == "__main__":
     version = load_config("pyproject.toml")["project"]["version"]
     config.set_config_file(str(MODULE_DIR / "config.yaml"))
     atomicMg.register(Window, version=version)
+    atomicMg.register(WindowOps, version=version)
     atomicMg.meta()
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

@@ -1,6 +1,6 @@
 import os.path
 
-from astronverse.actionlib import AtomicFormType, AtomicFormTypeMeta, AtomicLevel, DynamicsItem
+from astronverse.actionlib import AtomicFormType, AtomicFormTypeMeta, AtomicLevel, AtomicOption, DynamicsItem
 from astronverse.actionlib.atomic import atomicMg
 from astronverse.network import FileExistenceType, RequestType, SaveType, StateType
 from astronverse.network.core_network import NetworkCore
@@ -211,3 +211,158 @@ class Network:
             return http_download_path
         except BaseException as e:
             raise BaseException(HTTP_DOWNLOAD_FORMAT.format(e), "文件下载失败")
+
+    @staticmethod
+    @atomicMg.atomic(
+        "Network",
+        inputList=[
+            atomicMg.param("url", types="Str"),
+            atomicMg.param(
+                "output_path",
+                types="Str",
+                formType=AtomicFormTypeMeta(
+                    AtomicFormType.INPUT_VARIABLE_PYTHON_FILE.value,
+                    params={"file_type": "file", "filters": [".txt", ".json", ".har"]},
+                ),
+            ),
+            atomicMg.param(
+                "method",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(AtomicFormType.SELECT.value),
+                options=[
+                    AtomicOption(label="GET", value="GET"),
+                    AtomicOption(label="POST", value="POST"),
+                    AtomicOption(label="PUT", value="PUT"),
+                    AtomicOption(label="PATCH", value="PATCH"),
+                    AtomicOption(label="DELETE", value="DELETE"),
+                    AtomicOption(label="HEAD", value="HEAD"),
+                ],
+            ),
+            atomicMg.param("headers", types="Dict", required=False, level=AtomicLevel.ADVANCED.value),
+            atomicMg.param(
+                "body",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(AtomicFormType.INPUT_PYTHON_TEXTAREAMODAL_VARIABLE.value),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "export_format",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(AtomicFormType.SELECT.value),
+                options=[
+                    AtomicOption(label="纯文本 (txt)", value="txt"),
+                    AtomicOption(label="JSON (json)", value="json"),
+                    AtomicOption(label="HAR 抓包格式 (har)", value="har"),
+                ],
+            ),
+            atomicMg.param("timeout", types="Float", required=False, level=AtomicLevel.ADVANCED.value),
+        ],
+        outputList=[atomicMg.param("export_result", types="Dict")],
+    )
+    def http_export_message(
+        url: str,
+        output_path: str,
+        method: str = "GET",
+        headers: dict | None = None,
+        body: str = "",
+        export_format: str = "txt",
+        timeout: float = 30.0,
+        _response_data: dict | None = None,
+    ) -> dict:
+        """Execute an HTTP request (or use captured response data) and export full HTTP message as TXT, JSON, or HAR."""
+        import datetime
+        import json
+        import time
+        import urllib.request
+        from pathlib import Path
+
+        req_method = (method or "GET").strip().upper()
+        req_headers = dict(headers or {})
+        req_body = str(body or "")
+
+        if _response_data is not None:
+            status_code = int(_response_data.get("status_code", 200))
+            reason = str(_response_data.get("reason", "OK"))
+            resp_headers = dict(_response_data.get("headers") or {})
+            resp_body = str(_response_data.get("body", ""))
+            elapsed_ms = float(_response_data.get("elapsed_ms", 0.0))
+        else:
+            t0 = time.monotonic()
+            data_bytes = req_body.encode("utf-8") if req_body else None
+            req = urllib.request.Request(url, data=data_bytes, headers=req_headers, method=req_method)
+            with urllib.request.urlopen(req, timeout=float(timeout)) as resp:
+                status_code = int(getattr(resp, "status", 200))
+                reason = str(getattr(resp, "reason", "OK"))
+                resp_headers = dict(resp.headers.items())
+                resp_body = resp.read().decode("utf-8", errors="replace")
+            elapsed_ms = round((time.monotonic() - t0) * 1000.0, 2)
+
+        fmt = (export_format or "txt").strip().lower()
+        out = Path(output_path).expanduser()
+        out.parent.mkdir(parents=True, exist_ok=True)
+
+        if fmt == "json":
+            payload = {
+                "request": {
+                    "method": req_method,
+                    "url": url,
+                    "headers": req_headers,
+                    "body": req_body,
+                },
+                "response": {
+                    "status_code": status_code,
+                    "reason": reason,
+                    "headers": resp_headers,
+                    "body": resp_body,
+                    "elapsed_ms": elapsed_ms,
+                },
+            }
+            out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        elif fmt == "har":
+            har = {
+                "log": {
+                    "version": "1.2",
+                    "creator": {"name": "astron-rpa", "version": "1.0"},
+                    "entries": [
+                        {
+                            "startedDateTime": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                            "time": elapsed_ms,
+                            "request": {
+                                "method": req_method,
+                                "url": url,
+                                "httpVersion": "HTTP/1.1",
+                                "headers": [{"name": k, "value": str(v)} for k, v in req_headers.items()],
+                                "bodySize": len(req_body.encode("utf-8")),
+                                "postData": {"mimeType": "text/plain", "text": req_body} if req_body else {},
+                            },
+                            "response": {
+                                "status": status_code,
+                                "statusText": reason,
+                                "httpVersion": "HTTP/1.1",
+                                "headers": [{"name": k, "value": str(v)} for k, v in resp_headers.items()],
+                                "content": {"size": len(resp_body.encode("utf-8")), "text": resp_body},
+                            },
+                        }
+                    ],
+                }
+            }
+            out.write_text(json.dumps(har, ensure_ascii=False, indent=2), encoding="utf-8")
+        else:
+            req_hdr_lines = "\n".join(f"{k}: {v}" for k, v in req_headers.items())
+            resp_hdr_lines = "\n".join(f"{k}: {v}" for k, v in resp_headers.items())
+            raw_txt = (
+                f"=== REQUEST ===\n{req_method} {url} HTTP/1.1\n{req_hdr_lines}\n\n{req_body}\n\n"
+                f"=== RESPONSE ({elapsed_ms} ms) ===\nHTTP/1.1 {status_code} {reason}\n{resp_hdr_lines}\n\n{resp_body}\n"
+            )
+            out.write_text(raw_txt, encoding="utf-8")
+
+        return {
+            "ok": True,
+            "output_path": str(out.resolve()),
+            "format": fmt,
+            "status_code": status_code,
+            "elapsed_ms": elapsed_ms,
+        }

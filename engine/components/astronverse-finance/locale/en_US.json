@@ -1,0 +1,142 @@
+{
+  "FinanceOps.parse_einvoice_xml_or_ofd": {
+    "title": "Parse E-Invoice (XML/OFD)",
+    "comment": "Parse e-invoice file @{file_path} into @{invoice}",
+    "inputList": {
+      "file_path": {
+        "title": "Invoice File Path",
+        "tip": "Select or enter an .xml or .ofd digital e-invoice file"
+      }
+    },
+    "outputList": {
+      "invoice": {
+        "title": "Invoice Fields",
+        "tip": "Dictionary with invoice number, date, tax IDs, and amounts"
+      }
+    }
+  },
+  "FinanceOps.parse_invoice_text": {
+    "title": "Parse Invoice Text",
+    "comment": "Extract VAT invoice fields from text into @{invoice}",
+    "inputList": {
+      "text": {
+        "title": "Invoice OCR / PDF Text",
+        "tip": "Plain text extracted from OCR or PDF"
+      }
+    },
+    "outputList": {
+      "invoice": {
+        "title": "Extracted Invoice",
+        "tip": "Dictionary with invoice number, code, date, tax IDs, tax, and total"
+      }
+    }
+  },
+  "FinanceOps.build_invoice_ledger": {
+    "title": "Build Invoice Ledger",
+    "comment": "Deduplicate and summarize @{invoices} into @{ledger}",
+    "inputList": {
+      "invoices": {
+        "title": "Invoice Records",
+        "tip": "List of parsed invoice dictionaries"
+      },
+      "output_csv": {
+        "title": "Export CSV Path",
+        "tip": "Optional: export deduplicated ledger to a UTF-8 BOM CSV file"
+      }
+    },
+    "outputList": {
+      "ledger": {
+        "title": "Ledger Summary",
+        "tip": "Dictionary with count, duplicate_count, totals, by_seller, and records"
+      }
+    }
+  },
+  "FinanceOps.reconcile_statements": {
+    "title": "Reconcile Bank Statements",
+    "comment": "Reconcile @{bank_rows} against @{ledger_rows} into @{report}",
+    "inputList": {
+      "bank_rows": {
+        "title": "Bank Statement Rows",
+        "tip": "List of bank transaction dictionaries"
+      },
+      "ledger_rows": {
+        "title": "Internal Ledger Rows",
+        "tip": "List of internal accounting ledger dictionaries"
+      },
+      "amount_key": {
+        "title": "Amount Field Key",
+        "tip": "Dictionary key for transaction amount (default: amount)"
+      },
+      "counterparty_key": {
+        "title": "Counterparty Field Key",
+        "tip": "Dictionary key for counterparty name (default: counterparty)"
+      },
+      "tolerance": {
+        "title": "Amount Tolerance",
+        "tip": "Maximum allowed numeric difference for matching (default: 0.01)"
+      }
+    },
+    "outputList": {
+      "report": {
+        "title": "Reconciliation Report",
+        "tip": "Dictionary with matched, unmatched_bank, and unmatched_ledger entries"
+      }
+    }
+  },
+  "FinanceOps.amount_to_chinese_upper": {
+    "title": "Amount to Chinese Uppercase",
+    "comment": "Convert @{amount} to Chinese financial uppercase into @{chinese_upper}",
+    "inputList": {
+      "amount": {
+        "title": "Numeric Amount",
+        "tip": "Currency amount to convert (e.g. 12345.67)"
+      }
+    },
+    "outputList": {
+      "chinese_upper": {
+        "title": "Chinese Uppercase Amount",
+        "tip": "Standard Chinese RMB financial uppercase string"
+      }
+    }
+  },
+  "FinanceOps.calculate_tax_breakdown": {
+    "title": "Calculate Tax Breakdown",
+    "comment": "Calculate tax breakdown for @{amount} at rate @{tax_rate} (@{mode}) into @{breakdown}",
+    "inputList": {
+      "amount": {
+        "title": "Amount",
+        "tip": "Tax-inclusive or tax-exclusive amount"
+      },
+      "tax_rate": {
+        "title": "Tax Rate",
+        "tip": "Decimal (e.g. 0.13) or percentage (e.g. 13)"
+      },
+      "mode": {
+        "title": "Calculation Mode",
+        "tip": "Choose inclusive (reverse) or exclusive (forward) calculation"
+      }
+    },
+    "outputList": {
+      "breakdown": {
+        "title": "Tax Breakdown",
+        "tip": "Dictionary with amount_without_tax, tax_amount, total_amount, and tax_rate"
+      }
+    }
+  },
+  "FinanceOps.validate_china_tax_id": {
+    "title": "Validate China Tax ID",
+    "comment": "Validate tax ID @{tax_id} and save result to @{result}",
+    "inputList": {
+      "tax_id": {
+        "title": "Tax ID / USCC",
+        "tip": "18-char GB 32100-2015 Unified Social Credit Code or 15-digit legacy tax ID"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Validation Result",
+        "tip": "Dictionary with valid flag, kind, and expected check character"
+      }
+    }
+  }
+}

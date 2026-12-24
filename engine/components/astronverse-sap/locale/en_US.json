@@ -1,0 +1,234 @@
+{
+  "SapAutomation.click_toolbar_button": {
+    "title": "Click SAP Toolbar Button",
+    "comment": "Click SAP Toolbar Button",
+    "inputList": {
+      "toolbar_id": {
+        "title": "Toolbar ID",
+        "tip": "SAP scripting ID of the toolbar"
+      },
+      "button_id": {
+        "title": "Button ID",
+        "tip": "Toolbar button function code or ID"
+      },
+      "is_context_button": {
+        "title": "Context Button",
+        "tip": "Trigger as a context button when enabled"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Result dictionary returned by the operation"
+      }
+    }
+  },
+  "SapAutomation.get_status_bar_info": {
+    "title": "Get SAP Status Bar Info",
+    "comment": "Get SAP Status Bar Info",
+    "inputList": {
+      "status_bar_id": {
+        "title": "Status Bar ID",
+        "tip": "Optional SAP status bar element ID"
+      }
+    },
+    "outputList": {
+      "status_info": {
+        "title": "Status Info",
+        "tip": "Dict with SAP message type and text"
+      }
+    }
+  },
+  "SapAutomation.get_table_cell": {
+    "title": "Get SAP Table Cell",
+    "comment": "Get SAP Table Cell",
+    "inputList": {
+      "table_id": {
+        "title": "Table / Grid ID",
+        "tip": "SAP scripting ID of TableControl or ALV Grid"
+      },
+      "row": {
+        "title": "Row Index",
+        "tip": "0-based row index"
+      },
+      "column": {
+        "title": "Column Index or Name",
+        "tip": "Column index or field name"
+      }
+    },
+    "outputList": {
+      "cell_value": {
+        "title": "Cell Value",
+        "tip": "String value of the table cell"
+      }
+    }
+  },
+  "SapAutomation.get_table_column_count": {
+    "title": "Get SAP Table Column Count",
+    "comment": "Get SAP Table Column Count",
+    "inputList": {
+      "table_id": {
+        "title": "Table / Grid ID",
+        "tip": "SAP scripting ID of TableControl or ALV Grid"
+      }
+    },
+    "outputList": {
+      "column_count": {
+        "title": "Column Count",
+        "tip": "Total number of columns"
+      }
+    }
+  },
+  "SapAutomation.get_table_row_count": {
+    "title": "Get SAP Table Row Count",
+    "comment": "Get SAP Table Row Count",
+    "inputList": {
+      "table_id": {
+        "title": "Table / Grid ID",
+        "tip": "SAP scripting ID of TableControl or ALV Grid"
+      }
+    },
+    "outputList": {
+      "row_count": {
+        "title": "Row Count",
+        "tip": "Total number of rows"
+      }
+    }
+  },
+  "SapAutomation.read_table_content": {
+    "title": "Read SAP Table Content",
+    "comment": "Read SAP Table Content",
+    "inputList": {
+      "table_id": {
+        "title": "Table / Grid ID",
+        "tip": "SAP scripting ID of TableControl or ALV Grid"
+      },
+      "columns": {
+        "title": "Columns",
+        "tip": "Optional list of columns to read"
+      },
+      "start_row": {
+        "title": "Start Row",
+        "tip": "Starting row index"
+      },
+      "max_rows": {
+        "title": "Max Rows",
+        "tip": "Optional cap on number of rows to read"
+      }
+    },
+    "outputList": {
+      "table_data": {
+        "title": "Table Data",
+        "tip": "Dict containing columns, rows, and counts"
+      }
+    }
+  },
+  "SapAutomation.select_calendar_date": {
+    "title": "Select SAP Calendar Date",
+    "comment": "Select SAP Calendar Date",
+    "inputList": {
+      "calendar_id": {
+        "title": "Calendar ID",
+        "tip": "SAP scripting ID of the calendar control"
+      },
+      "start_date": {
+        "title": "Start Date",
+        "tip": "Start date in YYYYMMDD format"
+      },
+      "end_date": {
+        "title": "End Date",
+        "tip": "Optional end date for range selection"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Result dictionary returned by the operation"
+      }
+    }
+  },
+  "SapAutomation.select_menu_item": {
+    "title": "Select SAP Menu Item",
+    "comment": "Select SAP Menu Item",
+    "inputList": {
+      "menu_id": {
+        "title": "Menu Item ID",
+        "tip": "SAP scripting ID of the target menu item"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Result dictionary returned by the operation"
+      }
+    }
+  },
+  "SapAutomation.select_tree_node": {
+    "title": "Select SAP Tree Node",
+    "comment": "Select SAP Tree Node",
+    "inputList": {
+      "tree_id": {
+        "title": "Tree Control ID",
+        "tip": "SAP scripting ID of the tree control"
+      },
+      "node_key": {
+        "title": "Node Key",
+        "tip": "Unique key of the target tree node"
+      },
+      "action": {
+        "title": "Node Action",
+        "tip": "Action to perform on the tree node"
+      },
+      "item_name": {
+        "title": "Item Name",
+        "tip": "Optional column item name in column tree"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Result dictionary returned by the operation"
+      }
+    }
+  },
+  "SapAutomation.start_transaction": {
+    "title": "Start SAP Transaction (T-Code)",
+    "comment": "Start SAP Transaction (T-Code)",
+    "inputList": {
+      "transaction_code": {
+        "title": "Transaction Code",
+        "tip": "SAP T-Code (e.g. VA01, SE16N, ME21N)"
+      },
+      "prefix_slash_n": {
+        "title": "Prefix /n",
+        "tip": "Automatically prepend /n to reset transaction"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Result dictionary returned by the operation"
+      }
+    }
+  },
+  "SapAutomation.wait_ready": {
+    "title": "Wait for SAP Session Ready",
+    "comment": "Wait for SAP Session Ready",
+    "inputList": {
+      "timeout_seconds": {
+        "title": "Timeout (Seconds)",
+        "tip": "Maximum wait time in seconds"
+      },
+      "poll_interval": {
+        "title": "Poll Interval (Seconds)",
+        "tip": "Polling interval in seconds"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Result dictionary returned by the operation"
+      }
+    }
+  }
+}

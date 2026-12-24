@@ -1,0 +1,19 @@
+atomic:
+  FtpTransfer.list_files:
+    icon: "folder"
+    path: ["网络传输", "FTP/SFTP"]
+  FtpTransfer.upload_file:
+    icon: "upload"
+    path: ["网络传输", "FTP/SFTP"]
+  FtpTransfer.download_file:
+    icon: "download"
+    path: ["网络传输", "FTP/SFTP"]
+  FtpTransfer.delete_file:
+    icon: "delete"
+    path: ["网络传输", "FTP/SFTP"]
+  FtpTransfer.make_dir:
+    icon: "folder"
+    path: ["网络传输", "FTP/SFTP"]
+  FtpTransfer.sync_directory:
+    icon: "sync"
+    path: ["网络传输", "FTP/SFTP"]

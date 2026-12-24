@@ -1,0 +1,18 @@
+Archive.compress_zip:
+  title: "Compress to ZIP"
+  comment: "Compress files or directories into a .zip archive with optional glob exclusions"
+Archive.extract_zip:
+  title: "Extract ZIP Archive"
+  comment: "Safely extract a .zip archive with Zip Slip path-traversal protection"
+Archive.compress_tar:
+  title: "Create TAR Archive"
+  comment: "Archive files or directories into .tar, .tar.gz, .tar.bz2, or .tar.xz"
+Archive.extract_tar:
+  title: "Extract TAR Archive"
+  comment: "Safely extract a TAR archive with path-traversal protection"
+Archive.list_archive:
+  title: "List Archive Entries"
+  comment: "Inspect entries, file sizes, and compression metadata inside ZIP or TAR archives"
+Archive.verify_archive_integrity:
+  title: "Verify Archive Integrity"
+  comment: "Validate archive CRC/readability and compute SHA-256 checksum"

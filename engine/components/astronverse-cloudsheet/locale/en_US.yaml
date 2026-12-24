@@ -1,0 +1,24 @@
+CloudSheet.google_read_range:
+  title: "Google Sheets Read Range"
+  comment: "Read a 2D A1 range via Google Sheets API v4 (accepts full URL or spreadsheet ID)"
+CloudSheet.google_write_range:
+  title: "Google Sheets Write Range"
+  comment: "Write a 2D array to an A1 range via Google Sheets API v4"
+CloudSheet.google_append_rows:
+  title: "Google Sheets Append Rows"
+  comment: "Append rows to the bottom of a Google Sheets range"
+CloudSheet.google_batch_clear:
+  title: "Google Sheets Batch Clear Ranges"
+  comment: "Clear one or more A1 ranges in a Google Sheet"
+CloudSheet.google_list_sheets:
+  title: "Google Sheets List Worksheets"
+  comment: "List all worksheet titles and IDs in a Google Spreadsheet"
+CloudSheet.tencent_read_range:
+  title: "Tencent Docs Read Range"
+  comment: "Read a range from a Tencent Docs online spreadsheet"
+CloudSheet.tencent_write_range:
+  title: "Tencent Docs Write Range"
+  comment: "Write a 2D array to a Tencent Docs online spreadsheet"
+CloudSheet.tencent_list_sheets:
+  title: "Tencent Docs List Worksheets"
+  comment: "List worksheet metadata from a Tencent Docs online spreadsheet"

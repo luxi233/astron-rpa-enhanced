@@ -1056,5 +1056,41 @@
       "month": "Months",
       "year": "Years"
     }
+  },
+  "TimeProcess.parse_datetime": {
+    "title": "Parse Datetime Text",
+    "comment": "Parse a datetime string into a standard Date object with optional format or auto-detection",
+    "inputList": {
+      "time_text": {
+        "title": "Datetime Text",
+        "tip": "Date/time string to parse"
+      },
+      "input_format": {
+        "title": "Input Format",
+        "tip": "Optional strptime format string (auto-detect if blank)"
+      }
+    },
+    "outputList": {
+      "parsed_time": {
+        "title": "Parsed Date",
+        "tip": "Parsed standard Date object"
+      }
+    }
+  },
+  "TimeProcess.get_datetime_details": {
+    "title": "Get Datetime Details",
+    "comment": "Extract year, month, day, hour, minute, second, weekday, week number, quarter, and leap-year info",
+    "inputList": {
+      "time": {
+        "title": "Datetime",
+        "tip": "Date object, datetime, or datetime string"
+      }
+    },
+    "outputList": {
+      "datetime_details": {
+        "title": "Datetime Details",
+        "tip": "Dict containing datetime components and calendar attributes"
+      }
+    }
   }
 }

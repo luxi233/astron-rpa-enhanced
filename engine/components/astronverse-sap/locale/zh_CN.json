@@ -1,0 +1,234 @@
+{
+  "SapAutomation.click_toolbar_button": {
+    "title": "点击 SAP 工具栏按钮",
+    "comment": "点击 SAP 工具栏按钮",
+    "inputList": {
+      "toolbar_id": {
+        "title": "工具栏控件 ID",
+        "tip": "目标 SAP 工具栏控件的脚本 ID"
+      },
+      "button_id": {
+        "title": "按钮标识",
+        "tip": "工具栏按钮的功能码或 ID"
+      },
+      "is_context_button": {
+        "title": "是否上下文菜单按钮",
+        "tip": "开启后以右键上下文按钮方式触发"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "操作返回的详细结果字典"
+      }
+    }
+  },
+  "SapAutomation.get_status_bar_info": {
+    "title": "获取 SAP 状态栏信息",
+    "comment": "获取 SAP 状态栏信息",
+    "inputList": {
+      "status_bar_id": {
+        "title": "状态栏控件 ID",
+        "tip": "可选：自定义 SAP 状态栏脚本 ID"
+      }
+    },
+    "outputList": {
+      "status_info": {
+        "title": "状态栏信息",
+        "tip": "包含消息类型（S/W/E）与文本的字典"
+      }
+    }
+  },
+  "SapAutomation.get_table_cell": {
+    "title": "读取 SAP 表格单元格",
+    "comment": "读取 SAP 表格单元格",
+    "inputList": {
+      "table_id": {
+        "title": "表格 / 网格控件 ID",
+        "tip": "SAP TableControl 或 ALV Grid 的脚本 ID"
+      },
+      "row": {
+        "title": "行索引",
+        "tip": "目标单元格的行号（从 0 开始）"
+      },
+      "column": {
+        "title": "列索引或列名",
+        "tip": "目标列的整数索引或字段列名"
+      }
+    },
+    "outputList": {
+      "cell_value": {
+        "title": "单元格文本",
+        "tip": "读取到的单元格字符串值"
+      }
+    }
+  },
+  "SapAutomation.get_table_column_count": {
+    "title": "获取 SAP 表格列数",
+    "comment": "获取 SAP 表格列数",
+    "inputList": {
+      "table_id": {
+        "title": "表格 / 网格控件 ID",
+        "tip": "SAP TableControl 或 ALV Grid 的脚本 ID"
+      }
+    },
+    "outputList": {
+      "column_count": {
+        "title": "列数",
+        "tip": "表格总列数"
+      }
+    }
+  },
+  "SapAutomation.get_table_row_count": {
+    "title": "获取 SAP 表格行数",
+    "comment": "获取 SAP 表格行数",
+    "inputList": {
+      "table_id": {
+        "title": "表格 / 网格控件 ID",
+        "tip": "SAP TableControl 或 ALV Grid 的脚本 ID"
+      }
+    },
+    "outputList": {
+      "row_count": {
+        "title": "行数",
+        "tip": "表格总行数"
+      }
+    }
+  },
+  "SapAutomation.read_table_content": {
+    "title": "批量读取 SAP 表格内容",
+    "comment": "批量读取 SAP 表格内容",
+    "inputList": {
+      "table_id": {
+        "title": "表格 / 网格控件 ID",
+        "tip": "SAP TableControl 或 ALV Grid 的脚本 ID"
+      },
+      "columns": {
+        "title": "指定读取列列表",
+        "tip": "可选：留空读取全部列"
+      },
+      "start_row": {
+        "title": "起始行号",
+        "tip": "开始操作的起始行号"
+      },
+      "max_rows": {
+        "title": "最大读取行数",
+        "tip": "可选：限制最多读取的行数"
+      }
+    },
+    "outputList": {
+      "table_data": {
+        "title": "表格数据",
+        "tip": "包含列名、行数据与行数的字典"
+      }
+    }
+  },
+  "SapAutomation.select_calendar_date": {
+    "title": "选择 SAP 日历日期",
+    "comment": "选择 SAP 日历日期",
+    "inputList": {
+      "calendar_id": {
+        "title": "日历控件 ID",
+        "tip": "目标 SAP 日历控件的脚本 ID"
+      },
+      "start_date": {
+        "title": "开始日期",
+        "tip": "格式 YYYYMMDD（如 20261223）"
+      },
+      "end_date": {
+        "title": "结束日期",
+        "tip": "可选：范围选择时的结束日期（YYYYMMDD）"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "操作返回的详细结果字典"
+      }
+    }
+  },
+  "SapAutomation.select_menu_item": {
+    "title": "选择 SAP 菜单项",
+    "comment": "选择 SAP 菜单项",
+    "inputList": {
+      "menu_id": {
+        "title": "菜单项控件 ID",
+        "tip": "目标 SAP 菜单项的脚本 ID"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "操作返回的详细结果字典"
+      }
+    }
+  },
+  "SapAutomation.select_tree_node": {
+    "title": "操作 SAP 树形节点",
+    "comment": "操作 SAP 树形节点",
+    "inputList": {
+      "tree_id": {
+        "title": "树控件 ID",
+        "tip": "目标 SAP 树控件的脚本 ID"
+      },
+      "node_key": {
+        "title": "节点 Key",
+        "tip": "目标树节点的唯一 Key"
+      },
+      "action": {
+        "title": "节点操作方式",
+        "tip": "选择单击、双击、展开、折叠或右键菜单"
+      },
+      "item_name": {
+        "title": "树列项名称",
+        "tip": "可选：列树控件中的具体列项名"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "操作返回的详细结果字典"
+      }
+    }
+  },
+  "SapAutomation.start_transaction": {
+    "title": "启动 SAP 事务码 (T-Code)",
+    "comment": "启动 SAP 事务码 (T-Code)",
+    "inputList": {
+      "transaction_code": {
+        "title": "SAP 事务码 (T-Code)",
+        "tip": "例如 VA01、SE16N、ME21N"
+      },
+      "prefix_slash_n": {
+        "title": "自动添加 /n 前缀",
+        "tip": "开启后自动以 /n 跳转新事务"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "操作返回的详细结果字典"
+      }
+    }
+  },
+  "SapAutomation.wait_ready": {
+    "title": "等待 SAP 会话就绪",
+    "comment": "等待 SAP 会话就绪",
+    "inputList": {
+      "timeout_seconds": {
+        "title": "超时时间（秒）",
+        "tip": "等待 SAP 就绪的最大秒数"
+      },
+      "poll_interval": {
+        "title": "轮询间隔（秒）",
+        "tip": "状态轮询检查的时间间隔"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "操作返回的详细结果字典"
+      }
+    }
+  }
+}

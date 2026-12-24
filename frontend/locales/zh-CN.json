@@ -90,6 +90,7 @@
   "shortcutKey": "快捷键",
   "pythonDeps": "python依赖",
   "apiKeyMg": "API keys",
+  "localApiMcp": "本地 API & MCP",
   "voucher": "凭证管理",
   "voucherName": "凭证名称",
   "about": "关于",

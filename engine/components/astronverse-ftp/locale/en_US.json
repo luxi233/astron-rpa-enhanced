@@ -1,0 +1,254 @@
+{
+  "FtpTransfer.list_files": {
+    "title": "List Remote Files",
+    "comment": "List files in @{remote_dir} on @{host} via @{protocol} into @{files}",
+    "inputList": {
+      "host": {
+        "title": "Host",
+        "tip": "FTP/FTPS/SFTP server hostname or IP"
+      },
+      "username": {
+        "title": "Username",
+        "tip": "Login username for the remote server"
+      },
+      "password": {
+        "title": "Password",
+        "tip": "Optional login password (may be empty when using an SFTP key)"
+      },
+      "remote_dir": {
+        "title": "Remote Directory",
+        "tip": "Remote directory to list (default: .)"
+      },
+      "protocol": {
+        "title": "Protocol",
+        "tip": "Transfer protocol: FTP, FTPS (TLS), or SFTP (SSH)"
+      },
+      "port": {
+        "title": "Port",
+        "tip": "Default 21 for FTP/FTPS, typically 22 for SFTP"
+      },
+      "private_key_path": {
+        "title": "SSH Private Key",
+        "tip": "SFTP only: path to local SSH private key file"
+      }
+    },
+    "outputList": {
+      "files": {
+        "title": "File List",
+        "tip": "Sorted list of remote file names"
+      }
+    }
+  },
+  "FtpTransfer.upload_file": {
+    "title": "Upload File",
+    "comment": "Upload @{local_path} to @{host}:@{remote_path} and save result to @{uploaded}",
+    "inputList": {
+      "host": {
+        "title": "Host",
+        "tip": "FTP/FTPS/SFTP server hostname or IP"
+      },
+      "username": {
+        "title": "Username",
+        "tip": "Login username for the remote server"
+      },
+      "local_path": {
+        "title": "Local File Path",
+        "tip": "Select or enter the local file to upload"
+      },
+      "remote_path": {
+        "title": "Remote Path",
+        "tip": "Destination path on the remote server"
+      },
+      "password": {
+        "title": "Password",
+        "tip": "Optional login password"
+      },
+      "protocol": {
+        "title": "Protocol",
+        "tip": "Transfer protocol: FTP, FTPS (TLS), or SFTP (SSH)"
+      },
+      "port": {
+        "title": "Port",
+        "tip": "Default 21 for FTP/FTPS, typically 22 for SFTP"
+      },
+      "private_key_path": {
+        "title": "SSH Private Key",
+        "tip": "SFTP only: path to local SSH private key file"
+      }
+    },
+    "outputList": {
+      "uploaded": {
+        "title": "Upload Result",
+        "tip": "Dictionary with ok, local_path, remote_path, and size"
+      }
+    }
+  },
+  "FtpTransfer.download_file": {
+    "title": "Download File",
+    "comment": "Download @{host}:@{remote_path} to @{local_path} and save result to @{downloaded}",
+    "inputList": {
+      "host": {
+        "title": "Host",
+        "tip": "FTP/FTPS/SFTP server hostname or IP"
+      },
+      "username": {
+        "title": "Username",
+        "tip": "Login username for the remote server"
+      },
+      "remote_path": {
+        "title": "Remote File Path",
+        "tip": "Source file path on the remote server"
+      },
+      "local_path": {
+        "title": "Local Save Path",
+        "tip": "Select or enter the local destination file path"
+      },
+      "password": {
+        "title": "Password",
+        "tip": "Optional login password"
+      },
+      "protocol": {
+        "title": "Protocol",
+        "tip": "Transfer protocol: FTP, FTPS (TLS), or SFTP (SSH)"
+      },
+      "port": {
+        "title": "Port",
+        "tip": "Default 21 for FTP/FTPS, typically 22 for SFTP"
+      },
+      "private_key_path": {
+        "title": "SSH Private Key",
+        "tip": "SFTP only: path to local SSH private key file"
+      }
+    },
+    "outputList": {
+      "downloaded": {
+        "title": "Download Result",
+        "tip": "Dictionary with ok, remote_path, local_path, and size"
+      }
+    }
+  },
+  "FtpTransfer.delete_file": {
+    "title": "Delete Remote File",
+    "comment": "Delete @{remote_path} on @{host} and save result to @{deleted}",
+    "inputList": {
+      "host": {
+        "title": "Host",
+        "tip": "FTP/FTPS/SFTP server hostname or IP"
+      },
+      "username": {
+        "title": "Username",
+        "tip": "Login username for the remote server"
+      },
+      "remote_path": {
+        "title": "Remote File Path",
+        "tip": "Remote file path to delete"
+      },
+      "password": {
+        "title": "Password",
+        "tip": "Optional login password"
+      },
+      "protocol": {
+        "title": "Protocol",
+        "tip": "Transfer protocol: FTP, FTPS (TLS), or SFTP (SSH)"
+      },
+      "port": {
+        "title": "Port",
+        "tip": "Default 21 for FTP/FTPS, typically 22 for SFTP"
+      },
+      "private_key_path": {
+        "title": "SSH Private Key",
+        "tip": "SFTP only: path to local SSH private key file"
+      }
+    },
+    "outputList": {
+      "deleted": {
+        "title": "Deleted",
+        "tip": "Returns True when deleted successfully"
+      }
+    }
+  },
+  "FtpTransfer.make_dir": {
+    "title": "Create Remote Directory",
+    "comment": "Create directory @{remote_dir} on @{host} and save result to @{created}",
+    "inputList": {
+      "host": {
+        "title": "Host",
+        "tip": "FTP/FTPS/SFTP server hostname or IP"
+      },
+      "username": {
+        "title": "Username",
+        "tip": "Login username for the remote server"
+      },
+      "remote_dir": {
+        "title": "Remote Directory",
+        "tip": "Directory path to create on the remote server"
+      },
+      "password": {
+        "title": "Password",
+        "tip": "Optional login password"
+      },
+      "protocol": {
+        "title": "Protocol",
+        "tip": "Transfer protocol: FTP, FTPS (TLS), or SFTP (SSH)"
+      },
+      "port": {
+        "title": "Port",
+        "tip": "Default 21 for FTP/FTPS, typically 22 for SFTP"
+      },
+      "private_key_path": {
+        "title": "SSH Private Key",
+        "tip": "SFTP only: path to local SSH private key file"
+      }
+    },
+    "outputList": {
+      "created": {
+        "title": "Created",
+        "tip": "Returns True when directory is created"
+      }
+    }
+  },
+  "FtpTransfer.sync_directory": {
+    "title": "Sync Local Directory",
+    "comment": "Upload files from @{local_dir} to @{host}:@{remote_dir} and save result to @{sync_result}",
+    "inputList": {
+      "host": {
+        "title": "Host",
+        "tip": "FTP/FTPS/SFTP server hostname or IP"
+      },
+      "username": {
+        "title": "Username",
+        "tip": "Login username for the remote server"
+      },
+      "local_dir": {
+        "title": "Local Directory",
+        "tip": "Select or enter the local folder to upload"
+      },
+      "remote_dir": {
+        "title": "Remote Directory",
+        "tip": "Target directory on the remote server"
+      },
+      "password": {
+        "title": "Password",
+        "tip": "Optional login password"
+      },
+      "protocol": {
+        "title": "Protocol",
+        "tip": "Transfer protocol: FTP, FTPS (TLS), or SFTP (SSH)"
+      },
+      "port": {
+        "title": "Port",
+        "tip": "Default 21 for FTP/FTPS, typically 22 for SFTP"
+      },
+      "private_key_path": {
+        "title": "SSH Private Key",
+        "tip": "SFTP only: path to local SSH private key file"
+      }
+    },
+    "outputList": {
+      "sync_result": {
+        "title": "Sync Result",
+        "tip": "Dictionary with ok, count, and uploaded_files list"
+      }
+    }
+  }
+}

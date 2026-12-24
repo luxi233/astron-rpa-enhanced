@@ -75,3 +75,27 @@ atomic:
     icon: word-export-pdf-txt
     path:
     - /atomicTree/document/document.Word
+  WordTemplate.render_docx_template:
+    icon: word-replace-content
+    path:
+    - /atomicTree/document/document.Word
+  WpsOnline.get_access_token:
+    icon: word-open-document
+    path:
+    - /atomicTree/document/document.Word
+  WpsOnline.get_file_meta:
+    icon: word-read-content
+    path:
+    - /atomicTree/document/document.Word
+  WpsOnline.read_sheet_values:
+    icon: word-read-table
+    path:
+    - /atomicTree/document/document.Word
+  WpsOnline.write_sheet_values:
+    icon: word-insert-table
+    path:
+    - /atomicTree/document/document.Word
+  WpsOnline.export_document_pdf:
+    icon: word-export-pdf-txt
+    path:
+    - /atomicTree/document/document.Word

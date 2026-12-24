@@ -1,7 +1,7 @@
 import inspect
 from typing import Any
 
-from astronverse.actionlib import AtomicFormType, AtomicFormTypeMeta, ReportTip
+from astronverse.actionlib import AtomicFormType, AtomicFormTypeMeta, AtomicLevel, ReportTip
 from astronverse.actionlib.atomic import atomicMg
 from astronverse.actionlib.report import report
 from astronverse.script.error import *
@@ -229,3 +229,88 @@ class Script:
             return tuple(output_values)
         else:
             return None
+
+    @staticmethod
+    @atomicMg.atomic(
+        "Script",
+        inputList=[
+            atomicMg.param(
+                "code",
+                types="Str",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_PYTHON_TEXTAREAMODAL_VARIABLE.value),
+                required=True,
+            ),
+            atomicMg.param(
+                "inputs",
+                types="Dict",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+                required=False,
+            ),
+            atomicMg.param(
+                "timeout_seconds",
+                types="Int",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+                level=AtomicLevel.ADVANCED.value,
+                required=False,
+            ),
+        ],
+        outputList=[
+            atomicMg.param(
+                "snippet_result",
+                types="Dict",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value),
+            )
+        ],
+    )
+    def run_python_snippet(
+        code: str,
+        inputs: dict | None = None,
+        timeout_seconds: int = 30,
+    ) -> dict[str, Any]:
+        """Run an inline Python code snippet in an isolated subprocess with JSON inputs and ``result`` capture."""
+        import ast
+        import json
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+
+        if not isinstance(code, str) or not code.strip():
+            raise ValueError("code must be a non-empty Python snippet.")
+        ast.parse(code, mode="exec")
+
+        payload = dict(inputs or {})
+        runner_lines = [
+            "import contextlib, io, json, runpy, sys",
+            "req = json.loads(sys.stdin.read())",
+            "ns = {'inputs': req['inputs'], 'result': None}",
+            "ns.update(req['inputs'])",
+            "buf = io.StringIO()",
+            "with contextlib.redirect_stdout(buf):",
+            "    out_ns = runpy.run_path(req['script_path'], init_globals=ns)",
+            "print(json.dumps({'result': out_ns.get('result'), 'stdout': buf.getvalue()}, ensure_ascii=False, default=str))",
+        ]
+        with tempfile.NamedTemporaryFile("w", suffix=".py", encoding="utf-8", delete=False) as tf:
+            tf.write(code)
+            script_path = tf.name
+
+        try:
+            req_json = json.dumps({"inputs": payload, "script_path": script_path}, ensure_ascii=False, default=str)
+            proc = subprocess.run(
+                [sys.executable, "-c", "\n".join(runner_lines)],
+                input=req_json,
+                capture_output=True,
+                text=True,
+                timeout=max(1, int(timeout_seconds)),
+                check=False,
+            )
+            if proc.returncode != 0:
+                raise RuntimeError(f"Python snippet failed (exit {proc.returncode}): {proc.stderr.strip()}")
+            parsed = json.loads(proc.stdout.strip() or "{}")
+            return {
+                "ok": True,
+                "result": parsed.get("result"),
+                "stdout": parsed.get("stdout", ""),
+            }
+        finally:
+            Path(script_path).unlink(missing_ok=True)

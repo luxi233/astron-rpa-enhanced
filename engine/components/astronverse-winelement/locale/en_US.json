@@ -148,5 +148,221 @@
       "True": "Yes",
       "False": "No"
     }
+  },
+  "WinEleOps.drag_element": {
+    "title": "Drag Element",
+    "comment": "Drag a desktop UI element to another element or by ``(offset_x, offset_y)``.",
+    "inputList": {
+      "source_element": {
+        "title": "Source Element",
+        "tip": "Parameter source_element"
+      },
+      "target_element": {
+        "title": "Target Element",
+        "tip": "Parameter target_element"
+      },
+      "offset_x": {
+        "title": "Offset X",
+        "tip": "Parameter offset_x"
+      },
+      "offset_y": {
+        "title": "Offset Y",
+        "tip": "Parameter offset_y"
+      },
+      "duration_seconds": {
+        "title": "Duration Seconds",
+        "tip": "Parameter duration_seconds"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Output result"
+      }
+    }
+  },
+  "WinEleOps.set_combobox": {
+    "title": "Set Combobox",
+    "comment": "Select an item in a desktop ComboBox by text or zero-based index.",
+    "inputList": {
+      "element": {
+        "title": "Element",
+        "tip": "Parameter element"
+      },
+      "option_text": {
+        "title": "Option Text",
+        "tip": "Parameter option_text"
+      },
+      "option_index": {
+        "title": "Option Index",
+        "tip": "Parameter option_index"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Output result"
+      }
+    }
+  },
+  "WinEleOps.set_checkbox": {
+    "title": "Set Checkbox",
+    "comment": "Set desktop CheckBox state: ``check``, ``uncheck``, or ``toggle``.",
+    "inputList": {
+      "element": {
+        "title": "Element",
+        "tip": "Parameter element"
+      },
+      "action": {
+        "title": "Action",
+        "tip": "Parameter action"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Output result"
+      }
+    }
+  },
+  "WinEleOps.set_element_value": {
+    "title": "Set Element Value",
+    "comment": "Set a desktop UI element's value directly (e.g. via UIA ``ValuePattern``).",
+    "inputList": {
+      "element": {
+        "title": "Element",
+        "tip": "Parameter element"
+      },
+      "value": {
+        "title": "Value",
+        "tip": "Parameter value"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Output result"
+      }
+    }
+  },
+  "WinEleOps.get_element_object": {
+    "title": "Get Element Object",
+    "comment": "Locate and return a desktop UI element object handle matching selector criteria.",
+    "inputList": {
+      "window_title": {
+        "title": "Window Title",
+        "tip": "Target desktop window title or keyword"
+      },
+      "name": {
+        "title": "Name",
+        "tip": "Parameter name"
+      },
+      "automation_id": {
+        "title": "Automation Id",
+        "tip": "Parameter automation_id"
+      },
+      "control_type": {
+        "title": "Control Type",
+        "tip": "Parameter control_type"
+      }
+    },
+    "outputList": {
+      "element": {
+        "title": "Element",
+        "tip": "Output element"
+      }
+    }
+  },
+  "WinEleOps.get_relative_element": {
+    "title": "Get Relative Element",
+    "comment": "Get a related desktop element (parent, children, first/last child, or sibling).",
+    "inputList": {
+      "element": {
+        "title": "Element",
+        "tip": "Parameter element"
+      },
+      "relation": {
+        "title": "Relation",
+        "tip": "Parameter relation"
+      },
+      "index": {
+        "title": "Index",
+        "tip": "Parameter index"
+      }
+    },
+    "outputList": {
+      "relative": {
+        "title": "Relative",
+        "tip": "Output relative"
+      }
+    }
+  },
+  "WinEleOps.get_element_info": {
+    "title": "Get Element Info",
+    "comment": "Inspect full UIA attributes of a desktop element (name, value, class, id, state, rect).",
+    "inputList": {
+      "element": {
+        "title": "Element",
+        "tip": "Parameter element"
+      },
+      "attribute": {
+        "title": "Attribute",
+        "tip": "Parameter attribute"
+      }
+    },
+    "outputList": {
+      "info": {
+        "title": "Info",
+        "tip": "Output info"
+      }
+    }
+  },
+  "WinEleOps.get_element_rect": {
+    "title": "Get Element Rect",
+    "comment": "Get bounding box and center coordinates of a desktop UI element.",
+    "inputList": {
+      "element": {
+        "title": "Element",
+        "tip": "Parameter element"
+      }
+    },
+    "outputList": {
+      "rect": {
+        "title": "Rect",
+        "tip": "Output rect"
+      }
+    }
+  },
+  "WinEleOps.get_combobox_options": {
+    "title": "Get Combobox Options",
+    "comment": "Read all available options and current selection of a desktop ComboBox.",
+    "inputList": {
+      "element": {
+        "title": "Element",
+        "tip": "Parameter element"
+      }
+    },
+    "outputList": {
+      "options_info": {
+        "title": "Options Info",
+        "tip": "Output options_info"
+      }
+    }
+  },
+  "WinEleOps.get_selected_text": {
+    "title": "Get Selected Text",
+    "comment": "Read currently highlighted text in the active desktop app while preserving clipboard contents.",
+    "inputList": {
+      "restore_clipboard": {
+        "title": "Restore Clipboard",
+        "tip": "Parameter restore_clipboard"
+      }
+    },
+    "outputList": {
+      "selected_text": {
+        "title": "Selected Text",
+        "tip": "Output selected_text"
+      }
+    }
   }
 }

@@ -1,0 +1,21 @@
+FinanceOps.parse_einvoice_xml_or_ofd:
+  title: "Parse E-Invoice XML or OFD"
+  comment: "Extract structured fields from China digital e-invoice XML or OFD files"
+FinanceOps.parse_invoice_text:
+  title: "Parse VAT Invoice Text"
+  comment: "Extract structured invoice metadata from OCR or PDF plain text"
+FinanceOps.build_invoice_ledger:
+  title: "Build Invoice Ledger"
+  comment: "Deduplicate invoices, aggregate amounts by seller, and optionally export CSV"
+FinanceOps.reconcile_statements:
+  title: "Reconcile Bank & Ledger Statements"
+  comment: "Auto-match bank statement rows against ledger rows with amount tolerance"
+FinanceOps.amount_to_chinese_upper:
+  title: "Amount to Chinese Financial Uppercase"
+  comment: "Convert numeric currency amounts to standard Chinese financial words"
+FinanceOps.calculate_tax_breakdown:
+  title: "Calculate Tax Breakdown"
+  comment: "Compute exact Decimal tax-exclusive, tax, and tax-inclusive totals"
+FinanceOps.validate_china_tax_id:
+  title: "Validate China Tax ID / USCC"
+  comment: "Validate 18-character GB 32100-2015 Unified Social Credit Code or 15-digit tax ID"

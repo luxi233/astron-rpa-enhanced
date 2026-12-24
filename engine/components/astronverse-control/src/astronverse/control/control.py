@@ -10,7 +10,7 @@
 - Process
 """
 
-from astronverse.actionlib import AtomicFormType, AtomicFormTypeMeta, DynamicsItem
+from astronverse.actionlib import AtomicFormType, AtomicFormTypeMeta, AtomicOption, DynamicsItem
 from astronverse.actionlib.atomic import atomicMg
 from astronverse.control import ConditionType
 
@@ -203,6 +203,55 @@ class Code:
     def FinallyEnd():
         """捕获结束。"""
         pass
+
+    @staticmethod
+    @atomicMg.atomic(
+        "Code",
+        noAdvanced=True,
+        inputList=[
+            atomicMg.param(
+                "message",
+                types="Str",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_PYTHON_TEXTAREAMODAL_VARIABLE.value),
+                required=False,
+            ),
+            atomicMg.param(
+                "error_type",
+                types="Str",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SELECT.value),
+                options=[
+                    AtomicOption(label="运行时异常 (RuntimeError)", value="RuntimeError"),
+                    AtomicOption(label="值错误 (ValueError)", value="ValueError"),
+                    AtomicOption(label="键不存在 (KeyError)", value="KeyError"),
+                    AtomicOption(label="类型错误 (TypeError)", value="TypeError"),
+                    AtomicOption(label="查找失败 (LookupError)", value="LookupError"),
+                    AtomicOption(label="权限不足 (PermissionError)", value="PermissionError"),
+                    AtomicOption(label="超时异常 (TimeoutError)", value="TimeoutError"),
+                ],
+                required=False,
+            ),
+            atomicMg.param(
+                "error_code",
+                types="Str",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+                required=False,
+            ),
+        ],
+    )
+    def Raise(message: str = "", error_type: str = "RuntimeError", error_code: str = ""):
+        """主动抛出异常（Raise）。"""
+        exc_map = {
+            "RuntimeError": RuntimeError,
+            "ValueError": ValueError,
+            "KeyError": KeyError,
+            "TypeError": TypeError,
+            "LookupError": LookupError,
+            "PermissionError": PermissionError,
+            "TimeoutError": TimeoutError,
+        }
+        exc_cls = exc_map.get(str(error_type or "RuntimeError"), RuntimeError)
+        prefix = f"[{error_code}] " if error_code else ""
+        raise exc_cls(f"{prefix}{message or 'Raised by workflow'}")
 
     @staticmethod
     @atomicMg.atomic("Code", noAdvanced=True)

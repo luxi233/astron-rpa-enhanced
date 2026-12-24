@@ -1,0 +1,26 @@
+[project]
+name = "astronverse-local-mcp"
+version = "1.0.1"
+description = "Local AI-Native MCP server, atomic catalog extractor, and workflow builder/validator for AstronRPA."
+requires-python = ">=3.13"
+
+dependencies = [
+    "astronverse-baseline",
+    "fastapi",
+    "pydantic",
+    "pyyaml",
+    "uvicorn",
+]
+
+[project.scripts]
+astron-local-mcp = "astronverse.local_mcp.__main__:main"
+
+[tool.uv.sources]
+astronverse-baseline = {path = "../../shared/astronverse-baseline", editable = true}
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/astronverse"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

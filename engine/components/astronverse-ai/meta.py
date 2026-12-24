@@ -6,10 +6,12 @@ from astronverse.actionlib.config import config
 from astronverse.actionlib.locale import apply_locale, load_locale
 from astronverse.actionlib.tree import treeMg
 from astronverse.ai.agent import Agent
+from astronverse.ai.ai_ops import AIOps
 from astronverse.ai.chat import ChatAI
 from astronverse.ai.contract import ContractAI
 from astronverse.ai.document import DocumentAI
 from astronverse.ai.recruit import RecruitAI
+from astronverse.ai.screen_agent import ScreenAgent
 from astronverse.ai.semantic import SemanticAI
 from astronverse.baseline.config.config import load_config
 
@@ -24,6 +26,8 @@ if __name__ == "__main__":
     atomicMg.register(RecruitAI, version=version)
     atomicMg.register(ContractAI, version=version)
     atomicMg.register(SemanticAI, version=version)
+    atomicMg.register(ScreenAgent, version=version)
+    atomicMg.register(AIOps, version=version)
     atomicMg.meta("meta.json")
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

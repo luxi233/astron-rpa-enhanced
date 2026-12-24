@@ -63,10 +63,16 @@ class WindowVirtualDesk:
         """
         if not (self.handler is not None and self.handler.poll() is None):
             self.svc = svc
-            vd_path = os.path.join(os.path.dirname(__file__), "virtual_desktop", "iFlyRpaRDP.exe")
-            ve_path = os.path.join(os.path.dirname(__file__), "virtual_desktop", "virtual-engine.exe")
+            base_vd = os.path.join(os.path.dirname(__file__), "virtual_desktop")
+            vd_path = os.path.join(base_vd, "iFlyRpaRDP.exe")
+            ve_path = os.path.join(base_vd, "virtual-engine.exe")
             python_path = os.path.abspath(svc.config.python_base)
             port = svc.win_virtual_port
+
+            if not os.path.isfile(vd_path):
+                vd_path = os.environ.get("ASTRON_PIP_HOST_PATH", os.path.join(base_vd, "astron_pip_host.exe"))
+            if not os.path.isfile(ve_path):
+                ve_path = os.environ.get("ASTRON_VIRTUAL_ENGINE_PATH", os.path.join(base_vd, "virtual_engine.py"))
 
             cmd = [vd_path, ve_path, f"--python-path={python_path}", f"--port={port}"]
             self.handler = subprocess.Popen(

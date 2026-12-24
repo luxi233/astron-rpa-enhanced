@@ -1,0 +1,111 @@
+{
+    "Photoshop.open_document": {
+        "title": "打开Photoshop文档",
+        "inputList": {
+            "file_path": {
+                "title": "文件路径"
+            }
+        },
+        "outputList": {
+            "doc": {
+                "title": "文档对象"
+            }
+        }
+    },
+    "Photoshop.replace_text_layer": {
+        "title": "替换PS文本图层内容",
+        "inputList": {
+            "doc": {
+                "title": "文档对象"
+            },
+            "layer_name": {
+                "title": "图层名称"
+            },
+            "new_text": {
+                "title": "新文本"
+            }
+        },
+        "outputList": {
+            "updated": {
+                "title": "已更新状态"
+            }
+        }
+    },
+    "Photoshop.toggle_layer_visibility": {
+        "title": "切换PS图层显示状态",
+        "inputList": {
+            "doc": {
+                "title": "文档对象"
+            },
+            "layer_name": {
+                "title": "图层名称"
+            },
+            "visible": {
+                "title": "可见性"
+            }
+        },
+        "outputList": {
+            "visible": {
+                "title": "可见性"
+            }
+        }
+    },
+    "Photoshop.export_image": {
+        "title": "导出PS图片",
+        "inputList": {
+            "doc": {
+                "title": "文档对象"
+            },
+            "output_path": {
+                "title": "输出路径"
+            },
+            "image_format": {
+                "title": "图片格式"
+            },
+            "quality": {
+                "title": "图片质量"
+            }
+        },
+        "outputList": {
+            "exported_path": {
+                "title": "导出文件路径"
+            }
+        }
+    },
+    "Photoshop.close_document": {
+        "title": "关闭Photoshop文档",
+        "inputList": {
+            "doc": {
+                "title": "文档对象"
+            },
+            "save_changes": {
+                "title": "保存更改"
+            }
+        }
+    },
+    "Photoshop.batch_render_templates": {
+        "title": "批量套版导出PS图片",
+        "inputList": {
+            "doc": {
+                "title": "文档对象"
+            },
+            "rows": {
+                "title": "行数据"
+            },
+            "output_dir": {
+                "title": "输出目录"
+            },
+            "filename_field": {
+                "title": "文件名字段"
+            },
+            "image_format": {
+                "title": "图片格式"
+            }
+        },
+        "outputList": {
+            "exported_files": {
+                "title": "导出文件列表"
+            }
+        }
+    }
+}

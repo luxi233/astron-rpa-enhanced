@@ -1,0 +1,111 @@
+{
+    "Photoshop.open_document": {
+        "title": "Open Photoshop Document",
+        "inputList": {
+            "file_path": {
+                "title": "File Path"
+            }
+        },
+        "outputList": {
+            "doc": {
+                "title": "Document"
+            }
+        }
+    },
+    "Photoshop.replace_text_layer": {
+        "title": "Replace Photoshop Text Layer",
+        "inputList": {
+            "doc": {
+                "title": "Document"
+            },
+            "layer_name": {
+                "title": "Layer Name"
+            },
+            "new_text": {
+                "title": "New Text"
+            }
+        },
+        "outputList": {
+            "updated": {
+                "title": "Updated"
+            }
+        }
+    },
+    "Photoshop.toggle_layer_visibility": {
+        "title": "Toggle Photoshop Layer Visibility",
+        "inputList": {
+            "doc": {
+                "title": "Document"
+            },
+            "layer_name": {
+                "title": "Layer Name"
+            },
+            "visible": {
+                "title": "Visible"
+            }
+        },
+        "outputList": {
+            "visible": {
+                "title": "Visible"
+            }
+        }
+    },
+    "Photoshop.export_image": {
+        "title": "Export Photoshop Image",
+        "inputList": {
+            "doc": {
+                "title": "Document"
+            },
+            "output_path": {
+                "title": "Output Path"
+            },
+            "image_format": {
+                "title": "Image Format"
+            },
+            "quality": {
+                "title": "Quality"
+            }
+        },
+        "outputList": {
+            "exported_path": {
+                "title": "Exported Path"
+            }
+        }
+    },
+    "Photoshop.close_document": {
+        "title": "Close Photoshop Document",
+        "inputList": {
+            "doc": {
+                "title": "Document"
+            },
+            "save_changes": {
+                "title": "Save Changes"
+            }
+        }
+    },
+    "Photoshop.batch_render_templates": {
+        "title": "Batch Render Photoshop Templates",
+        "inputList": {
+            "doc": {
+                "title": "Document"
+            },
+            "rows": {
+                "title": "Rows"
+            },
+            "output_dir": {
+                "title": "Output Directory"
+            },
+            "filename_field": {
+                "title": "Filename Field"
+            },
+            "image_format": {
+                "title": "Image Format"
+            }
+        },
+        "outputList": {
+            "exported_files": {
+                "title": "Exported Files"
+            }
+        }
+    }
+}

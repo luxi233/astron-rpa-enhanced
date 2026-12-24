@@ -1,12 +1,10 @@
 import copy
 import traceback
 
-from astronverse.actionlib import ReportCode, ReportCodeStatus, ReportFlow, ReportFlowStatus, ReportType
+from astronverse.actionlib import ReportCode, ReportCodeStatus, ReportType
 from astronverse.actionlib.error import *
-from astronverse.executor import ExecuteStatus
 from astronverse.executor.debug.bdb import CustomBdb
 from astronverse.executor.error import *
-from astronverse.executor.utils.utils import str_to_list_if_possible
 
 
 class Debug:
@@ -129,6 +127,10 @@ class Debug:
         shared = {"_args": params}
         self.bdb.cmd_start(g_v=shared)
         return shared.get("_args", {})
+
+    def cmd_pause(self):
+        """运行期暂停执行"""
+        return self.bdb.cmd_pause()
 
     def cmd_continue(self):
         """继续执行"""
