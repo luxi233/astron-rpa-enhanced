@@ -228,6 +228,26 @@ async function findWpsApp() {
   return null;
 }
 
+async function waitSheetReady(win, minDelayMs = 150, maxWaitMs = 3000) {
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const start = Date.now();
+  await sleep(minDelayMs);
+  const w = win || window;
+  while (Date.now() - start < maxWaitMs) {
+    try {
+      const app = w.APP;
+      if (!app) break;
+      const loaded = app.sheetLoaded !== false;
+      const wb = app.workbook;
+      const active = wb && typeof wb.getActiveSheet === 'function' ? wb.getActiveSheet() : null;
+      if (loaded && (!wb || active)) break;
+    } catch (e) {
+      break;
+    }
+    await sleep(80);
+  }
+}
+
 function queryAllAcrossFrames(selector) {
   const results = [];
   const docs = [document];
@@ -339,6 +359,7 @@ const bridge = {
       if (names.includes(target)) {
         const s = await sheets.Item(target);
         await s.Activate();
+        await waitSheetReady(found.win, 150);
         return { sheet_name: target, created: false, activated: true, engine: found.kind };
       }
       if (!createIfMissing) {
@@ -347,6 +368,7 @@ const bridge = {
       const newSheet = await sheets.Add();
       if (target) newSheet.Name = target;
       await newSheet.Activate();
+      await waitSheetReady(found.win, 200);
       const finalName = String((await newSheet.Name) || target);
       return { sheet_name: finalName, created: true, activated: true, engine: found.kind };
     }
@@ -373,6 +395,7 @@ const bridge = {
       const newSheet = await sheets.Add();
       if (target) newSheet.Name = target;
       await newSheet.Activate();
+      await waitSheetReady(found.win, 200);
       const finalName = String((await newSheet.Name) || target);
       return { sheet_name: finalName, created: true, engine: found.kind };
     }
