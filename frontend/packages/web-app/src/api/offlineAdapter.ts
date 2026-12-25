@@ -274,10 +274,15 @@ export function buildOfflineAxiosAdapter(config: AxiosRequestConfig) {
     return async () => buildJsonResponse(config, { code: '0000', data: [] })
   }
 
-  // 5. Safe fallback for any remaining cloud /api/* calls in zero-Docker standalone mode
-  if (url.startsWith('/api/')) {
-    return async () => buildJsonResponse(config, { code: '0000', data: null })
+  // 5. Legacy /right/*, /uac/*, /trigger/* and any other non-local cloud calls in standalone mode
+  if (url.includes('/right/tenant/') || url.includes('/uac/')) {
+    return async () => buildJsonResponse(config, { code: '0000', data: { ...OFFLINE_LOCAL_USER } })
   }
-
-  return null
+  if (url.includes('/trigger/task/future')) {
+    return async () => buildJsonResponse(config, { code: '0000', data: [] })
+  }
+  if (url.includes('/trigger/')) {
+    return async () => buildJsonResponse(config, { code: '0000', data: true })
+  }
+  return async () => buildJsonResponse(config, { code: '0000', data: null })
 }

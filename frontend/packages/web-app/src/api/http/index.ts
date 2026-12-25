@@ -13,7 +13,7 @@ import { promiseWithResolvers } from '@/utils/common'
 
 import { ERROR_CODES, SUCCESS_CODES, UN_AUTHORIZED_CODES } from '@/constants'
 
-import { buildOfflineAxiosAdapter } from '../offlineAdapter'
+import { buildOfflineAxiosAdapter, isOfflineStandaloneMode } from '../offlineAdapter'
 
 import { getBaseURL, unauthorize } from './env'
 
@@ -153,9 +153,11 @@ class HttpClient {
       },
       (error) => {
         // 在这里可以处理请求错误，例如显示错误提示、跳转到错误页面等
-        if (error.config.toast !== false) {
+        const status = error?.response?.status
+        const suppressOfflineGatewayError = isOfflineStandaloneMode() && (status === 502 || status === 503 || status === 504)
+        if (error.config?.toast !== false && !suppressOfflineGatewayError) {
           if (error.response) {
-            const msg = error.response?.status === 403 ? i18next.t('noPermission') : `${error.response.status} ${error.response.statusText}`
+            const msg = status === 403 ? i18next.t('noPermission') : `${status} ${error.response.statusText}`
             message.error(msg)
           }
           else {
