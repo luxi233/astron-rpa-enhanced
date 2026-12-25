@@ -44,6 +44,19 @@ interface Response<T = any, D = any> extends AxiosResponse<ResponseData<T>, D> {
   config: InternalRequestConfig<T, D>
 }
 
+function isResponseSuccess(data: any): boolean {
+  if (!data || typeof data !== 'object') {
+    return false
+  }
+  if (SUCCESS_CODES.includes(data.code)) {
+    return true
+  }
+  if (data.ok === true || data.status === 'ok' || (data.jsonrpc === '2.0' && 'result' in data && !data.error)) {
+    return true
+  }
+  return false
+}
+
 class HttpClient {
   private HTTP_READY_KEY = 'httpReady'
   private instance: AxiosInstance
@@ -126,8 +139,11 @@ class HttpClient {
         }
 
         // toast 默认开启，可以通过 config.toast 来控制是否显示
-        if (!SUCCESS_CODES.includes(response.data.code) && response.config.toast !== false) {
-          message.error(response.data.message || response.data.msg)
+        if (!isResponseSuccess(response.data) && response.config.toast !== false) {
+          const errMsg = response.data?.message || response.data?.msg
+          if (errMsg) {
+            message.error(errMsg)
+          }
         }
 
         if (UN_AUTHORIZED_CODES.includes(response.data.code) || response.data.ret === 302) {
@@ -178,7 +194,7 @@ class HttpClient {
 
         const res = await this.instance.request<ResponseData<T>>(config)
 
-        const isSuccess = SUCCESS_CODES.includes(res?.data.code)
+        const isSuccess = isResponseSuccess(res?.data)
         isSuccess ? resolve(res?.data) : reject(res?.data)
       }
       catch (error) {
