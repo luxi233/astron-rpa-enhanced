@@ -374,7 +374,39 @@ class OfflineDesignerStore:
                 "SELECT * FROM offline_projects WHERE robot_id = ? AND deleted_at IS NULL",
                 (robot_id,),
             ).fetchone()
-        return self._project_row_to_dict(row) if row else None
+        if not row:
+            return None
+        base = self._project_row_to_dict(row)
+        versions = self.list_versions(robot_id)
+        if not versions:
+            versions = [
+                {
+                    "id": f"v_{robot_id}_1",
+                    "robotId": robot_id,
+                    "version": base["version"],
+                    "versionNum": base["version"],
+                    "online": 1,
+                    "introduction": base["description"],
+                    "updateLog": "",
+                    "useDescription": "",
+                    "icon": base["icon"],
+                    "createTime": base["createTime"],
+                }
+            ]
+        latest = versions[0]
+        base.update(
+            {
+                "versionNum": latest["versionNum"],
+                "introduction": latest.get("introduction") or base["description"],
+                "useDescription": latest.get("useDescription") or "",
+                "sourceName": "本地单机",
+                "fileName": "",
+                "filePath": "",
+                "versionInfoList": versions,
+                "versionList": versions,
+            }
+        )
+        return base
 
     def check_project_name_dup(self, name: str, robot_id: str = "") -> bool:
         with self._connect() as conn:
@@ -2449,7 +2481,21 @@ def create_offline_designer_router(
     # ---- 8. Atom Favorites ----
     @router.get("/atom-likes/list")
     def list_atom_likes() -> dict[str, Any]:
-        return {"code": "0000", "data": store.list_atom_likes()}
+        items = store.list_atom_likes()
+        if catalog is not None:
+            for item in items:
+                meta = catalog.get(item["atomKey"]) if hasattr(catalog, "get") else None
+                if isinstance(meta, dict):
+                    item["title"] = meta.get("title") or item["atomKey"]
+                    item["icon"] = meta.get("icon") or ""
+                else:
+                    item.setdefault("title", item["atomKey"])
+                    item.setdefault("icon", "")
+        else:
+            for item in items:
+                item.setdefault("title", item["atomKey"])
+                item.setdefault("icon", "")
+        return {"code": "0000", "data": items}
 
     @router.post("/atom-likes/create")
     def create_atom_like(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
