@@ -155,8 +155,23 @@ def _is_browser_ext_obj(obj: Any) -> bool:
     return obj is not None and hasattr(obj, "send_browser_extension") and hasattr(obj, "browser_type")
 
 
-def _eval_js_raw(target: Any, body_js: str, arg: Any = None) -> Any:
-    """Execute a JS function ``(arg) => { ... }`` in either Browser extension or CDP page."""
+def _unwrap_ext_resp(resp: Any) -> Any:
+    if isinstance(resp, dict) and "data" in resp and len(resp) <= 3 and "ok" not in resp:
+        return resp["data"]
+    return resp
+
+
+def _eval_js_raw(target: Any, body_js: str, arg: Any = None, timeout_sec: float = 20.0) -> Any:
+    """Execute an async JS function ``async (arg) => { ... }`` in the page's Main World.
+
+    - For CDP sessions: Playwright ``page.evaluate`` runs directly in Main World and natively awaits Promises.
+    - For standard browser extension ``Browser`` objects: ``runJS`` executes synchronously inside
+      the extension's Isolated World (``Debugger.evaluate`` wraps code in ``(function() { ... })()``
+      without ``awaitPromise: true``). We therefore bridge into the page's **Main World** via an
+      injected ``<script>`` tag so ``window.WPSOpenApi.Application`` is directly reachable, and
+      synchronously poll a dedicated ``data-astron-wps-r-*`` attribute on ``document.documentElement``
+      until the async Promise resolves.
+    """
     arg_json = json.dumps(arg, ensure_ascii=False)
     if _is_wps_sheet_obj(target):
         if target.get("mode") == "browser_ext":
@@ -165,23 +180,90 @@ def _eval_js_raw(target: Any, body_js: str, arg: Any = None) -> Any:
             target = target.get("session_id")
 
     if _is_browser_ext_obj(target):
-        wrapped = (
-            "async function main() {\n"
-            f"  const __arg = {arg_json};\n"
-            f"  const __fn = async (arg) => {{\n{body_js}\n  }};\n"
-            "  return await __fn(__arg);\n"
-            "}\n"
-            "return await main();\n"
-        )
         btype = getattr(target.browser_type, "value", target.browser_type)
-        resp = target.send_browser_extension(
-            browser_type=btype,
-            key="runJS",
-            data={"code": wrapped},
+        call_id = uuid.uuid4().hex[:12]
+        start_attr = f"data-astron-wps-s-{call_id}"
+        res_attr = f"data-astron-wps-r-{call_id}"
+
+        main_world_code = (
+            "(() => {\n"
+            "  const __root = document.documentElement;\n"
+            f"  __root.setAttribute({json.dumps(start_attr)}, '1');\n"
+            "  (async () => {\n"
+            "    try {\n"
+            f"      const __arg = {arg_json};\n"
+            f"      const __fn = async (arg) => {{\n{body_js}\n      }};\n"
+            "      const __val = await __fn(__arg);\n"
+            f"      __root.setAttribute({json.dumps(res_attr)}, JSON.stringify({{ ok: true, value: __val }}));\n"
+            "    } catch (e) {\n"
+            "      const __msg = e && e.message ? e.message : String(e);\n"
+            f"      __root.setAttribute({json.dumps(res_attr)}, JSON.stringify({{ ok: false, error: __msg }}));\n"
+            "    }\n"
+            "  })();\n"
+            "})();"
         )
-        if isinstance(resp, dict) and "data" in resp and len(resp) <= 3 and "ok" not in resp:
-            return resp["data"]
-        return resp
+
+        kickoff_js = (
+            "const __s = document.createElement('script');\n"
+            f"__s.textContent = {json.dumps(main_world_code, ensure_ascii=False)};\n"
+            "(document.head || document.documentElement).appendChild(__s);\n"
+            "__s.remove();\n"
+            f"const __started = document.documentElement.getAttribute({json.dumps(start_attr)}) === '1';\n"
+            f"document.documentElement.removeAttribute({json.dumps(start_attr)});\n"
+            f"const __imm = document.documentElement.getAttribute({json.dumps(res_attr)});\n"
+            "if (__imm !== null) {\n"
+            f"  document.documentElement.removeAttribute({json.dumps(res_attr)});\n"
+            "  return __imm;\n"
+            "}\n"
+            "return __started ? '__PENDING__' : '__CSP_BLOCKED__';\n"
+        )
+
+        raw = _unwrap_ext_resp(
+            target.send_browser_extension(
+                browser_type=btype,
+                key="runJS",
+                data={"code": kickoff_js},
+            )
+        )
+        if raw == "__CSP_BLOCKED__":
+            raise RuntimeError(
+                "当前页面安全策略（CSP）拦截了浏览器扩展的 Main World 脚本注入，"
+                "请改用「受控浏览器（CDP）」模式打开 WPS 在线表格。"
+            )
+
+        if raw == "__PENDING__":
+            poll_js = (
+                f"const __v = document.documentElement.getAttribute({json.dumps(res_attr)});\n"
+                "if (__v === null) return '__PENDING__';\n"
+                f"document.documentElement.removeAttribute({json.dumps(res_attr)});\n"
+                "return __v;\n"
+            )
+            deadline = time.time() + timeout_sec
+            while time.time() < deadline:
+                time.sleep(0.05)
+                raw = _unwrap_ext_resp(
+                    target.send_browser_extension(
+                        browser_type=btype,
+                        key="runJS",
+                        data={"code": poll_js},
+                    )
+                )
+                if raw != "__PENDING__":
+                    break
+            else:
+                raise TimeoutError("WPS 在线表格网页脚本执行超时（>20s），请检查页面是否卡顿或已关闭。")
+
+        if isinstance(raw, str):
+            try:
+                parsed = json.loads(raw)
+            except Exception:
+                return raw
+            if isinstance(parsed, dict) and "ok" in parsed:
+                if not parsed["ok"]:
+                    raise RuntimeError(parsed.get("error") or "WPS 网页脚本执行失败")
+                return parsed.get("value")
+            return parsed
+        return raw
 
     if isinstance(target, str) and target.strip():
         sess = _DEFAULT_MANAGER.get(target.strip())
