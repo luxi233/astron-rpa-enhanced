@@ -733,22 +733,117 @@ export function buildOfflineAxiosAdapter(config: AxiosRequestConfig) {
   }
 
   // ------------------------------------------------------------------
-  // 15. Cloud-Only Shared Resources / Market / Legacy Trigger Fallbacks
+  // 15. Execution Record Overview Stats
+  // ------------------------------------------------------------------
+  if (url.includes('/robot-record/detail/overview')) {
+    return async () => {
+      const res = await axios.post(`${base}/records/overview`, params)
+      return buildJsonResponse(config, res.data)
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // 16. Component Block / Edit Detail
+  // ------------------------------------------------------------------
+  if (url.includes('/component-robot-block/add')) {
+    return async () => {
+      const res = await axios.post(`${base}/components/block`, { ...params, blocked: true })
+      return buildJsonResponse(config, res.data)
+    }
+  }
+  if (url.includes('/component-robot-block/delete')) {
+    return async () => {
+      const res = await axios.post(`${base}/components/block`, { ...params, blocked: false })
+      return buildJsonResponse(config, res.data)
+    }
+  }
+  if (url.includes('/component-robot-use/edit')) {
+    return async () => {
+      const res = await axios.post(`${base}/components/use/edit`, params)
+      return buildJsonResponse(config, res.data)
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // 17. AI Smart Components (local SQLite)
+  // ------------------------------------------------------------------
+  if (url.includes('/robot/smart/save')) {
+    return async () => {
+      const res = await axios.post(`${base}/smart/save`, params)
+      return buildJsonResponse(config, res.data)
+    }
+  }
+  if (url.includes('/robot/smart/detail/all') || url.includes('/robot/smart/detail/version')) {
+    return async () => {
+      const res = await axios.post(`${base}/smart/detail/all`, params)
+      return buildJsonResponse(config, res.data)
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // 18. Local Task Mail Accounts (IMAP / POP3)
+  // ------------------------------------------------------------------
+  if (url.includes('/robot/taskMail/page/list')) {
+    return async () => {
+      const res = await axios.get(`${base}/task-mails/list`)
+      return buildJsonResponse(config, res.data)
+    }
+  }
+  if (url.includes('/robot/taskMail/save')) {
+    return async () => {
+      const res = await axios.post(`${base}/task-mails/save`, params)
+      return buildJsonResponse(config, res.data)
+    }
+  }
+  if (url.includes('/robot/taskMail/delete')) {
+    return async () => {
+      const res = await axios.post(`${base}/task-mails/delete`, params)
+      return buildJsonResponse(config, res.data)
+    }
+  }
+  if (url.includes('/robot/taskMail/connect')) {
+    return async () => {
+      const res = await axios.post(`${base}/task-mails/connect`, params)
+      return buildJsonResponse(config, res.data)
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // 19. Local Cross-Project Shared Variables & Shared Files
   // ------------------------------------------------------------------
   if (url.includes('/robot-shared-file/page')) {
-    return async () => buildJsonResponse(config, { code: '0000', data: { records: [], total: 0 } })
+    return async () => {
+      const res = await axios.post(`${base}/shared-files/list`, params)
+      return buildJsonResponse(config, res.data)
+    }
   }
   if (url.includes('/robot/robot-shared-var/get-shared-var')) {
-    return async () => buildJsonResponse(config, { code: '0000', data: [] })
+    return async () => {
+      const res = await axios.get(`${base}/shared-vars/list`)
+      return buildJsonResponse(config, res.data)
+    }
   }
-  if (url.includes('/right/tenant/') || url.includes('/uac/')) {
-    return async () => buildJsonResponse(config, { code: '0000', data: { ...OFFLINE_LOCAL_USER } })
+
+  // ------------------------------------------------------------------
+  // 20. Local Trigger Execution & Future Preview
+  // ------------------------------------------------------------------
+  if (url.includes('/trigger/task/run')) {
+    return async () => {
+      const res = await axios.post(`${base}/triggers/run-now`, params)
+      return buildJsonResponse(config, res.data)
+    }
   }
   if (url.includes('/trigger/task/future')) {
-    return async () => buildJsonResponse(config, { code: '0000', data: [] })
+    return async () => {
+      const res = await axios.post(`${base}/triggers/future`, params)
+      return buildJsonResponse(config, res.data)
+    }
   }
   if (url.includes('/trigger/')) {
     return async () => buildJsonResponse(config, { code: '0000', data: true })
+  }
+  if (url.includes('/right/tenant/') || url.includes('/uac/')) {
+    return async () => buildJsonResponse(config, { code: '0000', data: { ...OFFLINE_LOCAL_USER } })
   }
   return async () => buildJsonResponse(config, { code: '0000', data: null })
 }

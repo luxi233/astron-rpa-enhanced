@@ -23,11 +23,15 @@ designer and execution state inside a single local SQLite database:
 from __future__ import annotations
 
 import datetime
+import imaplib
 import json
 import mimetypes
+import poplib
 import re
 import sqlite3
+import threading
 import time
+import urllib.request
 import uuid
 from pathlib import Path
 from typing import Any
@@ -267,11 +271,50 @@ class OfflineDesignerStore:
                     task_type TEXT NOT NULL DEFAULT 'schedule',
                     enable INTEGER NOT NULL DEFAULT 1,
                     payload_json TEXT NOT NULL DEFAULT '{}',
+                    last_fired_at REAL NOT NULL DEFAULT 0,
                     created_at REAL NOT NULL,
                     updated_at REAL NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS offline_smart_components (
+                    smart_id TEXT PRIMARY KEY,
+                    robot_id TEXT NOT NULL,
+                    name TEXT NOT NULL DEFAULT '',
+                    smart_type TEXT NOT NULL DEFAULT 'code',
+                    latest_version INTEGER NOT NULL DEFAULT 1,
+                    detail_json TEXT NOT NULL DEFAULT '{}',
+                    updated_at REAL NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS offline_task_mails (
+                    resource_id TEXT PRIMARY KEY,
+                    email_service TEXT NOT NULL DEFAULT '',
+                    email_protocol TEXT NOT NULL DEFAULT 'IMAP',
+                    email_service_address TEXT NOT NULL DEFAULT '',
+                    port TEXT NOT NULL DEFAULT '993',
+                    enable_ssl INTEGER NOT NULL DEFAULT 1,
+                    email_account TEXT NOT NULL DEFAULT '',
+                    authorization_code TEXT NOT NULL DEFAULT '',
+                    created_at REAL NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS offline_shared_vars (
+                    var_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    shared_var_name TEXT NOT NULL UNIQUE,
+                    shared_var_type TEXT NOT NULL DEFAULT 'Str',
+                    shared_var_value TEXT NOT NULL DEFAULT '',
+                    sub_var_json TEXT NOT NULL DEFAULT '[]',
+                    updated_at REAL NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS offline_shared_files (
+                    file_id TEXT PRIMARY KEY,
+                    file_name TEXT NOT NULL,
+                    file_path TEXT NOT NULL DEFAULT '',
+                    size_bytes INTEGER NOT NULL DEFAULT 0,
+                    created_at REAL NOT NULL
+                );
                 """
             )
+            tcols = {r["name"] for r in conn.execute("PRAGMA table_info(offline_triggers)").fetchall()}
+            if "last_fired_at" not in tcols:
+                conn.execute("ALTER TABLE offline_triggers ADD COLUMN last_fired_at REAL NOT NULL DEFAULT 0")
             cols = {r["name"] for r in conn.execute("PRAGMA table_info(offline_projects)").fetchall()}
             if "classification" not in cols:
                 conn.execute("ALTER TABLE offline_projects ADD COLUMN classification TEXT NOT NULL DEFAULT '默认分组'")
@@ -1608,6 +1651,390 @@ class OfflineDesignerStore:
         return r is not None
 
     # ------------------------------------------------------------------
+    # 13A. Execution Record Overview Stats (robot-record/detail/overview)
+    # ------------------------------------------------------------------
+
+    def get_record_overview(self, robot_id: str, version: int | None = None, deadline: str = "") -> list[dict[str, Any]]:
+        sql = "SELECT result, start_time, end_time FROM offline_records WHERE robot_id = ?"
+        vals: list[Any] = [robot_id]
+        if version:
+            sql += " AND robot_version = ?"
+            vals.append(int(version))
+        if deadline:
+            try:
+                dt = datetime.datetime.strptime(deadline[:10], "%Y-%m-%d") + datetime.timedelta(days=1)
+                sql += " AND start_time < ?"
+                vals.append(dt.timestamp())
+            except ValueError:
+                pass
+        with self._connect() as conn:
+            rows = conn.execute(sql, vals).fetchall()
+        total = len(rows)
+        success = sum(1 for r in rows if str(r["result"]) == "robotSuccess")
+        total_secs = sum(
+            max(0, int((float(r["end_time"]) if r["end_time"] else float(r["start_time"])) - float(r["start_time"])))
+            for r in rows
+        )
+        rate = round((success / total) * 100, 1) if total > 0 else 0.0
+        return [
+            {"name": "累计执行次数", "num": total, "unit": "次"},
+            {"name": "执行成功次数", "num": success, "unit": "次"},
+            {"name": "执行成功率", "num": rate, "unit": "%"},
+            {"name": "累计执行时长", "num": total_secs, "unit": "秒"},
+        ]
+
+    # ------------------------------------------------------------------
+    # 13B. Component Block / Edit Detail
+    # ------------------------------------------------------------------
+
+    def set_component_block(self, robot_id: str, component_id: str, blocked: bool) -> bool:
+        with self._connect() as conn:
+            existing = conn.execute(
+                "SELECT component_version FROM offline_component_uses WHERE robot_id = ? AND component_id = ?",
+                (robot_id, component_id),
+            ).fetchone()
+            ver = int(existing["component_version"]) if existing else 1
+            conn.execute(
+                """
+                INSERT INTO offline_component_uses (robot_id, component_id, component_version, blocked, updated_at)
+                VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT(robot_id, component_id) DO UPDATE SET blocked = excluded.blocked, updated_at = excluded.updated_at
+                """,
+                (robot_id, component_id, ver, 1 if blocked else 0, time.time()),
+            )
+        return True
+
+    def get_edit_component_detail(self, robot_id: str, component_id: str) -> dict[str, Any]:
+        comp = self.get_component(component_id) or {"componentId": component_id, "name": component_id, "latestVersion": 1}
+        params = self.list_params(component_id)
+        return {
+            **comp,
+            "robotId": robot_id,
+            "inputList": [p for p in params if int(p.get("varDirection", 0)) == 0],
+            "outputList": [p for p in params if int(p.get("varDirection", 0)) == 1],
+        }
+
+    # ------------------------------------------------------------------
+    # 13C. AI Smart Components (local SQLite persistence)
+    # ------------------------------------------------------------------
+
+    def save_smart_component(self, payload: dict[str, Any]) -> dict[str, Any]:
+        robot_id = str(payload.get("robotId") or "")
+        smart_id = str(payload.get("smartId") or "") or f"smart_{uuid.uuid4().hex[:10]}"
+        name = str(payload.get("name") or payload.get("title") or f"智能组件_{smart_id[-4:]}")
+        smart_type = str(payload.get("smartType") or "code")
+        now = time.time()
+        with self._connect() as conn:
+            existing = conn.execute(
+                "SELECT latest_version, detail_json FROM offline_smart_components WHERE smart_id = ?",
+                (smart_id,),
+            ).fetchone()
+            if existing:
+                old_detail = json.loads(existing["detail_json"] or "{}")
+                next_v = int(existing["latest_version"]) + 1
+                vlist = list(old_detail.get("versionList") or [])
+            else:
+                old_detail = {}
+                next_v = 1
+                vlist = []
+            vlist.append(
+                {
+                    "version": next_v,
+                    "smartCode": str(payload.get("smartCode") or payload.get("code") or ""),
+                    "smartType": smart_type,
+                    "updateTime": _fmt_ts(now),
+                }
+            )
+            detail = {
+                **old_detail,
+                **payload,
+                "smartId": smart_id,
+                "robotId": robot_id,
+                "name": name,
+                "version": next_v,
+                "versionList": vlist,
+            }
+            conn.execute(
+                """
+                INSERT INTO offline_smart_components (smart_id, robot_id, name, smart_type, latest_version, detail_json, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(smart_id) DO UPDATE SET
+                    name = excluded.name,
+                    smart_type = excluded.smart_type,
+                    latest_version = excluded.latest_version,
+                    detail_json = excluded.detail_json,
+                    updated_at = excluded.updated_at
+                """,
+                (smart_id, robot_id, name, smart_type, next_v, json.dumps(detail, ensure_ascii=False), now),
+            )
+        return {"smartId": smart_id, "version": next_v}
+
+    def get_smart_component(self, robot_id: str, smart_id: str) -> dict[str, Any]:
+        with self._connect() as conn:
+            r = conn.execute(
+                "SELECT detail_json FROM offline_smart_components WHERE smart_id = ?",
+                (smart_id,),
+            ).fetchone()
+        if not r:
+            return {"smartId": smart_id, "robotId": robot_id, "detail": {"versionList": []}}
+        detail = json.loads(r["detail_json"] or "{}")
+        return {**detail, "detail": detail}
+
+    # ------------------------------------------------------------------
+    # 13D. Local Task Mail Accounts (IMAP / POP3)
+    # ------------------------------------------------------------------
+
+    def list_task_mails(self) -> dict[str, Any]:
+        with self._connect() as conn:
+            rows = conn.execute("SELECT * FROM offline_task_mails ORDER BY created_at DESC").fetchall()
+        records = [
+            {
+                "resourceId": str(r["resource_id"]),
+                "emailService": str(r["email_service"]),
+                "emailProtocol": str(r["email_protocol"]),
+                "emailServiceAddress": str(r["email_service_address"]),
+                "port": str(r["port"]),
+                "enableSSL": bool(r["enable_ssl"]),
+                "emailAccount": str(r["email_account"]),
+                "authorizationCode": str(r["authorization_code"]),
+                "createTime": _fmt_ts(r["created_at"]),
+            }
+            for r in rows
+        ]
+        return {"records": records, "total": len(records)}
+
+    def save_task_mail(self, payload: dict[str, Any]) -> dict[str, Any]:
+        rid = str(payload.get("resourceId") or "") or f"mail_{uuid.uuid4().hex[:10]}"
+        now = time.time()
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO offline_task_mails (
+                    resource_id, email_service, email_protocol, email_service_address,
+                    port, enable_ssl, email_account, authorization_code, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(resource_id) DO UPDATE SET
+                    email_service = excluded.email_service,
+                    email_protocol = excluded.email_protocol,
+                    email_service_address = excluded.email_service_address,
+                    port = excluded.port,
+                    enable_ssl = excluded.enable_ssl,
+                    email_account = excluded.email_account,
+                    authorization_code = excluded.authorization_code
+                """,
+                (
+                    rid,
+                    str(payload.get("emailService") or ""),
+                    str(payload.get("emailProtocol") or "IMAP").upper(),
+                    str(payload.get("emailServiceAddress") or ""),
+                    str(payload.get("port") or "993"),
+                    1 if payload.get("enableSSL", True) else 0,
+                    str(payload.get("emailAccount") or ""),
+                    str(payload.get("authorizationCode") or ""),
+                    now,
+                ),
+            )
+        return {"resourceId": rid}
+
+    def delete_task_mail(self, resource_id: str) -> bool:
+        with self._connect() as conn:
+            cur = conn.execute("DELETE FROM offline_task_mails WHERE resource_id = ?", (resource_id,))
+        return cur.rowcount > 0
+
+    @staticmethod
+    def test_task_mail_connection(payload: dict[str, Any]) -> dict[str, Any]:
+        host = str(payload.get("emailServiceAddress") or "").strip()
+        port = int(payload.get("port") or 993)
+        proto = str(payload.get("emailProtocol") or "IMAP").upper()
+        use_ssl = bool(payload.get("enableSSL", True))
+        account = str(payload.get("emailAccount") or "").strip()
+        auth = str(payload.get("authorizationCode") or "")
+        if not host or not account:
+            return {"connected": False, "message": "缺少邮箱服务器地址或账号"}
+        try:
+            if proto == "POP3":
+                client = poplib.POP3_SSL(host, port, timeout=10) if use_ssl else poplib.POP3(host, port, timeout=10)
+                client.user(account)
+                client.pass_(auth)
+                client.quit()
+            else:
+                client = imaplib.IMAP4_SSL(host, port, timeout=10) if use_ssl else imaplib.IMAP4(host, port, timeout=10)
+                client.login(account, auth)
+                client.logout()
+            return {"connected": True, "message": "邮箱连接测试成功"}
+        except Exception as exc:
+            return {"connected": False, "message": f"连接失败: {exc}"}
+
+    # ------------------------------------------------------------------
+    # 13E. Local Cross-Project Shared Variables & Shared Files
+    # ------------------------------------------------------------------
+
+    def list_shared_vars(self) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute("SELECT * FROM offline_shared_vars ORDER BY var_id ASC").fetchall()
+        return [
+            {
+                "id": int(r["var_id"]),
+                "sharedVarName": str(r["shared_var_name"]),
+                "sharedVarType": str(r["shared_var_type"]),
+                "sharedVarValue": str(r["shared_var_value"]),
+                "subVarList": json.loads(r["sub_var_json"] or "[]"),
+            }
+            for r in rows
+        ]
+
+    def upsert_shared_var(self, payload: dict[str, Any]) -> dict[str, Any]:
+        name = str(payload.get("sharedVarName") or "").strip()
+        if not name:
+            raise ValueError("sharedVarName is required")
+        vtype = str(payload.get("sharedVarType") or "Str")
+        vval = str(payload.get("sharedVarValue") or "")
+        sub = json.dumps(payload.get("subVarList") or [], ensure_ascii=False)
+        now = time.time()
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO offline_shared_vars (shared_var_name, shared_var_type, shared_var_value, sub_var_json, updated_at)
+                VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT(shared_var_name) DO UPDATE SET
+                    shared_var_type = excluded.shared_var_type,
+                    shared_var_value = excluded.shared_var_value,
+                    sub_var_json = excluded.sub_var_json,
+                    updated_at = excluded.updated_at
+                """,
+                (name, vtype, vval, sub, now),
+            )
+            r = conn.execute("SELECT var_id FROM offline_shared_vars WHERE shared_var_name = ?", (name,)).fetchone()
+        return {"id": int(r["var_id"]), "sharedVarName": name}
+
+    def delete_shared_var(self, var_id: int) -> bool:
+        with self._connect() as conn:
+            cur = conn.execute("DELETE FROM offline_shared_vars WHERE var_id = ?", (int(var_id),))
+        return cur.rowcount > 0
+
+    def list_shared_files(self, keyword: str = "") -> dict[str, Any]:
+        sql = "SELECT * FROM offline_shared_files"
+        vals: list[Any] = []
+        if keyword.strip():
+            sql += " WHERE file_name LIKE ?"
+            vals.append(f"%{keyword.strip()}%")
+        sql += " ORDER BY created_at DESC"
+        with self._connect() as conn:
+            rows = conn.execute(sql, vals).fetchall()
+        records = [
+            {
+                "fileId": str(r["file_id"]),
+                "fileName": str(r["file_name"]),
+                "filePath": str(r["file_path"]),
+                "size": int(r["size_bytes"]),
+                "createTime": _fmt_ts(r["created_at"]),
+            }
+            for r in rows
+        ]
+        return {"records": records, "total": len(records)}
+
+    def register_shared_file(self, file_id: str, file_name: str, file_path: str, size_bytes: int = 0) -> dict[str, Any]:
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT OR REPLACE INTO offline_shared_files (file_id, file_name, file_path, size_bytes, created_at) VALUES (?, ?, ?, ?, ?)",
+                (file_id, file_name, file_path, int(size_bytes), time.time()),
+            )
+        return {"fileId": file_id, "fileName": file_name, "filePath": file_path}
+
+    def delete_shared_file(self, file_id: str) -> bool:
+        with self._connect() as conn:
+            cur = conn.execute("DELETE FROM offline_shared_files WHERE file_id = ?", (file_id,))
+        return cur.rowcount > 0
+
+    # ------------------------------------------------------------------
+    # 13F. Trigger Helper: Cron Matcher & Future Execution Times
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _match_cron_field(expr: str, value: int) -> bool:
+        expr = expr.strip()
+        if expr in ("*", "?"):
+            return True
+        for part in expr.split(","):
+            if "/" in part:
+                base, step_s = part.split("/", 1)
+                step = max(1, int(step_s))
+                if base in ("*", "?"):
+                    if value % step == 0:
+                        return True
+                elif "-" in base:
+                    lo, hi = (int(x) for x in base.split("-", 1))
+                    if lo <= value <= hi and (value - lo) % step == 0:
+                        return True
+                elif value >= int(base) and (value - int(base)) % step == 0:
+                    return True
+            elif "-" in part:
+                lo, hi = (int(x) for x in part.split("-", 1))
+                if lo <= value <= hi:
+                    return True
+            else:
+                if int(part) == value:
+                    return True
+        return False
+
+    @classmethod
+    def match_cron_expression(cls, cron_expr: str, dt: datetime.datetime) -> bool:
+        parts = cron_expr.strip().split()
+        if len(parts) == 6:
+            # sec min hour day month dow -> ignore sec for minute-level match
+            _, m, h, dom, mon, dow = parts
+        elif len(parts) == 5:
+            m, h, dom, mon, dow = parts
+        else:
+            return False
+        # Python weekday: Mon=0..Sun=6; cron: Sun=0/7, Mon=1..Sat=6
+        cron_dow = (dt.weekday() + 1) % 7
+        try:
+            return (
+                cls._match_cron_field(m, dt.minute)
+                and cls._match_cron_field(h, dt.hour)
+                and cls._match_cron_field(dom, dt.day)
+                and cls._match_cron_field(mon, dt.month)
+                and (cls._match_cron_field(dow, cron_dow) or (cron_dow == 0 and cls._match_cron_field(dow, 7)))
+            )
+        except ValueError:
+            return False
+
+    @classmethod
+    def compute_future_cron_times(cls, cron_expr: str, count: int = 5) -> list[str]:
+        results: list[str] = []
+        now = datetime.datetime.now().replace(second=0, microsecond=0) + datetime.timedelta(minutes=1)
+        # Scan up to 14 days (20160 minutes)
+        for offset in range(20160):
+            cand = now + datetime.timedelta(minutes=offset)
+            if cls.match_cron_expression(cron_expr, cand):
+                results.append(cand.strftime("%Y-%m-%d %H:%M:%S"))
+                if len(results) >= count:
+                    break
+        return results
+
+    def mark_trigger_fired(self, task_id: str, fired_at: float) -> None:
+        with self._connect() as conn:
+            conn.execute("UPDATE offline_triggers SET last_fired_at = ? WHERE task_id = ?", (fired_at, task_id))
+
+    def list_enabled_triggers_raw(self) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute("SELECT * FROM offline_triggers WHERE enable = 1").fetchall()
+        out = []
+        for r in rows:
+            data = json.loads(r["payload_json"] or "{}")
+            data.update(
+                {
+                    "taskId": str(r["task_id"]),
+                    "name": str(r["name"]),
+                    "taskType": str(r["task_type"]),
+                    "lastFiredAt": float(r["last_fired_at"] or 0),
+                }
+            )
+            out.append(data)
+        return out
+
+    # ------------------------------------------------------------------
     # 13. Export Offline Designer Project as Runnable Flow Dir (for EXE Packager)
     # ------------------------------------------------------------------
 
@@ -2199,5 +2626,174 @@ def create_offline_designer_router(
             return {"code": "0000", "ok": True, "data": result, "package": result}
         except RuntimeError as exc:
             raise HTTPException(status_code=400, detail=str(exc))
+
+    # ---- 14. Execution Record Overview Stats ----
+    @router.post("/records/overview")
+    def records_overview(payload: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "code": "0000",
+            "data": store.get_record_overview(
+                str(payload.get("robotId") or ""),
+                int(payload["version"]) if payload.get("version") else None,
+                str(payload.get("deadline") or ""),
+            ),
+        }
+
+    # ---- 15. Component Block & Edit Detail ----
+    @router.post("/components/block")
+    def component_block(payload: dict[str, Any]) -> dict[str, Any]:
+        ok = store.set_component_block(
+            str(payload.get("robotId") or ""),
+            str(payload.get("componentId") or ""),
+            bool(payload.get("blocked", True)),
+        )
+        return {"code": "0000", "data": ok}
+
+    @router.post("/components/use/edit")
+    def component_use_edit(payload: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "code": "0000",
+            "data": store.get_edit_component_detail(
+                str(payload.get("robotId") or ""),
+                str(payload.get("componentId") or ""),
+            ),
+        }
+
+    # ---- 16. AI Smart Components ----
+    @router.post("/smart/save")
+    def smart_save(payload: dict[str, Any]) -> dict[str, Any]:
+        return {"code": "0000", "data": store.save_smart_component(payload)}
+
+    @router.post("/smart/detail/all")
+    @router.post("/smart/detail/version")
+    def smart_detail(payload: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "code": "0000",
+            "data": store.get_smart_component(
+                str(payload.get("robotId") or ""),
+                str(payload.get("smartId") or ""),
+            ),
+        }
+
+    # ---- 17. Local Task Mail Accounts (IMAP / POP3) ----
+    @router.get("/task-mails/list")
+    @router.post("/task-mails/list")
+    def task_mails_list() -> dict[str, Any]:
+        return {"code": "0000", "data": store.list_task_mails()}
+
+    @router.post("/task-mails/save")
+    def task_mails_save(payload: dict[str, Any]) -> dict[str, Any]:
+        return {"code": "0000", "data": store.save_task_mail(payload)}
+
+    @router.post("/task-mails/delete")
+    def task_mails_delete(payload: dict[str, Any]) -> dict[str, Any]:
+        return {"code": "0000", "data": store.delete_task_mail(str(payload.get("resourceId") or ""))}
+
+    @router.post("/task-mails/connect")
+    def task_mails_connect(payload: dict[str, Any]) -> dict[str, Any]:
+        res = store.test_task_mail_connection(payload)
+        return {"code": "0000" if res["connected"] else "5001", "message": res["message"], "data": res["connected"]}
+
+    # ---- 18. Local Cross-Project Shared Variables & Shared Files ----
+    @router.get("/shared-vars/list")
+    def shared_vars_list() -> dict[str, Any]:
+        return {"code": "0000", "data": store.list_shared_vars()}
+
+    @router.post("/shared-vars/save")
+    def shared_vars_save(payload: dict[str, Any]) -> dict[str, Any]:
+        return {"code": "0000", "data": store.upsert_shared_var(payload)}
+
+    @router.post("/shared-vars/delete")
+    def shared_vars_delete(payload: dict[str, Any]) -> dict[str, Any]:
+        return {"code": "0000", "data": store.delete_shared_var(int(payload.get("id") or 0))}
+
+    @router.post("/shared-files/list")
+    def shared_files_list(payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        kw = str((payload or {}).get("fileName") or "")
+        return {"code": "0000", "data": store.list_shared_files(keyword=kw)}
+
+    @router.post("/shared-files/upload")
+    async def shared_files_upload(file: UploadFile = File(...)) -> dict[str, Any]:
+        content = await file.read()
+        fid = store.save_uploaded_file(file.filename or "shared.bin", content, file.content_type or "")
+        found = store.get_uploaded_file(fid)
+        fpath = str(found[0]) if found else ""
+        rec = store.register_shared_file(fid, file.filename or "shared.bin", fpath, len(content))
+        return {"code": "0000", "data": rec}
+
+    @router.post("/shared-files/delete")
+    def shared_files_delete(payload: dict[str, Any]) -> dict[str, Any]:
+        return {"code": "0000", "data": store.delete_shared_file(str(payload.get("fileId") or ""))}
+
+    # ---- 19. Local Trigger Daemon (Real Background Cron + Manual Run + Future Preview) ----
+    def _dispatch_trigger_task(task: dict[str, Any], gateway_port: int = 13159) -> dict[str, Any]:
+        robot_id = ""
+        robots = task.get("robotInfoList") or task.get("robotList") or []
+        if isinstance(robots, list) and robots:
+            first = robots[0]
+            robot_id = str(first.get("robotId") or "") if isinstance(first, dict) else str(first)
+        robot_id = robot_id or str(task.get("robotId") or "")
+        if not robot_id:
+            return {"dispatched": False, "reason": "no_robot_id"}
+        payload_bytes = json.dumps(
+            {"project_id": robot_id, "exec_position": "CRONTAB", "hide_log_window": True},
+            ensure_ascii=False,
+        ).encode("utf-8")
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{gateway_port}/scheduler/executor/run",
+            data=payload_bytes,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                return {"dispatched": True, "status": resp.status, "robotId": robot_id}
+        except Exception as exc:
+            return {"dispatched": False, "reason": str(exc), "robotId": robot_id}
+
+    @router.post("/triggers/future")
+    def triggers_future(payload: dict[str, Any]) -> dict[str, Any]:
+        cron = str(payload.get("cronExpression") or payload.get("frequency_flag") or "")
+        if not cron and payload.get("task_id"):
+            t = store.get_trigger(str(payload["task_id"]))
+            if t:
+                cron = str(t.get("cronExpression") or t.get("taskJson", {}).get("cron_expression") or "")
+        times = int(payload.get("times") or 5)
+        if not cron:
+            return {"code": "0000", "data": []}
+        return {"code": "0000", "data": store.compute_future_cron_times(cron, count=min(max(times, 1), 20))}
+
+    @router.post("/triggers/run-now")
+    def triggers_run_now(payload: dict[str, Any]) -> dict[str, Any]:
+        tid = str(payload.get("task_id") or payload.get("taskId") or "")
+        task = store.get_trigger(tid)
+        if not task:
+            raise HTTPException(status_code=404, detail=f"Trigger '{tid}' not found.")
+        res = _dispatch_trigger_task(task)
+        store.mark_trigger_fired(tid, time.time())
+        return {"code": "0000", "data": res}
+
+    def _trigger_poll_loop() -> None:
+        while True:
+            time.sleep(15)
+            try:
+                now_ts = time.time()
+                now_dt = datetime.datetime.now().replace(second=0, microsecond=0)
+                for task in store.list_enabled_triggers_raw():
+                    # Avoid firing twice within the same minute
+                    if now_ts - float(task.get("lastFiredAt") or 0) < 55:
+                        continue
+                    cron = str(
+                        task.get("cronExpression")
+                        or (task.get("taskJson") or {}).get("cron_expression")
+                        or ""
+                    ).strip()
+                    if cron and store.match_cron_expression(cron, now_dt):
+                        store.mark_trigger_fired(task["taskId"], now_ts)
+                        _dispatch_trigger_task(task)
+            except Exception:
+                pass
+
+    threading.Thread(target=_trigger_poll_loop, name="astron-offline-trigger-daemon", daemon=True).start()
 
     return router

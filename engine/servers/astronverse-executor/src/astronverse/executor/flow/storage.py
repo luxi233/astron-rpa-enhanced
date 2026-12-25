@@ -415,6 +415,18 @@ class HttpStorage(IStorage):
         return self.__http__("/api/robot/require/list", None, data)
 
     def smart_component_detail(self, project_id: str, smart_id: str, smart_version: int, mode: str, version: str = ""):
+        if self._is_offline_project(project_id):
+            details = self._offline_http(
+                "/smart/detail/version",
+                {"robotId": project_id, "smartId": smart_id, "version": smart_version},
+            ) or {}
+            vlist = (details.get("detail") or details).get("versionList") or []
+            version_info = next((item for item in vlist if int(item.get("version", 0)) == int(smart_version)), vlist[-1] if vlist else {})
+            return (
+                {"smartCode": version_info.get("smartCode"), "smartType": version_info.get("smartType")}
+                if version_info
+                else {}
+            )
         data = {
             "smartId": smart_id,
             "version": smart_version,
