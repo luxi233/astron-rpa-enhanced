@@ -63,6 +63,46 @@ atomic:
     icon: connect-to-multi-sheet
     path:
     - /atomicTreeExtend/office_collab/wpsonline
+  WpsOnlineSheet.web_rename_sheet:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/wpsonline
+  WpsOnlineSheet.web_get_row_col_count:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/wpsonline
+  WpsOnlineSheet.web_get_first_free_row_col:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/wpsonline
+  WpsOnlineSheet.web_get_first_free_row:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/wpsonline
+  WpsOnlineSheet.web_delete_row_col:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/wpsonline
+  WpsOnlineSheet.web_insert_row_col:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/wpsonline
+  WpsOnlineSheet.web_copy_range:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/wpsonline
+  WpsOnlineSheet.web_paste_range:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/wpsonline
+  WpsOnlineSheet.web_clear_range:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/wpsonline
+  WpsOnlineSheet.web_append_data:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/wpsonline
   WpsOnlineSheet.airscript_invoke:
     icon: connect-to-multi-sheet
     path:
