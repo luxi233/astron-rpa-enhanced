@@ -1,876 +1,882 @@
 {
-    "WpsOnlineSheet.web_list_sheets": {
-        "title": "获取 WPS Sheet 页名称 (Web)",
-        "comment": "获取当前 WPS 在线表格的所有 Sheet 页名称列表",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS 网页对象",
-                "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象（兼容旧版会话 ID）"
-            },
-            "tab_selector": {
-                "title": "工作表标签选择器",
-                "tip": "可选：自定义底部工作表标签 CSS 选择器"
-            }
-        },
-        "outputList": {
-            "sheets": {
-                "title": "Sheet 页名称列表",
-                "tip": "当前工作簿中所有工作表名称列表"
-            }
-        }
+  "WpsOnlineSheet.web_list_sheets": {
+    "title": "获取 WPS Sheet 页名称 (Web)",
+    "comment": "获取当前 WPS 在线表格的所有 Sheet 页名称列表",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS 网页对象",
+        "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象（兼容旧版会话 ID）"
+      },
+      "tab_selector": {
+        "title": "工作表标签选择器",
+        "tip": "可选：自定义底部工作表标签 CSS 选择器"
+      }
     },
-    "WpsOnlineSheet.web_open_sheet": {
-        "title": "打开 WPS 在线表格页面 (Web)",
-        "comment": "打开 WPS 在线表格页面 (Web)",
-        "inputList": {
-            "session_id": {
-                "title": "浏览器会话 ID",
-                "tip": "已打开受控浏览器的会话 ID"
-            },
-            "sheet_url": {
-                "title": "在线表格链接",
-                "tip": "WPS 在线表格完整 URL"
-            },
-            "wait_until": {
-                "title": "页面加载条件",
-                "tip": "等待页面加载完成的判定时机"
-            }
-        },
-        "outputList": {
-            "opened_url": {
-                "title": "打开的页面 URL",
-                "tip": "当前已加载的在线表格地址"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_read_range": {
-        "title": "读取 WPS 单元格区域 (Web)",
-        "comment": "读取 WPS 在线表格指定区域的二维数据",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS 网页对象",
-                "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象（兼容旧版会话 ID）"
-            },
-            "cell_range": {
-                "title": "单元格区域",
-                "tip": "A1 表示法区域（如 A1:D20）"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活的 Sheet 页"
-            },
-            "name_box_selector": {
-                "title": "名称框选择器",
-                "tip": "可选：自定义左上角单元格名称框 CSS 选择器"
-            },
-            "value_type": {
-                "title": "读取值类型",
-                "tip": "原始值(Value2)或页面显示文本(Text，日期等推荐选显示文本)"
-            }
-        },
-        "outputList": {
-            "values": {
-                "title": "区域数据",
-                "tip": "读取到的二维列表数据"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_select_range": {
-        "title": "选中 WPS 单元格区域 (Web)",
-        "comment": "在已初始化的 WPS 在线表格中选中指定单元格区域",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS 网页对象",
-                "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象（兼容旧版会话 ID）"
-            },
-            "cell_range": {
-                "title": "单元格区域",
-                "tip": "A1 表示法区域（如 A1:D20）"
-            },
-            "name_box_selector": {
-                "title": "名称框选择器",
-                "tip": "可选：自定义左上角单元格名称框 CSS 选择器"
-            }
-        },
-        "outputList": {
-            "selected": {
-                "title": "是否选中成功",
-                "tip": "选中区域成功返回 True"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_switch_sheet": {
-        "title": "切换 WPS Sheet 页 (Web)",
-        "comment": "切换到指定名称的 WPS Sheet 页",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS 网页对象",
-                "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象（兼容旧版会话 ID）"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "目标 Sheet 页名称（需完全匹配，如 Sheet1）"
-            },
-            "create_if_missing": {
-                "title": "不存在时自动创建",
-                "tip": "开启后若目标工作表不存在则自动新建"
-            },
-            "tab_selector": {
-                "title": "工作表标签选择器",
-                "tip": "可选：自定义底部工作表标签 CSS 选择器"
-            },
-            "add_button_selector": {
-                "title": "新建工作表按钮选择器",
-                "tip": "可选：自定义新建工作表按钮 CSS 选择器"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "执行结果",
-                "tip": "操作返回的详细结果字典"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_write_range": {
-        "title": "写入 WPS 单元格区域 (Web)",
-        "comment": "向 WPS 在线表格指定区域批量写入二维数据",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS 网页对象",
-                "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象（兼容旧版会话 ID）"
-            },
-            "cell_range": {
-                "title": "单元格区域",
-                "tip": "A1 表示法区域（如 A1:D20）"
-            },
-            "values": {
-                "title": "区域数据",
-                "tip": "要写入的二维列表数据"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活的 Sheet 页"
-            },
-            "name_box_selector": {
-                "title": "名称框选择器",
-                "tip": "可选：自定义左上角单元格名称框 CSS 选择器"
-            }
-        },
-        "outputList": {
-            "written_rows": {
-                "title": "写入行数",
-                "tip": "成功写入的行数"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_init_sheet": {
-        "title": "WPS 表格初始化 (Web)",
-        "comment": "与已打开的 WPS 在线表格网页建立交互连接，返回已初始化的 WPS 网页对象（刷新页面后需重新初始化）",
-        "inputList": {
-            "browser_obj": {
-                "title": "网页对象 / 会话 ID",
-                "tip": "通过「打开网页」或「获取已打开的网页对象」获得的浏览器对象，或受控浏览器会话 ID"
-            },
-            "auto_reinit": {
-                "title": "刷新后自动重连",
-                "tip": "关闭时网页刷新会明确报错提示重新初始化；开启后检测到断连时自动重新建立桥接"
-            },
-            "name_box_selector": {
-                "title": "名称框选择器",
-                "tip": "可选：自定义左上角单元格名称框 CSS 选择器"
-            },
-            "tab_selector": {
-                "title": "工作表标签选择器",
-                "tip": "可选：自定义底部工作表标签 CSS 选择器"
-            },
-            "add_button_selector": {
-                "title": "新建工作表按钮选择器",
-                "tip": "可选：自定义新建工作表按钮 CSS 选择器"
-            }
-        },
-        "outputList": {
-            "wps_sheet_obj": {
-                "title": "已初始化的 WPS 网页对象",
-                "tip": "后续所有 WPS 网页端读写与 Sheet 页管理指令均需传入此对象"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_check_connection": {
-        "title": "检查 WPS 表格连接状态 (Web)",
-        "comment": "检查已初始化的 WPS 网页对象交互连接是否仍然有效（网页刷新后将返回断开状态）",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS 网页对象",
-                "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
-            }
-        },
-        "outputList": {
-            "status": {
-                "title": "连接状态",
-                "tip": "包含 connected、engine、active_sheet、sheets 等字段的状态字典"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_read_cell": {
-        "title": "读取 WPS 单元格 (Web)",
-        "comment": "读取 WPS 在线表格单个单元格的内容",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS 网页对象",
-                "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
-            },
-            "cell": {
-                "title": "单元格地址",
-                "tip": "如 A1、B5"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活的 Sheet 页"
-            },
-            "value_type": {
-                "title": "读取值类型",
-                "tip": "原始值(Value2)或页面显示文本(Text，日期等推荐选显示文本)"
-            }
-        },
-        "outputList": {
-            "value": {
-                "title": "单元格内容",
-                "tip": "读取到的单元格文本内容"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_read_row": {
-        "title": "读取 WPS 表格行 (Web)",
-        "comment": "按行号读取 WPS 在线表格一整行的数据列表",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS 网页对象",
-                "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
-            },
-            "row_index": {
-                "title": "行号",
-                "tip": "目标行号（从 1 开始）"
-            },
-            "start_col": {
-                "title": "起始列",
-                "tip": "起始列号或字母（默认 A）"
-            },
-            "end_col": {
-                "title": "结束列",
-                "tip": "结束列号或字母（默认 Z）"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {
-            "row_values": {
-                "title": "行数据列表",
-                "tip": "该行各单元格内容组成的一维列表"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_read_column": {
-        "title": "读取 WPS 表格列 (Web)",
-        "comment": "按列名读取 WPS 在线表格一整列的数据列表",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS 网页对象",
-                "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
-            },
-            "col": {
-                "title": "列名",
-                "tip": "目标列字母或列号（如 A、C 或 1）"
-            },
-            "start_row": {
-                "title": "起始行号",
-                "tip": "开始读取的行号（默认 1）"
-            },
-            "end_row": {
-                "title": "结束行号",
-                "tip": "结束读取的行号（默认 100）"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {
-            "col_values": {
-                "title": "列数据列表",
-                "tip": "该列各单元格内容组成的一维列表"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_write_cell": {
-        "title": "写入 WPS 单元格 (Web)",
-        "comment": "向 WPS 在线表格指定单元格写入字符串或数值内容",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS 网页对象",
-                "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
-            },
-            "cell": {
-                "title": "单元格地址",
-                "tip": "如 A1、B5"
-            },
-            "value": {
-                "title": "写入内容",
-                "tip": "要写入该单元格的字符串或数值"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {
-            "written": {
-                "title": "是否写入成功",
-                "tip": "写入成功返回 True"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_write_row": {
-        "title": "写入 WPS 表格行 (Web)",
-        "comment": "按行向 WPS 在线表格写入一维数据列表",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS 网页对象",
-                "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
-            },
-            "row_index": {
-                "title": "行号",
-                "tip": "目标行号（从 1 开始）"
-            },
-            "values": {
-                "title": "行数据列表",
-                "tip": "要写入该行的一维数据列表"
-            },
-            "start_col": {
-                "title": "起始列",
-                "tip": "开始写入的列字母或列号（默认 A）"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {
-            "written_cols": {
-                "title": "写入列数",
-                "tip": "成功写入的单元格数量"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_write_column": {
-        "title": "写入 WPS 表格列 (Web)",
-        "comment": "按列向 WPS 在线表格写入一维数据列表",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS 网页对象",
-                "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
-            },
-            "col": {
-                "title": "列名",
-                "tip": "目标列字母或列号（如 A、B 或 1）"
-            },
-            "values": {
-                "title": "列数据列表",
-                "tip": "要写入该列的一维数据列表"
-            },
-            "start_row": {
-                "title": "起始行号",
-                "tip": "开始写入的行号（默认 1）"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {
-            "written_rows": {
-                "title": "写入行数",
-                "tip": "成功写入的行数"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_add_sheet": {
-        "title": "添加 WPS Sheet 页 (Web)",
-        "comment": "在 WPS 在线表格中新建一个 Sheet 页并激活",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS 网页对象",
-                "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
-            },
-            "sheet_name": {
-                "title": "新工作表名称",
-                "tip": "可选：为新建的 Sheet 页指定名称，留空使用 WPS 默认名称"
-            },
-            "add_button_selector": {
-                "title": "新建工作表按钮选择器",
-                "tip": "可选：自定义新建工作表按钮 CSS 选择器"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "执行结果",
-                "tip": "包含 sheet_name、created、engine 的结果字典"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_delete_sheet": {
-        "title": "删除 WPS Sheet 页 (Web)",
-        "comment": "删除指定名称的 WPS Sheet 页",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS 网页对象",
-                "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "要删除的 Sheet 页名称（需完全匹配）"
-            },
-            "tab_selector": {
-                "title": "工作表标签选择器",
-                "tip": "可选：自定义底部工作表标签 CSS 选择器"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "执行结果",
-                "tip": "包含 sheet_name、deleted 的结果字典"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_rename_sheet": {
-        "title": "重命名 WPS Sheet 页 (Web)",
-        "comment": "重命名指定或当前激活的 WPS 在线表格 Sheet 页",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS 网页对象",
-                "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
-            },
-            "new_name": {
-                "title": "新 Sheet 页名称",
-                "tip": "重命名后的工作表名称"
-            },
-            "old_name": {
-                "title": "原 Sheet 页名称",
-                "tip": "可选：留空则重命名当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "执行结果",
-                "tip": "包含 old_name、new_name、renamed 的结果字典"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_get_row_col_count": {
-        "title": "读取总行 / 列数 (Web)",
-        "comment": "读取 WPS 在线表格当前或指定 Sheet 页的已使用总行数与总列数",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS 网页对象",
-                "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活页"
-            }
-        },
-        "outputList": {
-            "counts": {
-                "title": "行列统计",
-                "tip": "包含 row_count、col_count、last_row、last_col 的字典"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_get_first_free_row_col": {
-        "title": "获取第一个可用行 / 列 (Web)",
-        "comment": "获取 WPS 在线表格第一个可用空行号及空列号",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS 网页对象",
-                "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活页"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "可用行列信息",
-                "tip": "包含 first_free_row、first_free_col、first_free_col_letter 的字典"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_get_first_free_row": {
-        "title": "获取第一个可用行 (Web)",
-        "comment": "获取整个工作表或指定列的第一个可用空行行号",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS 网页对象",
-                "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
-            },
-            "col": {
-                "title": "指定列",
-                "tip": "可选：指定列名（如 A）检测该列首个空行，留空则检测整表"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活页"
-            }
-        },
-        "outputList": {
-            "row_index": {
-                "title": "第一个可用行号",
-                "tip": "从 1 开始的首个可用空行行号"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_delete_row_col": {
-        "title": "删除行 / 列 (Web)",
-        "comment": "删除 WPS 在线表格中指定的单行/多行或单列/多列",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS 网页对象",
-                "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
-            },
-            "target_type": {
-                "title": "删除类型",
-                "tip": "选择删除行或删除列"
-            },
-            "index": {
-                "title": "行号 / 列名",
-                "tip": "删除行填数字行号（如 2），删除列填列字母或数字（如 B 或 2）"
-            },
-            "count": {
-                "title": "连续数量",
-                "tip": "要删除的连续行数或列数（默认 1）"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活页"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "执行结果",
-                "tip": "删除操作返回的结果字典"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_insert_row_col": {
-        "title": "插入行 / 列 (Web)",
-        "comment": "在 WPS 在线表格指定位置插入单行/多行或单列/多列",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS 网页对象",
-                "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
-            },
-            "target_type": {
-                "title": "插入类型",
-                "tip": "选择插入行或插入列"
-            },
-            "index": {
-                "title": "行号 / 列名",
-                "tip": "插入行填数字行号（如 2），插入列填列字母或数字（如 B 或 2）"
-            },
-            "count": {
-                "title": "连续数量",
-                "tip": "要插入的连续行数或列数（默认 1）"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活页"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "执行结果",
-                "tip": "插入操作返回的结果字典"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_copy_range": {
-        "title": "拷贝 WPS 区域 (Web)",
-        "comment": "拷贝 WPS 在线表格指定区域或当前选区的内容",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS 网页对象",
-                "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
-            },
-            "cell_range": {
-                "title": "拷贝区域",
-                "tip": "可选：A1 表示法区域（如 A1:C10），留空则拷贝当前选中区域"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活页"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "拷贝结果",
-                "tip": "包含 copied、rows、cols 的结果字典"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_paste_range": {
-        "title": "粘贴至 WPS 区域 (Web)",
-        "comment": "将已拷贝的内容粘贴到 WPS 在线表格指定目标单元格",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS 网页对象",
-                "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
-            },
-            "target_cell": {
-                "title": "目标单元格",
-                "tip": "可选：粘贴起始单元格（如 E1），留空则粘贴到当前选区"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活页"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "粘贴结果",
-                "tip": "包含 pasted、target_cell 的结果字典"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_clear_range": {
-        "title": "清空 WPS 表格内容 (Web)",
-        "comment": "清空 WPS 在线表格指定区域（或整个已使用区域）的内容或格式",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS 网页对象",
-                "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
-            },
-            "cell_range": {
-                "title": "单元格区域",
-                "tip": "可选：A1 表示法区域（如 A2:F100），留空则清空整个已使用区域"
-            },
-            "clear_mode": {
-                "title": "清空模式",
-                "tip": "选择仅清空内容、清空内容与格式或仅清空格式"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活页"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "执行结果",
-                "tip": "包含 range、clear_mode、cleared 的结果字典"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_append_data": {
-        "title": "追加数据至 WPS 表格 (Web)",
-        "comment": "自动定位末尾第一个可用空行并追加一行或多行数据",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS 网页对象",
-                "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
-            },
-            "rows": {
-                "title": "追加数据",
-                "tip": "单行一维列表（如 ['张三', 100]）或多行二维列表"
-            },
-            "start_col": {
-                "title": "起始列",
-                "tip": "开始写入的列字母（默认 A）"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活页"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "追加结果",
-                "tip": "包含 appended_rows、start_row、end_row、range 的字典"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_find_cells": {
-        "title": "查找WPS表格单元格(Web)",
-        "comment": "按包含/精确/正则查找WPS表格单元格并返回匹配位置列表",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS表格对象"
-            },
-            "keyword": {
-                "title": "查找关键词"
-            },
-            "cell_range": {
-                "title": "单元格区域"
-            },
-            "match_mode": {
-                "title": "匹配模式"
-            },
-            "case_sensitive": {
-                "title": "区分大小写"
-            },
-            "sheet_name": {
-                "title": "工作表名称"
-            }
-        },
-        "outputList": {
-            "matches": {
-                "title": "匹配单元格列表"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_replace_text": {
-        "title": "查找并替换WPS表格文本(Web)",
-        "comment": "在WPS表格指定区域或全表中批量查找并替换文本",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS表格对象"
-            },
-            "find_text": {
-                "title": "查找内容"
-            },
-            "replace_text": {
-                "title": "替换为"
-            },
-            "cell_range": {
-                "title": "单元格区域"
-            },
-            "match_mode": {
-                "title": "匹配模式"
-            },
-            "case_sensitive": {
-                "title": "区分大小写"
-            },
-            "sheet_name": {
-                "title": "工作表名称"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "操作结果"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_filter_rows": {
-        "title": "按条件筛选WPS表格行(Web)",
-        "comment": "按指定列条件筛选WPS表格匹配的行号与行数据",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS表格对象"
-            },
-            "col": {
-                "title": "条件列标"
-            },
-            "operator": {
-                "title": "比较条件"
-            },
-            "value": {
-                "title": "比较值"
-            },
-            "has_header": {
-                "title": "首行为表头"
-            },
-            "sheet_name": {
-                "title": "工作表名称"
-            }
-        },
-        "outputList": {
-            "matched_rows": {
-                "title": "筛选结果行列表"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_delete_rows_by_condition": {
-        "title": "按条件删除WPS表格行(Web)",
-        "comment": "按指定列条件批量倒序删除WPS表格匹配行",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS表格对象"
-            },
-            "col": {
-                "title": "条件列标"
-            },
-            "operator": {
-                "title": "比较条件"
-            },
-            "value": {
-                "title": "比较值"
-            },
-            "has_header": {
-                "title": "首行为表头"
-            },
-            "sheet_name": {
-                "title": "工作表名称"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "操作结果"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_export_csv": {
-        "title": "导出WPS表格为CSV(Web)",
-        "comment": "将WPS表格指定区域或整个工作表导出为本地 CSV 文件",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS表格对象"
-            },
-            "file_path": {
-                "title": "CSV文件路径"
-            },
-            "cell_range": {
-                "title": "单元格区域"
-            },
-            "sheet_name": {
-                "title": "工作表名称"
-            },
-            "encoding": {
-                "title": "文件编码"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "操作结果"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_import_csv": {
-        "title": "导入CSV到WPS表格(Web)",
-        "comment": "将本地 CSV 文件批量覆盖写入或追加到WPS表格",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS表格对象"
-            },
-            "file_path": {
-                "title": "CSV文件路径"
-            },
-            "start_cell": {
-                "title": "起始单元格"
-            },
-            "import_mode": {
-                "title": "导入模式"
-            },
-            "sheet_name": {
-                "title": "工作表名称"
-            },
-            "encoding": {
-                "title": "文件编码"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "操作结果"
-            }
-        }
+    "outputList": {
+      "sheets": {
+        "title": "Sheet 页名称列表",
+        "tip": "当前工作簿中所有工作表名称列表"
+      }
     }
+  },
+  "WpsOnlineSheet.web_open_sheet": {
+    "title": "打开 WPS 在线表格页面 (Web)",
+    "comment": "打开 WPS 在线表格页面 (Web)",
+    "inputList": {
+      "session_id": {
+        "title": "浏览器会话 ID",
+        "tip": "已打开受控浏览器的会话 ID"
+      },
+      "sheet_url": {
+        "title": "在线表格链接",
+        "tip": "WPS 在线表格完整 URL"
+      },
+      "wait_until": {
+        "title": "页面加载条件",
+        "tip": "等待页面加载完成的判定时机"
+      }
+    },
+    "outputList": {
+      "opened_url": {
+        "title": "打开的页面 URL",
+        "tip": "当前已加载的在线表格地址"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_read_range": {
+    "title": "读取 WPS 单元格区域 (Web)",
+    "comment": "读取 WPS 在线表格指定区域的二维数据",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS 网页对象",
+        "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象（兼容旧版会话 ID）"
+      },
+      "cell_range": {
+        "title": "单元格区域",
+        "tip": "A1 表示法区域（如 A1:D20）"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活的 Sheet 页"
+      },
+      "name_box_selector": {
+        "title": "名称框选择器",
+        "tip": "可选：自定义左上角单元格名称框 CSS 选择器"
+      },
+      "value_type": {
+        "title": "读取值类型",
+        "tip": "原始值(Value2)或页面显示文本(Text，日期等推荐选显示文本)"
+      }
+    },
+    "outputList": {
+      "values": {
+        "title": "区域数据",
+        "tip": "读取到的二维列表数据"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_select_range": {
+    "title": "选中 WPS 单元格区域 (Web)",
+    "comment": "在已初始化的 WPS 在线表格中选中指定单元格区域",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS 网页对象",
+        "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象（兼容旧版会话 ID）"
+      },
+      "cell_range": {
+        "title": "单元格区域",
+        "tip": "A1 表示法区域（如 A1:D20）"
+      },
+      "name_box_selector": {
+        "title": "名称框选择器",
+        "tip": "可选：自定义左上角单元格名称框 CSS 选择器"
+      }
+    },
+    "outputList": {
+      "selected": {
+        "title": "是否选中成功",
+        "tip": "选中区域成功返回 True"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_switch_sheet": {
+    "title": "切换 WPS Sheet 页 (Web)",
+    "comment": "切换到指定名称的 WPS Sheet 页",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS 网页对象",
+        "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象（兼容旧版会话 ID）"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "目标 Sheet 页名称（需完全匹配，如 Sheet1）"
+      },
+      "create_if_missing": {
+        "title": "不存在时自动创建",
+        "tip": "开启后若目标工作表不存在则自动新建"
+      },
+      "tab_selector": {
+        "title": "工作表标签选择器",
+        "tip": "可选：自定义底部工作表标签 CSS 选择器"
+      },
+      "add_button_selector": {
+        "title": "新建工作表按钮选择器",
+        "tip": "可选：自定义新建工作表按钮 CSS 选择器"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "操作返回的详细结果字典"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_write_range": {
+    "title": "写入 WPS 单元格区域 (Web)",
+    "comment": "向 WPS 在线表格指定区域批量写入二维数据",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS 网页对象",
+        "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象（兼容旧版会话 ID）"
+      },
+      "cell_range": {
+        "title": "单元格区域",
+        "tip": "A1 表示法区域（如 A1:D20）"
+      },
+      "values": {
+        "title": "区域数据",
+        "tip": "要写入的二维列表数据"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活的 Sheet 页"
+      },
+      "name_box_selector": {
+        "title": "名称框选择器",
+        "tip": "可选：自定义左上角单元格名称框 CSS 选择器"
+      }
+    },
+    "outputList": {
+      "written_rows": {
+        "title": "写入行数",
+        "tip": "成功写入的行数"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_init_sheet": {
+    "title": "WPS 表格初始化 (Web)",
+    "comment": "与已打开的 WPS 在线表格网页建立交互连接，返回已初始化的 WPS 网页对象（刷新页面后需重新初始化）",
+    "inputList": {
+      "browser_obj": {
+        "title": "网页对象 / 会话 ID",
+        "tip": "通过「打开网页」或「获取已打开的网页对象」获得的浏览器对象，或受控浏览器会话 ID"
+      },
+      "auto_reinit": {
+        "title": "刷新后自动重连",
+        "tip": "关闭时网页刷新会明确报错提示重新初始化；开启后检测到断连时自动重新建立桥接"
+      },
+      "name_box_selector": {
+        "title": "名称框选择器",
+        "tip": "可选：自定义左上角单元格名称框 CSS 选择器"
+      },
+      "tab_selector": {
+        "title": "工作表标签选择器",
+        "tip": "可选：自定义底部工作表标签 CSS 选择器"
+      },
+      "add_button_selector": {
+        "title": "新建工作表按钮选择器",
+        "tip": "可选：自定义新建工作表按钮 CSS 选择器"
+      }
+    },
+    "outputList": {
+      "wps_sheet_obj": {
+        "title": "已初始化的 WPS 网页对象",
+        "tip": "后续所有 WPS 网页端读写与 Sheet 页管理指令均需传入此对象"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_check_connection": {
+    "title": "检查 WPS 表格连接状态 (Web)",
+    "comment": "检查已初始化的 WPS 网页对象交互连接是否仍然有效（网页刷新后将返回断开状态）",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS 网页对象",
+        "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
+      }
+    },
+    "outputList": {
+      "status": {
+        "title": "连接状态",
+        "tip": "包含 connected、engine、active_sheet、sheets 等字段的状态字典"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_read_cell": {
+    "title": "读取 WPS 单元格 (Web)",
+    "comment": "读取 WPS 在线表格单个单元格的内容",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS 网页对象",
+        "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
+      },
+      "cell": {
+        "title": "单元格地址",
+        "tip": "如 A1、B5"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活的 Sheet 页"
+      },
+      "value_type": {
+        "title": "读取值类型",
+        "tip": "原始值(Value2)或页面显示文本(Text，日期等推荐选显示文本)"
+      }
+    },
+    "outputList": {
+      "value": {
+        "title": "单元格内容",
+        "tip": "读取到的单元格文本内容"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_read_row": {
+    "title": "读取 WPS 表格行 (Web)",
+    "comment": "按行号读取 WPS 在线表格一整行的数据列表",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS 网页对象",
+        "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
+      },
+      "row_index": {
+        "title": "行号",
+        "tip": "目标行号（从 1 开始）"
+      },
+      "start_col": {
+        "title": "起始列",
+        "tip": "起始列号或字母（默认 A）"
+      },
+      "end_col": {
+        "title": "结束列",
+        "tip": "结束列号或字母（默认 Z）"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {
+      "row_values": {
+        "title": "行数据列表",
+        "tip": "该行各单元格内容组成的一维列表"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_read_column": {
+    "title": "读取 WPS 表格列 (Web)",
+    "comment": "按列名读取 WPS 在线表格一整列的数据列表",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS 网页对象",
+        "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
+      },
+      "col": {
+        "title": "列名",
+        "tip": "目标列字母或列号（如 A、C 或 1）"
+      },
+      "start_row": {
+        "title": "起始行号",
+        "tip": "开始读取的行号（默认 1）"
+      },
+      "end_row": {
+        "title": "结束行号",
+        "tip": "结束读取的行号（默认 100）"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {
+      "col_values": {
+        "title": "列数据列表",
+        "tip": "该列各单元格内容组成的一维列表"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_write_cell": {
+    "title": "写入 WPS 单元格 (Web)",
+    "comment": "向 WPS 在线表格指定单元格写入字符串或数值内容",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS 网页对象",
+        "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
+      },
+      "cell": {
+        "title": "单元格地址",
+        "tip": "如 A1、B5"
+      },
+      "value": {
+        "title": "写入内容",
+        "tip": "要写入该单元格的字符串或数值"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {
+      "written": {
+        "title": "是否写入成功",
+        "tip": "写入成功返回 True"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_write_row": {
+    "title": "写入 WPS 表格行 (Web)",
+    "comment": "按行向 WPS 在线表格写入一维数据列表",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS 网页对象",
+        "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
+      },
+      "row_index": {
+        "title": "行号",
+        "tip": "目标行号（从 1 开始）"
+      },
+      "values": {
+        "title": "行数据列表",
+        "tip": "要写入该行的一维数据列表"
+      },
+      "start_col": {
+        "title": "起始列",
+        "tip": "开始写入的列字母或列号（默认 A）"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {
+      "written_cols": {
+        "title": "写入列数",
+        "tip": "成功写入的单元格数量"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_write_column": {
+    "title": "写入 WPS 表格列 (Web)",
+    "comment": "按列向 WPS 在线表格写入一维数据列表",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS 网页对象",
+        "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
+      },
+      "col": {
+        "title": "列名",
+        "tip": "目标列字母或列号（如 A、B 或 1）"
+      },
+      "values": {
+        "title": "列数据列表",
+        "tip": "要写入该列的一维数据列表"
+      },
+      "start_row": {
+        "title": "起始行号",
+        "tip": "开始写入的行号（默认 1）"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {
+      "written_rows": {
+        "title": "写入行数",
+        "tip": "成功写入的行数"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_add_sheet": {
+    "title": "添加 WPS Sheet 页 (Web)",
+    "comment": "在 WPS 在线表格中新建一个 Sheet 页并激活",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS 网页对象",
+        "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
+      },
+      "sheet_name": {
+        "title": "新工作表名称",
+        "tip": "可选：为新建的 Sheet 页指定名称，留空使用 WPS 默认名称"
+      },
+      "add_button_selector": {
+        "title": "新建工作表按钮选择器",
+        "tip": "可选：自定义新建工作表按钮 CSS 选择器"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "包含 sheet_name、created、engine 的结果字典"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_delete_sheet": {
+    "title": "删除 WPS Sheet 页 (Web)",
+    "comment": "删除指定名称的 WPS Sheet 页",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS 网页对象",
+        "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "要删除的 Sheet 页名称（需完全匹配）"
+      },
+      "tab_selector": {
+        "title": "工作表标签选择器",
+        "tip": "可选：自定义底部工作表标签 CSS 选择器"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "包含 sheet_name、deleted 的结果字典"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_rename_sheet": {
+    "title": "重命名 WPS Sheet 页 (Web)",
+    "comment": "重命名指定或当前激活的 WPS 在线表格 Sheet 页",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS 网页对象",
+        "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
+      },
+      "new_name": {
+        "title": "新 Sheet 页名称",
+        "tip": "重命名后的工作表名称"
+      },
+      "old_name": {
+        "title": "原 Sheet 页名称",
+        "tip": "可选：留空则重命名当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "包含 old_name、new_name、renamed 的结果字典"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_get_row_col_count": {
+    "title": "读取总行 / 列数 (Web)",
+    "comment": "读取 WPS 在线表格当前或指定 Sheet 页的已使用总行数与总列数",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS 网页对象",
+        "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活页"
+      }
+    },
+    "outputList": {
+      "counts": {
+        "title": "行列统计",
+        "tip": "包含 row_count、col_count、last_row、last_col 的字典"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_get_first_free_row_col": {
+    "title": "获取第一个可用行 / 列 (Web)",
+    "comment": "获取 WPS 在线表格第一个可用空行号及空列号",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS 网页对象",
+        "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活页"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "可用行列信息",
+        "tip": "包含 first_free_row、first_free_col、first_free_col_letter 的字典"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_get_first_free_row": {
+    "title": "获取第一个可用行 (Web)",
+    "comment": "获取整个工作表或指定列的第一个可用空行行号",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS 网页对象",
+        "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
+      },
+      "col": {
+        "title": "指定列",
+        "tip": "可选：指定列名（如 A）检测该列首个空行，留空则检测整表"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活页"
+      }
+    },
+    "outputList": {
+      "row_index": {
+        "title": "第一个可用行号",
+        "tip": "从 1 开始的首个可用空行行号"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_delete_row_col": {
+    "title": "删除行 / 列 (Web)",
+    "comment": "删除 WPS 在线表格中指定的单行/多行或单列/多列",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS 网页对象",
+        "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
+      },
+      "target_type": {
+        "title": "删除类型",
+        "tip": "选择删除行或删除列"
+      },
+      "index": {
+        "title": "行号 / 列名",
+        "tip": "删除行填数字行号（如 2），删除列填列字母或数字（如 B 或 2）"
+      },
+      "count": {
+        "title": "连续数量",
+        "tip": "要删除的连续行数或列数（默认 1）"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活页"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "删除操作返回的结果字典"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_insert_row_col": {
+    "title": "插入行 / 列 (Web)",
+    "comment": "在 WPS 在线表格指定位置插入单行/多行或单列/多列",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS 网页对象",
+        "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
+      },
+      "target_type": {
+        "title": "插入类型",
+        "tip": "选择插入行或插入列"
+      },
+      "index": {
+        "title": "行号 / 列名",
+        "tip": "插入行填数字行号（如 2），插入列填列字母或数字（如 B 或 2）"
+      },
+      "count": {
+        "title": "连续数量",
+        "tip": "要插入的连续行数或列数（默认 1）"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活页"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "插入操作返回的结果字典"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_copy_range": {
+    "title": "拷贝 WPS 区域 (Web)",
+    "comment": "拷贝 WPS 在线表格指定区域或当前选区的内容",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS 网页对象",
+        "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
+      },
+      "cell_range": {
+        "title": "拷贝区域",
+        "tip": "可选：A1 表示法区域（如 A1:C10），留空则拷贝当前选中区域"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活页"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "拷贝结果",
+        "tip": "包含 copied、rows、cols 的结果字典"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_paste_range": {
+    "title": "粘贴至 WPS 区域 (Web)",
+    "comment": "将已拷贝的内容粘贴到 WPS 在线表格指定目标单元格",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS 网页对象",
+        "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
+      },
+      "target_cell": {
+        "title": "目标单元格",
+        "tip": "可选：粘贴起始单元格（如 E1），留空则粘贴到当前选区"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活页"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "粘贴结果",
+        "tip": "包含 pasted、target_cell 的结果字典"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_clear_range": {
+    "title": "清空 WPS 表格内容 (Web)",
+    "comment": "清空 WPS 在线表格指定区域（或整个已使用区域）的内容或格式",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS 网页对象",
+        "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
+      },
+      "cell_range": {
+        "title": "单元格区域",
+        "tip": "可选：A1 表示法区域（如 A2:F100），留空则清空整个已使用区域"
+      },
+      "clear_mode": {
+        "title": "清空模式",
+        "tip": "选择仅清空内容、清空内容与格式或仅清空格式"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活页"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "包含 range、clear_mode、cleared 的结果字典"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_append_data": {
+    "title": "追加数据至 WPS 表格 (Web)",
+    "comment": "自动定位末尾第一个可用空行并追加一行或多行数据",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS 网页对象",
+        "tip": "由「WPS 表格初始化 (Web)」返回的已初始化 WPS 网页对象"
+      },
+      "rows": {
+        "title": "追加数据",
+        "tip": "单行一维列表（如 ['张三', 100]）或多行二维列表"
+      },
+      "start_col": {
+        "title": "起始列",
+        "tip": "开始写入的列字母（默认 A）"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：指定目标 Sheet 页名称，留空则操作当前激活页"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "追加结果",
+        "tip": "包含 appended_rows、start_row、end_row、range 的字典"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_find_cells": {
+    "title": "查找WPS表格单元格(Web)",
+    "comment": "按包含/精确/正则查找WPS表格单元格并返回匹配位置列表",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS表格对象"
+      },
+      "keyword": {
+        "title": "查找关键词"
+      },
+      "cell_range": {
+        "title": "单元格区域"
+      },
+      "match_mode": {
+        "title": "匹配模式"
+      },
+      "case_sensitive": {
+        "title": "区分大小写"
+      },
+      "sheet_name": {
+        "title": "工作表名称"
+      }
+    },
+    "outputList": {
+      "matches": {
+        "title": "匹配单元格列表"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_replace_text": {
+    "title": "查找并替换WPS表格文本(Web)",
+    "comment": "在WPS表格指定区域或全表中批量查找并替换文本",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS表格对象"
+      },
+      "find_text": {
+        "title": "查找内容"
+      },
+      "replace_text": {
+        "title": "替换为"
+      },
+      "cell_range": {
+        "title": "单元格区域"
+      },
+      "match_mode": {
+        "title": "匹配模式"
+      },
+      "case_sensitive": {
+        "title": "区分大小写"
+      },
+      "sheet_name": {
+        "title": "工作表名称"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "操作结果"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_filter_rows": {
+    "title": "按条件筛选WPS表格行(Web)",
+    "comment": "按指定列条件筛选WPS表格匹配的行号与行数据",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS表格对象"
+      },
+      "col": {
+        "title": "条件列标"
+      },
+      "operator": {
+        "title": "比较条件"
+      },
+      "value": {
+        "title": "比较值"
+      },
+      "has_header": {
+        "title": "首行为表头"
+      },
+      "sheet_name": {
+        "title": "工作表名称"
+      }
+    },
+    "outputList": {
+      "matched_rows": {
+        "title": "筛选结果行列表"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_delete_rows_by_condition": {
+    "title": "按条件删除WPS表格行(Web)",
+    "comment": "按指定列条件批量倒序删除WPS表格匹配行",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS表格对象"
+      },
+      "col": {
+        "title": "条件列标"
+      },
+      "operator": {
+        "title": "比较条件"
+      },
+      "value": {
+        "title": "比较值"
+      },
+      "has_header": {
+        "title": "首行为表头"
+      },
+      "sheet_name": {
+        "title": "工作表名称"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "操作结果"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_export_csv": {
+    "title": "导出WPS表格为CSV(Web)",
+    "comment": "将WPS表格指定区域或整个工作表导出为本地 CSV 文件",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS表格对象"
+      },
+      "file_path": {
+        "title": "CSV文件路径"
+      },
+      "cell_range": {
+        "title": "单元格区域"
+      },
+      "sheet_name": {
+        "title": "工作表名称"
+      },
+      "encoding": {
+        "title": "文件编码"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "操作结果"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_import_csv": {
+    "title": "导入CSV到WPS表格(Web)",
+    "comment": "将本地 CSV 文件批量覆盖写入或追加到WPS表格",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS表格对象"
+      },
+      "file_path": {
+        "title": "CSV文件路径"
+      },
+      "start_cell": {
+        "title": "起始单元格"
+      },
+      "import_mode": {
+        "title": "导入模式"
+      },
+      "sheet_name": {
+        "title": "工作表名称"
+      },
+      "encoding": {
+        "title": "文件编码"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "操作结果"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_set_cell_style": "设置WPS 表格单元格样式",
+  "WpsOnlineSheet.web_merge_cells": "合并WPS 表格单元格",
+  "WpsOnlineSheet.web_unmerge_cells": "取消合并WPS 表格单元格",
+  "WpsOnlineSheet.web_hide_row_col": "隐藏WPS 表格行/列",
+  "WpsOnlineSheet.web_show_row_col": "取消隐藏WPS 表格行/列",
+  "WpsOnlineSheet.web_set_row_col_size": "设置WPS 表格行高/列宽"
 }

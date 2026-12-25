@@ -726,6 +726,69 @@ const bridge = {
       (document.activeElement || document.body).dispatchEvent(ev);
     }
     return { written_rows: values.length, engine: 'dom_tsv' };
+  },
+  async setCellStyle(cellRange, bgColor, fontColor, sheetName) {
+    if (sheetName) await this.switchSheet(sheetName, false);
+    const found = await findWpsApp();
+    if (!found) throw new Error('当前页面未检测到 WPSOpenApi.Application，无法设置单元格样式。');
+    const active = await found.app.ActiveSheet;
+    const rng = await active.Range(cellRange);
+    if (bgColor) {
+      const it = await rng.Interior;
+      it.Color = String(bgColor).trim();
+    }
+    if (fontColor) {
+      const ft = await rng.Font;
+      ft.Color = String(fontColor).trim();
+    }
+    return { range: cellRange, bg_color: bgColor || '', font_color: fontColor || '', styled: true, engine: found.kind };
+  },
+  async mergeCells(cellRange, sheetName) {
+    if (sheetName) await this.switchSheet(sheetName, false);
+    const found = await findWpsApp();
+    if (!found) throw new Error('当前页面未检测到 WPSOpenApi.Application，无法合并单元格。');
+    const active = await found.app.ActiveSheet;
+    const rng = await active.Range(cellRange);
+    await rng.Merge();
+    return { range: cellRange, merged: true, engine: found.kind };
+  },
+  async unmergeCells(cellRange, sheetName) {
+    if (sheetName) await this.switchSheet(sheetName, false);
+    const found = await findWpsApp();
+    if (!found) throw new Error('当前页面未检测到 WPSOpenApi.Application，无法取消合并单元格。');
+    const active = await found.app.ActiveSheet;
+    const rng = await active.Range(cellRange);
+    await rng.UnMerge();
+    return { range: cellRange, unmerged: true, engine: found.kind };
+  },
+  async setRowColHidden(targetType, rangeAddr, hidden, sheetName) {
+    if (sheetName) await this.switchSheet(sheetName, false);
+    const found = await findWpsApp();
+    if (!found) throw new Error('当前页面未检测到 WPSOpenApi.Application，无法隐藏/显示行或列。');
+    const active = await found.app.ActiveSheet;
+    const rng = await active.Range(rangeAddr);
+    if (targetType === 'col') {
+      const cols = await rng.Columns;
+      cols.Hidden = !!hidden;
+    } else {
+      const rows = await rng.Rows;
+      rows.Hidden = !!hidden;
+    }
+    return { target_type: targetType, range: rangeAddr, hidden: !!hidden, engine: found.kind };
+  },
+  async setRowColSize(targetType, rangeAddr, size, sheetName) {
+    if (sheetName) await this.switchSheet(sheetName, false);
+    const found = await findWpsApp();
+    if (!found) throw new Error('当前页面未检测到 WPSOpenApi.Application，无法设置行高/列宽。');
+    const active = await found.app.ActiveSheet;
+    const rng = await active.Range(rangeAddr);
+    const num = Number(size);
+    if (targetType === 'col') {
+      rng.ColumnWidth = num;
+    } else {
+      rng.RowHeight = num;
+    }
+    return { target_type: targetType, range: rangeAddr, size: num, engine: found.kind };
   }
 };
 
@@ -788,6 +851,12 @@ if (act === 'copy_range') return { ok: true, data: await b.copyRange(p.cell_rang
 if (act === 'paste_range') return { ok: true, data: await b.pasteRange(p.target_cell, p.sheet_name, p.name_box_selector) };
 if (act === 'read_range') return { ok: true, data: await b.readRange(p.cell_range, p.sheet_name, p.name_box_selector, p.value_type) };
 if (act === 'write_range') return { ok: true, data: await b.writeRange(p.cell_range, p.values, p.tsv, p.sheet_name, p.name_box_selector) };
+if (act === 'set_cell_style') return { ok: true, data: await b.setCellStyle(p.cell_range, p.bg_color, p.font_color, p.sheet_name) };
+if (act === 'merge_cells') return { ok: true, data: await b.mergeCells(p.cell_range, p.sheet_name) };
+if (act === 'unmerge_cells') return { ok: true, data: await b.unmergeCells(p.cell_range, p.sheet_name) };
+if (act === 'hide_row_col') return { ok: true, data: await b.setRowColHidden(p.target_type, p.range_addr, true, p.sheet_name) };
+if (act === 'show_row_col') return { ok: true, data: await b.setRowColHidden(p.target_type, p.range_addr, false, p.sheet_name) };
+if (act === 'set_row_col_size') return { ok: true, data: await b.setRowColSize(p.target_type, p.range_addr, p.size, p.sheet_name) };
 throw new Error('Unknown WPS bridge action: ' + act);
 """
     res = _eval_js_raw(
@@ -2615,3 +2684,299 @@ class WpsOnlineSheet:
         target_range = f"{m.group(1)}{r1}:{c2}{r2}"
         written = WpsOnlineSheet.web_write_range(wps_sheet_obj=wps_sheet_obj, cell_range=target_range, values=rows, sheet_name=sheet_name)
         return {"imported_rows": written, "import_mode": "overwrite", "range": target_range}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "WpsOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "wps_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "cell_range", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "bg_color",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "font_color",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_set_cell_style(
+        wps_sheet_obj: Any,
+        cell_range: str,
+        bg_color: str = "",
+        font_color: str = "",
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """设置WPS 表格指定区域单元格的背景色与字体颜色（支持 #RRGGBB 十六进制色值）。"""
+        return dict(
+            _invoke_bridge(
+                wps_sheet_obj,
+                "set_cell_style",
+                {
+                    "cell_range": cell_range.strip(),
+                    "bg_color": bg_color.strip() if bg_color else "",
+                    "font_color": font_color.strip() if font_color else "",
+                    "sheet_name": sheet_name.strip() if sheet_name else "",
+                },
+            )
+        )
+
+    @staticmethod
+    @atomicMg.atomic(
+        "WpsOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "wps_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "cell_range", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_merge_cells(
+        wps_sheet_obj: Any,
+        cell_range: str,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """合并WPS 表格指定单元格区域（如 A1:C2）。"""
+        return dict(
+            _invoke_bridge(
+                wps_sheet_obj,
+                "merge_cells",
+                {
+                    "cell_range": cell_range.strip(),
+                    "sheet_name": sheet_name.strip() if sheet_name else "",
+                },
+            )
+        )
+
+    @staticmethod
+    @atomicMg.atomic(
+        "WpsOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "wps_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "cell_range", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_unmerge_cells(
+        wps_sheet_obj: Any,
+        cell_range: str,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """取消合并WPS 表格指定单元格区域（如 A1:C2）。"""
+        return dict(
+            _invoke_bridge(
+                wps_sheet_obj,
+                "unmerge_cells",
+                {
+                    "cell_range": cell_range.strip(),
+                    "sheet_name": sheet_name.strip() if sheet_name else "",
+                },
+            )
+        )
+
+    @staticmethod
+    @atomicMg.atomic(
+        "WpsOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "wps_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "target_type",
+                types="Str",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SELECT.value),
+                options=_ROW_COL_TYPE_OPTIONS,
+            ),
+            atomicMg.param(
+                "index", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "count",
+                types="Int",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_hide_row_col(
+        wps_sheet_obj: Any,
+        target_type: str = "row",
+        index: str = "1",
+        count: int = 1,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """隐藏WPS 表格指定的行或列。"""
+        n = max(1, int(count))
+        if target_type == "col":
+            c1_idx = _col_to_index(index)
+            range_addr = f"{_index_to_col(c1_idx)}:{_index_to_col(c1_idx + n - 1)}"
+        else:
+            r1 = max(1, int(str(index).strip()))
+            range_addr = f"{r1}:{r1 + n - 1}"
+        return dict(_invoke_bridge(wps_sheet_obj, "hide_row_col", {"target_type": target_type, "range_addr": range_addr, "sheet_name": sheet_name.strip() if sheet_name else ""}))
+
+    @staticmethod
+    @atomicMg.atomic(
+        "WpsOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "wps_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "target_type",
+                types="Str",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SELECT.value),
+                options=_ROW_COL_TYPE_OPTIONS,
+            ),
+            atomicMg.param(
+                "index", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "count",
+                types="Int",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_show_row_col(
+        wps_sheet_obj: Any,
+        target_type: str = "row",
+        index: str = "1",
+        count: int = 1,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """取消隐藏（显示）WPS 表格指定的行或列。"""
+        n = max(1, int(count))
+        if target_type == "col":
+            c1_idx = _col_to_index(index)
+            range_addr = f"{_index_to_col(c1_idx)}:{_index_to_col(c1_idx + n - 1)}"
+        else:
+            r1 = max(1, int(str(index).strip()))
+            range_addr = f"{r1}:{r1 + n - 1}"
+        return dict(_invoke_bridge(wps_sheet_obj, "show_row_col", {"target_type": target_type, "range_addr": range_addr, "sheet_name": sheet_name.strip() if sheet_name else ""}))
+
+    @staticmethod
+    @atomicMg.atomic(
+        "WpsOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "wps_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "target_type",
+                types="Str",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SELECT.value),
+                options=_ROW_COL_TYPE_OPTIONS,
+            ),
+            atomicMg.param(
+                "index", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "size", types="Float", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "count",
+                types="Int",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_set_row_col_size(
+        wps_sheet_obj: Any,
+        target_type: str = "row",
+        index: str = "1",
+        size: float = 30,
+        count: int = 1,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """设置WPS 表格指定行高或列宽。"""
+        n = max(1, int(count))
+        if target_type == "col":
+            c1_idx = _col_to_index(index)
+            range_addr = f"{_index_to_col(c1_idx)}:{_index_to_col(c1_idx + n - 1)}"
+        else:
+            r1 = max(1, int(str(index).strip()))
+            range_addr = f"{r1}:{r1 + n - 1}"
+        return dict(_invoke_bridge(wps_sheet_obj, "set_row_col_size", {"target_type": target_type, "range_addr": range_addr, "size": float(size), "sheet_name": sheet_name.strip() if sheet_name else ""}))

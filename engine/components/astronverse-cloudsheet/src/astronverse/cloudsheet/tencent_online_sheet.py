@@ -445,6 +445,170 @@ const bridge = {
     await sleep(100);
     return { target_type: targetType, index: indexZeroBased + 1, count, deleted: true, engine: 'tencent_spreadsheet_app' };
   },
+  async setCellStyle(cellRange, bgColor, fontColor, sheetName) {
+    if (sheetName) await this.switchSheet(sheetName, false);
+    const app = getApp();
+    const b = app && app.behaviorApi;
+    if (!b || !b.cellApi || typeof b.cellApi.setFormat !== 'function') {
+      throw new Error('当前页面未检测到 SpreadsheetApp.behaviorApi.cellApi.setFormat。');
+    }
+    const ws = getTargetSheet(app, sheetName);
+    const sheetId = ws.getSheetId();
+    const coord = parseA1Range(cellRange, ws.getUsedRange && ws.getUsedRange());
+    const parseHex = (h) => {
+      const m = String(h || '').trim().replace(/^#/, '').toUpperCase();
+      if (!/^[0-9A-F]{6}$/.test(m)) throw new Error('无效的颜色值 "' + h + '"，请使用 #RRGGBB 格式（如 #FFF2CC）。');
+      return {
+        hex6: m,
+        r: parseInt(m.slice(0, 2), 16),
+        g: parseInt(m.slice(2, 4), 16),
+        b: parseInt(m.slice(4, 6), 16),
+      };
+    };
+    const gridRanges = [{
+      sheetId,
+      startRowIndex: coord.startRowIndex,
+      startColIndex: coord.startColIndex,
+      endRowIndex: coord.endRowIndex,
+      endColIndex: coord.endColIndex,
+    }];
+    if (bgColor) {
+      const c = parseHex(bgColor);
+      b.cellApi.setFormat({
+        gridRanges,
+        formatItem: {
+          '16': {
+            key: `{{-FF${c.hex6}---}024}`,
+            fgColor: {
+              rgb: `FF${c.hex6}`,
+              key: `{-FF${c.hex6}---}`,
+              rgba: { red: c.r, green: c.g, blue: c.b, alpha: 1 },
+            },
+            patternType: 2,
+          },
+        },
+      });
+    }
+    if (fontColor) {
+      const c = parseHex(fontColor);
+      b.cellApi.setFormat({
+        gridRanges,
+        formatItem: {
+          '11': {
+            rgb: `FF${c.hex6}`,
+            key: `{-#${c.hex6}---}`,
+            rgba: { red: c.r, green: c.g, blue: c.b, alpha: 1 },
+          },
+        },
+      });
+    }
+    await sleep(80);
+    return { range: cellRange, bg_color: bgColor || '', font_color: fontColor || '', styled: true, engine: 'tencent_spreadsheet_app' };
+  },
+  async mergeCells(cellRange, sheetName) {
+    if (sheetName) await this.switchSheet(sheetName, false);
+    const app = getApp();
+    const b = app && app.behaviorApi;
+    if (!b || !b.mergeApi || typeof b.mergeApi.mergeCells !== 'function') {
+      throw new Error('当前页面未检测到 SpreadsheetApp.behaviorApi.mergeApi.mergeCells。');
+    }
+    const ws = getTargetSheet(app, sheetName);
+    const sheetId = ws.getSheetId();
+    const coord = parseA1Range(cellRange, ws.getUsedRange && ws.getUsedRange());
+    b.mergeApi.mergeCells({
+      sheetId,
+      mergeRangesInfos: [{
+        gridRange: {
+          sheetId,
+          startRowIndex: coord.startRowIndex,
+          startColIndex: coord.startColIndex,
+          endRowIndex: coord.endRowIndex,
+          endColIndex: coord.endColIndex,
+        },
+        dimensionModifiers: [],
+      }],
+    });
+    await sleep(80);
+    return { range: cellRange, merged: true, engine: 'tencent_spreadsheet_app' };
+  },
+  async unmergeCells(cellRange, sheetName) {
+    if (sheetName) await this.switchSheet(sheetName, false);
+    const app = getApp();
+    const b = app && app.behaviorApi;
+    if (!b || !b.mergeApi || typeof b.mergeApi.unmergeCells !== 'function') {
+      throw new Error('当前页面未检测到 SpreadsheetApp.behaviorApi.mergeApi.unmergeCells。');
+    }
+    const ws = getTargetSheet(app, sheetName);
+    const sheetId = ws.getSheetId();
+    const coord = parseA1Range(cellRange, ws.getUsedRange && ws.getUsedRange());
+    b.mergeApi.unmergeCells({
+      sheetId,
+      gridRanges: [{
+        sheetId,
+        startRowIndex: coord.startRowIndex,
+        startColIndex: coord.startColIndex,
+        endRowIndex: coord.endRowIndex,
+        endColIndex: coord.endColIndex,
+      }],
+    });
+    await sleep(80);
+    return { range: cellRange, unmerged: true, engine: 'tencent_spreadsheet_app' };
+  },
+  async setRowColHidden(targetType, indexZeroBased, count, hidden, sheetName) {
+    if (sheetName) await this.switchSheet(sheetName, false);
+    const app = getApp();
+    const b = app && app.behaviorApi;
+    const dimApi = b && b.dimensionApi;
+    if (!dimApi) throw new Error('当前页面未检测到 SpreadsheetApp.behaviorApi.dimensionApi。');
+    const ws = getTargetSheet(app, sheetName);
+    const sheetId = ws.getSheetId();
+    const dimType = targetType === 'col' ? 2 : 1;
+    const payload = {
+      sheetId,
+      dimensionRanges: [{
+        sheetId,
+        startIndex: indexZeroBased,
+        endIndex: indexZeroBased + Math.max(1, count) - 1,
+        dimensionType: dimType,
+      }],
+      updateDrawings: [],
+    };
+    if (hidden) {
+      dimApi.setDimensionHide(payload);
+    } else {
+      dimApi.setDimensionShow(payload);
+    }
+    await sleep(80);
+    return { target_type: targetType, index: indexZeroBased + 1, count, hidden: !!hidden, engine: 'tencent_spreadsheet_app' };
+  },
+  async setRowColSize(targetType, indexZeroBased, count, size, sheetName) {
+    if (sheetName) await this.switchSheet(sheetName, false);
+    const app = getApp();
+    const b = app && app.behaviorApi;
+    const dimApi = b && b.dimensionApi;
+    if (!dimApi) throw new Error('当前页面未检测到 SpreadsheetApp.behaviorApi.dimensionApi。');
+    const ws = getTargetSheet(app, sheetName);
+    const sheetId = ws.getSheetId();
+    const dimType = targetType === 'col' ? 2 : 1;
+    const payload = {
+      sheetId,
+      dimensionRanges: [{
+        sheetId,
+        startIndex: indexZeroBased,
+        endIndex: indexZeroBased + Math.max(1, count) - 1,
+        dimensionType: dimType,
+      }],
+      size: Number(size),
+      updateDrawings: [],
+    };
+    if (targetType === 'col') {
+      dimApi.resizeColumns(payload);
+    } else {
+      dimApi.resizeRows(payload);
+    }
+    await sleep(80);
+    return { target_type: targetType, index: indexZeroBased + 1, count, size: Number(size), engine: 'tencent_spreadsheet_app' };
+  },
 };
 
 window.__ASTRON_TDOC_BRIDGE__ = bridge;
@@ -496,6 +660,12 @@ if (act === 'write_range') return { ok: true, data: await b.writeRange(p.cell_ra
 if (act === 'clear_range') return { ok: true, data: await b.clearRange(p.cell_range, p.clear_mode, p.sheet_name) };
 if (act === 'insert_row_col') return { ok: true, data: await b.insertRowCol(p.target_type, p.index_zero, p.count, p.sheet_name) };
 if (act === 'delete_row_col') return { ok: true, data: await b.deleteRowCol(p.target_type, p.index_zero, p.count, p.sheet_name) };
+if (act === 'set_cell_style') return { ok: true, data: await b.setCellStyle(p.cell_range, p.bg_color, p.font_color, p.sheet_name) };
+if (act === 'merge_cells') return { ok: true, data: await b.mergeCells(p.cell_range, p.sheet_name) };
+if (act === 'unmerge_cells') return { ok: true, data: await b.unmergeCells(p.cell_range, p.sheet_name) };
+if (act === 'hide_row_col') return { ok: true, data: await b.setRowColHidden(p.target_type, p.index_zero, p.count, true, p.sheet_name) };
+if (act === 'show_row_col') return { ok: true, data: await b.setRowColHidden(p.target_type, p.index_zero, p.count, false, p.sheet_name) };
+if (act === 'set_row_col_size') return { ok: true, data: await b.setRowColSize(p.target_type, p.index_zero, p.count, p.size, p.sheet_name) };
 throw new Error('Unknown Tencent Docs bridge action: ' + act);
 """
     res = _eval_js_raw(
@@ -2190,3 +2360,284 @@ class TencentOnlineSheet:
         target_range = f"{m.group(1)}{r1}:{c2}{r2}"
         written = TencentOnlineSheet.web_write_range(tencent_sheet_obj=tencent_sheet_obj, cell_range=target_range, values=rows, sheet_name=sheet_name)
         return {"imported_rows": written, "import_mode": "overwrite", "range": target_range}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "cell_range", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "bg_color",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "font_color",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_set_cell_style(
+        tencent_sheet_obj: Any,
+        cell_range: str,
+        bg_color: str = "",
+        font_color: str = "",
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """设置腾讯文档表格指定区域单元格的背景色与字体颜色（支持 #RRGGBB 十六进制色值）。"""
+        return dict(
+            _invoke_bridge(
+                tencent_sheet_obj,
+                "set_cell_style",
+                {
+                    "cell_range": cell_range.strip(),
+                    "bg_color": bg_color.strip() if bg_color else "",
+                    "font_color": font_color.strip() if font_color else "",
+                    "sheet_name": sheet_name.strip() if sheet_name else "",
+                },
+            )
+        )
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "cell_range", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_merge_cells(
+        tencent_sheet_obj: Any,
+        cell_range: str,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """合并腾讯文档表格指定单元格区域（如 A1:C2）。"""
+        return dict(
+            _invoke_bridge(
+                tencent_sheet_obj,
+                "merge_cells",
+                {
+                    "cell_range": cell_range.strip(),
+                    "sheet_name": sheet_name.strip() if sheet_name else "",
+                },
+            )
+        )
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "cell_range", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_unmerge_cells(
+        tencent_sheet_obj: Any,
+        cell_range: str,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """取消合并腾讯文档表格指定单元格区域（如 A1:C2）。"""
+        return dict(
+            _invoke_bridge(
+                tencent_sheet_obj,
+                "unmerge_cells",
+                {
+                    "cell_range": cell_range.strip(),
+                    "sheet_name": sheet_name.strip() if sheet_name else "",
+                },
+            )
+        )
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "target_type",
+                types="Str",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SELECT.value),
+                options=_ROW_COL_TYPE_OPTIONS,
+            ),
+            atomicMg.param(
+                "index", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "count",
+                types="Int",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_hide_row_col(
+        tencent_sheet_obj: Any,
+        target_type: str = "row",
+        index: str = "1",
+        count: int = 1,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """隐藏腾讯文档表格指定的行或列。"""
+        n = max(1, int(count))
+        idx_zero = (_col_to_index(index) - 1) if target_type == "col" else max(0, int(str(index).strip()) - 1)
+        return dict(_invoke_bridge(tencent_sheet_obj, "hide_row_col", {"target_type": target_type, "index_zero": idx_zero, "count": n, "sheet_name": sheet_name.strip() if sheet_name else ""}))
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "target_type",
+                types="Str",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SELECT.value),
+                options=_ROW_COL_TYPE_OPTIONS,
+            ),
+            atomicMg.param(
+                "index", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "count",
+                types="Int",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_show_row_col(
+        tencent_sheet_obj: Any,
+        target_type: str = "row",
+        index: str = "1",
+        count: int = 1,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """取消隐藏（显示）腾讯文档表格指定的行或列。"""
+        n = max(1, int(count))
+        idx_zero = (_col_to_index(index) - 1) if target_type == "col" else max(0, int(str(index).strip()) - 1)
+        return dict(_invoke_bridge(tencent_sheet_obj, "show_row_col", {"target_type": target_type, "index_zero": idx_zero, "count": n, "sheet_name": sheet_name.strip() if sheet_name else ""}))
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "target_type",
+                types="Str",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SELECT.value),
+                options=_ROW_COL_TYPE_OPTIONS,
+            ),
+            atomicMg.param(
+                "index", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "size", types="Float", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "count",
+                types="Int",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_set_row_col_size(
+        tencent_sheet_obj: Any,
+        target_type: str = "row",
+        index: str = "1",
+        size: float = 30,
+        count: int = 1,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """设置腾讯文档表格指定行高或列宽。"""
+        n = max(1, int(count))
+        idx_zero = (_col_to_index(index) - 1) if target_type == "col" else max(0, int(str(index).strip()) - 1)
+        return dict(_invoke_bridge(tencent_sheet_obj, "set_row_col_size", {"target_type": target_type, "index_zero": idx_zero, "count": n, "size": float(size), "sheet_name": sheet_name.strip() if sheet_name else ""}))

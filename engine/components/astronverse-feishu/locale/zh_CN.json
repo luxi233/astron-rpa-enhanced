@@ -1,1242 +1,1248 @@
 {
-    "Feishu.get_tenant_access_token": {
-        "title": "获取飞书租户Token",
-        "comment": "使用应用 @{app_id} 获取飞书 tenant_access_token",
-        "inputList": {
-            "app_id": {
-                "title": "App ID"
-            },
-            "app_secret": {
-                "title": "App Secret"
-            },
-            "base_url": {
-                "title": "接口地址"
-            },
-            "timeout": {
-                "title": "超时时间(秒)",
-                "tip": "请求超时时间（秒）"
-            }
-        },
-        "outputList": {
-            "tenant_access_token": {
-                "title": "租户访问令牌"
-            }
-        }
+  "Feishu.get_tenant_access_token": {
+    "title": "获取飞书租户Token",
+    "comment": "使用应用 @{app_id} 获取飞书 tenant_access_token",
+    "inputList": {
+      "app_id": {
+        "title": "App ID"
+      },
+      "app_secret": {
+        "title": "App Secret"
+      },
+      "base_url": {
+        "title": "接口地址"
+      },
+      "timeout": {
+        "title": "超时时间(秒)",
+        "tip": "请求超时时间（秒）"
+      }
     },
-    "Feishu.send_webhook_message": {
-        "title": "发送飞书群机器人消息",
-        "comment": "向飞书 Webhook 发送文本消息 @{text}",
-        "inputList": {
-            "webhook_url": {
-                "title": "Webhook 地址"
-            },
-            "text": {
-                "title": "消息内容"
-            },
-            "secret": {
-                "title": "签名密钥"
-            },
-            "timeout": {
-                "title": "超时时间(秒)",
-                "tip": "请求超时时间（秒）"
-            }
-        },
-        "outputList": {
-            "response": {
-                "title": "响应结果"
-            }
-        }
-    },
-    "Feishu.send_message": {
-        "title": "发送飞书IM消息",
-        "comment": "向 @{receive_id} 发送飞书 @{msg_type} 消息",
-        "inputList": {
-            "tenant_access_token": {
-                "title": "租户 Token"
-            },
-            "receive_id": {
-                "title": "接收方 ID"
-            },
-            "content": {
-                "title": "消息体"
-            },
-            "receive_id_type": {
-                "title": "ID 类型"
-            },
-            "msg_type": {
-                "title": "消息类型"
-            },
-            "base_url": {
-                "title": "接口基础地址",
-                "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
-            },
-            "timeout": {
-                "title": "超时时间(秒)",
-                "tip": "请求超时时间（秒）"
-            }
-        },
-        "outputList": {
-            "message_result": {
-                "title": "消息发送结果"
-            }
-        }
-    },
-    "Feishu.bitable_list_records": {
-        "title": "查询飞书多维表格记录",
-        "comment": "查询多维表格 @{app_token}/@{table_id} 的记录",
-        "inputList": {
-            "tenant_access_token": {
-                "title": "租户 Token"
-            },
-            "app_token": {
-                "title": "多维表格 App Token"
-            },
-            "table_id": {
-                "title": "数据表 Table ID"
-            },
-            "page_size": {
-                "title": "分页数量"
-            },
-            "filter_expr": {
-                "title": "筛选表达式"
-            },
-            "base_url": {
-                "title": "接口基础地址",
-                "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
-            },
-            "timeout": {
-                "title": "超时时间(秒)",
-                "tip": "请求超时时间（秒）"
-            }
-        },
-        "outputList": {
-            "records": {
-                "title": "记录列表"
-            }
-        }
-    },
-    "Feishu.bitable_create_record": {
-        "title": "新增飞书多维表格记录",
-        "comment": "在多维表格 @{app_token}/@{table_id} 新增记录",
-        "inputList": {
-            "tenant_access_token": {
-                "title": "租户 Token"
-            },
-            "app_token": {
-                "title": "多维表格 App Token"
-            },
-            "table_id": {
-                "title": "数据表 Table ID"
-            },
-            "fields": {
-                "title": "字段字典"
-            },
-            "base_url": {
-                "title": "接口基础地址",
-                "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
-            },
-            "timeout": {
-                "title": "超时时间(秒)",
-                "tip": "请求超时时间（秒）"
-            }
-        },
-        "outputList": {
-            "record": {
-                "title": "记录数据"
-            }
-        }
-    },
-    "Feishu.bitable_update_record": {
-        "title": "更新飞书多维表格记录",
-        "comment": "更新多维表格记录 @{record_id}",
-        "inputList": {
-            "tenant_access_token": {
-                "title": "租户 Token"
-            },
-            "app_token": {
-                "title": "多维表格 App Token"
-            },
-            "table_id": {
-                "title": "数据表 Table ID"
-            },
-            "record_id": {
-                "title": "记录 Record ID"
-            },
-            "fields": {
-                "title": "更新字段字典"
-            },
-            "base_url": {
-                "title": "接口基础地址",
-                "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
-            },
-            "timeout": {
-                "title": "超时时间(秒)",
-                "tip": "请求超时时间（秒）"
-            }
-        },
-        "outputList": {
-            "record": {
-                "title": "记录数据"
-            }
-        }
-    },
-    "Feishu.docx_get_raw_content": {
-        "title": "读取飞书云文档纯文本",
-        "comment": "读取云文档 @{document_id} 的纯文本内容",
-        "inputList": {
-            "tenant_access_token": {
-                "title": "租户 Token"
-            },
-            "document_id": {
-                "title": "云文档 Document ID"
-            },
-            "base_url": {
-                "title": "接口基础地址",
-                "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
-            },
-            "timeout": {
-                "title": "超时时间(秒)",
-                "tip": "请求超时时间（秒）"
-            }
-        },
-        "outputList": {
-            "raw_content": {
-                "title": "原始内容"
-            }
-        }
-    },
-    "Feishu.sheets_read_range": {
-        "title": "读取飞书电子表格区域",
-        "comment": "读取电子表格 @{spreadsheet_token} 的 @{value_range} 区域",
-        "inputList": {
-            "tenant_access_token": {
-                "title": "租户 Token"
-            },
-            "spreadsheet_token": {
-                "title": "电子表格 Token"
-            },
-            "value_range": {
-                "title": "单元格区域"
-            },
-            "cell_range": {
-                "title": "单元格范围"
-            },
-            "base_url": {
-                "title": "接口基础地址",
-                "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
-            },
-            "timeout": {
-                "title": "超时时间(秒)",
-                "tip": "请求超时时间（秒）"
-            }
-        },
-        "outputList": {
-            "values": {
-                "title": "单元格值"
-            }
-        }
-    },
-    "Feishu.sheets_write_range": {
-        "title": "写入飞书电子表格区域",
-        "comment": "写入电子表格 @{spreadsheet_token} 的 @{value_range} 区域",
-        "inputList": {
-            "tenant_access_token": {
-                "title": "租户 Token"
-            },
-            "spreadsheet_token": {
-                "title": "电子表格 Token"
-            },
-            "value_range": {
-                "title": "单元格区域"
-            },
-            "values": {
-                "title": "二维数据列表"
-            },
-            "cell_range": {
-                "title": "单元格范围"
-            },
-            "base_url": {
-                "title": "接口基础地址",
-                "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
-            },
-            "timeout": {
-                "title": "超时时间(秒)",
-                "tip": "请求超时时间（秒）"
-            }
-        },
-        "outputList": {
-            "update_result": {
-                "title": "更新结果"
-            }
-        }
-    },
-    "Feishu.send_interactive_card": {
-        "title": "发送飞书交互卡片",
-        "comment": "通过飞书群机器人 Webhook 发送交互式消息卡片",
-        "inputList": {
-            "webhook_url": {
-                "title": "Webhook 地址",
-                "tip": "飞书群自定义机器人 Webhook URL"
-            },
-            "card": {
-                "title": "卡片内容",
-                "tip": "飞书交互式卡片 JSON 字典"
-            },
-            "secret": {
-                "title": "签名密钥",
-                "tip": "可选的机器人安全签名密钥"
-            },
-            "timeout": {
-                "title": "超时时间(秒)",
-                "tip": "请求超时时间（秒）"
-            }
-        },
-        "outputList": {
-            "response": {
-                "title": "响应结果",
-                "tip": "飞书 Webhook 接口返回字典"
-            }
-        }
-    },
-    "Feishu.bitable_delete_record": {
-        "title": "删除飞书多维表格记录",
-        "comment": "删除飞书多维表格指定数据表中的单条记录",
-        "inputList": {
-            "tenant_access_token": {
-                "title": "租户访问令牌",
-                "tip": "飞书 tenant_access_token"
-            },
-            "app_token": {
-                "title": "多维表格 app_token",
-                "tip": "目标多维表格应用的 app_token"
-            },
-            "table_id": {
-                "title": "数据表 ID",
-                "tip": "目标数据表 table_id"
-            },
-            "record_id": {
-                "title": "记录 ID",
-                "tip": "待删除记录的 record_id"
-            },
-            "base_url": {
-                "title": "接口基础地址",
-                "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
-            },
-            "timeout": {
-                "title": "超时时间(秒)",
-                "tip": "请求超时时间（秒）"
-            }
-        },
-        "outputList": {
-            "deleted": {
-                "title": "是否删除成功",
-                "tip": "记录是否已成功删除的布尔值"
-            }
-        }
-    },
-    "Feishu.bitable_list_tables": {
-        "title": "列出飞书多维表格数据表",
-        "comment": "列出飞书多维表格应用中的所有数据表",
-        "inputList": {
-            "tenant_access_token": {
-                "title": "租户访问令牌",
-                "tip": "飞书 tenant_access_token"
-            },
-            "app_token": {
-                "title": "多维表格 app_token",
-                "tip": "目标多维表格应用的 app_token"
-            },
-            "page_size": {
-                "title": "分页大小",
-                "tip": "每页返回的数据表数量（1~100）"
-            },
-            "base_url": {
-                "title": "接口基础地址",
-                "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
-            },
-            "timeout": {
-                "title": "超时时间(秒)",
-                "tip": "请求超时时间（秒）"
-            }
-        },
-        "outputList": {
-            "tables": {
-                "title": "数据表列表",
-                "tip": "应用内所有数据表的列表"
-            }
-        }
-    },
-    "Feishu.bitable_create_table": {
-        "title": "新建飞书多维表格数据表",
-        "comment": "在飞书多维表格应用中新建数据表",
-        "inputList": {
-            "tenant_access_token": {
-                "title": "租户访问令牌",
-                "tip": "飞书 tenant_access_token"
-            },
-            "app_token": {
-                "title": "多维表格 app_token",
-                "tip": "目标多维表格应用的 app_token"
-            },
-            "table_name": {
-                "title": "数据表名称",
-                "tip": "新建数据表的名称"
-            },
-            "fields": {
-                "title": "初始字段列表",
-                "tip": "可选的初始字段定义列表"
-            },
-            "base_url": {
-                "title": "接口基础地址",
-                "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
-            },
-            "timeout": {
-                "title": "超时时间(秒)",
-                "tip": "请求超时时间（秒）"
-            }
-        },
-        "outputList": {
-            "table": {
-                "title": "数据表信息",
-                "tip": "新建数据表的返回信息字典"
-            }
-        }
-    },
-    "Feishu.bitable_list_fields": {
-        "title": "列出飞书多维表格字段",
-        "comment": "获取飞书多维表格指定数据表的所有字段定义",
-        "inputList": {
-            "tenant_access_token": {
-                "title": "租户访问令牌",
-                "tip": "飞书 tenant_access_token"
-            },
-            "app_token": {
-                "title": "多维表格 app_token",
-                "tip": "目标多维表格应用的 app_token"
-            },
-            "table_id": {
-                "title": "数据表 ID",
-                "tip": "目标数据表 table_id"
-            },
-            "base_url": {
-                "title": "接口基础地址",
-                "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
-            },
-            "timeout": {
-                "title": "超时时间(秒)",
-                "tip": "请求超时时间（秒）"
-            }
-        },
-        "outputList": {
-            "fields": {
-                "title": "字段列表",
-                "tip": "数据表所有列字段的定义列表"
-            }
-        }
-    },
-    "Feishu.bitable_create_field": {
-        "title": "新建飞书多维表格字段",
-        "comment": "在飞书多维表格数据表中新建列字段",
-        "inputList": {
-            "tenant_access_token": {
-                "title": "租户访问令牌",
-                "tip": "飞书 tenant_access_token"
-            },
-            "app_token": {
-                "title": "多维表格 app_token",
-                "tip": "目标多维表格应用的 app_token"
-            },
-            "table_id": {
-                "title": "数据表 ID",
-                "tip": "目标数据表 table_id"
-            },
-            "field_name": {
-                "title": "字段名称",
-                "tip": "新列字段的名称"
-            },
-            "field_type": {
-                "title": "字段类型",
-                "tip": "字段类型编码（1=文本，2=数字等）"
-            },
-            "base_url": {
-                "title": "接口基础地址",
-                "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
-            },
-            "timeout": {
-                "title": "超时时间(秒)",
-                "tip": "请求超时时间（秒）"
-            }
-        },
-        "outputList": {
-            "field": {
-                "title": "字段信息",
-                "tip": "新建字段的元数据字典"
-            }
-        }
-    },
-    "Feishu.bitable_list_views": {
-        "title": "列出飞书多维表格视图",
-        "comment": "获取飞书多维表格指定数据表中的所有视图",
-        "inputList": {
-            "tenant_access_token": {
-                "title": "租户访问令牌",
-                "tip": "飞书 tenant_access_token"
-            },
-            "app_token": {
-                "title": "多维表格 app_token",
-                "tip": "目标多维表格应用的 app_token"
-            },
-            "table_id": {
-                "title": "数据表 ID",
-                "tip": "目标数据表 table_id"
-            },
-            "base_url": {
-                "title": "接口基础地址",
-                "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
-            },
-            "timeout": {
-                "title": "超时时间(秒)",
-                "tip": "请求超时时间（秒）"
-            }
-        },
-        "outputList": {
-            "views": {
-                "title": "视图列表",
-                "tip": "数据表内所有视图的列表"
-            }
-        }
-    },
-    "Feishu.bitable_batch_create_records": {
-        "title": "批量新增飞书多维表格记录",
-        "comment": "向飞书多维表格数据表批量插入多条记录",
-        "inputList": {
-            "tenant_access_token": {
-                "title": "租户访问令牌",
-                "tip": "飞书 tenant_access_token"
-            },
-            "app_token": {
-                "title": "多维表格 app_token",
-                "tip": "目标多维表格应用的 app_token"
-            },
-            "table_id": {
-                "title": "数据表 ID",
-                "tip": "目标数据表 table_id"
-            },
-            "records": {
-                "title": "记录列表",
-                "tip": "待批量插入的记录字典列表"
-            },
-            "base_url": {
-                "title": "接口基础地址",
-                "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
-            },
-            "timeout": {
-                "title": "超时时间(秒)",
-                "tip": "请求超时时间（秒）"
-            }
-        },
-        "outputList": {
-            "created_records": {
-                "title": "已创建记录列表",
-                "tip": "批量创建成功的记录列表"
-            }
-        }
-    },
-    "FeishuOnlineSheet.web_init_sheet": {
-        "title": "飞书表格初始化",
-        "comment": "与已打开的飞书在线表格（含知识库内嵌表格）建立交互连接",
-        "inputList": {
-            "browser_obj": {
-                "title": "网页对象或会话 ID",
-                "tip": "传入浏览器打开/获取的网页对象或受控浏览器 CDP 会话 ID"
-            },
-            "auto_reinit": {
-                "title": "断连自动重初始化",
-                "tip": "页面刷新导致连接断开时是否自动重新初始化"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_check_connection": {
-        "title": "检查飞书表格连接状态",
-        "comment": "检查已初始化的飞书在线表格连接是否有效",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "飞书表格对象",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_list_sheets": {
-        "title": "获取所有 Sheet 页名称（飞书表格）",
-        "comment": "获取飞书在线表格的所有工作表名称列表",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "飞书表格对象",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_select_cell": {
-        "title": "选中单元格（飞书表格）",
-        "comment": "选中飞书在线表格中的指定单元格",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "飞书表格对象",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            },
-            "cell": {
-                "title": "单元格地址",
-                "tip": "例如 A1、B5"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_select_range": {
-        "title": "选中区域（飞书表格）",
-        "comment": "选中飞书在线表格中的指定区域",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "飞书表格对象",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            },
-            "cell_range": {
-                "title": "单元格区域",
-                "tip": "例如 A1:D10，留空则操作整个已使用区域"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_get_row_col_count": {
-        "title": "读取总行/列数（飞书表格）",
-        "comment": "读取飞书在线表格已使用总行数、总列数及首个可用空行",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "飞书表格对象",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_read_range": {
-        "title": "读取表格内容（飞书表格）",
-        "comment": "读取飞书在线表格指定区域或整个已使用区域的二维数据",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "飞书表格对象",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            },
-            "cell_range": {
-                "title": "单元格区域",
-                "tip": "例如 A1:D10，留空则操作整个已使用区域"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            },
-            "value_type": {
-                "title": "读取模式",
-                "tip": "选择显示文本 (getText) 或原始值 (getValue)"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_read_cell": {
-        "title": "读取单元格内容（飞书表格）",
-        "comment": "读取飞书在线表格指定单元格的内容",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "飞书表格对象",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            },
-            "cell": {
-                "title": "单元格地址",
-                "tip": "例如 A1、B5"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            },
-            "value_type": {
-                "title": "读取模式",
-                "tip": "选择显示文本 (getText) 或原始值 (getValue)"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_write_range": {
-        "title": "写入内容至表格（飞书表格）",
-        "comment": "向飞书在线表格指定起始单元格或区域写入一维/二维数据",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "飞书表格对象",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            },
-            "cell_range": {
-                "title": "单元格区域",
-                "tip": "例如 A1:D10，留空则操作整个已使用区域"
-            },
-            "values": {
-                "title": "写入数据",
-                "tip": "一维或二维列表数据"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_write_cell": {
-        "title": "写入单元格内容（飞书表格）",
-        "comment": "向飞书在线表格指定单元格写入单个值",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "飞书表格对象",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            },
-            "cell": {
-                "title": "单元格地址",
-                "tip": "例如 A1、B5"
-            },
-            "value": {
-                "title": "写入值",
-                "tip": "要写入单元格的内容"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_switch_sheet": {
-        "title": "激活 Sheet 页（飞书表格）",
-        "comment": "切换/激活指定名称的飞书在线表格工作表",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "飞书表格对象",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_add_sheet": {
-        "title": "添加 Sheet 页（飞书表格）",
-        "comment": "新建一个飞书在线表格工作表",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "飞书表格对象",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_rename_sheet": {
-        "title": "重命名 Sheet 页（飞书表格）",
-        "comment": "重命名飞书在线表格中的指定或当前工作表",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "飞书表格对象",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            },
-            "new_name": {
-                "title": "新名称",
-                "tip": "重命名后的 Sheet 页名称"
-            },
-            "old_name": {
-                "title": "原名称",
-                "tip": "可选：留空则重命名当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_delete_sheet": {
-        "title": "删除 Sheet 页（飞书表格）",
-        "comment": "删除指定名称的飞书在线表格工作表",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "飞书表格对象",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_clear_range": {
-        "title": "清空表格内容（飞书表格）",
-        "comment": "清空飞书在线表格指定区域的内容",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "飞书表格对象",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            },
-            "cell_range": {
-                "title": "单元格区域",
-                "tip": "例如 A1:D10，留空则操作整个已使用区域"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_insert_row_col": {
-        "title": "插入行/列（飞书表格）",
-        "comment": "在飞书在线表格指定位置插入行或列",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "飞书表格对象",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            },
-            "target_type": {
-                "title": "操作类型",
-                "tip": "选择行 (row) 或列 (col)"
-            },
-            "index": {
-                "title": "起始位置",
-                "tip": "行号（如 2）或列号/列字母（如 B 或 2）"
-            },
-            "count": {
-                "title": "数量",
-                "tip": "要插入/删除的数量，默认 1"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_delete_row_col": {
-        "title": "删除行/列（飞书表格）",
-        "comment": "删除飞书在线表格指定位置的行或列",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "飞书表格对象",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            },
-            "target_type": {
-                "title": "操作类型",
-                "tip": "选择行 (row) 或列 (col)"
-            },
-            "index": {
-                "title": "起始位置",
-                "tip": "行号（如 2）或列号/列字母（如 B 或 2）"
-            },
-            "count": {
-                "title": "数量",
-                "tip": "要插入/删除的数量，默认 1"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_append_data": {
-        "title": "追加数据（飞书表格）",
-        "comment": "向飞书在线表格末尾第一个可用空行追加一行或多行数据",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "飞书表格对象",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            },
-            "rows": {
-                "title": "追加数据",
-                "tip": "一维或二维列表数据"
-            },
-            "start_col": {
-                "title": "起始列",
-                "tip": "默认 A 列"
-            },
-            "sheet_name": {
-                "title": "工作表名称",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_read_row": {
-        "title": "按行读取飞书表格(Web)",
-        "comment": "读取飞书表格指定行的一维数据列表",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "飞书表格对象"
-            },
-            "row_index": {
-                "title": "行号"
-            },
-            "start_col": {
-                "title": "起始列标"
-            },
-            "end_col": {
-                "title": "结束列标"
-            },
-            "sheet_name": {
-                "title": "工作表名称"
-            }
-        },
-        "outputList": {
-            "row_values": {
-                "title": "行数据列表"
-            }
-        }
-    },
-    "FeishuOnlineSheet.web_read_column": {
-        "title": "按列读取飞书表格(Web)",
-        "comment": "读取飞书表格指定列的一维数据列表",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "飞书表格对象"
-            },
-            "col": {
-                "title": "列标"
-            },
-            "start_row": {
-                "title": "起始行号"
-            },
-            "end_row": {
-                "title": "结束行号"
-            },
-            "sheet_name": {
-                "title": "工作表名称"
-            }
-        },
-        "outputList": {
-            "col_values": {
-                "title": "列数据列表"
-            }
-        }
-    },
-    "FeishuOnlineSheet.web_write_row": {
-        "title": "按行写入飞书表格(Web)",
-        "comment": "向飞书表格指定行按行写入一维数据列表",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "飞书表格对象"
-            },
-            "row_index": {
-                "title": "行号"
-            },
-            "values": {
-                "title": "写入数据"
-            },
-            "start_col": {
-                "title": "起始列标"
-            },
-            "sheet_name": {
-                "title": "工作表名称"
-            }
-        },
-        "outputList": {
-            "written_cols": {
-                "title": "写入列数"
-            }
-        }
-    },
-    "FeishuOnlineSheet.web_write_column": {
-        "title": "按列写入飞书表格(Web)",
-        "comment": "向飞书表格指定列按列写入一维数据列表",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "飞书表格对象"
-            },
-            "col": {
-                "title": "列标"
-            },
-            "values": {
-                "title": "写入数据"
-            },
-            "start_row": {
-                "title": "起始行号"
-            },
-            "sheet_name": {
-                "title": "工作表名称"
-            }
-        },
-        "outputList": {
-            "written_rows": {
-                "title": "写入行数"
-            }
-        }
-    },
-    "FeishuOnlineSheet.web_get_first_free_row_col": {
-        "title": "获取飞书表格首个空行空列(Web)",
-        "comment": "获取飞书表格工作表第一个可用行号和第一个可用列号",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "飞书表格对象"
-            },
-            "sheet_name": {
-                "title": "工作表名称"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "操作结果"
-            }
-        }
-    },
-    "FeishuOnlineSheet.web_get_first_free_row": {
-        "title": "获取飞书表格首个空行(Web)",
-        "comment": "获取飞书表格工作表或指定列的第一个可用空行行号",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "飞书表格对象"
-            },
-            "col": {
-                "title": "列标"
-            },
-            "sheet_name": {
-                "title": "工作表名称"
-            }
-        },
-        "outputList": {
-            "row_index": {
-                "title": "行号"
-            }
-        }
-    },
-    "FeishuOnlineSheet.web_copy_range": {
-        "title": "拷贝飞书表格区域(Web)",
-        "comment": "拷贝飞书表格指定区域数据到内置剪切板缓存",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "飞书表格对象"
-            },
-            "cell_range": {
-                "title": "单元格区域"
-            },
-            "sheet_name": {
-                "title": "工作表名称"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "操作结果"
-            }
-        }
-    },
-    "FeishuOnlineSheet.web_paste_range": {
-        "title": "粘贴飞书表格区域(Web)",
-        "comment": "将最近拷贝的数据粘贴到飞书表格指定目标起始单元格",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "飞书表格对象"
-            },
-            "target_cell": {
-                "title": "目标起始单元格"
-            },
-            "sheet_name": {
-                "title": "工作表名称"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "操作结果"
-            }
-        }
-    },
-    "FeishuOnlineSheet.web_find_cells": {
-        "title": "查找飞书表格单元格(Web)",
-        "comment": "按包含/精确/正则查找飞书表格单元格并返回匹配位置列表",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "飞书表格对象"
-            },
-            "keyword": {
-                "title": "查找关键词"
-            },
-            "cell_range": {
-                "title": "单元格区域"
-            },
-            "match_mode": {
-                "title": "匹配模式"
-            },
-            "case_sensitive": {
-                "title": "区分大小写"
-            },
-            "sheet_name": {
-                "title": "工作表名称"
-            }
-        },
-        "outputList": {
-            "matches": {
-                "title": "匹配单元格列表"
-            }
-        }
-    },
-    "FeishuOnlineSheet.web_replace_text": {
-        "title": "查找并替换飞书表格文本(Web)",
-        "comment": "在飞书表格指定区域或全表中批量查找并替换文本",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "飞书表格对象"
-            },
-            "find_text": {
-                "title": "查找内容"
-            },
-            "replace_text": {
-                "title": "替换为"
-            },
-            "cell_range": {
-                "title": "单元格区域"
-            },
-            "match_mode": {
-                "title": "匹配模式"
-            },
-            "case_sensitive": {
-                "title": "区分大小写"
-            },
-            "sheet_name": {
-                "title": "工作表名称"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "操作结果"
-            }
-        }
-    },
-    "FeishuOnlineSheet.web_filter_rows": {
-        "title": "按条件筛选飞书表格行(Web)",
-        "comment": "按指定列条件筛选飞书表格匹配的行号与行数据",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "飞书表格对象"
-            },
-            "col": {
-                "title": "条件列标"
-            },
-            "operator": {
-                "title": "比较条件"
-            },
-            "value": {
-                "title": "比较值"
-            },
-            "has_header": {
-                "title": "首行为表头"
-            },
-            "sheet_name": {
-                "title": "工作表名称"
-            }
-        },
-        "outputList": {
-            "matched_rows": {
-                "title": "筛选结果行列表"
-            }
-        }
-    },
-    "FeishuOnlineSheet.web_delete_rows_by_condition": {
-        "title": "按条件删除飞书表格行(Web)",
-        "comment": "按指定列条件批量倒序删除飞书表格匹配行",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "飞书表格对象"
-            },
-            "col": {
-                "title": "条件列标"
-            },
-            "operator": {
-                "title": "比较条件"
-            },
-            "value": {
-                "title": "比较值"
-            },
-            "has_header": {
-                "title": "首行为表头"
-            },
-            "sheet_name": {
-                "title": "工作表名称"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "操作结果"
-            }
-        }
-    },
-    "FeishuOnlineSheet.web_export_csv": {
-        "title": "导出飞书表格为CSV(Web)",
-        "comment": "将飞书表格指定区域或整个工作表导出为本地 CSV 文件",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "飞书表格对象"
-            },
-            "file_path": {
-                "title": "CSV文件路径"
-            },
-            "cell_range": {
-                "title": "单元格区域"
-            },
-            "sheet_name": {
-                "title": "工作表名称"
-            },
-            "encoding": {
-                "title": "文件编码"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "操作结果"
-            }
-        }
-    },
-    "FeishuOnlineSheet.web_import_csv": {
-        "title": "导入CSV到飞书表格(Web)",
-        "comment": "将本地 CSV 文件批量覆盖写入或追加到飞书表格",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "飞书表格对象"
-            },
-            "file_path": {
-                "title": "CSV文件路径"
-            },
-            "start_cell": {
-                "title": "起始单元格"
-            },
-            "import_mode": {
-                "title": "导入模式"
-            },
-            "sheet_name": {
-                "title": "工作表名称"
-            },
-            "encoding": {
-                "title": "文件编码"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "操作结果"
-            }
-        }
+    "outputList": {
+      "tenant_access_token": {
+        "title": "租户访问令牌"
+      }
     }
+  },
+  "Feishu.send_webhook_message": {
+    "title": "发送飞书群机器人消息",
+    "comment": "向飞书 Webhook 发送文本消息 @{text}",
+    "inputList": {
+      "webhook_url": {
+        "title": "Webhook 地址"
+      },
+      "text": {
+        "title": "消息内容"
+      },
+      "secret": {
+        "title": "签名密钥"
+      },
+      "timeout": {
+        "title": "超时时间(秒)",
+        "tip": "请求超时时间（秒）"
+      }
+    },
+    "outputList": {
+      "response": {
+        "title": "响应结果"
+      }
+    }
+  },
+  "Feishu.send_message": {
+    "title": "发送飞书IM消息",
+    "comment": "向 @{receive_id} 发送飞书 @{msg_type} 消息",
+    "inputList": {
+      "tenant_access_token": {
+        "title": "租户 Token"
+      },
+      "receive_id": {
+        "title": "接收方 ID"
+      },
+      "content": {
+        "title": "消息体"
+      },
+      "receive_id_type": {
+        "title": "ID 类型"
+      },
+      "msg_type": {
+        "title": "消息类型"
+      },
+      "base_url": {
+        "title": "接口基础地址",
+        "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
+      },
+      "timeout": {
+        "title": "超时时间(秒)",
+        "tip": "请求超时时间（秒）"
+      }
+    },
+    "outputList": {
+      "message_result": {
+        "title": "消息发送结果"
+      }
+    }
+  },
+  "Feishu.bitable_list_records": {
+    "title": "查询飞书多维表格记录",
+    "comment": "查询多维表格 @{app_token}/@{table_id} 的记录",
+    "inputList": {
+      "tenant_access_token": {
+        "title": "租户 Token"
+      },
+      "app_token": {
+        "title": "多维表格 App Token"
+      },
+      "table_id": {
+        "title": "数据表 Table ID"
+      },
+      "page_size": {
+        "title": "分页数量"
+      },
+      "filter_expr": {
+        "title": "筛选表达式"
+      },
+      "base_url": {
+        "title": "接口基础地址",
+        "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
+      },
+      "timeout": {
+        "title": "超时时间(秒)",
+        "tip": "请求超时时间（秒）"
+      }
+    },
+    "outputList": {
+      "records": {
+        "title": "记录列表"
+      }
+    }
+  },
+  "Feishu.bitable_create_record": {
+    "title": "新增飞书多维表格记录",
+    "comment": "在多维表格 @{app_token}/@{table_id} 新增记录",
+    "inputList": {
+      "tenant_access_token": {
+        "title": "租户 Token"
+      },
+      "app_token": {
+        "title": "多维表格 App Token"
+      },
+      "table_id": {
+        "title": "数据表 Table ID"
+      },
+      "fields": {
+        "title": "字段字典"
+      },
+      "base_url": {
+        "title": "接口基础地址",
+        "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
+      },
+      "timeout": {
+        "title": "超时时间(秒)",
+        "tip": "请求超时时间（秒）"
+      }
+    },
+    "outputList": {
+      "record": {
+        "title": "记录数据"
+      }
+    }
+  },
+  "Feishu.bitable_update_record": {
+    "title": "更新飞书多维表格记录",
+    "comment": "更新多维表格记录 @{record_id}",
+    "inputList": {
+      "tenant_access_token": {
+        "title": "租户 Token"
+      },
+      "app_token": {
+        "title": "多维表格 App Token"
+      },
+      "table_id": {
+        "title": "数据表 Table ID"
+      },
+      "record_id": {
+        "title": "记录 Record ID"
+      },
+      "fields": {
+        "title": "更新字段字典"
+      },
+      "base_url": {
+        "title": "接口基础地址",
+        "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
+      },
+      "timeout": {
+        "title": "超时时间(秒)",
+        "tip": "请求超时时间（秒）"
+      }
+    },
+    "outputList": {
+      "record": {
+        "title": "记录数据"
+      }
+    }
+  },
+  "Feishu.docx_get_raw_content": {
+    "title": "读取飞书云文档纯文本",
+    "comment": "读取云文档 @{document_id} 的纯文本内容",
+    "inputList": {
+      "tenant_access_token": {
+        "title": "租户 Token"
+      },
+      "document_id": {
+        "title": "云文档 Document ID"
+      },
+      "base_url": {
+        "title": "接口基础地址",
+        "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
+      },
+      "timeout": {
+        "title": "超时时间(秒)",
+        "tip": "请求超时时间（秒）"
+      }
+    },
+    "outputList": {
+      "raw_content": {
+        "title": "原始内容"
+      }
+    }
+  },
+  "Feishu.sheets_read_range": {
+    "title": "读取飞书电子表格区域",
+    "comment": "读取电子表格 @{spreadsheet_token} 的 @{value_range} 区域",
+    "inputList": {
+      "tenant_access_token": {
+        "title": "租户 Token"
+      },
+      "spreadsheet_token": {
+        "title": "电子表格 Token"
+      },
+      "value_range": {
+        "title": "单元格区域"
+      },
+      "cell_range": {
+        "title": "单元格范围"
+      },
+      "base_url": {
+        "title": "接口基础地址",
+        "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
+      },
+      "timeout": {
+        "title": "超时时间(秒)",
+        "tip": "请求超时时间（秒）"
+      }
+    },
+    "outputList": {
+      "values": {
+        "title": "单元格值"
+      }
+    }
+  },
+  "Feishu.sheets_write_range": {
+    "title": "写入飞书电子表格区域",
+    "comment": "写入电子表格 @{spreadsheet_token} 的 @{value_range} 区域",
+    "inputList": {
+      "tenant_access_token": {
+        "title": "租户 Token"
+      },
+      "spreadsheet_token": {
+        "title": "电子表格 Token"
+      },
+      "value_range": {
+        "title": "单元格区域"
+      },
+      "values": {
+        "title": "二维数据列表"
+      },
+      "cell_range": {
+        "title": "单元格范围"
+      },
+      "base_url": {
+        "title": "接口基础地址",
+        "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
+      },
+      "timeout": {
+        "title": "超时时间(秒)",
+        "tip": "请求超时时间（秒）"
+      }
+    },
+    "outputList": {
+      "update_result": {
+        "title": "更新结果"
+      }
+    }
+  },
+  "Feishu.send_interactive_card": {
+    "title": "发送飞书交互卡片",
+    "comment": "通过飞书群机器人 Webhook 发送交互式消息卡片",
+    "inputList": {
+      "webhook_url": {
+        "title": "Webhook 地址",
+        "tip": "飞书群自定义机器人 Webhook URL"
+      },
+      "card": {
+        "title": "卡片内容",
+        "tip": "飞书交互式卡片 JSON 字典"
+      },
+      "secret": {
+        "title": "签名密钥",
+        "tip": "可选的机器人安全签名密钥"
+      },
+      "timeout": {
+        "title": "超时时间(秒)",
+        "tip": "请求超时时间（秒）"
+      }
+    },
+    "outputList": {
+      "response": {
+        "title": "响应结果",
+        "tip": "飞书 Webhook 接口返回字典"
+      }
+    }
+  },
+  "Feishu.bitable_delete_record": {
+    "title": "删除飞书多维表格记录",
+    "comment": "删除飞书多维表格指定数据表中的单条记录",
+    "inputList": {
+      "tenant_access_token": {
+        "title": "租户访问令牌",
+        "tip": "飞书 tenant_access_token"
+      },
+      "app_token": {
+        "title": "多维表格 app_token",
+        "tip": "目标多维表格应用的 app_token"
+      },
+      "table_id": {
+        "title": "数据表 ID",
+        "tip": "目标数据表 table_id"
+      },
+      "record_id": {
+        "title": "记录 ID",
+        "tip": "待删除记录的 record_id"
+      },
+      "base_url": {
+        "title": "接口基础地址",
+        "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
+      },
+      "timeout": {
+        "title": "超时时间(秒)",
+        "tip": "请求超时时间（秒）"
+      }
+    },
+    "outputList": {
+      "deleted": {
+        "title": "是否删除成功",
+        "tip": "记录是否已成功删除的布尔值"
+      }
+    }
+  },
+  "Feishu.bitable_list_tables": {
+    "title": "列出飞书多维表格数据表",
+    "comment": "列出飞书多维表格应用中的所有数据表",
+    "inputList": {
+      "tenant_access_token": {
+        "title": "租户访问令牌",
+        "tip": "飞书 tenant_access_token"
+      },
+      "app_token": {
+        "title": "多维表格 app_token",
+        "tip": "目标多维表格应用的 app_token"
+      },
+      "page_size": {
+        "title": "分页大小",
+        "tip": "每页返回的数据表数量（1~100）"
+      },
+      "base_url": {
+        "title": "接口基础地址",
+        "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
+      },
+      "timeout": {
+        "title": "超时时间(秒)",
+        "tip": "请求超时时间（秒）"
+      }
+    },
+    "outputList": {
+      "tables": {
+        "title": "数据表列表",
+        "tip": "应用内所有数据表的列表"
+      }
+    }
+  },
+  "Feishu.bitable_create_table": {
+    "title": "新建飞书多维表格数据表",
+    "comment": "在飞书多维表格应用中新建数据表",
+    "inputList": {
+      "tenant_access_token": {
+        "title": "租户访问令牌",
+        "tip": "飞书 tenant_access_token"
+      },
+      "app_token": {
+        "title": "多维表格 app_token",
+        "tip": "目标多维表格应用的 app_token"
+      },
+      "table_name": {
+        "title": "数据表名称",
+        "tip": "新建数据表的名称"
+      },
+      "fields": {
+        "title": "初始字段列表",
+        "tip": "可选的初始字段定义列表"
+      },
+      "base_url": {
+        "title": "接口基础地址",
+        "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
+      },
+      "timeout": {
+        "title": "超时时间(秒)",
+        "tip": "请求超时时间（秒）"
+      }
+    },
+    "outputList": {
+      "table": {
+        "title": "数据表信息",
+        "tip": "新建数据表的返回信息字典"
+      }
+    }
+  },
+  "Feishu.bitable_list_fields": {
+    "title": "列出飞书多维表格字段",
+    "comment": "获取飞书多维表格指定数据表的所有字段定义",
+    "inputList": {
+      "tenant_access_token": {
+        "title": "租户访问令牌",
+        "tip": "飞书 tenant_access_token"
+      },
+      "app_token": {
+        "title": "多维表格 app_token",
+        "tip": "目标多维表格应用的 app_token"
+      },
+      "table_id": {
+        "title": "数据表 ID",
+        "tip": "目标数据表 table_id"
+      },
+      "base_url": {
+        "title": "接口基础地址",
+        "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
+      },
+      "timeout": {
+        "title": "超时时间(秒)",
+        "tip": "请求超时时间（秒）"
+      }
+    },
+    "outputList": {
+      "fields": {
+        "title": "字段列表",
+        "tip": "数据表所有列字段的定义列表"
+      }
+    }
+  },
+  "Feishu.bitable_create_field": {
+    "title": "新建飞书多维表格字段",
+    "comment": "在飞书多维表格数据表中新建列字段",
+    "inputList": {
+      "tenant_access_token": {
+        "title": "租户访问令牌",
+        "tip": "飞书 tenant_access_token"
+      },
+      "app_token": {
+        "title": "多维表格 app_token",
+        "tip": "目标多维表格应用的 app_token"
+      },
+      "table_id": {
+        "title": "数据表 ID",
+        "tip": "目标数据表 table_id"
+      },
+      "field_name": {
+        "title": "字段名称",
+        "tip": "新列字段的名称"
+      },
+      "field_type": {
+        "title": "字段类型",
+        "tip": "字段类型编码（1=文本，2=数字等）"
+      },
+      "base_url": {
+        "title": "接口基础地址",
+        "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
+      },
+      "timeout": {
+        "title": "超时时间(秒)",
+        "tip": "请求超时时间（秒）"
+      }
+    },
+    "outputList": {
+      "field": {
+        "title": "字段信息",
+        "tip": "新建字段的元数据字典"
+      }
+    }
+  },
+  "Feishu.bitable_list_views": {
+    "title": "列出飞书多维表格视图",
+    "comment": "获取飞书多维表格指定数据表中的所有视图",
+    "inputList": {
+      "tenant_access_token": {
+        "title": "租户访问令牌",
+        "tip": "飞书 tenant_access_token"
+      },
+      "app_token": {
+        "title": "多维表格 app_token",
+        "tip": "目标多维表格应用的 app_token"
+      },
+      "table_id": {
+        "title": "数据表 ID",
+        "tip": "目标数据表 table_id"
+      },
+      "base_url": {
+        "title": "接口基础地址",
+        "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
+      },
+      "timeout": {
+        "title": "超时时间(秒)",
+        "tip": "请求超时时间（秒）"
+      }
+    },
+    "outputList": {
+      "views": {
+        "title": "视图列表",
+        "tip": "数据表内所有视图的列表"
+      }
+    }
+  },
+  "Feishu.bitable_batch_create_records": {
+    "title": "批量新增飞书多维表格记录",
+    "comment": "向飞书多维表格数据表批量插入多条记录",
+    "inputList": {
+      "tenant_access_token": {
+        "title": "租户访问令牌",
+        "tip": "飞书 tenant_access_token"
+      },
+      "app_token": {
+        "title": "多维表格 app_token",
+        "tip": "目标多维表格应用的 app_token"
+      },
+      "table_id": {
+        "title": "数据表 ID",
+        "tip": "目标数据表 table_id"
+      },
+      "records": {
+        "title": "记录列表",
+        "tip": "待批量插入的记录字典列表"
+      },
+      "base_url": {
+        "title": "接口基础地址",
+        "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
+      },
+      "timeout": {
+        "title": "超时时间(秒)",
+        "tip": "请求超时时间（秒）"
+      }
+    },
+    "outputList": {
+      "created_records": {
+        "title": "已创建记录列表",
+        "tip": "批量创建成功的记录列表"
+      }
+    }
+  },
+  "FeishuOnlineSheet.web_init_sheet": {
+    "title": "飞书表格初始化",
+    "comment": "与已打开的飞书在线表格（含知识库内嵌表格）建立交互连接",
+    "inputList": {
+      "browser_obj": {
+        "title": "网页对象或会话 ID",
+        "tip": "传入浏览器打开/获取的网页对象或受控浏览器 CDP 会话 ID"
+      },
+      "auto_reinit": {
+        "title": "断连自动重初始化",
+        "tip": "页面刷新导致连接断开时是否自动重新初始化"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_check_connection": {
+    "title": "检查飞书表格连接状态",
+    "comment": "检查已初始化的飞书在线表格连接是否有效",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "飞书表格对象",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_list_sheets": {
+    "title": "获取所有 Sheet 页名称（飞书表格）",
+    "comment": "获取飞书在线表格的所有工作表名称列表",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "飞书表格对象",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_select_cell": {
+    "title": "选中单元格（飞书表格）",
+    "comment": "选中飞书在线表格中的指定单元格",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "飞书表格对象",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      },
+      "cell": {
+        "title": "单元格地址",
+        "tip": "例如 A1、B5"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_select_range": {
+    "title": "选中区域（飞书表格）",
+    "comment": "选中飞书在线表格中的指定区域",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "飞书表格对象",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      },
+      "cell_range": {
+        "title": "单元格区域",
+        "tip": "例如 A1:D10，留空则操作整个已使用区域"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_get_row_col_count": {
+    "title": "读取总行/列数（飞书表格）",
+    "comment": "读取飞书在线表格已使用总行数、总列数及首个可用空行",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "飞书表格对象",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_read_range": {
+    "title": "读取表格内容（飞书表格）",
+    "comment": "读取飞书在线表格指定区域或整个已使用区域的二维数据",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "飞书表格对象",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      },
+      "cell_range": {
+        "title": "单元格区域",
+        "tip": "例如 A1:D10，留空则操作整个已使用区域"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      },
+      "value_type": {
+        "title": "读取模式",
+        "tip": "选择显示文本 (getText) 或原始值 (getValue)"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_read_cell": {
+    "title": "读取单元格内容（飞书表格）",
+    "comment": "读取飞书在线表格指定单元格的内容",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "飞书表格对象",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      },
+      "cell": {
+        "title": "单元格地址",
+        "tip": "例如 A1、B5"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      },
+      "value_type": {
+        "title": "读取模式",
+        "tip": "选择显示文本 (getText) 或原始值 (getValue)"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_write_range": {
+    "title": "写入内容至表格（飞书表格）",
+    "comment": "向飞书在线表格指定起始单元格或区域写入一维/二维数据",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "飞书表格对象",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      },
+      "cell_range": {
+        "title": "单元格区域",
+        "tip": "例如 A1:D10，留空则操作整个已使用区域"
+      },
+      "values": {
+        "title": "写入数据",
+        "tip": "一维或二维列表数据"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_write_cell": {
+    "title": "写入单元格内容（飞书表格）",
+    "comment": "向飞书在线表格指定单元格写入单个值",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "飞书表格对象",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      },
+      "cell": {
+        "title": "单元格地址",
+        "tip": "例如 A1、B5"
+      },
+      "value": {
+        "title": "写入值",
+        "tip": "要写入单元格的内容"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_switch_sheet": {
+    "title": "激活 Sheet 页（飞书表格）",
+    "comment": "切换/激活指定名称的飞书在线表格工作表",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "飞书表格对象",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_add_sheet": {
+    "title": "添加 Sheet 页（飞书表格）",
+    "comment": "新建一个飞书在线表格工作表",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "飞书表格对象",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_rename_sheet": {
+    "title": "重命名 Sheet 页（飞书表格）",
+    "comment": "重命名飞书在线表格中的指定或当前工作表",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "飞书表格对象",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      },
+      "new_name": {
+        "title": "新名称",
+        "tip": "重命名后的 Sheet 页名称"
+      },
+      "old_name": {
+        "title": "原名称",
+        "tip": "可选：留空则重命名当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_delete_sheet": {
+    "title": "删除 Sheet 页（飞书表格）",
+    "comment": "删除指定名称的飞书在线表格工作表",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "飞书表格对象",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_clear_range": {
+    "title": "清空表格内容（飞书表格）",
+    "comment": "清空飞书在线表格指定区域的内容",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "飞书表格对象",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      },
+      "cell_range": {
+        "title": "单元格区域",
+        "tip": "例如 A1:D10，留空则操作整个已使用区域"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_insert_row_col": {
+    "title": "插入行/列（飞书表格）",
+    "comment": "在飞书在线表格指定位置插入行或列",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "飞书表格对象",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      },
+      "target_type": {
+        "title": "操作类型",
+        "tip": "选择行 (row) 或列 (col)"
+      },
+      "index": {
+        "title": "起始位置",
+        "tip": "行号（如 2）或列号/列字母（如 B 或 2）"
+      },
+      "count": {
+        "title": "数量",
+        "tip": "要插入/删除的数量，默认 1"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_delete_row_col": {
+    "title": "删除行/列（飞书表格）",
+    "comment": "删除飞书在线表格指定位置的行或列",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "飞书表格对象",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      },
+      "target_type": {
+        "title": "操作类型",
+        "tip": "选择行 (row) 或列 (col)"
+      },
+      "index": {
+        "title": "起始位置",
+        "tip": "行号（如 2）或列号/列字母（如 B 或 2）"
+      },
+      "count": {
+        "title": "数量",
+        "tip": "要插入/删除的数量，默认 1"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_append_data": {
+    "title": "追加数据（飞书表格）",
+    "comment": "向飞书在线表格末尾第一个可用空行追加一行或多行数据",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "飞书表格对象",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      },
+      "rows": {
+        "title": "追加数据",
+        "tip": "一维或二维列表数据"
+      },
+      "start_col": {
+        "title": "起始列",
+        "tip": "默认 A 列"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_read_row": {
+    "title": "按行读取飞书表格(Web)",
+    "comment": "读取飞书表格指定行的一维数据列表",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "飞书表格对象"
+      },
+      "row_index": {
+        "title": "行号"
+      },
+      "start_col": {
+        "title": "起始列标"
+      },
+      "end_col": {
+        "title": "结束列标"
+      },
+      "sheet_name": {
+        "title": "工作表名称"
+      }
+    },
+    "outputList": {
+      "row_values": {
+        "title": "行数据列表"
+      }
+    }
+  },
+  "FeishuOnlineSheet.web_read_column": {
+    "title": "按列读取飞书表格(Web)",
+    "comment": "读取飞书表格指定列的一维数据列表",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "飞书表格对象"
+      },
+      "col": {
+        "title": "列标"
+      },
+      "start_row": {
+        "title": "起始行号"
+      },
+      "end_row": {
+        "title": "结束行号"
+      },
+      "sheet_name": {
+        "title": "工作表名称"
+      }
+    },
+    "outputList": {
+      "col_values": {
+        "title": "列数据列表"
+      }
+    }
+  },
+  "FeishuOnlineSheet.web_write_row": {
+    "title": "按行写入飞书表格(Web)",
+    "comment": "向飞书表格指定行按行写入一维数据列表",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "飞书表格对象"
+      },
+      "row_index": {
+        "title": "行号"
+      },
+      "values": {
+        "title": "写入数据"
+      },
+      "start_col": {
+        "title": "起始列标"
+      },
+      "sheet_name": {
+        "title": "工作表名称"
+      }
+    },
+    "outputList": {
+      "written_cols": {
+        "title": "写入列数"
+      }
+    }
+  },
+  "FeishuOnlineSheet.web_write_column": {
+    "title": "按列写入飞书表格(Web)",
+    "comment": "向飞书表格指定列按列写入一维数据列表",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "飞书表格对象"
+      },
+      "col": {
+        "title": "列标"
+      },
+      "values": {
+        "title": "写入数据"
+      },
+      "start_row": {
+        "title": "起始行号"
+      },
+      "sheet_name": {
+        "title": "工作表名称"
+      }
+    },
+    "outputList": {
+      "written_rows": {
+        "title": "写入行数"
+      }
+    }
+  },
+  "FeishuOnlineSheet.web_get_first_free_row_col": {
+    "title": "获取飞书表格首个空行空列(Web)",
+    "comment": "获取飞书表格工作表第一个可用行号和第一个可用列号",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "飞书表格对象"
+      },
+      "sheet_name": {
+        "title": "工作表名称"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "操作结果"
+      }
+    }
+  },
+  "FeishuOnlineSheet.web_get_first_free_row": {
+    "title": "获取飞书表格首个空行(Web)",
+    "comment": "获取飞书表格工作表或指定列的第一个可用空行行号",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "飞书表格对象"
+      },
+      "col": {
+        "title": "列标"
+      },
+      "sheet_name": {
+        "title": "工作表名称"
+      }
+    },
+    "outputList": {
+      "row_index": {
+        "title": "行号"
+      }
+    }
+  },
+  "FeishuOnlineSheet.web_copy_range": {
+    "title": "拷贝飞书表格区域(Web)",
+    "comment": "拷贝飞书表格指定区域数据到内置剪切板缓存",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "飞书表格对象"
+      },
+      "cell_range": {
+        "title": "单元格区域"
+      },
+      "sheet_name": {
+        "title": "工作表名称"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "操作结果"
+      }
+    }
+  },
+  "FeishuOnlineSheet.web_paste_range": {
+    "title": "粘贴飞书表格区域(Web)",
+    "comment": "将最近拷贝的数据粘贴到飞书表格指定目标起始单元格",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "飞书表格对象"
+      },
+      "target_cell": {
+        "title": "目标起始单元格"
+      },
+      "sheet_name": {
+        "title": "工作表名称"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "操作结果"
+      }
+    }
+  },
+  "FeishuOnlineSheet.web_find_cells": {
+    "title": "查找飞书表格单元格(Web)",
+    "comment": "按包含/精确/正则查找飞书表格单元格并返回匹配位置列表",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "飞书表格对象"
+      },
+      "keyword": {
+        "title": "查找关键词"
+      },
+      "cell_range": {
+        "title": "单元格区域"
+      },
+      "match_mode": {
+        "title": "匹配模式"
+      },
+      "case_sensitive": {
+        "title": "区分大小写"
+      },
+      "sheet_name": {
+        "title": "工作表名称"
+      }
+    },
+    "outputList": {
+      "matches": {
+        "title": "匹配单元格列表"
+      }
+    }
+  },
+  "FeishuOnlineSheet.web_replace_text": {
+    "title": "查找并替换飞书表格文本(Web)",
+    "comment": "在飞书表格指定区域或全表中批量查找并替换文本",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "飞书表格对象"
+      },
+      "find_text": {
+        "title": "查找内容"
+      },
+      "replace_text": {
+        "title": "替换为"
+      },
+      "cell_range": {
+        "title": "单元格区域"
+      },
+      "match_mode": {
+        "title": "匹配模式"
+      },
+      "case_sensitive": {
+        "title": "区分大小写"
+      },
+      "sheet_name": {
+        "title": "工作表名称"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "操作结果"
+      }
+    }
+  },
+  "FeishuOnlineSheet.web_filter_rows": {
+    "title": "按条件筛选飞书表格行(Web)",
+    "comment": "按指定列条件筛选飞书表格匹配的行号与行数据",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "飞书表格对象"
+      },
+      "col": {
+        "title": "条件列标"
+      },
+      "operator": {
+        "title": "比较条件"
+      },
+      "value": {
+        "title": "比较值"
+      },
+      "has_header": {
+        "title": "首行为表头"
+      },
+      "sheet_name": {
+        "title": "工作表名称"
+      }
+    },
+    "outputList": {
+      "matched_rows": {
+        "title": "筛选结果行列表"
+      }
+    }
+  },
+  "FeishuOnlineSheet.web_delete_rows_by_condition": {
+    "title": "按条件删除飞书表格行(Web)",
+    "comment": "按指定列条件批量倒序删除飞书表格匹配行",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "飞书表格对象"
+      },
+      "col": {
+        "title": "条件列标"
+      },
+      "operator": {
+        "title": "比较条件"
+      },
+      "value": {
+        "title": "比较值"
+      },
+      "has_header": {
+        "title": "首行为表头"
+      },
+      "sheet_name": {
+        "title": "工作表名称"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "操作结果"
+      }
+    }
+  },
+  "FeishuOnlineSheet.web_export_csv": {
+    "title": "导出飞书表格为CSV(Web)",
+    "comment": "将飞书表格指定区域或整个工作表导出为本地 CSV 文件",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "飞书表格对象"
+      },
+      "file_path": {
+        "title": "CSV文件路径"
+      },
+      "cell_range": {
+        "title": "单元格区域"
+      },
+      "sheet_name": {
+        "title": "工作表名称"
+      },
+      "encoding": {
+        "title": "文件编码"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "操作结果"
+      }
+    }
+  },
+  "FeishuOnlineSheet.web_import_csv": {
+    "title": "导入CSV到飞书表格(Web)",
+    "comment": "将本地 CSV 文件批量覆盖写入或追加到飞书表格",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "飞书表格对象"
+      },
+      "file_path": {
+        "title": "CSV文件路径"
+      },
+      "start_cell": {
+        "title": "起始单元格"
+      },
+      "import_mode": {
+        "title": "导入模式"
+      },
+      "sheet_name": {
+        "title": "工作表名称"
+      },
+      "encoding": {
+        "title": "文件编码"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "操作结果"
+      }
+    }
+  },
+  "FeishuOnlineSheet.web_set_cell_style": "设置飞书表格单元格样式",
+  "FeishuOnlineSheet.web_merge_cells": "合并飞书表格单元格",
+  "FeishuOnlineSheet.web_unmerge_cells": "取消合并飞书表格单元格",
+  "FeishuOnlineSheet.web_hide_row_col": "隐藏飞书表格行/列",
+  "FeishuOnlineSheet.web_show_row_col": "取消隐藏飞书表格行/列",
+  "FeishuOnlineSheet.web_set_row_col_size": "设置飞书表格行高/列宽"
 }

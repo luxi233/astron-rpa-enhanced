@@ -1,1227 +1,1233 @@
 {
-    "Feishu.get_tenant_access_token": {
-        "title": "Get Feishu Tenant Token",
-        "inputList": {
-            "app_id": {
-                "title": "App ID"
-            },
-            "app_secret": {
-                "title": "App Secret"
-            },
-            "base_url": {
-                "title": "Base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "tenant_access_token": {
-                "title": "Tenant Access Token"
-            }
-        }
+  "Feishu.get_tenant_access_token": {
+    "title": "Get Feishu Tenant Token",
+    "inputList": {
+      "app_id": {
+        "title": "App ID"
+      },
+      "app_secret": {
+        "title": "App Secret"
+      },
+      "base_url": {
+        "title": "Base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
     },
-    "Feishu.send_webhook_message": {
-        "title": "Send Feishu Webhook Message",
-        "inputList": {
-            "webhook_url": {
-                "title": "Webhook URL"
-            },
-            "text": {
-                "title": "Text"
-            },
-            "secret": {
-                "title": "Secret"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "response": {
-                "title": "Response"
-            }
-        }
-    },
-    "Feishu.send_message": {
-        "title": "Send Feishu IM Message",
-        "inputList": {
-            "tenant_access_token": {
-                "title": "Tenant Access Token"
-            },
-            "receive_id": {
-                "title": "Receiver ID"
-            },
-            "content": {
-                "title": "Content"
-            },
-            "receive_id_type": {
-                "title": "Receiver ID Type"
-            },
-            "msg_type": {
-                "title": "Message Type"
-            },
-            "base_url": {
-                "title": "Base URL",
-                "tip": "Optional custom API base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "message_result": {
-                "title": "Message Result"
-            }
-        }
-    },
-    "Feishu.bitable_list_records": {
-        "title": "List Feishu Bitable Records",
-        "inputList": {
-            "tenant_access_token": {
-                "title": "Tenant Access Token"
-            },
-            "app_token": {
-                "title": "App Token"
-            },
-            "table_id": {
-                "title": "Table ID"
-            },
-            "page_size": {
-                "title": "Page Size"
-            },
-            "filter_expr": {
-                "title": "Filter Expression"
-            },
-            "base_url": {
-                "title": "Base URL",
-                "tip": "Optional custom API base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "records": {
-                "title": "Records"
-            }
-        }
-    },
-    "Feishu.bitable_create_record": {
-        "title": "Create Feishu Bitable Record",
-        "inputList": {
-            "tenant_access_token": {
-                "title": "Tenant Access Token"
-            },
-            "app_token": {
-                "title": "App Token"
-            },
-            "table_id": {
-                "title": "Table ID"
-            },
-            "fields": {
-                "title": "Fields"
-            },
-            "base_url": {
-                "title": "Base URL",
-                "tip": "Optional custom API base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "record": {
-                "title": "Record"
-            }
-        }
-    },
-    "Feishu.bitable_update_record": {
-        "title": "Update Feishu Bitable Record",
-        "inputList": {
-            "tenant_access_token": {
-                "title": "Tenant Access Token"
-            },
-            "app_token": {
-                "title": "App Token"
-            },
-            "table_id": {
-                "title": "Table ID"
-            },
-            "record_id": {
-                "title": "Record ID"
-            },
-            "fields": {
-                "title": "Fields"
-            },
-            "base_url": {
-                "title": "Base URL",
-                "tip": "Optional custom API base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "record": {
-                "title": "Record"
-            }
-        }
-    },
-    "Feishu.docx_get_raw_content": {
-        "title": "Get Feishu Docx Raw Content",
-        "inputList": {
-            "tenant_access_token": {
-                "title": "Tenant Access Token"
-            },
-            "document_id": {
-                "title": "Document ID"
-            },
-            "base_url": {
-                "title": "Base URL",
-                "tip": "Optional custom API base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "raw_content": {
-                "title": "Raw Content"
-            }
-        }
-    },
-    "Feishu.sheets_read_range": {
-        "title": "Read Feishu Sheet Range",
-        "inputList": {
-            "tenant_access_token": {
-                "title": "Tenant Access Token"
-            },
-            "spreadsheet_token": {
-                "title": "Spreadsheet Token"
-            },
-            "cell_range": {
-                "title": "Cell Range"
-            },
-            "base_url": {
-                "title": "Base URL",
-                "tip": "Optional custom API base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "values": {
-                "title": "Values"
-            }
-        }
-    },
-    "Feishu.sheets_write_range": {
-        "title": "Write Feishu Sheet Range",
-        "inputList": {
-            "tenant_access_token": {
-                "title": "Tenant Access Token"
-            },
-            "spreadsheet_token": {
-                "title": "Spreadsheet Token"
-            },
-            "cell_range": {
-                "title": "Cell Range"
-            },
-            "values": {
-                "title": "Values"
-            },
-            "base_url": {
-                "title": "Base URL",
-                "tip": "Optional custom API base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "update_result": {
-                "title": "Update Result"
-            }
-        }
-    },
-    "Feishu.bitable_delete_record": {
-        "title": "Delete Feishu Bitable Record",
-        "comment": "Delete a record from a Feishu Bitable table",
-        "inputList": {
-            "tenant_access_token": {
-                "title": "Tenant Access Token",
-                "tip": "Feishu tenant_access_token"
-            },
-            "app_token": {
-                "title": "App Token",
-                "tip": "Feishu Bitable app_token"
-            },
-            "table_id": {
-                "title": "Table ID",
-                "tip": "Target Bitable table_id"
-            },
-            "record_id": {
-                "title": "Record ID",
-                "tip": "Record ID to delete"
-            },
-            "base_url": {
-                "title": "Base URL",
-                "tip": "Optional custom API base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "deleted": {
-                "title": "Deleted",
-                "tip": "Boolean indicating whether the record was deleted"
-            }
-        }
-    },
-    "Feishu.send_interactive_card": {
-        "title": "Send Feishu Interactive Card",
-        "comment": "Send an interactive card message to a Feishu group webhook",
-        "inputList": {
-            "webhook_url": {
-                "title": "Webhook URL",
-                "tip": "Feishu group bot webhook URL"
-            },
-            "card": {
-                "title": "Card Payload",
-                "tip": "Feishu interactive card JSON dict"
-            },
-            "secret": {
-                "title": "Signing Secret",
-                "tip": "Optional bot security signing secret"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "response": {
-                "title": "Response",
-                "tip": "Feishu webhook API response dict"
-            }
-        }
-    },
-    "Feishu.bitable_list_tables": {
-        "title": "List Feishu Bitable Tables",
-        "comment": "List data tables inside a Feishu Bitable app",
-        "inputList": {
-            "tenant_access_token": {
-                "title": "Tenant Access Token",
-                "tip": "Feishu tenant_access_token"
-            },
-            "app_token": {
-                "title": "App Token",
-                "tip": "Feishu Bitable app_token"
-            },
-            "page_size": {
-                "title": "Page Size",
-                "tip": "Number of tables per page (1-100)"
-            },
-            "base_url": {
-                "title": "Base URL",
-                "tip": "Optional custom API base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "tables": {
-                "title": "Tables",
-                "tip": "List of data table metadata dicts"
-            }
-        }
-    },
-    "Feishu.bitable_create_table": {
-        "title": "Create Feishu Bitable Table",
-        "comment": "Create a new data table inside a Feishu Bitable app",
-        "inputList": {
-            "tenant_access_token": {
-                "title": "Tenant Access Token",
-                "tip": "Feishu tenant_access_token"
-            },
-            "app_token": {
-                "title": "App Token",
-                "tip": "Feishu Bitable app_token"
-            },
-            "table_name": {
-                "title": "Table Name",
-                "tip": "Name of the new table"
-            },
-            "fields": {
-                "title": "Initial Fields",
-                "tip": "Optional list of initial field definitions"
-            },
-            "base_url": {
-                "title": "Base URL",
-                "tip": "Optional custom API base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "table": {
-                "title": "Table Info",
-                "tip": "Metadata dict of the created table"
-            }
-        }
-    },
-    "Feishu.bitable_list_fields": {
-        "title": "List Feishu Bitable Fields",
-        "comment": "List field definitions of a Feishu Bitable table",
-        "inputList": {
-            "tenant_access_token": {
-                "title": "Tenant Access Token",
-                "tip": "Feishu tenant_access_token"
-            },
-            "app_token": {
-                "title": "App Token",
-                "tip": "Feishu Bitable app_token"
-            },
-            "table_id": {
-                "title": "Table ID",
-                "tip": "Target Bitable table_id"
-            },
-            "base_url": {
-                "title": "Base URL",
-                "tip": "Optional custom API base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "fields": {
-                "title": "Fields",
-                "tip": "List of column field definitions"
-            }
-        }
-    },
-    "Feishu.bitable_create_field": {
-        "title": "Create Feishu Bitable Field",
-        "comment": "Create a new column field inside a Feishu Bitable table",
-        "inputList": {
-            "tenant_access_token": {
-                "title": "Tenant Access Token",
-                "tip": "Feishu tenant_access_token"
-            },
-            "app_token": {
-                "title": "App Token",
-                "tip": "Feishu Bitable app_token"
-            },
-            "table_id": {
-                "title": "Table ID",
-                "tip": "Target Bitable table_id"
-            },
-            "field_name": {
-                "title": "Field Name",
-                "tip": "Name of the new column field"
-            },
-            "field_type": {
-                "title": "Field Type",
-                "tip": "Field type code (1=Text, 2=Number, etc.)"
-            },
-            "base_url": {
-                "title": "Base URL",
-                "tip": "Optional custom API base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "field": {
-                "title": "Field Info",
-                "tip": "Metadata dict of the created field"
-            }
-        }
-    },
-    "Feishu.bitable_list_views": {
-        "title": "List Feishu Bitable Views",
-        "comment": "List views configured on a Feishu Bitable table",
-        "inputList": {
-            "tenant_access_token": {
-                "title": "Tenant Access Token",
-                "tip": "Feishu tenant_access_token"
-            },
-            "app_token": {
-                "title": "App Token",
-                "tip": "Feishu Bitable app_token"
-            },
-            "table_id": {
-                "title": "Table ID",
-                "tip": "Target Bitable table_id"
-            },
-            "base_url": {
-                "title": "Base URL",
-                "tip": "Optional custom API base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "views": {
-                "title": "Views",
-                "tip": "List of view metadata dicts"
-            }
-        }
-    },
-    "Feishu.bitable_batch_create_records": {
-        "title": "Batch Create Feishu Bitable Records",
-        "comment": "Batch-insert multiple records into a Feishu Bitable table",
-        "inputList": {
-            "tenant_access_token": {
-                "title": "Tenant Access Token",
-                "tip": "Feishu tenant_access_token"
-            },
-            "app_token": {
-                "title": "App Token",
-                "tip": "Feishu Bitable app_token"
-            },
-            "table_id": {
-                "title": "Table ID",
-                "tip": "Target Bitable table_id"
-            },
-            "records": {
-                "title": "Records",
-                "tip": "List of record dicts to insert"
-            },
-            "base_url": {
-                "title": "Base URL",
-                "tip": "Optional custom API base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "created_records": {
-                "title": "Created Records",
-                "tip": "List of newly created records"
-            }
-        }
-    },
-    "FeishuOnlineSheet.web_init_sheet": {
-        "title": "Web Init Sheet (Feishu Sheet)",
-        "comment": "与已打开的飞书在线表格（含知识库内嵌表格）建立交互连接",
-        "inputList": {
-            "browser_obj": {
-                "title": "Browser Obj",
-                "tip": "传入浏览器打开/获取的网页对象或受控浏览器 CDP 会话 ID"
-            },
-            "auto_reinit": {
-                "title": "Auto Reinit",
-                "tip": "页面刷新导致连接断开时是否自动重新初始化"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_check_connection": {
-        "title": "Web Check Connection (Feishu Sheet)",
-        "comment": "检查已初始化的飞书在线表格连接是否有效",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "Feishu Sheet Obj",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_list_sheets": {
-        "title": "Web List Sheets (Feishu Sheet)",
-        "comment": "获取飞书在线表格的所有工作表名称列表",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "Feishu Sheet Obj",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_select_cell": {
-        "title": "Web Select Cell (Feishu Sheet)",
-        "comment": "选中飞书在线表格中的指定单元格",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "Feishu Sheet Obj",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            },
-            "cell": {
-                "title": "Cell",
-                "tip": "例如 A1、B5"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_select_range": {
-        "title": "Web Select Range (Feishu Sheet)",
-        "comment": "选中飞书在线表格中的指定区域",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "Feishu Sheet Obj",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            },
-            "cell_range": {
-                "title": "Cell Range",
-                "tip": "例如 A1:D10，留空则操作整个已使用区域"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_get_row_col_count": {
-        "title": "Web Get Row Col Count (Feishu Sheet)",
-        "comment": "读取飞书在线表格已使用总行数、总列数及首个可用空行",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "Feishu Sheet Obj",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_read_range": {
-        "title": "Web Read Range (Feishu Sheet)",
-        "comment": "读取飞书在线表格指定区域或整个已使用区域的二维数据",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "Feishu Sheet Obj",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            },
-            "cell_range": {
-                "title": "Cell Range",
-                "tip": "例如 A1:D10，留空则操作整个已使用区域"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            },
-            "value_type": {
-                "title": "Value Type",
-                "tip": "选择显示文本 (getText) 或原始值 (getValue)"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_read_cell": {
-        "title": "Web Read Cell (Feishu Sheet)",
-        "comment": "读取飞书在线表格指定单元格的内容",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "Feishu Sheet Obj",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            },
-            "cell": {
-                "title": "Cell",
-                "tip": "例如 A1、B5"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            },
-            "value_type": {
-                "title": "Value Type",
-                "tip": "选择显示文本 (getText) 或原始值 (getValue)"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_write_range": {
-        "title": "Web Write Range (Feishu Sheet)",
-        "comment": "向飞书在线表格指定起始单元格或区域写入一维/二维数据",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "Feishu Sheet Obj",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            },
-            "cell_range": {
-                "title": "Cell Range",
-                "tip": "例如 A1:D10，留空则操作整个已使用区域"
-            },
-            "values": {
-                "title": "Values",
-                "tip": "一维或二维列表数据"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_write_cell": {
-        "title": "Web Write Cell (Feishu Sheet)",
-        "comment": "向飞书在线表格指定单元格写入单个值",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "Feishu Sheet Obj",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            },
-            "cell": {
-                "title": "Cell",
-                "tip": "例如 A1、B5"
-            },
-            "value": {
-                "title": "Value",
-                "tip": "要写入单元格的内容"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_switch_sheet": {
-        "title": "Web Switch Sheet (Feishu Sheet)",
-        "comment": "切换/激活指定名称的飞书在线表格工作表",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "Feishu Sheet Obj",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_add_sheet": {
-        "title": "Web Add Sheet (Feishu Sheet)",
-        "comment": "新建一个飞书在线表格工作表",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "Feishu Sheet Obj",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_rename_sheet": {
-        "title": "Web Rename Sheet (Feishu Sheet)",
-        "comment": "重命名飞书在线表格中的指定或当前工作表",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "Feishu Sheet Obj",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            },
-            "new_name": {
-                "title": "New Name",
-                "tip": "重命名后的 Sheet 页名称"
-            },
-            "old_name": {
-                "title": "Old Name",
-                "tip": "可选：留空则重命名当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_delete_sheet": {
-        "title": "Web Delete Sheet (Feishu Sheet)",
-        "comment": "删除指定名称的飞书在线表格工作表",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "Feishu Sheet Obj",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_clear_range": {
-        "title": "Web Clear Range (Feishu Sheet)",
-        "comment": "清空飞书在线表格指定区域的内容",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "Feishu Sheet Obj",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            },
-            "cell_range": {
-                "title": "Cell Range",
-                "tip": "例如 A1:D10，留空则操作整个已使用区域"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_insert_row_col": {
-        "title": "Web Insert Row Col (Feishu Sheet)",
-        "comment": "在飞书在线表格指定位置插入行或列",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "Feishu Sheet Obj",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            },
-            "target_type": {
-                "title": "Target Type",
-                "tip": "选择行 (row) 或列 (col)"
-            },
-            "index": {
-                "title": "Index",
-                "tip": "行号（如 2）或列号/列字母（如 B 或 2）"
-            },
-            "count": {
-                "title": "Count",
-                "tip": "要插入/删除的数量，默认 1"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_delete_row_col": {
-        "title": "Web Delete Row Col (Feishu Sheet)",
-        "comment": "删除飞书在线表格指定位置的行或列",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "Feishu Sheet Obj",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            },
-            "target_type": {
-                "title": "Target Type",
-                "tip": "选择行 (row) 或列 (col)"
-            },
-            "index": {
-                "title": "Index",
-                "tip": "行号（如 2）或列号/列字母（如 B 或 2）"
-            },
-            "count": {
-                "title": "Count",
-                "tip": "要插入/删除的数量，默认 1"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_append_data": {
-        "title": "Web Append Data (Feishu Sheet)",
-        "comment": "向飞书在线表格末尾第一个可用空行追加一行或多行数据",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "Feishu Sheet Obj",
-                "tip": "由「飞书表格初始化」返回的已初始化对象"
-            },
-            "rows": {
-                "title": "Rows",
-                "tip": "一维或二维列表数据"
-            },
-            "start_col": {
-                "title": "Start Col",
-                "tip": "默认 A 列"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {}
-    },
-    "FeishuOnlineSheet.web_read_row": {
-        "title": "Read Feishu Row (Web)",
-        "comment": "Read a 1D list of values from a row in Feishu online sheet",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "Feishu Sheet Object"
-            },
-            "row_index": {
-                "title": "Row Index"
-            },
-            "start_col": {
-                "title": "Start Column"
-            },
-            "end_col": {
-                "title": "End Column"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "row_values": {
-                "title": "Row Values"
-            }
-        }
-    },
-    "FeishuOnlineSheet.web_read_column": {
-        "title": "Read Feishu Column (Web)",
-        "comment": "Read a 1D list of values from a column in Feishu online sheet",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "Feishu Sheet Object"
-            },
-            "col": {
-                "title": "Column"
-            },
-            "start_row": {
-                "title": "Start Row"
-            },
-            "end_row": {
-                "title": "End Row"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "col_values": {
-                "title": "Column Values"
-            }
-        }
-    },
-    "FeishuOnlineSheet.web_write_row": {
-        "title": "Write Feishu Row (Web)",
-        "comment": "Write a 1D list of values to a row in Feishu online sheet",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "Feishu Sheet Object"
-            },
-            "row_index": {
-                "title": "Row Index"
-            },
-            "values": {
-                "title": "Values"
-            },
-            "start_col": {
-                "title": "Start Column"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "written_cols": {
-                "title": "Written Columns"
-            }
-        }
-    },
-    "FeishuOnlineSheet.web_write_column": {
-        "title": "Write Feishu Column (Web)",
-        "comment": "Write a 1D list of values to a column in Feishu online sheet",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "Feishu Sheet Object"
-            },
-            "col": {
-                "title": "Column"
-            },
-            "values": {
-                "title": "Values"
-            },
-            "start_row": {
-                "title": "Start Row"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "written_rows": {
-                "title": "Written Rows"
-            }
-        }
-    },
-    "FeishuOnlineSheet.web_get_first_free_row_col": {
-        "title": "Get Feishu First Free Row/Col (Web)",
-        "comment": "Get the first free row and column indices in Feishu online sheet",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "Feishu Sheet Object"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
-    },
-    "FeishuOnlineSheet.web_get_first_free_row": {
-        "title": "Get Feishu First Free Row (Web)",
-        "comment": "Get the first free row index for the sheet or a column in Feishu online sheet",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "Feishu Sheet Object"
-            },
-            "col": {
-                "title": "Column"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "row_index": {
-                "title": "Row Index"
-            }
-        }
-    },
-    "FeishuOnlineSheet.web_copy_range": {
-        "title": "Copy Feishu Range (Web)",
-        "comment": "Copy cell values from a range in Feishu online sheet",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "Feishu Sheet Object"
-            },
-            "cell_range": {
-                "title": "Cell Range"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
-    },
-    "FeishuOnlineSheet.web_paste_range": {
-        "title": "Paste Feishu Range (Web)",
-        "comment": "Paste copied cell values into a target cell in Feishu online sheet",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "Feishu Sheet Object"
-            },
-            "target_cell": {
-                "title": "Target Cell"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
-    },
-    "FeishuOnlineSheet.web_find_cells": {
-        "title": "Find Feishu Cells (Web)",
-        "comment": "Find cells matching a keyword or regex in Feishu online sheet",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "Feishu Sheet Object"
-            },
-            "keyword": {
-                "title": "Keyword"
-            },
-            "cell_range": {
-                "title": "Cell Range"
-            },
-            "match_mode": {
-                "title": "Match Mode"
-            },
-            "case_sensitive": {
-                "title": "Case Sensitive"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "matches": {
-                "title": "Matched Cells"
-            }
-        }
-    },
-    "FeishuOnlineSheet.web_replace_text": {
-        "title": "Find & Replace Feishu Text (Web)",
-        "comment": "Find and replace text across Feishu online sheet",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "Feishu Sheet Object"
-            },
-            "find_text": {
-                "title": "Find Text"
-            },
-            "replace_text": {
-                "title": "Replace With"
-            },
-            "cell_range": {
-                "title": "Cell Range"
-            },
-            "match_mode": {
-                "title": "Match Mode"
-            },
-            "case_sensitive": {
-                "title": "Case Sensitive"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
-    },
-    "FeishuOnlineSheet.web_filter_rows": {
-        "title": "Filter Feishu Rows (Web)",
-        "comment": "Filter rows by column condition in Feishu online sheet",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "Feishu Sheet Object"
-            },
-            "col": {
-                "title": "Column"
-            },
-            "operator": {
-                "title": "Operator"
-            },
-            "value": {
-                "title": "Compare Value"
-            },
-            "has_header": {
-                "title": "First Row is Header"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "matched_rows": {
-                "title": "Matched Rows"
-            }
-        }
-    },
-    "FeishuOnlineSheet.web_delete_rows_by_condition": {
-        "title": "Delete Feishu Rows by Condition (Web)",
-        "comment": "Delete rows matching a column condition in Feishu online sheet",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "Feishu Sheet Object"
-            },
-            "col": {
-                "title": "Column"
-            },
-            "operator": {
-                "title": "Operator"
-            },
-            "value": {
-                "title": "Compare Value"
-            },
-            "has_header": {
-                "title": "First Row is Header"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
-    },
-    "FeishuOnlineSheet.web_export_csv": {
-        "title": "Export Feishu Sheet to CSV (Web)",
-        "comment": "Export Feishu online sheet range to a local CSV file",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "Feishu Sheet Object"
-            },
-            "file_path": {
-                "title": "CSV File Path"
-            },
-            "cell_range": {
-                "title": "Cell Range"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            },
-            "encoding": {
-                "title": "Encoding"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
-    },
-    "FeishuOnlineSheet.web_import_csv": {
-        "title": "Import CSV to Feishu Sheet (Web)",
-        "comment": "Import a local CSV file into Feishu online sheet",
-        "inputList": {
-            "feishu_sheet_obj": {
-                "title": "Feishu Sheet Object"
-            },
-            "file_path": {
-                "title": "CSV File Path"
-            },
-            "start_cell": {
-                "title": "Start Cell"
-            },
-            "import_mode": {
-                "title": "Import Mode"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            },
-            "encoding": {
-                "title": "Encoding"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
+    "outputList": {
+      "tenant_access_token": {
+        "title": "Tenant Access Token"
+      }
     }
+  },
+  "Feishu.send_webhook_message": {
+    "title": "Send Feishu Webhook Message",
+    "inputList": {
+      "webhook_url": {
+        "title": "Webhook URL"
+      },
+      "text": {
+        "title": "Text"
+      },
+      "secret": {
+        "title": "Secret"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "response": {
+        "title": "Response"
+      }
+    }
+  },
+  "Feishu.send_message": {
+    "title": "Send Feishu IM Message",
+    "inputList": {
+      "tenant_access_token": {
+        "title": "Tenant Access Token"
+      },
+      "receive_id": {
+        "title": "Receiver ID"
+      },
+      "content": {
+        "title": "Content"
+      },
+      "receive_id_type": {
+        "title": "Receiver ID Type"
+      },
+      "msg_type": {
+        "title": "Message Type"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "message_result": {
+        "title": "Message Result"
+      }
+    }
+  },
+  "Feishu.bitable_list_records": {
+    "title": "List Feishu Bitable Records",
+    "inputList": {
+      "tenant_access_token": {
+        "title": "Tenant Access Token"
+      },
+      "app_token": {
+        "title": "App Token"
+      },
+      "table_id": {
+        "title": "Table ID"
+      },
+      "page_size": {
+        "title": "Page Size"
+      },
+      "filter_expr": {
+        "title": "Filter Expression"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "records": {
+        "title": "Records"
+      }
+    }
+  },
+  "Feishu.bitable_create_record": {
+    "title": "Create Feishu Bitable Record",
+    "inputList": {
+      "tenant_access_token": {
+        "title": "Tenant Access Token"
+      },
+      "app_token": {
+        "title": "App Token"
+      },
+      "table_id": {
+        "title": "Table ID"
+      },
+      "fields": {
+        "title": "Fields"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "record": {
+        "title": "Record"
+      }
+    }
+  },
+  "Feishu.bitable_update_record": {
+    "title": "Update Feishu Bitable Record",
+    "inputList": {
+      "tenant_access_token": {
+        "title": "Tenant Access Token"
+      },
+      "app_token": {
+        "title": "App Token"
+      },
+      "table_id": {
+        "title": "Table ID"
+      },
+      "record_id": {
+        "title": "Record ID"
+      },
+      "fields": {
+        "title": "Fields"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "record": {
+        "title": "Record"
+      }
+    }
+  },
+  "Feishu.docx_get_raw_content": {
+    "title": "Get Feishu Docx Raw Content",
+    "inputList": {
+      "tenant_access_token": {
+        "title": "Tenant Access Token"
+      },
+      "document_id": {
+        "title": "Document ID"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "raw_content": {
+        "title": "Raw Content"
+      }
+    }
+  },
+  "Feishu.sheets_read_range": {
+    "title": "Read Feishu Sheet Range",
+    "inputList": {
+      "tenant_access_token": {
+        "title": "Tenant Access Token"
+      },
+      "spreadsheet_token": {
+        "title": "Spreadsheet Token"
+      },
+      "cell_range": {
+        "title": "Cell Range"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "values": {
+        "title": "Values"
+      }
+    }
+  },
+  "Feishu.sheets_write_range": {
+    "title": "Write Feishu Sheet Range",
+    "inputList": {
+      "tenant_access_token": {
+        "title": "Tenant Access Token"
+      },
+      "spreadsheet_token": {
+        "title": "Spreadsheet Token"
+      },
+      "cell_range": {
+        "title": "Cell Range"
+      },
+      "values": {
+        "title": "Values"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "update_result": {
+        "title": "Update Result"
+      }
+    }
+  },
+  "Feishu.bitable_delete_record": {
+    "title": "Delete Feishu Bitable Record",
+    "comment": "Delete a record from a Feishu Bitable table",
+    "inputList": {
+      "tenant_access_token": {
+        "title": "Tenant Access Token",
+        "tip": "Feishu tenant_access_token"
+      },
+      "app_token": {
+        "title": "App Token",
+        "tip": "Feishu Bitable app_token"
+      },
+      "table_id": {
+        "title": "Table ID",
+        "tip": "Target Bitable table_id"
+      },
+      "record_id": {
+        "title": "Record ID",
+        "tip": "Record ID to delete"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "deleted": {
+        "title": "Deleted",
+        "tip": "Boolean indicating whether the record was deleted"
+      }
+    }
+  },
+  "Feishu.send_interactive_card": {
+    "title": "Send Feishu Interactive Card",
+    "comment": "Send an interactive card message to a Feishu group webhook",
+    "inputList": {
+      "webhook_url": {
+        "title": "Webhook URL",
+        "tip": "Feishu group bot webhook URL"
+      },
+      "card": {
+        "title": "Card Payload",
+        "tip": "Feishu interactive card JSON dict"
+      },
+      "secret": {
+        "title": "Signing Secret",
+        "tip": "Optional bot security signing secret"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "response": {
+        "title": "Response",
+        "tip": "Feishu webhook API response dict"
+      }
+    }
+  },
+  "Feishu.bitable_list_tables": {
+    "title": "List Feishu Bitable Tables",
+    "comment": "List data tables inside a Feishu Bitable app",
+    "inputList": {
+      "tenant_access_token": {
+        "title": "Tenant Access Token",
+        "tip": "Feishu tenant_access_token"
+      },
+      "app_token": {
+        "title": "App Token",
+        "tip": "Feishu Bitable app_token"
+      },
+      "page_size": {
+        "title": "Page Size",
+        "tip": "Number of tables per page (1-100)"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "tables": {
+        "title": "Tables",
+        "tip": "List of data table metadata dicts"
+      }
+    }
+  },
+  "Feishu.bitable_create_table": {
+    "title": "Create Feishu Bitable Table",
+    "comment": "Create a new data table inside a Feishu Bitable app",
+    "inputList": {
+      "tenant_access_token": {
+        "title": "Tenant Access Token",
+        "tip": "Feishu tenant_access_token"
+      },
+      "app_token": {
+        "title": "App Token",
+        "tip": "Feishu Bitable app_token"
+      },
+      "table_name": {
+        "title": "Table Name",
+        "tip": "Name of the new table"
+      },
+      "fields": {
+        "title": "Initial Fields",
+        "tip": "Optional list of initial field definitions"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "table": {
+        "title": "Table Info",
+        "tip": "Metadata dict of the created table"
+      }
+    }
+  },
+  "Feishu.bitable_list_fields": {
+    "title": "List Feishu Bitable Fields",
+    "comment": "List field definitions of a Feishu Bitable table",
+    "inputList": {
+      "tenant_access_token": {
+        "title": "Tenant Access Token",
+        "tip": "Feishu tenant_access_token"
+      },
+      "app_token": {
+        "title": "App Token",
+        "tip": "Feishu Bitable app_token"
+      },
+      "table_id": {
+        "title": "Table ID",
+        "tip": "Target Bitable table_id"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "fields": {
+        "title": "Fields",
+        "tip": "List of column field definitions"
+      }
+    }
+  },
+  "Feishu.bitable_create_field": {
+    "title": "Create Feishu Bitable Field",
+    "comment": "Create a new column field inside a Feishu Bitable table",
+    "inputList": {
+      "tenant_access_token": {
+        "title": "Tenant Access Token",
+        "tip": "Feishu tenant_access_token"
+      },
+      "app_token": {
+        "title": "App Token",
+        "tip": "Feishu Bitable app_token"
+      },
+      "table_id": {
+        "title": "Table ID",
+        "tip": "Target Bitable table_id"
+      },
+      "field_name": {
+        "title": "Field Name",
+        "tip": "Name of the new column field"
+      },
+      "field_type": {
+        "title": "Field Type",
+        "tip": "Field type code (1=Text, 2=Number, etc.)"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "field": {
+        "title": "Field Info",
+        "tip": "Metadata dict of the created field"
+      }
+    }
+  },
+  "Feishu.bitable_list_views": {
+    "title": "List Feishu Bitable Views",
+    "comment": "List views configured on a Feishu Bitable table",
+    "inputList": {
+      "tenant_access_token": {
+        "title": "Tenant Access Token",
+        "tip": "Feishu tenant_access_token"
+      },
+      "app_token": {
+        "title": "App Token",
+        "tip": "Feishu Bitable app_token"
+      },
+      "table_id": {
+        "title": "Table ID",
+        "tip": "Target Bitable table_id"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "views": {
+        "title": "Views",
+        "tip": "List of view metadata dicts"
+      }
+    }
+  },
+  "Feishu.bitable_batch_create_records": {
+    "title": "Batch Create Feishu Bitable Records",
+    "comment": "Batch-insert multiple records into a Feishu Bitable table",
+    "inputList": {
+      "tenant_access_token": {
+        "title": "Tenant Access Token",
+        "tip": "Feishu tenant_access_token"
+      },
+      "app_token": {
+        "title": "App Token",
+        "tip": "Feishu Bitable app_token"
+      },
+      "table_id": {
+        "title": "Table ID",
+        "tip": "Target Bitable table_id"
+      },
+      "records": {
+        "title": "Records",
+        "tip": "List of record dicts to insert"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "created_records": {
+        "title": "Created Records",
+        "tip": "List of newly created records"
+      }
+    }
+  },
+  "FeishuOnlineSheet.web_init_sheet": {
+    "title": "Web Init Sheet (Feishu Sheet)",
+    "comment": "与已打开的飞书在线表格（含知识库内嵌表格）建立交互连接",
+    "inputList": {
+      "browser_obj": {
+        "title": "Browser Obj",
+        "tip": "传入浏览器打开/获取的网页对象或受控浏览器 CDP 会话 ID"
+      },
+      "auto_reinit": {
+        "title": "Auto Reinit",
+        "tip": "页面刷新导致连接断开时是否自动重新初始化"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_check_connection": {
+    "title": "Web Check Connection (Feishu Sheet)",
+    "comment": "检查已初始化的飞书在线表格连接是否有效",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "Feishu Sheet Obj",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_list_sheets": {
+    "title": "Web List Sheets (Feishu Sheet)",
+    "comment": "获取飞书在线表格的所有工作表名称列表",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "Feishu Sheet Obj",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_select_cell": {
+    "title": "Web Select Cell (Feishu Sheet)",
+    "comment": "选中飞书在线表格中的指定单元格",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "Feishu Sheet Obj",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      },
+      "cell": {
+        "title": "Cell",
+        "tip": "例如 A1、B5"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_select_range": {
+    "title": "Web Select Range (Feishu Sheet)",
+    "comment": "选中飞书在线表格中的指定区域",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "Feishu Sheet Obj",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      },
+      "cell_range": {
+        "title": "Cell Range",
+        "tip": "例如 A1:D10，留空则操作整个已使用区域"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_get_row_col_count": {
+    "title": "Web Get Row Col Count (Feishu Sheet)",
+    "comment": "读取飞书在线表格已使用总行数、总列数及首个可用空行",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "Feishu Sheet Obj",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_read_range": {
+    "title": "Web Read Range (Feishu Sheet)",
+    "comment": "读取飞书在线表格指定区域或整个已使用区域的二维数据",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "Feishu Sheet Obj",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      },
+      "cell_range": {
+        "title": "Cell Range",
+        "tip": "例如 A1:D10，留空则操作整个已使用区域"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      },
+      "value_type": {
+        "title": "Value Type",
+        "tip": "选择显示文本 (getText) 或原始值 (getValue)"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_read_cell": {
+    "title": "Web Read Cell (Feishu Sheet)",
+    "comment": "读取飞书在线表格指定单元格的内容",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "Feishu Sheet Obj",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      },
+      "cell": {
+        "title": "Cell",
+        "tip": "例如 A1、B5"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      },
+      "value_type": {
+        "title": "Value Type",
+        "tip": "选择显示文本 (getText) 或原始值 (getValue)"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_write_range": {
+    "title": "Web Write Range (Feishu Sheet)",
+    "comment": "向飞书在线表格指定起始单元格或区域写入一维/二维数据",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "Feishu Sheet Obj",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      },
+      "cell_range": {
+        "title": "Cell Range",
+        "tip": "例如 A1:D10，留空则操作整个已使用区域"
+      },
+      "values": {
+        "title": "Values",
+        "tip": "一维或二维列表数据"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_write_cell": {
+    "title": "Web Write Cell (Feishu Sheet)",
+    "comment": "向飞书在线表格指定单元格写入单个值",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "Feishu Sheet Obj",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      },
+      "cell": {
+        "title": "Cell",
+        "tip": "例如 A1、B5"
+      },
+      "value": {
+        "title": "Value",
+        "tip": "要写入单元格的内容"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_switch_sheet": {
+    "title": "Web Switch Sheet (Feishu Sheet)",
+    "comment": "切换/激活指定名称的飞书在线表格工作表",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "Feishu Sheet Obj",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_add_sheet": {
+    "title": "Web Add Sheet (Feishu Sheet)",
+    "comment": "新建一个飞书在线表格工作表",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "Feishu Sheet Obj",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_rename_sheet": {
+    "title": "Web Rename Sheet (Feishu Sheet)",
+    "comment": "重命名飞书在线表格中的指定或当前工作表",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "Feishu Sheet Obj",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      },
+      "new_name": {
+        "title": "New Name",
+        "tip": "重命名后的 Sheet 页名称"
+      },
+      "old_name": {
+        "title": "Old Name",
+        "tip": "可选：留空则重命名当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_delete_sheet": {
+    "title": "Web Delete Sheet (Feishu Sheet)",
+    "comment": "删除指定名称的飞书在线表格工作表",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "Feishu Sheet Obj",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_clear_range": {
+    "title": "Web Clear Range (Feishu Sheet)",
+    "comment": "清空飞书在线表格指定区域的内容",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "Feishu Sheet Obj",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      },
+      "cell_range": {
+        "title": "Cell Range",
+        "tip": "例如 A1:D10，留空则操作整个已使用区域"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_insert_row_col": {
+    "title": "Web Insert Row Col (Feishu Sheet)",
+    "comment": "在飞书在线表格指定位置插入行或列",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "Feishu Sheet Obj",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      },
+      "target_type": {
+        "title": "Target Type",
+        "tip": "选择行 (row) 或列 (col)"
+      },
+      "index": {
+        "title": "Index",
+        "tip": "行号（如 2）或列号/列字母（如 B 或 2）"
+      },
+      "count": {
+        "title": "Count",
+        "tip": "要插入/删除的数量，默认 1"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_delete_row_col": {
+    "title": "Web Delete Row Col (Feishu Sheet)",
+    "comment": "删除飞书在线表格指定位置的行或列",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "Feishu Sheet Obj",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      },
+      "target_type": {
+        "title": "Target Type",
+        "tip": "选择行 (row) 或列 (col)"
+      },
+      "index": {
+        "title": "Index",
+        "tip": "行号（如 2）或列号/列字母（如 B 或 2）"
+      },
+      "count": {
+        "title": "Count",
+        "tip": "要插入/删除的数量，默认 1"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_append_data": {
+    "title": "Web Append Data (Feishu Sheet)",
+    "comment": "向飞书在线表格末尾第一个可用空行追加一行或多行数据",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "Feishu Sheet Obj",
+        "tip": "由「飞书表格初始化」返回的已初始化对象"
+      },
+      "rows": {
+        "title": "Rows",
+        "tip": "一维或二维列表数据"
+      },
+      "start_col": {
+        "title": "Start Col",
+        "tip": "默认 A 列"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {}
+  },
+  "FeishuOnlineSheet.web_read_row": {
+    "title": "Read Feishu Row (Web)",
+    "comment": "Read a 1D list of values from a row in Feishu online sheet",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "Feishu Sheet Object"
+      },
+      "row_index": {
+        "title": "Row Index"
+      },
+      "start_col": {
+        "title": "Start Column"
+      },
+      "end_col": {
+        "title": "End Column"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "row_values": {
+        "title": "Row Values"
+      }
+    }
+  },
+  "FeishuOnlineSheet.web_read_column": {
+    "title": "Read Feishu Column (Web)",
+    "comment": "Read a 1D list of values from a column in Feishu online sheet",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "Feishu Sheet Object"
+      },
+      "col": {
+        "title": "Column"
+      },
+      "start_row": {
+        "title": "Start Row"
+      },
+      "end_row": {
+        "title": "End Row"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "col_values": {
+        "title": "Column Values"
+      }
+    }
+  },
+  "FeishuOnlineSheet.web_write_row": {
+    "title": "Write Feishu Row (Web)",
+    "comment": "Write a 1D list of values to a row in Feishu online sheet",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "Feishu Sheet Object"
+      },
+      "row_index": {
+        "title": "Row Index"
+      },
+      "values": {
+        "title": "Values"
+      },
+      "start_col": {
+        "title": "Start Column"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "written_cols": {
+        "title": "Written Columns"
+      }
+    }
+  },
+  "FeishuOnlineSheet.web_write_column": {
+    "title": "Write Feishu Column (Web)",
+    "comment": "Write a 1D list of values to a column in Feishu online sheet",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "Feishu Sheet Object"
+      },
+      "col": {
+        "title": "Column"
+      },
+      "values": {
+        "title": "Values"
+      },
+      "start_row": {
+        "title": "Start Row"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "written_rows": {
+        "title": "Written Rows"
+      }
+    }
+  },
+  "FeishuOnlineSheet.web_get_first_free_row_col": {
+    "title": "Get Feishu First Free Row/Col (Web)",
+    "comment": "Get the first free row and column indices in Feishu online sheet",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "Feishu Sheet Object"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "FeishuOnlineSheet.web_get_first_free_row": {
+    "title": "Get Feishu First Free Row (Web)",
+    "comment": "Get the first free row index for the sheet or a column in Feishu online sheet",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "Feishu Sheet Object"
+      },
+      "col": {
+        "title": "Column"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "row_index": {
+        "title": "Row Index"
+      }
+    }
+  },
+  "FeishuOnlineSheet.web_copy_range": {
+    "title": "Copy Feishu Range (Web)",
+    "comment": "Copy cell values from a range in Feishu online sheet",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "Feishu Sheet Object"
+      },
+      "cell_range": {
+        "title": "Cell Range"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "FeishuOnlineSheet.web_paste_range": {
+    "title": "Paste Feishu Range (Web)",
+    "comment": "Paste copied cell values into a target cell in Feishu online sheet",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "Feishu Sheet Object"
+      },
+      "target_cell": {
+        "title": "Target Cell"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "FeishuOnlineSheet.web_find_cells": {
+    "title": "Find Feishu Cells (Web)",
+    "comment": "Find cells matching a keyword or regex in Feishu online sheet",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "Feishu Sheet Object"
+      },
+      "keyword": {
+        "title": "Keyword"
+      },
+      "cell_range": {
+        "title": "Cell Range"
+      },
+      "match_mode": {
+        "title": "Match Mode"
+      },
+      "case_sensitive": {
+        "title": "Case Sensitive"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "matches": {
+        "title": "Matched Cells"
+      }
+    }
+  },
+  "FeishuOnlineSheet.web_replace_text": {
+    "title": "Find & Replace Feishu Text (Web)",
+    "comment": "Find and replace text across Feishu online sheet",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "Feishu Sheet Object"
+      },
+      "find_text": {
+        "title": "Find Text"
+      },
+      "replace_text": {
+        "title": "Replace With"
+      },
+      "cell_range": {
+        "title": "Cell Range"
+      },
+      "match_mode": {
+        "title": "Match Mode"
+      },
+      "case_sensitive": {
+        "title": "Case Sensitive"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "FeishuOnlineSheet.web_filter_rows": {
+    "title": "Filter Feishu Rows (Web)",
+    "comment": "Filter rows by column condition in Feishu online sheet",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "Feishu Sheet Object"
+      },
+      "col": {
+        "title": "Column"
+      },
+      "operator": {
+        "title": "Operator"
+      },
+      "value": {
+        "title": "Compare Value"
+      },
+      "has_header": {
+        "title": "First Row is Header"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "matched_rows": {
+        "title": "Matched Rows"
+      }
+    }
+  },
+  "FeishuOnlineSheet.web_delete_rows_by_condition": {
+    "title": "Delete Feishu Rows by Condition (Web)",
+    "comment": "Delete rows matching a column condition in Feishu online sheet",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "Feishu Sheet Object"
+      },
+      "col": {
+        "title": "Column"
+      },
+      "operator": {
+        "title": "Operator"
+      },
+      "value": {
+        "title": "Compare Value"
+      },
+      "has_header": {
+        "title": "First Row is Header"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "FeishuOnlineSheet.web_export_csv": {
+    "title": "Export Feishu Sheet to CSV (Web)",
+    "comment": "Export Feishu online sheet range to a local CSV file",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "Feishu Sheet Object"
+      },
+      "file_path": {
+        "title": "CSV File Path"
+      },
+      "cell_range": {
+        "title": "Cell Range"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      },
+      "encoding": {
+        "title": "Encoding"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "FeishuOnlineSheet.web_import_csv": {
+    "title": "Import CSV to Feishu Sheet (Web)",
+    "comment": "Import a local CSV file into Feishu online sheet",
+    "inputList": {
+      "feishu_sheet_obj": {
+        "title": "Feishu Sheet Object"
+      },
+      "file_path": {
+        "title": "CSV File Path"
+      },
+      "start_cell": {
+        "title": "Start Cell"
+      },
+      "import_mode": {
+        "title": "Import Mode"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      },
+      "encoding": {
+        "title": "Encoding"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "FeishuOnlineSheet.web_set_cell_style": "Set Feishu Sheet Cell Style",
+  "FeishuOnlineSheet.web_merge_cells": "Merge Feishu Sheet Cells",
+  "FeishuOnlineSheet.web_unmerge_cells": "Unmerge Feishu Sheet Cells",
+  "FeishuOnlineSheet.web_hide_row_col": "Hide Feishu Sheet Row/Col",
+  "FeishuOnlineSheet.web_show_row_col": "Show Feishu Sheet Row/Col",
+  "FeishuOnlineSheet.web_set_row_col_size": "Set Feishu Sheet Row/Col Size"
 }

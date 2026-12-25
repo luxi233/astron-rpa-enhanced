@@ -1,1093 +1,1099 @@
 {
-    "DingTalk.send_webhook_text": {
-        "title": "Send DingTalk Webhook Text",
-        "inputList": {
-            "webhook_url": {
-                "title": "Webhook URL"
-            },
-            "content": {
-                "title": "Content"
-            },
-            "secret": {
-                "title": "Secret"
-            },
-            "at_mobiles": {
-                "title": "Mentioned Mobiles"
-            },
-            "is_at_all": {
-                "title": "Mention All"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "response": {
-                "title": "Response"
-            }
-        }
+  "DingTalk.send_webhook_text": {
+    "title": "Send DingTalk Webhook Text",
+    "inputList": {
+      "webhook_url": {
+        "title": "Webhook URL"
+      },
+      "content": {
+        "title": "Content"
+      },
+      "secret": {
+        "title": "Secret"
+      },
+      "at_mobiles": {
+        "title": "Mentioned Mobiles"
+      },
+      "is_at_all": {
+        "title": "Mention All"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
     },
-    "DingTalk.send_webhook_markdown": {
-        "title": "Send DingTalk Webhook Markdown",
-        "inputList": {
-            "webhook_url": {
-                "title": "Webhook URL"
-            },
-            "title": {
-                "title": "Title"
-            },
-            "markdown_text": {
-                "title": "Markdown Text"
-            },
-            "secret": {
-                "title": "Secret"
-            },
-            "is_at_all": {
-                "title": "Mention All"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "response": {
-                "title": "Response"
-            }
-        }
-    },
-    "DingTalk.get_access_token": {
-        "title": "Get DingTalk Access Token",
-        "inputList": {
-            "app_key": {
-                "title": "App Key"
-            },
-            "app_secret": {
-                "title": "App Secret"
-            },
-            "base_url": {
-                "title": "Base URL",
-                "tip": "Optional custom API base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "access_token": {
-                "title": "Access Token"
-            }
-        }
-    },
-    "DingTalk.send_work_notice": {
-        "title": "Send DingTalk Work Notice",
-        "inputList": {
-            "access_token": {
-                "title": "Access Token"
-            },
-            "agent_id": {
-                "title": "Agent ID"
-            },
-            "user_id_list": {
-                "title": "User ID List"
-            },
-            "msg": {
-                "title": "Message"
-            },
-            "base_url": {
-                "title": "Base URL",
-                "tip": "Optional custom API base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "task_id": {
-                "title": "Task ID"
-            }
-        }
-    },
-    "DingTalkStream.parse_bot_message_event": {
-        "title": "Parse DingTalk Stream Bot Event",
-        "inputList": {
-            "event_payload": {
-                "title": "Event Payload"
-            }
-        },
-        "outputList": {
-            "normalized_event": {
-                "title": "Normalized Event"
-            }
-        }
-    },
-    "DingTalk.get_user_by_mobile": {
-        "title": "Get DingTalk User by Mobile",
-        "comment": "Look up a DingTalk enterprise user ID by mobile number",
-        "inputList": {
-            "access_token": {
-                "title": "Access Token",
-                "tip": "DingTalk internal app access_token"
-            },
-            "mobile": {
-                "title": "Mobile Number",
-                "tip": "Target employee mobile phone number"
-            },
-            "base_url": {
-                "title": "Base URL",
-                "tip": "Optional custom API base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "userid": {
-                "title": "User ID",
-                "tip": "Matched DingTalk user ID"
-            }
-        }
-    },
-    "DingTalk.get_approval_instance": {
-        "title": "Get DingTalk Approval Instance",
-        "comment": "Fetch details and status of a DingTalk approval workflow instance",
-        "inputList": {
-            "access_token": {
-                "title": "Access Token",
-                "tip": "DingTalk internal app access_token"
-            },
-            "process_instance_id": {
-                "title": "Process Instance ID",
-                "tip": "DingTalk approval instance ID"
-            },
-            "base_url": {
-                "title": "Base URL",
-                "tip": "Optional custom API base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "approval_instance": {
-                "title": "Approval Instance",
-                "tip": "Dict of approval status, form fields, and tasks"
-            }
-        }
-    },
-    "DingTalk.sheets_list_sheets": {
-        "title": "List DingTalk Worksheets",
-        "comment": "List all worksheets inside a DingTalk online workbook",
-        "inputList": {
-            "access_token": {
-                "title": "Access Token",
-                "tip": "DingTalk new-API access token"
-            },
-            "workbook_id": {
-                "title": "Workbook ID",
-                "tip": "DingTalk online workbook ID"
-            },
-            "operator_id": {
-                "title": "Operator unionId",
-                "tip": "Operator user unionId"
-            },
-            "base_url": {
-                "title": "Base URL",
-                "tip": "Optional custom API base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "sheets": {
-                "title": "Worksheets",
-                "tip": "List of worksheet metadata dicts"
-            }
-        }
-    },
-    "DingTalk.sheets_create_sheet": {
-        "title": "Create DingTalk Worksheet",
-        "comment": "Create a new worksheet inside a DingTalk online workbook",
-        "inputList": {
-            "access_token": {
-                "title": "Access Token",
-                "tip": "DingTalk new-API access token"
-            },
-            "workbook_id": {
-                "title": "Workbook ID",
-                "tip": "DingTalk online workbook ID"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "Name of the new worksheet"
-            },
-            "operator_id": {
-                "title": "Operator unionId",
-                "tip": "Operator user unionId"
-            },
-            "base_url": {
-                "title": "Base URL",
-                "tip": "Optional custom API base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "sheet": {
-                "title": "Worksheet Info",
-                "tip": "Metadata dict of the created worksheet"
-            }
-        }
-    },
-    "DingTalk.sheets_read_range": {
-        "title": "Read DingTalk Sheet Range",
-        "comment": "Read cell values from a DingTalk online spreadsheet range",
-        "inputList": {
-            "access_token": {
-                "title": "Access Token",
-                "tip": "DingTalk new-API access token"
-            },
-            "workbook_id": {
-                "title": "Workbook ID",
-                "tip": "DingTalk online workbook ID"
-            },
-            "sheet_id": {
-                "title": "Sheet ID",
-                "tip": "Target worksheet ID or name"
-            },
-            "range_address": {
-                "title": "Range Address",
-                "tip": "A1-notation range address, e.g. A1:C10"
-            },
-            "operator_id": {
-                "title": "Operator unionId",
-                "tip": "Operator user unionId"
-            },
-            "base_url": {
-                "title": "Base URL",
-                "tip": "Optional custom API base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "values": {
-                "title": "Cell Values",
-                "tip": "2D list of cell values"
-            }
-        }
-    },
-    "DingTalk.sheets_write_range": {
-        "title": "Write DingTalk Sheet Range",
-        "comment": "Write a 2D list of values into a DingTalk online spreadsheet range",
-        "inputList": {
-            "access_token": {
-                "title": "Access Token",
-                "tip": "DingTalk new-API access token"
-            },
-            "workbook_id": {
-                "title": "Workbook ID",
-                "tip": "DingTalk online workbook ID"
-            },
-            "sheet_id": {
-                "title": "Sheet ID",
-                "tip": "Target worksheet ID or name"
-            },
-            "range_address": {
-                "title": "Range Address",
-                "tip": "A1-notation range address, e.g. A1:C10"
-            },
-            "values": {
-                "title": "Values",
-                "tip": "2D list of values to write"
-            },
-            "operator_id": {
-                "title": "Operator unionId",
-                "tip": "Operator user unionId"
-            },
-            "base_url": {
-                "title": "Base URL",
-                "tip": "Optional custom API base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "update_result": {
-                "title": "Update Result",
-                "tip": "API response dict for the range update"
-            }
-        }
-    },
-    "DingTalk.sheets_append_rows": {
-        "title": "Append DingTalk Sheet Rows",
-        "comment": "Append rows to a DingTalk online worksheet",
-        "inputList": {
-            "access_token": {
-                "title": "Access Token",
-                "tip": "DingTalk new-API access token"
-            },
-            "workbook_id": {
-                "title": "Workbook ID",
-                "tip": "DingTalk online workbook ID"
-            },
-            "sheet_id": {
-                "title": "Sheet ID",
-                "tip": "Target worksheet ID or name"
-            },
-            "rows": {
-                "title": "Rows",
-                "tip": "2D list of rows to append"
-            },
-            "operator_id": {
-                "title": "Operator unionId",
-                "tip": "Operator user unionId"
-            },
-            "base_url": {
-                "title": "Base URL",
-                "tip": "Optional custom API base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "append_result": {
-                "title": "Append Result",
-                "tip": "API response dict for the row append"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_init_sheet": {
-        "title": "Init DingTalk Sheet (Web)",
-        "comment": "Connect to an open DingTalk online spreadsheet (no developer app)",
-        "inputList": {
-            "browser_obj": {
-                "title": "Browser Object / Session ID"
-            },
-            "auto_reinit": {
-                "title": "Auto Re-init on Disconnect"
-            }
-        },
-        "outputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_check_connection": {
-        "title": "Check DingTalk Sheet Connection (Web)",
-        "comment": "Check whether the initialized DingTalk web sheet connection is alive",
-        "inputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            }
-        },
-        "outputList": {
-            "status": {
-                "title": "Connection Status"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_list_sheets": {
-        "title": "List DingTalk Sheets (Web)",
-        "comment": "List all worksheet names in the DingTalk online spreadsheet",
-        "inputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            }
-        },
-        "outputList": {
-            "sheets": {
-                "title": "Sheet Names"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_select_cell": {
-        "title": "Select DingTalk Cell (Web)",
-        "comment": "Select a specific cell (e.g. A1) in DingTalk online sheet",
-        "inputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            },
-            "cell": {
-                "title": "Cell Address"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "selected": {
-                "title": "Selected"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_select_range": {
-        "title": "Select DingTalk Range (Web)",
-        "comment": "Select a specific range (e.g. A1:D10) in DingTalk online sheet",
-        "inputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            },
-            "cell_range": {
-                "title": "Cell Range"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "selected": {
-                "title": "Selected"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_get_row_col_count": {
-        "title": "Get DingTalk Row/Col Count (Web)",
-        "comment": "Get used row/column counts and first free row in DingTalk online sheet",
-        "inputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "counts": {
-                "title": "Row/Col Counts"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_read_range": {
-        "title": "Read DingTalk Range (Web)",
-        "comment": "Read 2D cell values from a DingTalk online sheet range",
-        "inputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            },
-            "cell_range": {
-                "title": "Cell Range"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            },
-            "value_type": {
-                "title": "Value Type"
-            }
-        },
-        "outputList": {
-            "values": {
-                "title": "Values"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_read_cell": {
-        "title": "Read DingTalk Cell (Web)",
-        "comment": "Read a single cell value from DingTalk online sheet",
-        "inputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            },
-            "cell": {
-                "title": "Cell Address"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            },
-            "value_type": {
-                "title": "Value Type"
-            }
-        },
-        "outputList": {
-            "value": {
-                "title": "Value"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_write_range": {
-        "title": "Write DingTalk Range (Web)",
-        "comment": "Write 1D/2D values into a DingTalk online sheet range",
-        "inputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            },
-            "cell_range": {
-                "title": "Cell Range"
-            },
-            "values": {
-                "title": "Values"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "written_rows": {
-                "title": "Written Rows"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_write_cell": {
-        "title": "Write DingTalk Cell (Web)",
-        "comment": "Write a single value into a DingTalk online sheet cell",
-        "inputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            },
-            "cell": {
-                "title": "Cell Address"
-            },
-            "value": {
-                "title": "Value"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "written": {
-                "title": "Written"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_switch_sheet": {
-        "title": "Switch DingTalk Sheet (Web)",
-        "comment": "Switch to a worksheet by name in DingTalk online sheet",
-        "inputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_add_sheet": {
-        "title": "Add DingTalk Sheet (Web)",
-        "comment": "Add a new worksheet in DingTalk online sheet",
-        "inputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_rename_sheet": {
-        "title": "Rename DingTalk Sheet (Web)",
-        "comment": "Rename a worksheet in DingTalk online sheet",
-        "inputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            },
-            "new_name": {
-                "title": "New Sheet Name"
-            },
-            "old_name": {
-                "title": "Old Sheet Name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_delete_sheet": {
-        "title": "Delete DingTalk Sheet (Web)",
-        "comment": "Delete a worksheet by name in DingTalk online sheet",
-        "inputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_clear_range": {
-        "title": "Clear DingTalk Range (Web)",
-        "comment": "Clear values or formats from a DingTalk online sheet range",
-        "inputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            },
-            "cell_range": {
-                "title": "Cell Range"
-            },
-            "clear_mode": {
-                "title": "Clear Mode"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_insert_row_col": {
-        "title": "Insert DingTalk Row/Col (Web)",
-        "comment": "Insert rows or columns in DingTalk online sheet",
-        "inputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            },
-            "target_type": {
-                "title": "Target Type (Row/Col)"
-            },
-            "index": {
-                "title": "Start Row/Col"
-            },
-            "count": {
-                "title": "Count"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_delete_row_col": {
-        "title": "Delete DingTalk Row/Col (Web)",
-        "comment": "Delete rows or columns in DingTalk online sheet",
-        "inputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            },
-            "target_type": {
-                "title": "Target Type (Row/Col)"
-            },
-            "index": {
-                "title": "Start Row/Col"
-            },
-            "count": {
-                "title": "Count"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_append_data": {
-        "title": "Append DingTalk Rows (Web)",
-        "comment": "Append rows to the first free row of DingTalk online sheet",
-        "inputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            },
-            "rows": {
-                "title": "Rows to Append"
-            },
-            "start_col": {
-                "title": "Start Column"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_read_row": {
-        "title": "Read DingTalk Row (Web)",
-        "comment": "Read a 1D list of values from a row in DingTalk online sheet",
-        "inputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            },
-            "row_index": {
-                "title": "Row Index"
-            },
-            "start_col": {
-                "title": "Start Column"
-            },
-            "end_col": {
-                "title": "End Column"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "row_values": {
-                "title": "Row Values"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_read_column": {
-        "title": "Read DingTalk Column (Web)",
-        "comment": "Read a 1D list of values from a column in DingTalk online sheet",
-        "inputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            },
-            "col": {
-                "title": "Column"
-            },
-            "start_row": {
-                "title": "Start Row"
-            },
-            "end_row": {
-                "title": "End Row"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "col_values": {
-                "title": "Column Values"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_write_row": {
-        "title": "Write DingTalk Row (Web)",
-        "comment": "Write a 1D list of values to a row in DingTalk online sheet",
-        "inputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            },
-            "row_index": {
-                "title": "Row Index"
-            },
-            "values": {
-                "title": "Values"
-            },
-            "start_col": {
-                "title": "Start Column"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "written_cols": {
-                "title": "Written Columns"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_write_column": {
-        "title": "Write DingTalk Column (Web)",
-        "comment": "Write a 1D list of values to a column in DingTalk online sheet",
-        "inputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            },
-            "col": {
-                "title": "Column"
-            },
-            "values": {
-                "title": "Values"
-            },
-            "start_row": {
-                "title": "Start Row"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "written_rows": {
-                "title": "Written Rows"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_get_first_free_row_col": {
-        "title": "Get DingTalk First Free Row/Col (Web)",
-        "comment": "Get the first free row and column indices in DingTalk online sheet",
-        "inputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_get_first_free_row": {
-        "title": "Get DingTalk First Free Row (Web)",
-        "comment": "Get the first free row index for the sheet or a column in DingTalk online sheet",
-        "inputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            },
-            "col": {
-                "title": "Column"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "row_index": {
-                "title": "Row Index"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_copy_range": {
-        "title": "Copy DingTalk Range (Web)",
-        "comment": "Copy cell values from a range in DingTalk online sheet",
-        "inputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            },
-            "cell_range": {
-                "title": "Cell Range"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_paste_range": {
-        "title": "Paste DingTalk Range (Web)",
-        "comment": "Paste copied cell values into a target cell in DingTalk online sheet",
-        "inputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            },
-            "target_cell": {
-                "title": "Target Cell"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_find_cells": {
-        "title": "Find DingTalk Cells (Web)",
-        "comment": "Find cells matching a keyword or regex in DingTalk online sheet",
-        "inputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            },
-            "keyword": {
-                "title": "Keyword"
-            },
-            "cell_range": {
-                "title": "Cell Range"
-            },
-            "match_mode": {
-                "title": "Match Mode"
-            },
-            "case_sensitive": {
-                "title": "Case Sensitive"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "matches": {
-                "title": "Matched Cells"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_replace_text": {
-        "title": "Find & Replace DingTalk Text (Web)",
-        "comment": "Find and replace text across DingTalk online sheet",
-        "inputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            },
-            "find_text": {
-                "title": "Find Text"
-            },
-            "replace_text": {
-                "title": "Replace With"
-            },
-            "cell_range": {
-                "title": "Cell Range"
-            },
-            "match_mode": {
-                "title": "Match Mode"
-            },
-            "case_sensitive": {
-                "title": "Case Sensitive"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_filter_rows": {
-        "title": "Filter DingTalk Rows (Web)",
-        "comment": "Filter rows by column condition in DingTalk online sheet",
-        "inputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            },
-            "col": {
-                "title": "Column"
-            },
-            "operator": {
-                "title": "Operator"
-            },
-            "value": {
-                "title": "Compare Value"
-            },
-            "has_header": {
-                "title": "First Row is Header"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "matched_rows": {
-                "title": "Matched Rows"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_delete_rows_by_condition": {
-        "title": "Delete DingTalk Rows by Condition (Web)",
-        "comment": "Delete rows matching a column condition in DingTalk online sheet",
-        "inputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            },
-            "col": {
-                "title": "Column"
-            },
-            "operator": {
-                "title": "Operator"
-            },
-            "value": {
-                "title": "Compare Value"
-            },
-            "has_header": {
-                "title": "First Row is Header"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_export_csv": {
-        "title": "Export DingTalk Sheet to CSV (Web)",
-        "comment": "Export DingTalk online sheet range to a local CSV file",
-        "inputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            },
-            "file_path": {
-                "title": "CSV File Path"
-            },
-            "cell_range": {
-                "title": "Cell Range"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            },
-            "encoding": {
-                "title": "Encoding"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
-    },
-    "DingTalkOnlineSheet.web_import_csv": {
-        "title": "Import CSV to DingTalk Sheet (Web)",
-        "comment": "Import a local CSV file into DingTalk online sheet",
-        "inputList": {
-            "dingtalk_sheet_obj": {
-                "title": "DingTalk Sheet Object"
-            },
-            "file_path": {
-                "title": "CSV File Path"
-            },
-            "start_cell": {
-                "title": "Start Cell"
-            },
-            "import_mode": {
-                "title": "Import Mode"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            },
-            "encoding": {
-                "title": "Encoding"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
+    "outputList": {
+      "response": {
+        "title": "Response"
+      }
     }
+  },
+  "DingTalk.send_webhook_markdown": {
+    "title": "Send DingTalk Webhook Markdown",
+    "inputList": {
+      "webhook_url": {
+        "title": "Webhook URL"
+      },
+      "title": {
+        "title": "Title"
+      },
+      "markdown_text": {
+        "title": "Markdown Text"
+      },
+      "secret": {
+        "title": "Secret"
+      },
+      "is_at_all": {
+        "title": "Mention All"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "response": {
+        "title": "Response"
+      }
+    }
+  },
+  "DingTalk.get_access_token": {
+    "title": "Get DingTalk Access Token",
+    "inputList": {
+      "app_key": {
+        "title": "App Key"
+      },
+      "app_secret": {
+        "title": "App Secret"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "access_token": {
+        "title": "Access Token"
+      }
+    }
+  },
+  "DingTalk.send_work_notice": {
+    "title": "Send DingTalk Work Notice",
+    "inputList": {
+      "access_token": {
+        "title": "Access Token"
+      },
+      "agent_id": {
+        "title": "Agent ID"
+      },
+      "user_id_list": {
+        "title": "User ID List"
+      },
+      "msg": {
+        "title": "Message"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "task_id": {
+        "title": "Task ID"
+      }
+    }
+  },
+  "DingTalkStream.parse_bot_message_event": {
+    "title": "Parse DingTalk Stream Bot Event",
+    "inputList": {
+      "event_payload": {
+        "title": "Event Payload"
+      }
+    },
+    "outputList": {
+      "normalized_event": {
+        "title": "Normalized Event"
+      }
+    }
+  },
+  "DingTalk.get_user_by_mobile": {
+    "title": "Get DingTalk User by Mobile",
+    "comment": "Look up a DingTalk enterprise user ID by mobile number",
+    "inputList": {
+      "access_token": {
+        "title": "Access Token",
+        "tip": "DingTalk internal app access_token"
+      },
+      "mobile": {
+        "title": "Mobile Number",
+        "tip": "Target employee mobile phone number"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "userid": {
+        "title": "User ID",
+        "tip": "Matched DingTalk user ID"
+      }
+    }
+  },
+  "DingTalk.get_approval_instance": {
+    "title": "Get DingTalk Approval Instance",
+    "comment": "Fetch details and status of a DingTalk approval workflow instance",
+    "inputList": {
+      "access_token": {
+        "title": "Access Token",
+        "tip": "DingTalk internal app access_token"
+      },
+      "process_instance_id": {
+        "title": "Process Instance ID",
+        "tip": "DingTalk approval instance ID"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "approval_instance": {
+        "title": "Approval Instance",
+        "tip": "Dict of approval status, form fields, and tasks"
+      }
+    }
+  },
+  "DingTalk.sheets_list_sheets": {
+    "title": "List DingTalk Worksheets",
+    "comment": "List all worksheets inside a DingTalk online workbook",
+    "inputList": {
+      "access_token": {
+        "title": "Access Token",
+        "tip": "DingTalk new-API access token"
+      },
+      "workbook_id": {
+        "title": "Workbook ID",
+        "tip": "DingTalk online workbook ID"
+      },
+      "operator_id": {
+        "title": "Operator unionId",
+        "tip": "Operator user unionId"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "sheets": {
+        "title": "Worksheets",
+        "tip": "List of worksheet metadata dicts"
+      }
+    }
+  },
+  "DingTalk.sheets_create_sheet": {
+    "title": "Create DingTalk Worksheet",
+    "comment": "Create a new worksheet inside a DingTalk online workbook",
+    "inputList": {
+      "access_token": {
+        "title": "Access Token",
+        "tip": "DingTalk new-API access token"
+      },
+      "workbook_id": {
+        "title": "Workbook ID",
+        "tip": "DingTalk online workbook ID"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Name of the new worksheet"
+      },
+      "operator_id": {
+        "title": "Operator unionId",
+        "tip": "Operator user unionId"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "sheet": {
+        "title": "Worksheet Info",
+        "tip": "Metadata dict of the created worksheet"
+      }
+    }
+  },
+  "DingTalk.sheets_read_range": {
+    "title": "Read DingTalk Sheet Range",
+    "comment": "Read cell values from a DingTalk online spreadsheet range",
+    "inputList": {
+      "access_token": {
+        "title": "Access Token",
+        "tip": "DingTalk new-API access token"
+      },
+      "workbook_id": {
+        "title": "Workbook ID",
+        "tip": "DingTalk online workbook ID"
+      },
+      "sheet_id": {
+        "title": "Sheet ID",
+        "tip": "Target worksheet ID or name"
+      },
+      "range_address": {
+        "title": "Range Address",
+        "tip": "A1-notation range address, e.g. A1:C10"
+      },
+      "operator_id": {
+        "title": "Operator unionId",
+        "tip": "Operator user unionId"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "values": {
+        "title": "Cell Values",
+        "tip": "2D list of cell values"
+      }
+    }
+  },
+  "DingTalk.sheets_write_range": {
+    "title": "Write DingTalk Sheet Range",
+    "comment": "Write a 2D list of values into a DingTalk online spreadsheet range",
+    "inputList": {
+      "access_token": {
+        "title": "Access Token",
+        "tip": "DingTalk new-API access token"
+      },
+      "workbook_id": {
+        "title": "Workbook ID",
+        "tip": "DingTalk online workbook ID"
+      },
+      "sheet_id": {
+        "title": "Sheet ID",
+        "tip": "Target worksheet ID or name"
+      },
+      "range_address": {
+        "title": "Range Address",
+        "tip": "A1-notation range address, e.g. A1:C10"
+      },
+      "values": {
+        "title": "Values",
+        "tip": "2D list of values to write"
+      },
+      "operator_id": {
+        "title": "Operator unionId",
+        "tip": "Operator user unionId"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "update_result": {
+        "title": "Update Result",
+        "tip": "API response dict for the range update"
+      }
+    }
+  },
+  "DingTalk.sheets_append_rows": {
+    "title": "Append DingTalk Sheet Rows",
+    "comment": "Append rows to a DingTalk online worksheet",
+    "inputList": {
+      "access_token": {
+        "title": "Access Token",
+        "tip": "DingTalk new-API access token"
+      },
+      "workbook_id": {
+        "title": "Workbook ID",
+        "tip": "DingTalk online workbook ID"
+      },
+      "sheet_id": {
+        "title": "Sheet ID",
+        "tip": "Target worksheet ID or name"
+      },
+      "rows": {
+        "title": "Rows",
+        "tip": "2D list of rows to append"
+      },
+      "operator_id": {
+        "title": "Operator unionId",
+        "tip": "Operator user unionId"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "append_result": {
+        "title": "Append Result",
+        "tip": "API response dict for the row append"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_init_sheet": {
+    "title": "Init DingTalk Sheet (Web)",
+    "comment": "Connect to an open DingTalk online spreadsheet (no developer app)",
+    "inputList": {
+      "browser_obj": {
+        "title": "Browser Object / Session ID"
+      },
+      "auto_reinit": {
+        "title": "Auto Re-init on Disconnect"
+      }
+    },
+    "outputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_check_connection": {
+    "title": "Check DingTalk Sheet Connection (Web)",
+    "comment": "Check whether the initialized DingTalk web sheet connection is alive",
+    "inputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      }
+    },
+    "outputList": {
+      "status": {
+        "title": "Connection Status"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_list_sheets": {
+    "title": "List DingTalk Sheets (Web)",
+    "comment": "List all worksheet names in the DingTalk online spreadsheet",
+    "inputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      }
+    },
+    "outputList": {
+      "sheets": {
+        "title": "Sheet Names"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_select_cell": {
+    "title": "Select DingTalk Cell (Web)",
+    "comment": "Select a specific cell (e.g. A1) in DingTalk online sheet",
+    "inputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      },
+      "cell": {
+        "title": "Cell Address"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "selected": {
+        "title": "Selected"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_select_range": {
+    "title": "Select DingTalk Range (Web)",
+    "comment": "Select a specific range (e.g. A1:D10) in DingTalk online sheet",
+    "inputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      },
+      "cell_range": {
+        "title": "Cell Range"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "selected": {
+        "title": "Selected"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_get_row_col_count": {
+    "title": "Get DingTalk Row/Col Count (Web)",
+    "comment": "Get used row/column counts and first free row in DingTalk online sheet",
+    "inputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "counts": {
+        "title": "Row/Col Counts"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_read_range": {
+    "title": "Read DingTalk Range (Web)",
+    "comment": "Read 2D cell values from a DingTalk online sheet range",
+    "inputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      },
+      "cell_range": {
+        "title": "Cell Range"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      },
+      "value_type": {
+        "title": "Value Type"
+      }
+    },
+    "outputList": {
+      "values": {
+        "title": "Values"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_read_cell": {
+    "title": "Read DingTalk Cell (Web)",
+    "comment": "Read a single cell value from DingTalk online sheet",
+    "inputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      },
+      "cell": {
+        "title": "Cell Address"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      },
+      "value_type": {
+        "title": "Value Type"
+      }
+    },
+    "outputList": {
+      "value": {
+        "title": "Value"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_write_range": {
+    "title": "Write DingTalk Range (Web)",
+    "comment": "Write 1D/2D values into a DingTalk online sheet range",
+    "inputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      },
+      "cell_range": {
+        "title": "Cell Range"
+      },
+      "values": {
+        "title": "Values"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "written_rows": {
+        "title": "Written Rows"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_write_cell": {
+    "title": "Write DingTalk Cell (Web)",
+    "comment": "Write a single value into a DingTalk online sheet cell",
+    "inputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      },
+      "cell": {
+        "title": "Cell Address"
+      },
+      "value": {
+        "title": "Value"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "written": {
+        "title": "Written"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_switch_sheet": {
+    "title": "Switch DingTalk Sheet (Web)",
+    "comment": "Switch to a worksheet by name in DingTalk online sheet",
+    "inputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_add_sheet": {
+    "title": "Add DingTalk Sheet (Web)",
+    "comment": "Add a new worksheet in DingTalk online sheet",
+    "inputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_rename_sheet": {
+    "title": "Rename DingTalk Sheet (Web)",
+    "comment": "Rename a worksheet in DingTalk online sheet",
+    "inputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      },
+      "new_name": {
+        "title": "New Sheet Name"
+      },
+      "old_name": {
+        "title": "Old Sheet Name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_delete_sheet": {
+    "title": "Delete DingTalk Sheet (Web)",
+    "comment": "Delete a worksheet by name in DingTalk online sheet",
+    "inputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_clear_range": {
+    "title": "Clear DingTalk Range (Web)",
+    "comment": "Clear values or formats from a DingTalk online sheet range",
+    "inputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      },
+      "cell_range": {
+        "title": "Cell Range"
+      },
+      "clear_mode": {
+        "title": "Clear Mode"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_insert_row_col": {
+    "title": "Insert DingTalk Row/Col (Web)",
+    "comment": "Insert rows or columns in DingTalk online sheet",
+    "inputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      },
+      "target_type": {
+        "title": "Target Type (Row/Col)"
+      },
+      "index": {
+        "title": "Start Row/Col"
+      },
+      "count": {
+        "title": "Count"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_delete_row_col": {
+    "title": "Delete DingTalk Row/Col (Web)",
+    "comment": "Delete rows or columns in DingTalk online sheet",
+    "inputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      },
+      "target_type": {
+        "title": "Target Type (Row/Col)"
+      },
+      "index": {
+        "title": "Start Row/Col"
+      },
+      "count": {
+        "title": "Count"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_append_data": {
+    "title": "Append DingTalk Rows (Web)",
+    "comment": "Append rows to the first free row of DingTalk online sheet",
+    "inputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      },
+      "rows": {
+        "title": "Rows to Append"
+      },
+      "start_col": {
+        "title": "Start Column"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_read_row": {
+    "title": "Read DingTalk Row (Web)",
+    "comment": "Read a 1D list of values from a row in DingTalk online sheet",
+    "inputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      },
+      "row_index": {
+        "title": "Row Index"
+      },
+      "start_col": {
+        "title": "Start Column"
+      },
+      "end_col": {
+        "title": "End Column"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "row_values": {
+        "title": "Row Values"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_read_column": {
+    "title": "Read DingTalk Column (Web)",
+    "comment": "Read a 1D list of values from a column in DingTalk online sheet",
+    "inputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      },
+      "col": {
+        "title": "Column"
+      },
+      "start_row": {
+        "title": "Start Row"
+      },
+      "end_row": {
+        "title": "End Row"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "col_values": {
+        "title": "Column Values"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_write_row": {
+    "title": "Write DingTalk Row (Web)",
+    "comment": "Write a 1D list of values to a row in DingTalk online sheet",
+    "inputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      },
+      "row_index": {
+        "title": "Row Index"
+      },
+      "values": {
+        "title": "Values"
+      },
+      "start_col": {
+        "title": "Start Column"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "written_cols": {
+        "title": "Written Columns"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_write_column": {
+    "title": "Write DingTalk Column (Web)",
+    "comment": "Write a 1D list of values to a column in DingTalk online sheet",
+    "inputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      },
+      "col": {
+        "title": "Column"
+      },
+      "values": {
+        "title": "Values"
+      },
+      "start_row": {
+        "title": "Start Row"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "written_rows": {
+        "title": "Written Rows"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_get_first_free_row_col": {
+    "title": "Get DingTalk First Free Row/Col (Web)",
+    "comment": "Get the first free row and column indices in DingTalk online sheet",
+    "inputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_get_first_free_row": {
+    "title": "Get DingTalk First Free Row (Web)",
+    "comment": "Get the first free row index for the sheet or a column in DingTalk online sheet",
+    "inputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      },
+      "col": {
+        "title": "Column"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "row_index": {
+        "title": "Row Index"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_copy_range": {
+    "title": "Copy DingTalk Range (Web)",
+    "comment": "Copy cell values from a range in DingTalk online sheet",
+    "inputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      },
+      "cell_range": {
+        "title": "Cell Range"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_paste_range": {
+    "title": "Paste DingTalk Range (Web)",
+    "comment": "Paste copied cell values into a target cell in DingTalk online sheet",
+    "inputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      },
+      "target_cell": {
+        "title": "Target Cell"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_find_cells": {
+    "title": "Find DingTalk Cells (Web)",
+    "comment": "Find cells matching a keyword or regex in DingTalk online sheet",
+    "inputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      },
+      "keyword": {
+        "title": "Keyword"
+      },
+      "cell_range": {
+        "title": "Cell Range"
+      },
+      "match_mode": {
+        "title": "Match Mode"
+      },
+      "case_sensitive": {
+        "title": "Case Sensitive"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "matches": {
+        "title": "Matched Cells"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_replace_text": {
+    "title": "Find & Replace DingTalk Text (Web)",
+    "comment": "Find and replace text across DingTalk online sheet",
+    "inputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      },
+      "find_text": {
+        "title": "Find Text"
+      },
+      "replace_text": {
+        "title": "Replace With"
+      },
+      "cell_range": {
+        "title": "Cell Range"
+      },
+      "match_mode": {
+        "title": "Match Mode"
+      },
+      "case_sensitive": {
+        "title": "Case Sensitive"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_filter_rows": {
+    "title": "Filter DingTalk Rows (Web)",
+    "comment": "Filter rows by column condition in DingTalk online sheet",
+    "inputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      },
+      "col": {
+        "title": "Column"
+      },
+      "operator": {
+        "title": "Operator"
+      },
+      "value": {
+        "title": "Compare Value"
+      },
+      "has_header": {
+        "title": "First Row is Header"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "matched_rows": {
+        "title": "Matched Rows"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_delete_rows_by_condition": {
+    "title": "Delete DingTalk Rows by Condition (Web)",
+    "comment": "Delete rows matching a column condition in DingTalk online sheet",
+    "inputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      },
+      "col": {
+        "title": "Column"
+      },
+      "operator": {
+        "title": "Operator"
+      },
+      "value": {
+        "title": "Compare Value"
+      },
+      "has_header": {
+        "title": "First Row is Header"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_export_csv": {
+    "title": "Export DingTalk Sheet to CSV (Web)",
+    "comment": "Export DingTalk online sheet range to a local CSV file",
+    "inputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      },
+      "file_path": {
+        "title": "CSV File Path"
+      },
+      "cell_range": {
+        "title": "Cell Range"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      },
+      "encoding": {
+        "title": "Encoding"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_import_csv": {
+    "title": "Import CSV to DingTalk Sheet (Web)",
+    "comment": "Import a local CSV file into DingTalk online sheet",
+    "inputList": {
+      "dingtalk_sheet_obj": {
+        "title": "DingTalk Sheet Object"
+      },
+      "file_path": {
+        "title": "CSV File Path"
+      },
+      "start_cell": {
+        "title": "Start Cell"
+      },
+      "import_mode": {
+        "title": "Import Mode"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      },
+      "encoding": {
+        "title": "Encoding"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "DingTalkOnlineSheet.web_set_cell_style": "Set DingTalk Sheet Cell Style",
+  "DingTalkOnlineSheet.web_merge_cells": "Merge DingTalk Sheet Cells",
+  "DingTalkOnlineSheet.web_unmerge_cells": "Unmerge DingTalk Sheet Cells",
+  "DingTalkOnlineSheet.web_hide_row_col": "Hide DingTalk Sheet Row/Col",
+  "DingTalkOnlineSheet.web_show_row_col": "Show DingTalk Sheet Row/Col",
+  "DingTalkOnlineSheet.web_set_row_col_size": "Set DingTalk Sheet Row/Col Size"
 }

@@ -1,1101 +1,1107 @@
 {
-    "CloudSheet.google_append_rows": {
-        "title": "Append Rows to Google Sheets",
-        "comment": "Append Rows to Google Sheets",
-        "inputList": {
-            "access_token": {
-                "title": "Access Token",
-                "tip": "OAuth/Bearer access token for API authentication"
-            },
-            "spreadsheet_id_or_url": {
-                "title": "Spreadsheet ID or URL",
-                "tip": "Google Spreadsheet ID or full URL"
-            },
-            "cell_range": {
-                "title": "Cell Range",
-                "tip": "A1-notation cell range (e.g. A1:D20)"
-            },
-            "rows": {
-                "title": "Rows",
-                "tip": "2D list of row values"
-            },
-            "value_input_option": {
-                "title": "Value Input Option",
-                "tip": "USER_ENTERED (parsed) or RAW"
-            },
-            "base_url": {
-                "title": "Base URL",
-                "tip": "Optional custom API base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result",
-                "tip": "Result dictionary returned by the operation"
-            }
-        }
+  "CloudSheet.google_append_rows": {
+    "title": "Append Rows to Google Sheets",
+    "comment": "Append Rows to Google Sheets",
+    "inputList": {
+      "access_token": {
+        "title": "Access Token",
+        "tip": "OAuth/Bearer access token for API authentication"
+      },
+      "spreadsheet_id_or_url": {
+        "title": "Spreadsheet ID or URL",
+        "tip": "Google Spreadsheet ID or full URL"
+      },
+      "cell_range": {
+        "title": "Cell Range",
+        "tip": "A1-notation cell range (e.g. A1:D20)"
+      },
+      "rows": {
+        "title": "Rows",
+        "tip": "2D list of row values"
+      },
+      "value_input_option": {
+        "title": "Value Input Option",
+        "tip": "USER_ENTERED (parsed) or RAW"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
     },
-    "CloudSheet.google_batch_clear": {
-        "title": "Batch Clear Google Sheets Ranges",
-        "comment": "Batch Clear Google Sheets Ranges",
-        "inputList": {
-            "access_token": {
-                "title": "Access Token",
-                "tip": "OAuth/Bearer access token for API authentication"
-            },
-            "spreadsheet_id_or_url": {
-                "title": "Spreadsheet ID or URL",
-                "tip": "Google Spreadsheet ID or full URL"
-            },
-            "ranges": {
-                "title": "Ranges",
-                "tip": "List of A1 ranges to clear"
-            },
-            "base_url": {
-                "title": "Base URL",
-                "tip": "Optional custom API base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result",
-                "tip": "Result dictionary returned by the operation"
-            }
-        }
-    },
-    "CloudSheet.google_list_sheets": {
-        "title": "List Google Sheets Tabs",
-        "comment": "List Google Sheets Tabs",
-        "inputList": {
-            "access_token": {
-                "title": "Access Token",
-                "tip": "OAuth/Bearer access token for API authentication"
-            },
-            "spreadsheet_id_or_url": {
-                "title": "Spreadsheet ID or URL",
-                "tip": "Google Spreadsheet ID or full URL"
-            },
-            "base_url": {
-                "title": "Base URL",
-                "tip": "Optional custom API base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "sheets": {
-                "title": "Sheets",
-                "tip": "List of worksheet names or metadata"
-            }
-        }
-    },
-    "CloudSheet.google_read_range": {
-        "title": "Read Google Sheets Range",
-        "comment": "Read Google Sheets Range",
-        "inputList": {
-            "access_token": {
-                "title": "Access Token",
-                "tip": "OAuth/Bearer access token for API authentication"
-            },
-            "spreadsheet_id_or_url": {
-                "title": "Spreadsheet ID or URL",
-                "tip": "Google Spreadsheet ID or full URL"
-            },
-            "cell_range": {
-                "title": "Cell Range",
-                "tip": "A1-notation cell range (e.g. A1:D20)"
-            },
-            "base_url": {
-                "title": "Base URL",
-                "tip": "Optional custom API base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "values": {
-                "title": "Values",
-                "tip": "2D list of cell values"
-            }
-        }
-    },
-    "CloudSheet.google_write_range": {
-        "title": "Write Google Sheets Range",
-        "comment": "Write Google Sheets Range",
-        "inputList": {
-            "access_token": {
-                "title": "Access Token",
-                "tip": "OAuth/Bearer access token for API authentication"
-            },
-            "spreadsheet_id_or_url": {
-                "title": "Spreadsheet ID or URL",
-                "tip": "Google Spreadsheet ID or full URL"
-            },
-            "cell_range": {
-                "title": "Cell Range",
-                "tip": "A1-notation cell range (e.g. A1:D20)"
-            },
-            "values": {
-                "title": "Values",
-                "tip": "2D list of cell values"
-            },
-            "value_input_option": {
-                "title": "Value Input Option",
-                "tip": "USER_ENTERED (parsed) or RAW"
-            },
-            "base_url": {
-                "title": "Base URL",
-                "tip": "Optional custom API base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result",
-                "tip": "Result dictionary returned by the operation"
-            }
-        }
-    },
-    "CloudSheet.tencent_list_sheets": {
-        "title": "List Tencent Docs Sheets",
-        "comment": "List Tencent Docs Sheets",
-        "inputList": {
-            "access_token": {
-                "title": "Access Token",
-                "tip": "OAuth/Bearer access token for API authentication"
-            },
-            "client_id": {
-                "title": "Client ID",
-                "tip": "Tencent Docs Open Platform Client ID"
-            },
-            "open_id": {
-                "title": "Open ID",
-                "tip": "Authorized user Open ID"
-            },
-            "file_id_or_url": {
-                "title": "File ID or URL",
-                "tip": "Tencent Docs file ID or full URL"
-            },
-            "base_url": {
-                "title": "Base URL",
-                "tip": "Optional custom API base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "sheets": {
-                "title": "Sheets",
-                "tip": "List of worksheet names or metadata"
-            }
-        }
-    },
-    "CloudSheet.tencent_read_range": {
-        "title": "Read Tencent Docs Range",
-        "comment": "Read Tencent Docs Range",
-        "inputList": {
-            "access_token": {
-                "title": "Access Token",
-                "tip": "OAuth/Bearer access token for API authentication"
-            },
-            "client_id": {
-                "title": "Client ID",
-                "tip": "Tencent Docs Open Platform Client ID"
-            },
-            "open_id": {
-                "title": "Open ID",
-                "tip": "Authorized user Open ID"
-            },
-            "file_id_or_url": {
-                "title": "File ID or URL",
-                "tip": "Tencent Docs file ID or full URL"
-            },
-            "sheet_id": {
-                "title": "Sheet ID",
-                "tip": "Target worksheet ID"
-            },
-            "cell_range": {
-                "title": "Cell Range",
-                "tip": "A1-notation cell range (e.g. A1:D20)"
-            },
-            "base_url": {
-                "title": "Base URL",
-                "tip": "Optional custom API base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "values": {
-                "title": "Values",
-                "tip": "2D list of cell values"
-            }
-        }
-    },
-    "CloudSheet.tencent_write_range": {
-        "title": "Write Tencent Docs Range",
-        "comment": "Write Tencent Docs Range",
-        "inputList": {
-            "access_token": {
-                "title": "Access Token",
-                "tip": "OAuth/Bearer access token for API authentication"
-            },
-            "client_id": {
-                "title": "Client ID",
-                "tip": "Tencent Docs Open Platform Client ID"
-            },
-            "open_id": {
-                "title": "Open ID",
-                "tip": "Authorized user Open ID"
-            },
-            "file_id_or_url": {
-                "title": "File ID or URL",
-                "tip": "Tencent Docs file ID or full URL"
-            },
-            "sheet_id": {
-                "title": "Sheet ID",
-                "tip": "Target worksheet ID"
-            },
-            "cell_range": {
-                "title": "Cell Range",
-                "tip": "A1-notation cell range (e.g. A1:D20)"
-            },
-            "values": {
-                "title": "Values",
-                "tip": "2D list of cell values"
-            },
-            "base_url": {
-                "title": "Base URL",
-                "tip": "Optional custom API base URL"
-            },
-            "timeout": {
-                "title": "Timeout (s)",
-                "tip": "HTTP request timeout in seconds"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result",
-                "tip": "Result dictionary returned by the operation"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_init_sheet": {
-        "title": "Web Init Sheet (Tencent Sheet)",
-        "comment": "与已打开的腾讯在线表格页面建立交互连接，返回已初始化的腾讯文档对象",
-        "inputList": {
-            "browser_obj": {
-                "title": "Browser Obj",
-                "tip": "传入浏览器打开/获取的网页对象或受控浏览器 CDP 会话 ID"
-            },
-            "auto_reinit": {
-                "title": "Auto Reinit",
-                "tip": "页面刷新导致连接断开时是否自动重新初始化"
-            },
-            "name_box_selector": {
-                "title": "Name Box Selector",
-                "tip": "可选：腾讯表格名称框 CSS 选择器，默认 input.bar-label"
-            },
-            "tab_selector": {
-                "title": "Tab Selector",
-                "tip": "可选：底部工作表标签 CSS 选择器，默认 .tab-bar-item"
-            }
-        },
-        "outputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Obj",
-                "tip": "已初始化的腾讯在线表格对象，供后续所有指令复用"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_check_connection": {
-        "title": "Web Check Connection (Tencent Sheet)",
-        "comment": "检查已初始化的腾讯在线表格连接是否有效",
-        "inputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Obj",
-                "tip": "由「腾讯文档初始化」返回的对象"
-            }
-        },
-        "outputList": {
-            "status": {
-                "title": "Status",
-                "tip": "包含 connected、engine、active_sheet、sheets 的状态字典"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_list_sheets": {
-        "title": "Web List Sheets (Tencent Sheet)",
-        "comment": "获取当前腾讯在线表格的所有工作表名称列表",
-        "inputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Obj",
-                "tip": "由「腾讯文档初始化」返回的对象"
-            }
-        },
-        "outputList": {
-            "sheets": {
-                "title": "Sheets",
-                "tip": "所有工作表名称列表"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_select_cell": {
-        "title": "Web Select Cell (Tencent Sheet)",
-        "comment": "选中腾讯在线表格中的指定单元格",
-        "inputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Obj",
-                "tip": "由「腾讯文档初始化」返回的对象"
-            },
-            "cell": {
-                "title": "Cell",
-                "tip": "例如 A1、B5"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {
-            "selected": {
-                "title": "Selected",
-                "tip": "布尔值"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_select_range": {
-        "title": "Web Select Range (Tencent Sheet)",
-        "comment": "选中腾讯在线表格中的指定单元格区域",
-        "inputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Obj",
-                "tip": "由「腾讯文档初始化」返回的对象"
-            },
-            "cell_range": {
-                "title": "Cell Range",
-                "tip": "例如 A1:D10"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {
-            "selected": {
-                "title": "Selected",
-                "tip": "布尔值"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_get_row_col_count": {
-        "title": "Web Get Row Col Count (Tencent Sheet)",
-        "comment": "读取腾讯在线表格已使用区域的总行数与总列数",
-        "inputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Obj",
-                "tip": "由「腾讯文档初始化」返回的对象"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "可选：留空则读取当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {
-            "counts": {
-                "title": "Counts",
-                "tip": "包含 row_count、col_count、first_free_row 等字段"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_read_range": {
-        "title": "Web Read Range (Tencent Sheet)",
-        "comment": "读取腾讯在线表格指定区域或整个已使用区域的二维数据",
-        "inputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Obj",
-                "tip": "由「腾讯文档初始化」返回的对象"
-            },
-            "cell_range": {
-                "title": "Cell Range",
-                "tip": "例如 A1:D10，留空则读取整个已使用区域"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "可选：留空则读取当前激活的 Sheet 页"
-            },
-            "value_type": {
-                "title": "Value Type",
-                "tip": "选择显示文本 (formattedValue) 或原始值 (value)"
-            }
-        },
-        "outputList": {
-            "values": {
-                "title": "Values",
-                "tip": "读取到的二维列表"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_read_cell": {
-        "title": "Web Read Cell (Tencent Sheet)",
-        "comment": "读取腾讯在线表格指定单元格内容",
-        "inputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Obj",
-                "tip": "由「腾讯文档初始化」返回的对象"
-            },
-            "cell": {
-                "title": "Cell",
-                "tip": "例如 A1"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "可选：留空则读取当前激活的 Sheet 页"
-            },
-            "value_type": {
-                "title": "Value Type",
-                "tip": "选择显示文本 (formattedValue) 或原始值 (value)"
-            }
-        },
-        "outputList": {
-            "value": {
-                "title": "Value",
-                "tip": "读取到的字符串值"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_write_range": {
-        "title": "Web Write Range (Tencent Sheet)",
-        "comment": "向腾讯在线表格指定区域写入一维或二维数据",
-        "inputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Obj",
-                "tip": "由「腾讯文档初始化」返回的对象"
-            },
-            "cell_range": {
-                "title": "Cell Range",
-                "tip": "例如 A1 或 A1:C5"
-            },
-            "values": {
-                "title": "Values",
-                "tip": "一维或二维列表数据"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "可选：留空则写入当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {
-            "written_rows": {
-                "title": "Written Rows",
-                "tip": "实际写入的数据行数"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_write_cell": {
-        "title": "Web Write Cell (Tencent Sheet)",
-        "comment": "向腾讯在线表格指定单元格写入单个值",
-        "inputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Obj",
-                "tip": "由「腾讯文档初始化」返回的对象"
-            },
-            "cell": {
-                "title": "Cell",
-                "tip": "例如 A1"
-            },
-            "value": {
-                "title": "Value",
-                "tip": "要写入的内容"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "可选：留空则写入当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {
-            "written": {
-                "title": "Written",
-                "tip": "布尔值"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_switch_sheet": {
-        "title": "Web Switch Sheet (Tencent Sheet)",
-        "comment": "切换到指定名称的腾讯在线表格工作表",
-        "inputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Obj",
-                "tip": "由「腾讯文档初始化」返回的对象"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "要切换的目标 Sheet 页名称"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result",
-                "tip": "切换结果字典"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_add_sheet": {
-        "title": "Web Add Sheet (Tencent Sheet)",
-        "comment": "在腾讯在线表格中新建工作表",
-        "inputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Obj",
-                "tip": "由「腾讯文档初始化」返回的对象"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "可选：留空则使用默认名称"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result",
-                "tip": "新建结果字典"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_rename_sheet": {
-        "title": "Web Rename Sheet (Tencent Sheet)",
-        "comment": "重命名腾讯在线表格中的指定或当前工作表",
-        "inputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Obj",
-                "tip": "由「腾讯文档初始化」返回的对象"
-            },
-            "new_name": {
-                "title": "New Name",
-                "tip": "重命名后的 Sheet 页名称"
-            },
-            "old_name": {
-                "title": "Old Name",
-                "tip": "可选：留空则重命名当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result",
-                "tip": "重命名结果字典"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_delete_sheet": {
-        "title": "Web Delete Sheet (Tencent Sheet)",
-        "comment": "删除腾讯在线表格中指定名称的工作表",
-        "inputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Obj",
-                "tip": "由「腾讯文档初始化」返回的对象"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "要删除的 Sheet 页名称"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result",
-                "tip": "删除结果字典"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_clear_range": {
-        "title": "Web Clear Range (Tencent Sheet)",
-        "comment": "清空腾讯在线表格指定区域的内容或格式",
-        "inputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Obj",
-                "tip": "由「腾讯文档初始化」返回的对象"
-            },
-            "cell_range": {
-                "title": "Cell Range",
-                "tip": "例如 A1:D10，留空则清空整个已使用区域"
-            },
-            "clear_mode": {
-                "title": "Clear Mode",
-                "tip": "仅清空内容、清空内容与格式、仅清空格式"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result",
-                "tip": "清空结果字典"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_insert_row_col": {
-        "title": "Web Insert Row Col (Tencent Sheet)",
-        "comment": "在腾讯在线表格指定位置插入行或列",
-        "inputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Obj",
-                "tip": "由「腾讯文档初始化」返回的对象"
-            },
-            "target_type": {
-                "title": "Target Type",
-                "tip": "选择插入行 (row) 或插入列 (col)"
-            },
-            "index": {
-                "title": "Index",
-                "tip": "行号（如 2）或列号/列字母（如 B 或 2）"
-            },
-            "count": {
-                "title": "Count",
-                "tip": "要插入的行数或列数，默认 1"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result",
-                "tip": "插入结果字典"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_delete_row_col": {
-        "title": "Web Delete Row Col (Tencent Sheet)",
-        "comment": "删除腾讯在线表格指定位置的行或列",
-        "inputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Obj",
-                "tip": "由「腾讯文档初始化」返回的对象"
-            },
-            "target_type": {
-                "title": "Target Type",
-                "tip": "选择删除行 (row) 或删除列 (col)"
-            },
-            "index": {
-                "title": "Index",
-                "tip": "行号（如 2）或列号/列字母（如 B 或 2）"
-            },
-            "count": {
-                "title": "Count",
-                "tip": "要删除的行数或列数，默认 1"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result",
-                "tip": "删除结果字典"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_append_data": {
-        "title": "Web Append Data (Tencent Sheet)",
-        "comment": "向腾讯在线表格末尾第一个可用空行追加一行或多行数据",
-        "inputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Obj",
-                "tip": "由「腾讯文档初始化」返回的对象"
-            },
-            "rows": {
-                "title": "Rows",
-                "tip": "一维或二维列表数据"
-            },
-            "start_col": {
-                "title": "Start Col",
-                "tip": "默认 A 列"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "可选：留空则操作当前激活的 Sheet 页"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result",
-                "tip": "追加结果字典"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_read_row": {
-        "title": "Read Tencent Row (Web)",
-        "comment": "Read a 1D list of values from a row in Tencent online sheet",
-        "inputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Object"
-            },
-            "row_index": {
-                "title": "Row Index"
-            },
-            "start_col": {
-                "title": "Start Column"
-            },
-            "end_col": {
-                "title": "End Column"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "row_values": {
-                "title": "Row Values"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_read_column": {
-        "title": "Read Tencent Column (Web)",
-        "comment": "Read a 1D list of values from a column in Tencent online sheet",
-        "inputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Object"
-            },
-            "col": {
-                "title": "Column"
-            },
-            "start_row": {
-                "title": "Start Row"
-            },
-            "end_row": {
-                "title": "End Row"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "col_values": {
-                "title": "Column Values"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_write_row": {
-        "title": "Write Tencent Row (Web)",
-        "comment": "Write a 1D list of values to a row in Tencent online sheet",
-        "inputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Object"
-            },
-            "row_index": {
-                "title": "Row Index"
-            },
-            "values": {
-                "title": "Values"
-            },
-            "start_col": {
-                "title": "Start Column"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "written_cols": {
-                "title": "Written Columns"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_write_column": {
-        "title": "Write Tencent Column (Web)",
-        "comment": "Write a 1D list of values to a column in Tencent online sheet",
-        "inputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Object"
-            },
-            "col": {
-                "title": "Column"
-            },
-            "values": {
-                "title": "Values"
-            },
-            "start_row": {
-                "title": "Start Row"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "written_rows": {
-                "title": "Written Rows"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_get_first_free_row_col": {
-        "title": "Get Tencent First Free Row/Col (Web)",
-        "comment": "Get the first free row and column indices in Tencent online sheet",
-        "inputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Object"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_get_first_free_row": {
-        "title": "Get Tencent First Free Row (Web)",
-        "comment": "Get the first free row index for the sheet or a column in Tencent online sheet",
-        "inputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Object"
-            },
-            "col": {
-                "title": "Column"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "row_index": {
-                "title": "Row Index"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_copy_range": {
-        "title": "Copy Tencent Range (Web)",
-        "comment": "Copy cell values from a range in Tencent online sheet",
-        "inputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Object"
-            },
-            "cell_range": {
-                "title": "Cell Range"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_paste_range": {
-        "title": "Paste Tencent Range (Web)",
-        "comment": "Paste copied cell values into a target cell in Tencent online sheet",
-        "inputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Object"
-            },
-            "target_cell": {
-                "title": "Target Cell"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_find_cells": {
-        "title": "Find Tencent Cells (Web)",
-        "comment": "Find cells matching a keyword or regex in Tencent online sheet",
-        "inputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Object"
-            },
-            "keyword": {
-                "title": "Keyword"
-            },
-            "cell_range": {
-                "title": "Cell Range"
-            },
-            "match_mode": {
-                "title": "Match Mode"
-            },
-            "case_sensitive": {
-                "title": "Case Sensitive"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "matches": {
-                "title": "Matched Cells"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_replace_text": {
-        "title": "Find & Replace Tencent Text (Web)",
-        "comment": "Find and replace text across Tencent online sheet",
-        "inputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Object"
-            },
-            "find_text": {
-                "title": "Find Text"
-            },
-            "replace_text": {
-                "title": "Replace With"
-            },
-            "cell_range": {
-                "title": "Cell Range"
-            },
-            "match_mode": {
-                "title": "Match Mode"
-            },
-            "case_sensitive": {
-                "title": "Case Sensitive"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_filter_rows": {
-        "title": "Filter Tencent Rows (Web)",
-        "comment": "Filter rows by column condition in Tencent online sheet",
-        "inputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Object"
-            },
-            "col": {
-                "title": "Column"
-            },
-            "operator": {
-                "title": "Operator"
-            },
-            "value": {
-                "title": "Compare Value"
-            },
-            "has_header": {
-                "title": "First Row is Header"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "matched_rows": {
-                "title": "Matched Rows"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_delete_rows_by_condition": {
-        "title": "Delete Tencent Rows by Condition (Web)",
-        "comment": "Delete rows matching a column condition in Tencent online sheet",
-        "inputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Object"
-            },
-            "col": {
-                "title": "Column"
-            },
-            "operator": {
-                "title": "Operator"
-            },
-            "value": {
-                "title": "Compare Value"
-            },
-            "has_header": {
-                "title": "First Row is Header"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_export_csv": {
-        "title": "Export Tencent Sheet to CSV (Web)",
-        "comment": "Export Tencent online sheet range to a local CSV file",
-        "inputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Object"
-            },
-            "file_path": {
-                "title": "CSV File Path"
-            },
-            "cell_range": {
-                "title": "Cell Range"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            },
-            "encoding": {
-                "title": "Encoding"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
-    },
-    "TencentOnlineSheet.web_import_csv": {
-        "title": "Import CSV to Tencent Sheet (Web)",
-        "comment": "Import a local CSV file into Tencent online sheet",
-        "inputList": {
-            "tencent_sheet_obj": {
-                "title": "Tencent Sheet Object"
-            },
-            "file_path": {
-                "title": "CSV File Path"
-            },
-            "start_cell": {
-                "title": "Start Cell"
-            },
-            "import_mode": {
-                "title": "Import Mode"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            },
-            "encoding": {
-                "title": "Encoding"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Result dictionary returned by the operation"
+      }
     }
+  },
+  "CloudSheet.google_batch_clear": {
+    "title": "Batch Clear Google Sheets Ranges",
+    "comment": "Batch Clear Google Sheets Ranges",
+    "inputList": {
+      "access_token": {
+        "title": "Access Token",
+        "tip": "OAuth/Bearer access token for API authentication"
+      },
+      "spreadsheet_id_or_url": {
+        "title": "Spreadsheet ID or URL",
+        "tip": "Google Spreadsheet ID or full URL"
+      },
+      "ranges": {
+        "title": "Ranges",
+        "tip": "List of A1 ranges to clear"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Result dictionary returned by the operation"
+      }
+    }
+  },
+  "CloudSheet.google_list_sheets": {
+    "title": "List Google Sheets Tabs",
+    "comment": "List Google Sheets Tabs",
+    "inputList": {
+      "access_token": {
+        "title": "Access Token",
+        "tip": "OAuth/Bearer access token for API authentication"
+      },
+      "spreadsheet_id_or_url": {
+        "title": "Spreadsheet ID or URL",
+        "tip": "Google Spreadsheet ID or full URL"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "sheets": {
+        "title": "Sheets",
+        "tip": "List of worksheet names or metadata"
+      }
+    }
+  },
+  "CloudSheet.google_read_range": {
+    "title": "Read Google Sheets Range",
+    "comment": "Read Google Sheets Range",
+    "inputList": {
+      "access_token": {
+        "title": "Access Token",
+        "tip": "OAuth/Bearer access token for API authentication"
+      },
+      "spreadsheet_id_or_url": {
+        "title": "Spreadsheet ID or URL",
+        "tip": "Google Spreadsheet ID or full URL"
+      },
+      "cell_range": {
+        "title": "Cell Range",
+        "tip": "A1-notation cell range (e.g. A1:D20)"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "values": {
+        "title": "Values",
+        "tip": "2D list of cell values"
+      }
+    }
+  },
+  "CloudSheet.google_write_range": {
+    "title": "Write Google Sheets Range",
+    "comment": "Write Google Sheets Range",
+    "inputList": {
+      "access_token": {
+        "title": "Access Token",
+        "tip": "OAuth/Bearer access token for API authentication"
+      },
+      "spreadsheet_id_or_url": {
+        "title": "Spreadsheet ID or URL",
+        "tip": "Google Spreadsheet ID or full URL"
+      },
+      "cell_range": {
+        "title": "Cell Range",
+        "tip": "A1-notation cell range (e.g. A1:D20)"
+      },
+      "values": {
+        "title": "Values",
+        "tip": "2D list of cell values"
+      },
+      "value_input_option": {
+        "title": "Value Input Option",
+        "tip": "USER_ENTERED (parsed) or RAW"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Result dictionary returned by the operation"
+      }
+    }
+  },
+  "CloudSheet.tencent_list_sheets": {
+    "title": "List Tencent Docs Sheets",
+    "comment": "List Tencent Docs Sheets",
+    "inputList": {
+      "access_token": {
+        "title": "Access Token",
+        "tip": "OAuth/Bearer access token for API authentication"
+      },
+      "client_id": {
+        "title": "Client ID",
+        "tip": "Tencent Docs Open Platform Client ID"
+      },
+      "open_id": {
+        "title": "Open ID",
+        "tip": "Authorized user Open ID"
+      },
+      "file_id_or_url": {
+        "title": "File ID or URL",
+        "tip": "Tencent Docs file ID or full URL"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "sheets": {
+        "title": "Sheets",
+        "tip": "List of worksheet names or metadata"
+      }
+    }
+  },
+  "CloudSheet.tencent_read_range": {
+    "title": "Read Tencent Docs Range",
+    "comment": "Read Tencent Docs Range",
+    "inputList": {
+      "access_token": {
+        "title": "Access Token",
+        "tip": "OAuth/Bearer access token for API authentication"
+      },
+      "client_id": {
+        "title": "Client ID",
+        "tip": "Tencent Docs Open Platform Client ID"
+      },
+      "open_id": {
+        "title": "Open ID",
+        "tip": "Authorized user Open ID"
+      },
+      "file_id_or_url": {
+        "title": "File ID or URL",
+        "tip": "Tencent Docs file ID or full URL"
+      },
+      "sheet_id": {
+        "title": "Sheet ID",
+        "tip": "Target worksheet ID"
+      },
+      "cell_range": {
+        "title": "Cell Range",
+        "tip": "A1-notation cell range (e.g. A1:D20)"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "values": {
+        "title": "Values",
+        "tip": "2D list of cell values"
+      }
+    }
+  },
+  "CloudSheet.tencent_write_range": {
+    "title": "Write Tencent Docs Range",
+    "comment": "Write Tencent Docs Range",
+    "inputList": {
+      "access_token": {
+        "title": "Access Token",
+        "tip": "OAuth/Bearer access token for API authentication"
+      },
+      "client_id": {
+        "title": "Client ID",
+        "tip": "Tencent Docs Open Platform Client ID"
+      },
+      "open_id": {
+        "title": "Open ID",
+        "tip": "Authorized user Open ID"
+      },
+      "file_id_or_url": {
+        "title": "File ID or URL",
+        "tip": "Tencent Docs file ID or full URL"
+      },
+      "sheet_id": {
+        "title": "Sheet ID",
+        "tip": "Target worksheet ID"
+      },
+      "cell_range": {
+        "title": "Cell Range",
+        "tip": "A1-notation cell range (e.g. A1:D20)"
+      },
+      "values": {
+        "title": "Values",
+        "tip": "2D list of cell values"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Result dictionary returned by the operation"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_init_sheet": {
+    "title": "Web Init Sheet (Tencent Sheet)",
+    "comment": "与已打开的腾讯在线表格页面建立交互连接，返回已初始化的腾讯文档对象",
+    "inputList": {
+      "browser_obj": {
+        "title": "Browser Obj",
+        "tip": "传入浏览器打开/获取的网页对象或受控浏览器 CDP 会话 ID"
+      },
+      "auto_reinit": {
+        "title": "Auto Reinit",
+        "tip": "页面刷新导致连接断开时是否自动重新初始化"
+      },
+      "name_box_selector": {
+        "title": "Name Box Selector",
+        "tip": "可选：腾讯表格名称框 CSS 选择器，默认 input.bar-label"
+      },
+      "tab_selector": {
+        "title": "Tab Selector",
+        "tip": "可选：底部工作表标签 CSS 选择器，默认 .tab-bar-item"
+      }
+    },
+    "outputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Obj",
+        "tip": "已初始化的腾讯在线表格对象，供后续所有指令复用"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_check_connection": {
+    "title": "Web Check Connection (Tencent Sheet)",
+    "comment": "检查已初始化的腾讯在线表格连接是否有效",
+    "inputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Obj",
+        "tip": "由「腾讯文档初始化」返回的对象"
+      }
+    },
+    "outputList": {
+      "status": {
+        "title": "Status",
+        "tip": "包含 connected、engine、active_sheet、sheets 的状态字典"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_list_sheets": {
+    "title": "Web List Sheets (Tencent Sheet)",
+    "comment": "获取当前腾讯在线表格的所有工作表名称列表",
+    "inputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Obj",
+        "tip": "由「腾讯文档初始化」返回的对象"
+      }
+    },
+    "outputList": {
+      "sheets": {
+        "title": "Sheets",
+        "tip": "所有工作表名称列表"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_select_cell": {
+    "title": "Web Select Cell (Tencent Sheet)",
+    "comment": "选中腾讯在线表格中的指定单元格",
+    "inputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Obj",
+        "tip": "由「腾讯文档初始化」返回的对象"
+      },
+      "cell": {
+        "title": "Cell",
+        "tip": "例如 A1、B5"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {
+      "selected": {
+        "title": "Selected",
+        "tip": "布尔值"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_select_range": {
+    "title": "Web Select Range (Tencent Sheet)",
+    "comment": "选中腾讯在线表格中的指定单元格区域",
+    "inputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Obj",
+        "tip": "由「腾讯文档初始化」返回的对象"
+      },
+      "cell_range": {
+        "title": "Cell Range",
+        "tip": "例如 A1:D10"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {
+      "selected": {
+        "title": "Selected",
+        "tip": "布尔值"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_get_row_col_count": {
+    "title": "Web Get Row Col Count (Tencent Sheet)",
+    "comment": "读取腾讯在线表格已使用区域的总行数与总列数",
+    "inputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Obj",
+        "tip": "由「腾讯文档初始化」返回的对象"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "可选：留空则读取当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {
+      "counts": {
+        "title": "Counts",
+        "tip": "包含 row_count、col_count、first_free_row 等字段"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_read_range": {
+    "title": "Web Read Range (Tencent Sheet)",
+    "comment": "读取腾讯在线表格指定区域或整个已使用区域的二维数据",
+    "inputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Obj",
+        "tip": "由「腾讯文档初始化」返回的对象"
+      },
+      "cell_range": {
+        "title": "Cell Range",
+        "tip": "例如 A1:D10，留空则读取整个已使用区域"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "可选：留空则读取当前激活的 Sheet 页"
+      },
+      "value_type": {
+        "title": "Value Type",
+        "tip": "选择显示文本 (formattedValue) 或原始值 (value)"
+      }
+    },
+    "outputList": {
+      "values": {
+        "title": "Values",
+        "tip": "读取到的二维列表"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_read_cell": {
+    "title": "Web Read Cell (Tencent Sheet)",
+    "comment": "读取腾讯在线表格指定单元格内容",
+    "inputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Obj",
+        "tip": "由「腾讯文档初始化」返回的对象"
+      },
+      "cell": {
+        "title": "Cell",
+        "tip": "例如 A1"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "可选：留空则读取当前激活的 Sheet 页"
+      },
+      "value_type": {
+        "title": "Value Type",
+        "tip": "选择显示文本 (formattedValue) 或原始值 (value)"
+      }
+    },
+    "outputList": {
+      "value": {
+        "title": "Value",
+        "tip": "读取到的字符串值"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_write_range": {
+    "title": "Web Write Range (Tencent Sheet)",
+    "comment": "向腾讯在线表格指定区域写入一维或二维数据",
+    "inputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Obj",
+        "tip": "由「腾讯文档初始化」返回的对象"
+      },
+      "cell_range": {
+        "title": "Cell Range",
+        "tip": "例如 A1 或 A1:C5"
+      },
+      "values": {
+        "title": "Values",
+        "tip": "一维或二维列表数据"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "可选：留空则写入当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {
+      "written_rows": {
+        "title": "Written Rows",
+        "tip": "实际写入的数据行数"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_write_cell": {
+    "title": "Web Write Cell (Tencent Sheet)",
+    "comment": "向腾讯在线表格指定单元格写入单个值",
+    "inputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Obj",
+        "tip": "由「腾讯文档初始化」返回的对象"
+      },
+      "cell": {
+        "title": "Cell",
+        "tip": "例如 A1"
+      },
+      "value": {
+        "title": "Value",
+        "tip": "要写入的内容"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "可选：留空则写入当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {
+      "written": {
+        "title": "Written",
+        "tip": "布尔值"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_switch_sheet": {
+    "title": "Web Switch Sheet (Tencent Sheet)",
+    "comment": "切换到指定名称的腾讯在线表格工作表",
+    "inputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Obj",
+        "tip": "由「腾讯文档初始化」返回的对象"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "要切换的目标 Sheet 页名称"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "切换结果字典"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_add_sheet": {
+    "title": "Web Add Sheet (Tencent Sheet)",
+    "comment": "在腾讯在线表格中新建工作表",
+    "inputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Obj",
+        "tip": "由「腾讯文档初始化」返回的对象"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "可选：留空则使用默认名称"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "新建结果字典"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_rename_sheet": {
+    "title": "Web Rename Sheet (Tencent Sheet)",
+    "comment": "重命名腾讯在线表格中的指定或当前工作表",
+    "inputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Obj",
+        "tip": "由「腾讯文档初始化」返回的对象"
+      },
+      "new_name": {
+        "title": "New Name",
+        "tip": "重命名后的 Sheet 页名称"
+      },
+      "old_name": {
+        "title": "Old Name",
+        "tip": "可选：留空则重命名当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "重命名结果字典"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_delete_sheet": {
+    "title": "Web Delete Sheet (Tencent Sheet)",
+    "comment": "删除腾讯在线表格中指定名称的工作表",
+    "inputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Obj",
+        "tip": "由「腾讯文档初始化」返回的对象"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "要删除的 Sheet 页名称"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "删除结果字典"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_clear_range": {
+    "title": "Web Clear Range (Tencent Sheet)",
+    "comment": "清空腾讯在线表格指定区域的内容或格式",
+    "inputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Obj",
+        "tip": "由「腾讯文档初始化」返回的对象"
+      },
+      "cell_range": {
+        "title": "Cell Range",
+        "tip": "例如 A1:D10，留空则清空整个已使用区域"
+      },
+      "clear_mode": {
+        "title": "Clear Mode",
+        "tip": "仅清空内容、清空内容与格式、仅清空格式"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "清空结果字典"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_insert_row_col": {
+    "title": "Web Insert Row Col (Tencent Sheet)",
+    "comment": "在腾讯在线表格指定位置插入行或列",
+    "inputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Obj",
+        "tip": "由「腾讯文档初始化」返回的对象"
+      },
+      "target_type": {
+        "title": "Target Type",
+        "tip": "选择插入行 (row) 或插入列 (col)"
+      },
+      "index": {
+        "title": "Index",
+        "tip": "行号（如 2）或列号/列字母（如 B 或 2）"
+      },
+      "count": {
+        "title": "Count",
+        "tip": "要插入的行数或列数，默认 1"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "插入结果字典"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_delete_row_col": {
+    "title": "Web Delete Row Col (Tencent Sheet)",
+    "comment": "删除腾讯在线表格指定位置的行或列",
+    "inputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Obj",
+        "tip": "由「腾讯文档初始化」返回的对象"
+      },
+      "target_type": {
+        "title": "Target Type",
+        "tip": "选择删除行 (row) 或删除列 (col)"
+      },
+      "index": {
+        "title": "Index",
+        "tip": "行号（如 2）或列号/列字母（如 B 或 2）"
+      },
+      "count": {
+        "title": "Count",
+        "tip": "要删除的行数或列数，默认 1"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "删除结果字典"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_append_data": {
+    "title": "Web Append Data (Tencent Sheet)",
+    "comment": "向腾讯在线表格末尾第一个可用空行追加一行或多行数据",
+    "inputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Obj",
+        "tip": "由「腾讯文档初始化」返回的对象"
+      },
+      "rows": {
+        "title": "Rows",
+        "tip": "一维或二维列表数据"
+      },
+      "start_col": {
+        "title": "Start Col",
+        "tip": "默认 A 列"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "可选：留空则操作当前激活的 Sheet 页"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "追加结果字典"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_read_row": {
+    "title": "Read Tencent Row (Web)",
+    "comment": "Read a 1D list of values from a row in Tencent online sheet",
+    "inputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Object"
+      },
+      "row_index": {
+        "title": "Row Index"
+      },
+      "start_col": {
+        "title": "Start Column"
+      },
+      "end_col": {
+        "title": "End Column"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "row_values": {
+        "title": "Row Values"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_read_column": {
+    "title": "Read Tencent Column (Web)",
+    "comment": "Read a 1D list of values from a column in Tencent online sheet",
+    "inputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Object"
+      },
+      "col": {
+        "title": "Column"
+      },
+      "start_row": {
+        "title": "Start Row"
+      },
+      "end_row": {
+        "title": "End Row"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "col_values": {
+        "title": "Column Values"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_write_row": {
+    "title": "Write Tencent Row (Web)",
+    "comment": "Write a 1D list of values to a row in Tencent online sheet",
+    "inputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Object"
+      },
+      "row_index": {
+        "title": "Row Index"
+      },
+      "values": {
+        "title": "Values"
+      },
+      "start_col": {
+        "title": "Start Column"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "written_cols": {
+        "title": "Written Columns"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_write_column": {
+    "title": "Write Tencent Column (Web)",
+    "comment": "Write a 1D list of values to a column in Tencent online sheet",
+    "inputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Object"
+      },
+      "col": {
+        "title": "Column"
+      },
+      "values": {
+        "title": "Values"
+      },
+      "start_row": {
+        "title": "Start Row"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "written_rows": {
+        "title": "Written Rows"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_get_first_free_row_col": {
+    "title": "Get Tencent First Free Row/Col (Web)",
+    "comment": "Get the first free row and column indices in Tencent online sheet",
+    "inputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Object"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_get_first_free_row": {
+    "title": "Get Tencent First Free Row (Web)",
+    "comment": "Get the first free row index for the sheet or a column in Tencent online sheet",
+    "inputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Object"
+      },
+      "col": {
+        "title": "Column"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "row_index": {
+        "title": "Row Index"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_copy_range": {
+    "title": "Copy Tencent Range (Web)",
+    "comment": "Copy cell values from a range in Tencent online sheet",
+    "inputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Object"
+      },
+      "cell_range": {
+        "title": "Cell Range"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_paste_range": {
+    "title": "Paste Tencent Range (Web)",
+    "comment": "Paste copied cell values into a target cell in Tencent online sheet",
+    "inputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Object"
+      },
+      "target_cell": {
+        "title": "Target Cell"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_find_cells": {
+    "title": "Find Tencent Cells (Web)",
+    "comment": "Find cells matching a keyword or regex in Tencent online sheet",
+    "inputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Object"
+      },
+      "keyword": {
+        "title": "Keyword"
+      },
+      "cell_range": {
+        "title": "Cell Range"
+      },
+      "match_mode": {
+        "title": "Match Mode"
+      },
+      "case_sensitive": {
+        "title": "Case Sensitive"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "matches": {
+        "title": "Matched Cells"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_replace_text": {
+    "title": "Find & Replace Tencent Text (Web)",
+    "comment": "Find and replace text across Tencent online sheet",
+    "inputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Object"
+      },
+      "find_text": {
+        "title": "Find Text"
+      },
+      "replace_text": {
+        "title": "Replace With"
+      },
+      "cell_range": {
+        "title": "Cell Range"
+      },
+      "match_mode": {
+        "title": "Match Mode"
+      },
+      "case_sensitive": {
+        "title": "Case Sensitive"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_filter_rows": {
+    "title": "Filter Tencent Rows (Web)",
+    "comment": "Filter rows by column condition in Tencent online sheet",
+    "inputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Object"
+      },
+      "col": {
+        "title": "Column"
+      },
+      "operator": {
+        "title": "Operator"
+      },
+      "value": {
+        "title": "Compare Value"
+      },
+      "has_header": {
+        "title": "First Row is Header"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "matched_rows": {
+        "title": "Matched Rows"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_delete_rows_by_condition": {
+    "title": "Delete Tencent Rows by Condition (Web)",
+    "comment": "Delete rows matching a column condition in Tencent online sheet",
+    "inputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Object"
+      },
+      "col": {
+        "title": "Column"
+      },
+      "operator": {
+        "title": "Operator"
+      },
+      "value": {
+        "title": "Compare Value"
+      },
+      "has_header": {
+        "title": "First Row is Header"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_export_csv": {
+    "title": "Export Tencent Sheet to CSV (Web)",
+    "comment": "Export Tencent online sheet range to a local CSV file",
+    "inputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Object"
+      },
+      "file_path": {
+        "title": "CSV File Path"
+      },
+      "cell_range": {
+        "title": "Cell Range"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      },
+      "encoding": {
+        "title": "Encoding"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_import_csv": {
+    "title": "Import CSV to Tencent Sheet (Web)",
+    "comment": "Import a local CSV file into Tencent online sheet",
+    "inputList": {
+      "tencent_sheet_obj": {
+        "title": "Tencent Sheet Object"
+      },
+      "file_path": {
+        "title": "CSV File Path"
+      },
+      "start_cell": {
+        "title": "Start Cell"
+      },
+      "import_mode": {
+        "title": "Import Mode"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      },
+      "encoding": {
+        "title": "Encoding"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "TencentOnlineSheet.web_set_cell_style": "Set Tencent Sheet Cell Style",
+  "TencentOnlineSheet.web_merge_cells": "Merge Tencent Sheet Cells",
+  "TencentOnlineSheet.web_unmerge_cells": "Unmerge Tencent Sheet Cells",
+  "TencentOnlineSheet.web_hide_row_col": "Hide Tencent Sheet Row/Col",
+  "TencentOnlineSheet.web_show_row_col": "Show Tencent Sheet Row/Col",
+  "TencentOnlineSheet.web_set_row_col_size": "Set Tencent Sheet Row/Col Size"
 }

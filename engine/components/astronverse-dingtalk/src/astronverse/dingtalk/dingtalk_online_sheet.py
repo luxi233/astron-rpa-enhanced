@@ -504,6 +504,71 @@ const bridge = {
     await sleep(120);
     return { target_type: targetType, index: indexZeroBased + 1, count, deleted: true, engine: 'dingtalk_spreadsheet_v2' };
   },
+  async setCellStyle(cellRange, bgColor, fontColor, sheetName) {
+    if (sheetName) await this.switchSheet(sheetName, false);
+    const ed = getEditor();
+    const coord = parseA1Range(cellRange, 0, 0);
+    ed.setActiveCellAndSelections(
+      { row: coord.startRow, col: coord.startCol },
+      [{ row: coord.startRow, col: coord.startCol, rowCount: coord.endRow - coord.startRow + 1, colCount: coord.endCol - coord.startCol + 1 }]
+    );
+    if (bgColor) ed.setBackgroundColor(String(bgColor).trim());
+    if (fontColor) ed.setFontColor(String(fontColor).trim());
+    await sleep(80);
+    return { range: cellRange, bg_color: bgColor || '', font_color: fontColor || '', styled: true, engine: 'dingtalk_spreadsheet_v2' };
+  },
+  async mergeCells(cellRange, sheetName) {
+    if (sheetName) await this.switchSheet(sheetName, false);
+    const ed = getEditor();
+    const coord = parseA1Range(cellRange, 0, 0);
+    ed.setActiveCellAndSelections(
+      { row: coord.startRow, col: coord.startCol },
+      [{ row: coord.startRow, col: coord.startCol, rowCount: coord.endRow - coord.startRow + 1, colCount: coord.endCol - coord.startCol + 1 }]
+    );
+    ed.mergeCells({ hAlignCenter: true });
+    await sleep(80);
+    return { range: cellRange, merged: true, engine: 'dingtalk_spreadsheet_v2' };
+  },
+  async unmergeCells(cellRange, sheetName) {
+    if (sheetName) await this.switchSheet(sheetName, false);
+    const ed = getEditor();
+    const coord = parseA1Range(cellRange, 0, 0);
+    ed.setActiveCellAndSelections(
+      { row: coord.startRow, col: coord.startCol },
+      [{ row: coord.startRow, col: coord.startCol, rowCount: coord.endRow - coord.startRow + 1, colCount: coord.endCol - coord.startCol + 1 }]
+    );
+    ed.splitCells();
+    await sleep(80);
+    return { range: cellRange, unmerged: true, engine: 'dingtalk_spreadsheet_v2' };
+  },
+  async setRowColHidden(targetType, indexZeroBased, count, hidden, sheetName) {
+    if (sheetName) await this.switchSheet(sheetName, false);
+    const ed = getEditor();
+    const n = Math.max(1, count);
+    if (hidden) {
+      for (let i = 0; i < n; i++) {
+        if (targetType === 'col') ed.setColWidth(indexZeroBased + i, 0);
+        else ed.setRowHeight(indexZeroBased + i, 0);
+      }
+    } else {
+      if (targetType === 'col') ed.showCols(indexZeroBased, n);
+      else ed.showRows(indexZeroBased, n);
+    }
+    await sleep(80);
+    return { target_type: targetType, index: indexZeroBased + 1, count: n, hidden: !!hidden, engine: 'dingtalk_spreadsheet_v2' };
+  },
+  async setRowColSize(targetType, indexZeroBased, count, size, sheetName) {
+    if (sheetName) await this.switchSheet(sheetName, false);
+    const ed = getEditor();
+    const n = Math.max(1, count);
+    const px = Number(size);
+    for (let i = 0; i < n; i++) {
+      if (targetType === 'col') ed.setColWidth(indexZeroBased + i, px);
+      else ed.setRowHeight(indexZeroBased + i, px);
+    }
+    await sleep(80);
+    return { target_type: targetType, index: indexZeroBased + 1, count: n, size: px, engine: 'dingtalk_spreadsheet_v2' };
+  },
 };
 
 window.__ASTRON_DINGTALK_BRIDGE__ = bridge;
@@ -555,6 +620,12 @@ if (act === 'write_range') return { ok: true, data: await b.writeRange(p.cell_ra
 if (act === 'clear_range') return { ok: true, data: await b.clearRange(p.cell_range, p.clear_mode, p.sheet_name) };
 if (act === 'insert_row_col') return { ok: true, data: await b.insertRowCol(p.target_type, p.index_zero, p.count, p.sheet_name) };
 if (act === 'delete_row_col') return { ok: true, data: await b.deleteRowCol(p.target_type, p.index_zero, p.count, p.sheet_name) };
+if (act === 'set_cell_style') return { ok: true, data: await b.setCellStyle(p.cell_range, p.bg_color, p.font_color, p.sheet_name) };
+if (act === 'merge_cells') return { ok: true, data: await b.mergeCells(p.cell_range, p.sheet_name) };
+if (act === 'unmerge_cells') return { ok: true, data: await b.unmergeCells(p.cell_range, p.sheet_name) };
+if (act === 'hide_row_col') return { ok: true, data: await b.setRowColHidden(p.target_type, p.index_zero, p.count, true, p.sheet_name) };
+if (act === 'show_row_col') return { ok: true, data: await b.setRowColHidden(p.target_type, p.index_zero, p.count, false, p.sheet_name) };
+if (act === 'set_row_col_size') return { ok: true, data: await b.setRowColSize(p.target_type, p.index_zero, p.count, p.size, p.sheet_name) };
 throw new Error('Unknown DingTalk sheet bridge action: ' + act);
 """
     res = _eval_js_raw(
@@ -2214,3 +2285,284 @@ class DingTalkOnlineSheet:
         target_range = f"{m.group(1)}{r1}:{c2}{r2}"
         written = DingTalkOnlineSheet.web_write_range(dingtalk_sheet_obj=dingtalk_sheet_obj, cell_range=target_range, values=rows, sheet_name=sheet_name)
         return {"imported_rows": written, "import_mode": "overwrite", "range": target_range}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "DingTalkOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "dingtalk_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "cell_range", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "bg_color",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "font_color",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_set_cell_style(
+        dingtalk_sheet_obj: Any,
+        cell_range: str,
+        bg_color: str = "",
+        font_color: str = "",
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """设置钉钉表格指定区域单元格的背景色与字体颜色（支持 #RRGGBB 十六进制色值）。"""
+        return dict(
+            _invoke_bridge(
+                dingtalk_sheet_obj,
+                "set_cell_style",
+                {
+                    "cell_range": cell_range.strip(),
+                    "bg_color": bg_color.strip() if bg_color else "",
+                    "font_color": font_color.strip() if font_color else "",
+                    "sheet_name": sheet_name.strip() if sheet_name else "",
+                },
+            )
+        )
+
+    @staticmethod
+    @atomicMg.atomic(
+        "DingTalkOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "dingtalk_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "cell_range", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_merge_cells(
+        dingtalk_sheet_obj: Any,
+        cell_range: str,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """合并钉钉表格指定单元格区域（如 A1:C2）。"""
+        return dict(
+            _invoke_bridge(
+                dingtalk_sheet_obj,
+                "merge_cells",
+                {
+                    "cell_range": cell_range.strip(),
+                    "sheet_name": sheet_name.strip() if sheet_name else "",
+                },
+            )
+        )
+
+    @staticmethod
+    @atomicMg.atomic(
+        "DingTalkOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "dingtalk_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "cell_range", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_unmerge_cells(
+        dingtalk_sheet_obj: Any,
+        cell_range: str,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """取消合并钉钉表格指定单元格区域（如 A1:C2）。"""
+        return dict(
+            _invoke_bridge(
+                dingtalk_sheet_obj,
+                "unmerge_cells",
+                {
+                    "cell_range": cell_range.strip(),
+                    "sheet_name": sheet_name.strip() if sheet_name else "",
+                },
+            )
+        )
+
+    @staticmethod
+    @atomicMg.atomic(
+        "DingTalkOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "dingtalk_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "target_type",
+                types="Str",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SELECT.value),
+                options=_ROW_COL_TYPE_OPTIONS,
+            ),
+            atomicMg.param(
+                "index", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "count",
+                types="Int",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_hide_row_col(
+        dingtalk_sheet_obj: Any,
+        target_type: str = "row",
+        index: str = "1",
+        count: int = 1,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """隐藏钉钉表格指定的行或列。"""
+        n = max(1, int(count))
+        idx_zero = (_col_to_index(index) - 1) if target_type == "col" else max(0, int(str(index).strip()) - 1)
+        return dict(_invoke_bridge(dingtalk_sheet_obj, "hide_row_col", {"target_type": target_type, "index_zero": idx_zero, "count": n, "sheet_name": sheet_name.strip() if sheet_name else ""}))
+
+    @staticmethod
+    @atomicMg.atomic(
+        "DingTalkOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "dingtalk_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "target_type",
+                types="Str",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SELECT.value),
+                options=_ROW_COL_TYPE_OPTIONS,
+            ),
+            atomicMg.param(
+                "index", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "count",
+                types="Int",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_show_row_col(
+        dingtalk_sheet_obj: Any,
+        target_type: str = "row",
+        index: str = "1",
+        count: int = 1,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """取消隐藏（显示）钉钉表格指定的行或列。"""
+        n = max(1, int(count))
+        idx_zero = (_col_to_index(index) - 1) if target_type == "col" else max(0, int(str(index).strip()) - 1)
+        return dict(_invoke_bridge(dingtalk_sheet_obj, "show_row_col", {"target_type": target_type, "index_zero": idx_zero, "count": n, "sheet_name": sheet_name.strip() if sheet_name else ""}))
+
+    @staticmethod
+    @atomicMg.atomic(
+        "DingTalkOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "dingtalk_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "target_type",
+                types="Str",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SELECT.value),
+                options=_ROW_COL_TYPE_OPTIONS,
+            ),
+            atomicMg.param(
+                "index", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "size", types="Float", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "count",
+                types="Int",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_set_row_col_size(
+        dingtalk_sheet_obj: Any,
+        target_type: str = "row",
+        index: str = "1",
+        size: float = 30,
+        count: int = 1,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """设置钉钉表格指定行高或列宽。"""
+        n = max(1, int(count))
+        idx_zero = (_col_to_index(index) - 1) if target_type == "col" else max(0, int(str(index).strip()) - 1)
+        return dict(_invoke_bridge(dingtalk_sheet_obj, "set_row_col_size", {"target_type": target_type, "index_zero": idx_zero, "count": n, "size": float(size), "sheet_name": sheet_name.strip() if sheet_name else ""}))

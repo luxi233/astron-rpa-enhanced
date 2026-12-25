@@ -1,876 +1,882 @@
 {
-    "WpsOnlineSheet.web_list_sheets": {
-        "title": "Get WPS Sheet Names (Web)",
-        "comment": "List all worksheet tab names in an initialized WPS web sheet",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS Web Sheet Object",
-                "tip": "Initialized WPS web sheet object (or legacy CDP session ID)"
-            },
-            "tab_selector": {
-                "title": "Tab Selector",
-                "tip": "Optional CSS selector for sheet tabs"
-            }
-        },
-        "outputList": {
-            "sheets": {
-                "title": "Sheets",
-                "tip": "List of worksheet names"
-            }
-        }
+  "WpsOnlineSheet.web_list_sheets": {
+    "title": "Get WPS Sheet Names (Web)",
+    "comment": "List all worksheet tab names in an initialized WPS web sheet",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS Web Sheet Object",
+        "tip": "Initialized WPS web sheet object (or legacy CDP session ID)"
+      },
+      "tab_selector": {
+        "title": "Tab Selector",
+        "tip": "Optional CSS selector for sheet tabs"
+      }
     },
-    "WpsOnlineSheet.web_open_sheet": {
-        "title": "Open WPS Online Sheet (Web)",
-        "comment": "Open WPS Online Sheet (Web)",
-        "inputList": {
-            "session_id": {
-                "title": "Browser Session ID",
-                "tip": "Active controlled browser session ID"
-            },
-            "sheet_url": {
-                "title": "Sheet URL",
-                "tip": "Full URL of the WPS online sheet"
-            },
-            "wait_until": {
-                "title": "Wait Until",
-                "tip": "Page load readiness condition"
-            }
-        },
-        "outputList": {
-            "opened_url": {
-                "title": "Opened URL",
-                "tip": "Loaded WPS online sheet URL"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_read_range": {
-        "title": "Read WPS Cell Range (Web)",
-        "comment": "Read a 2D cell range from an initialized WPS web sheet",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS Web Sheet Object",
-                "tip": "Initialized WPS web sheet object (or legacy CDP session ID)"
-            },
-            "cell_range": {
-                "title": "Cell Range",
-                "tip": "A1-notation cell range (e.g. A1:D20)"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "Optional target worksheet name (defaults to active sheet)"
-            },
-            "name_box_selector": {
-                "title": "Name Box Selector",
-                "tip": "Optional CSS selector for cell name box"
-            },
-            "value_type": {
-                "title": "Value Type",
-                "tip": "Raw value (Value2) or formatted display text (Text)"
-            }
-        },
-        "outputList": {
-            "values": {
-                "title": "Values",
-                "tip": "2D list of cell values"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_select_range": {
-        "title": "Select WPS Cell Range (Web)",
-        "comment": "Select a cell range on an initialized WPS web sheet",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS Web Sheet Object",
-                "tip": "Initialized WPS web sheet object (or legacy CDP session ID)"
-            },
-            "cell_range": {
-                "title": "Cell Range",
-                "tip": "A1-notation cell range (e.g. A1:D20)"
-            },
-            "name_box_selector": {
-                "title": "Name Box Selector",
-                "tip": "Optional CSS selector for cell name box"
-            }
-        },
-        "outputList": {
-            "selected": {
-                "title": "Selected",
-                "tip": "True if range selection succeeded"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_switch_sheet": {
-        "title": "Switch WPS Sheet Tab (Web)",
-        "comment": "Switch to a worksheet tab by name in an initialized WPS web sheet",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS Web Sheet Object",
-                "tip": "Initialized WPS web sheet object (or legacy CDP session ID)"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "Exact worksheet name (e.g. Sheet1)"
-            },
-            "create_if_missing": {
-                "title": "Create If Missing",
-                "tip": "Create the worksheet automatically if not found"
-            },
-            "tab_selector": {
-                "title": "Tab Selector",
-                "tip": "Optional CSS selector for sheet tabs"
-            },
-            "add_button_selector": {
-                "title": "Add Tab Button Selector",
-                "tip": "Optional CSS selector for add-sheet button"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result",
-                "tip": "Result dictionary returned by the operation"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_write_range": {
-        "title": "Write WPS Cell Range (Web)",
-        "comment": "Write a 2D array to a cell range on an initialized WPS web sheet",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS Web Sheet Object",
-                "tip": "Initialized WPS web sheet object (or legacy CDP session ID)"
-            },
-            "cell_range": {
-                "title": "Cell Range",
-                "tip": "A1-notation cell range (e.g. A1:D20)"
-            },
-            "values": {
-                "title": "Values",
-                "tip": "2D list of values to write"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "Optional target worksheet name (defaults to active sheet)"
-            },
-            "name_box_selector": {
-                "title": "Name Box Selector",
-                "tip": "Optional CSS selector for cell name box"
-            }
-        },
-        "outputList": {
-            "written_rows": {
-                "title": "Written Rows",
-                "tip": "Number of rows written"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_init_sheet": {
-        "title": "Initialize WPS Web Sheet",
-        "comment": "Attach interactive bridge to an open WPS Online Sheet page and return an initialized WPS web sheet object",
-        "inputList": {
-            "browser_obj": {
-                "title": "Browser / Session",
-                "tip": "Browser object from Open/Attach Web Page or a controlled CDP session ID"
-            },
-            "auto_reinit": {
-                "title": "Auto Re-init on Refresh",
-                "tip": "When off, page refresh raises a clear reconnect error; when on, automatically re-initializes the bridge"
-            },
-            "name_box_selector": {
-                "title": "Name Box Selector",
-                "tip": "Optional CSS selector for cell name box"
-            },
-            "tab_selector": {
-                "title": "Tab Selector",
-                "tip": "Optional CSS selector for sheet tabs"
-            },
-            "add_button_selector": {
-                "title": "Add Tab Button Selector",
-                "tip": "Optional CSS selector for add-sheet button"
-            }
-        },
-        "outputList": {
-            "wps_sheet_obj": {
-                "title": "Initialized WPS Sheet Object",
-                "tip": "Initialized WPS web sheet handle used by all subsequent web operations"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_check_connection": {
-        "title": "Check WPS Sheet Connection (Web)",
-        "comment": "Verify whether the initialized WPS web sheet bridge is still connected",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS Web Sheet Object",
-                "tip": "Initialized WPS web sheet object returned by Initialize WPS Web Sheet"
-            }
-        },
-        "outputList": {
-            "status": {
-                "title": "Connection Status",
-                "tip": "Status dictionary with connected, engine, active_sheet, and sheets"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_read_cell": {
-        "title": "Read WPS Cell (Web)",
-        "comment": "Read a single cell value from an initialized WPS web sheet",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS Web Sheet Object",
-                "tip": "Initialized WPS web sheet object"
-            },
-            "cell": {
-                "title": "Cell Address",
-                "tip": "Cell reference such as A1 or B5"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "Optional target worksheet name (defaults to active sheet)"
-            },
-            "value_type": {
-                "title": "Value Type",
-                "tip": "Raw value (Value2) or formatted display text (Text)"
-            }
-        },
-        "outputList": {
-            "value": {
-                "title": "Cell Value",
-                "tip": "Text value read from the cell"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_read_row": {
-        "title": "Read WPS Sheet Row (Web)",
-        "comment": "Read a single row from an initialized WPS web sheet",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS Web Sheet Object",
-                "tip": "Initialized WPS web sheet object"
-            },
-            "row_index": {
-                "title": "Row Index",
-                "tip": "1-based row number"
-            },
-            "start_col": {
-                "title": "Start Column",
-                "tip": "Start column letter or index (default A)"
-            },
-            "end_col": {
-                "title": "End Column",
-                "tip": "End column letter or index (default Z)"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "Optional target worksheet name (defaults to active sheet)"
-            }
-        },
-        "outputList": {
-            "row_values": {
-                "title": "Row Values",
-                "tip": "1D list of values in the row"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_read_column": {
-        "title": "Read WPS Sheet Column (Web)",
-        "comment": "Read a single column from an initialized WPS web sheet",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS Web Sheet Object",
-                "tip": "Initialized WPS web sheet object"
-            },
-            "col": {
-                "title": "Column",
-                "tip": "Column letter or 1-based index (e.g. A, C, 1)"
-            },
-            "start_row": {
-                "title": "Start Row",
-                "tip": "1-based start row (default 1)"
-            },
-            "end_row": {
-                "title": "End Row",
-                "tip": "1-based end row (default 100)"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "Optional target worksheet name (defaults to active sheet)"
-            }
-        },
-        "outputList": {
-            "col_values": {
-                "title": "Column Values",
-                "tip": "1D list of values in the column"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_write_cell": {
-        "title": "Write WPS Cell (Web)",
-        "comment": "Write a value to a single cell on an initialized WPS web sheet",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS Web Sheet Object",
-                "tip": "Initialized WPS web sheet object"
-            },
-            "cell": {
-                "title": "Cell Address",
-                "tip": "Cell reference such as A1 or B5"
-            },
-            "value": {
-                "title": "Value",
-                "tip": "Text or numeric value to write"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "Optional target worksheet name (defaults to active sheet)"
-            }
-        },
-        "outputList": {
-            "written": {
-                "title": "Written",
-                "tip": "True if write succeeded"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_write_row": {
-        "title": "Write WPS Sheet Row (Web)",
-        "comment": "Write a 1D list of values to a row on an initialized WPS web sheet",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS Web Sheet Object",
-                "tip": "Initialized WPS web sheet object"
-            },
-            "row_index": {
-                "title": "Row Index",
-                "tip": "1-based row number"
-            },
-            "values": {
-                "title": "Row Values",
-                "tip": "1D list of values to write"
-            },
-            "start_col": {
-                "title": "Start Column",
-                "tip": "Start column letter or index (default A)"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "Optional target worksheet name (defaults to active sheet)"
-            }
-        },
-        "outputList": {
-            "written_cols": {
-                "title": "Written Columns",
-                "tip": "Number of cells written"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_write_column": {
-        "title": "Write WPS Sheet Column (Web)",
-        "comment": "Write a 1D list of values to a column on an initialized WPS web sheet",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS Web Sheet Object",
-                "tip": "Initialized WPS web sheet object"
-            },
-            "col": {
-                "title": "Column",
-                "tip": "Column letter or 1-based index (e.g. A, B, 1)"
-            },
-            "values": {
-                "title": "Column Values",
-                "tip": "1D list of values to write"
-            },
-            "start_row": {
-                "title": "Start Row",
-                "tip": "1-based start row (default 1)"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "Optional target worksheet name (defaults to active sheet)"
-            }
-        },
-        "outputList": {
-            "written_rows": {
-                "title": "Written Rows",
-                "tip": "Number of rows written"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_add_sheet": {
-        "title": "Add WPS Sheet Tab (Web)",
-        "comment": "Add and activate a new worksheet tab in an initialized WPS web sheet",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS Web Sheet Object",
-                "tip": "Initialized WPS web sheet object"
-            },
-            "sheet_name": {
-                "title": "New Sheet Name",
-                "tip": "Optional name for the newly created worksheet"
-            },
-            "add_button_selector": {
-                "title": "Add Tab Button Selector",
-                "tip": "Optional CSS selector for add-sheet button"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result",
-                "tip": "Result dictionary with sheet_name, created, and engine"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_delete_sheet": {
-        "title": "Delete WPS Sheet Tab (Web)",
-        "comment": "Delete a worksheet tab by name in an initialized WPS web sheet",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS Web Sheet Object",
-                "tip": "Initialized WPS web sheet object"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "Exact worksheet name to delete"
-            },
-            "tab_selector": {
-                "title": "Tab Selector",
-                "tip": "Optional CSS selector for sheet tabs"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result",
-                "tip": "Result dictionary with sheet_name and deleted status"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_rename_sheet": {
-        "title": "Rename WPS Sheet Tab (Web)",
-        "comment": "Rename a specified or active worksheet tab in WPS Online Sheet",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS Web Sheet Object",
-                "tip": "Initialized WPS web sheet object"
-            },
-            "new_name": {
-                "title": "New Sheet Name",
-                "tip": "New worksheet name"
-            },
-            "old_name": {
-                "title": "Current Sheet Name",
-                "tip": "Optional: leave empty to rename the active sheet"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result",
-                "tip": "Result dictionary with old_name, new_name, renamed"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_get_row_col_count": {
-        "title": "Get Total Row / Column Count (Web)",
-        "comment": "Read total used row count and column count of a WPS worksheet",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS Web Sheet Object",
-                "tip": "Initialized WPS web sheet object"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "Optional target worksheet name"
-            }
-        },
-        "outputList": {
-            "counts": {
-                "title": "Counts",
-                "tip": "Dictionary with row_count, col_count, last_row, last_col"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_get_first_free_row_col": {
-        "title": "Get First Free Row / Column (Web)",
-        "comment": "Get the first available empty row and column index in a WPS worksheet",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS Web Sheet Object",
-                "tip": "Initialized WPS web sheet object"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "Optional target worksheet name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result",
-                "tip": "Dictionary with first_free_row, first_free_col, first_free_col_letter"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_get_first_free_row": {
-        "title": "Get First Free Row (Web)",
-        "comment": "Get the 1-based index of the first empty row in the sheet or a specific column",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS Web Sheet Object",
-                "tip": "Initialized WPS web sheet object"
-            },
-            "col": {
-                "title": "Column",
-                "tip": "Optional column letter (e.g. A); leave empty for whole sheet"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "Optional target worksheet name"
-            }
-        },
-        "outputList": {
-            "row_index": {
-                "title": "First Free Row",
-                "tip": "1-based index of the first empty row"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_delete_row_col": {
-        "title": "Delete Row / Column (Web)",
-        "comment": "Delete one or more rows or columns in a WPS worksheet",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS Web Sheet Object",
-                "tip": "Initialized WPS web sheet object"
-            },
-            "target_type": {
-                "title": "Target Type",
-                "tip": "Delete rows or columns"
-            },
-            "index": {
-                "title": "Row / Column Index",
-                "tip": "Row number (e.g. 2) or column letter/index (e.g. B)"
-            },
-            "count": {
-                "title": "Count",
-                "tip": "Number of consecutive rows/columns to delete (default 1)"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "Optional target worksheet name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result",
-                "tip": "Result dictionary"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_insert_row_col": {
-        "title": "Insert Row / Column (Web)",
-        "comment": "Insert one or more rows or columns at a given index in a WPS worksheet",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS Web Sheet Object",
-                "tip": "Initialized WPS web sheet object"
-            },
-            "target_type": {
-                "title": "Target Type",
-                "tip": "Insert rows or columns"
-            },
-            "index": {
-                "title": "Row / Column Index",
-                "tip": "Row number (e.g. 2) or column letter/index (e.g. B)"
-            },
-            "count": {
-                "title": "Count",
-                "tip": "Number of consecutive rows/columns to insert (default 1)"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "Optional target worksheet name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result",
-                "tip": "Result dictionary"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_copy_range": {
-        "title": "Copy WPS Range (Web)",
-        "comment": "Copy a range or current selection in WPS Online Sheet",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS Web Sheet Object",
-                "tip": "Initialized WPS web sheet object"
-            },
-            "cell_range": {
-                "title": "Cell Range",
-                "tip": "Optional A1 range (e.g. A1:C10); leave empty for current selection"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "Optional target worksheet name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result",
-                "tip": "Result dictionary with copied, rows, cols"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_paste_range": {
-        "title": "Paste to WPS Range (Web)",
-        "comment": "Paste copied content to a target cell in WPS Online Sheet",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS Web Sheet Object",
-                "tip": "Initialized WPS web sheet object"
-            },
-            "target_cell": {
-                "title": "Target Cell",
-                "tip": "Optional destination cell (e.g. E1); leave empty for current selection"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "Optional target worksheet name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result",
-                "tip": "Result dictionary with pasted, target_cell"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_clear_range": {
-        "title": "Clear WPS Sheet Range (Web)",
-        "comment": "Clear contents and/or formatting of a range in WPS Online Sheet",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS Web Sheet Object",
-                "tip": "Initialized WPS web sheet object"
-            },
-            "cell_range": {
-                "title": "Cell Range",
-                "tip": "Optional A1 range; leave empty to clear UsedRange"
-            },
-            "clear_mode": {
-                "title": "Clear Mode",
-                "tip": "Clear contents only, all, or formats only"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "Optional target worksheet name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result",
-                "tip": "Result dictionary"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_append_data": {
-        "title": "Append Data to WPS Sheet (Web)",
-        "comment": "Append one or more rows at the first free row of a WPS worksheet",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS Web Sheet Object",
-                "tip": "Initialized WPS web sheet object"
-            },
-            "rows": {
-                "title": "Rows",
-                "tip": "1D row list or 2D list of rows to append"
-            },
-            "start_col": {
-                "title": "Start Column",
-                "tip": "Start column letter (default A)"
-            },
-            "sheet_name": {
-                "title": "Sheet Name",
-                "tip": "Optional target worksheet name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result",
-                "tip": "Result dictionary with appended_rows, start_row, end_row, range"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_find_cells": {
-        "title": "Find WPS Cells (Web)",
-        "comment": "Find cells matching a keyword or regex in WPS online sheet",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS Sheet Object"
-            },
-            "keyword": {
-                "title": "Keyword"
-            },
-            "cell_range": {
-                "title": "Cell Range"
-            },
-            "match_mode": {
-                "title": "Match Mode"
-            },
-            "case_sensitive": {
-                "title": "Case Sensitive"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "matches": {
-                "title": "Matched Cells"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_replace_text": {
-        "title": "Find & Replace WPS Text (Web)",
-        "comment": "Find and replace text across WPS online sheet",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS Sheet Object"
-            },
-            "find_text": {
-                "title": "Find Text"
-            },
-            "replace_text": {
-                "title": "Replace With"
-            },
-            "cell_range": {
-                "title": "Cell Range"
-            },
-            "match_mode": {
-                "title": "Match Mode"
-            },
-            "case_sensitive": {
-                "title": "Case Sensitive"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_filter_rows": {
-        "title": "Filter WPS Rows (Web)",
-        "comment": "Filter rows by column condition in WPS online sheet",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS Sheet Object"
-            },
-            "col": {
-                "title": "Column"
-            },
-            "operator": {
-                "title": "Operator"
-            },
-            "value": {
-                "title": "Compare Value"
-            },
-            "has_header": {
-                "title": "First Row is Header"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "matched_rows": {
-                "title": "Matched Rows"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_delete_rows_by_condition": {
-        "title": "Delete WPS Rows by Condition (Web)",
-        "comment": "Delete rows matching a column condition in WPS online sheet",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS Sheet Object"
-            },
-            "col": {
-                "title": "Column"
-            },
-            "operator": {
-                "title": "Operator"
-            },
-            "value": {
-                "title": "Compare Value"
-            },
-            "has_header": {
-                "title": "First Row is Header"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_export_csv": {
-        "title": "Export WPS Sheet to CSV (Web)",
-        "comment": "Export WPS online sheet range to a local CSV file",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS Sheet Object"
-            },
-            "file_path": {
-                "title": "CSV File Path"
-            },
-            "cell_range": {
-                "title": "Cell Range"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            },
-            "encoding": {
-                "title": "Encoding"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
-    },
-    "WpsOnlineSheet.web_import_csv": {
-        "title": "Import CSV to WPS Sheet (Web)",
-        "comment": "Import a local CSV file into WPS online sheet",
-        "inputList": {
-            "wps_sheet_obj": {
-                "title": "WPS Sheet Object"
-            },
-            "file_path": {
-                "title": "CSV File Path"
-            },
-            "start_cell": {
-                "title": "Start Cell"
-            },
-            "import_mode": {
-                "title": "Import Mode"
-            },
-            "sheet_name": {
-                "title": "Sheet Name"
-            },
-            "encoding": {
-                "title": "Encoding"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result"
-            }
-        }
+    "outputList": {
+      "sheets": {
+        "title": "Sheets",
+        "tip": "List of worksheet names"
+      }
     }
+  },
+  "WpsOnlineSheet.web_open_sheet": {
+    "title": "Open WPS Online Sheet (Web)",
+    "comment": "Open WPS Online Sheet (Web)",
+    "inputList": {
+      "session_id": {
+        "title": "Browser Session ID",
+        "tip": "Active controlled browser session ID"
+      },
+      "sheet_url": {
+        "title": "Sheet URL",
+        "tip": "Full URL of the WPS online sheet"
+      },
+      "wait_until": {
+        "title": "Wait Until",
+        "tip": "Page load readiness condition"
+      }
+    },
+    "outputList": {
+      "opened_url": {
+        "title": "Opened URL",
+        "tip": "Loaded WPS online sheet URL"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_read_range": {
+    "title": "Read WPS Cell Range (Web)",
+    "comment": "Read a 2D cell range from an initialized WPS web sheet",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS Web Sheet Object",
+        "tip": "Initialized WPS web sheet object (or legacy CDP session ID)"
+      },
+      "cell_range": {
+        "title": "Cell Range",
+        "tip": "A1-notation cell range (e.g. A1:D20)"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Optional target worksheet name (defaults to active sheet)"
+      },
+      "name_box_selector": {
+        "title": "Name Box Selector",
+        "tip": "Optional CSS selector for cell name box"
+      },
+      "value_type": {
+        "title": "Value Type",
+        "tip": "Raw value (Value2) or formatted display text (Text)"
+      }
+    },
+    "outputList": {
+      "values": {
+        "title": "Values",
+        "tip": "2D list of cell values"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_select_range": {
+    "title": "Select WPS Cell Range (Web)",
+    "comment": "Select a cell range on an initialized WPS web sheet",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS Web Sheet Object",
+        "tip": "Initialized WPS web sheet object (or legacy CDP session ID)"
+      },
+      "cell_range": {
+        "title": "Cell Range",
+        "tip": "A1-notation cell range (e.g. A1:D20)"
+      },
+      "name_box_selector": {
+        "title": "Name Box Selector",
+        "tip": "Optional CSS selector for cell name box"
+      }
+    },
+    "outputList": {
+      "selected": {
+        "title": "Selected",
+        "tip": "True if range selection succeeded"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_switch_sheet": {
+    "title": "Switch WPS Sheet Tab (Web)",
+    "comment": "Switch to a worksheet tab by name in an initialized WPS web sheet",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS Web Sheet Object",
+        "tip": "Initialized WPS web sheet object (or legacy CDP session ID)"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Exact worksheet name (e.g. Sheet1)"
+      },
+      "create_if_missing": {
+        "title": "Create If Missing",
+        "tip": "Create the worksheet automatically if not found"
+      },
+      "tab_selector": {
+        "title": "Tab Selector",
+        "tip": "Optional CSS selector for sheet tabs"
+      },
+      "add_button_selector": {
+        "title": "Add Tab Button Selector",
+        "tip": "Optional CSS selector for add-sheet button"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Result dictionary returned by the operation"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_write_range": {
+    "title": "Write WPS Cell Range (Web)",
+    "comment": "Write a 2D array to a cell range on an initialized WPS web sheet",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS Web Sheet Object",
+        "tip": "Initialized WPS web sheet object (or legacy CDP session ID)"
+      },
+      "cell_range": {
+        "title": "Cell Range",
+        "tip": "A1-notation cell range (e.g. A1:D20)"
+      },
+      "values": {
+        "title": "Values",
+        "tip": "2D list of values to write"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Optional target worksheet name (defaults to active sheet)"
+      },
+      "name_box_selector": {
+        "title": "Name Box Selector",
+        "tip": "Optional CSS selector for cell name box"
+      }
+    },
+    "outputList": {
+      "written_rows": {
+        "title": "Written Rows",
+        "tip": "Number of rows written"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_init_sheet": {
+    "title": "Initialize WPS Web Sheet",
+    "comment": "Attach interactive bridge to an open WPS Online Sheet page and return an initialized WPS web sheet object",
+    "inputList": {
+      "browser_obj": {
+        "title": "Browser / Session",
+        "tip": "Browser object from Open/Attach Web Page or a controlled CDP session ID"
+      },
+      "auto_reinit": {
+        "title": "Auto Re-init on Refresh",
+        "tip": "When off, page refresh raises a clear reconnect error; when on, automatically re-initializes the bridge"
+      },
+      "name_box_selector": {
+        "title": "Name Box Selector",
+        "tip": "Optional CSS selector for cell name box"
+      },
+      "tab_selector": {
+        "title": "Tab Selector",
+        "tip": "Optional CSS selector for sheet tabs"
+      },
+      "add_button_selector": {
+        "title": "Add Tab Button Selector",
+        "tip": "Optional CSS selector for add-sheet button"
+      }
+    },
+    "outputList": {
+      "wps_sheet_obj": {
+        "title": "Initialized WPS Sheet Object",
+        "tip": "Initialized WPS web sheet handle used by all subsequent web operations"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_check_connection": {
+    "title": "Check WPS Sheet Connection (Web)",
+    "comment": "Verify whether the initialized WPS web sheet bridge is still connected",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS Web Sheet Object",
+        "tip": "Initialized WPS web sheet object returned by Initialize WPS Web Sheet"
+      }
+    },
+    "outputList": {
+      "status": {
+        "title": "Connection Status",
+        "tip": "Status dictionary with connected, engine, active_sheet, and sheets"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_read_cell": {
+    "title": "Read WPS Cell (Web)",
+    "comment": "Read a single cell value from an initialized WPS web sheet",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS Web Sheet Object",
+        "tip": "Initialized WPS web sheet object"
+      },
+      "cell": {
+        "title": "Cell Address",
+        "tip": "Cell reference such as A1 or B5"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Optional target worksheet name (defaults to active sheet)"
+      },
+      "value_type": {
+        "title": "Value Type",
+        "tip": "Raw value (Value2) or formatted display text (Text)"
+      }
+    },
+    "outputList": {
+      "value": {
+        "title": "Cell Value",
+        "tip": "Text value read from the cell"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_read_row": {
+    "title": "Read WPS Sheet Row (Web)",
+    "comment": "Read a single row from an initialized WPS web sheet",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS Web Sheet Object",
+        "tip": "Initialized WPS web sheet object"
+      },
+      "row_index": {
+        "title": "Row Index",
+        "tip": "1-based row number"
+      },
+      "start_col": {
+        "title": "Start Column",
+        "tip": "Start column letter or index (default A)"
+      },
+      "end_col": {
+        "title": "End Column",
+        "tip": "End column letter or index (default Z)"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Optional target worksheet name (defaults to active sheet)"
+      }
+    },
+    "outputList": {
+      "row_values": {
+        "title": "Row Values",
+        "tip": "1D list of values in the row"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_read_column": {
+    "title": "Read WPS Sheet Column (Web)",
+    "comment": "Read a single column from an initialized WPS web sheet",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS Web Sheet Object",
+        "tip": "Initialized WPS web sheet object"
+      },
+      "col": {
+        "title": "Column",
+        "tip": "Column letter or 1-based index (e.g. A, C, 1)"
+      },
+      "start_row": {
+        "title": "Start Row",
+        "tip": "1-based start row (default 1)"
+      },
+      "end_row": {
+        "title": "End Row",
+        "tip": "1-based end row (default 100)"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Optional target worksheet name (defaults to active sheet)"
+      }
+    },
+    "outputList": {
+      "col_values": {
+        "title": "Column Values",
+        "tip": "1D list of values in the column"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_write_cell": {
+    "title": "Write WPS Cell (Web)",
+    "comment": "Write a value to a single cell on an initialized WPS web sheet",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS Web Sheet Object",
+        "tip": "Initialized WPS web sheet object"
+      },
+      "cell": {
+        "title": "Cell Address",
+        "tip": "Cell reference such as A1 or B5"
+      },
+      "value": {
+        "title": "Value",
+        "tip": "Text or numeric value to write"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Optional target worksheet name (defaults to active sheet)"
+      }
+    },
+    "outputList": {
+      "written": {
+        "title": "Written",
+        "tip": "True if write succeeded"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_write_row": {
+    "title": "Write WPS Sheet Row (Web)",
+    "comment": "Write a 1D list of values to a row on an initialized WPS web sheet",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS Web Sheet Object",
+        "tip": "Initialized WPS web sheet object"
+      },
+      "row_index": {
+        "title": "Row Index",
+        "tip": "1-based row number"
+      },
+      "values": {
+        "title": "Row Values",
+        "tip": "1D list of values to write"
+      },
+      "start_col": {
+        "title": "Start Column",
+        "tip": "Start column letter or index (default A)"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Optional target worksheet name (defaults to active sheet)"
+      }
+    },
+    "outputList": {
+      "written_cols": {
+        "title": "Written Columns",
+        "tip": "Number of cells written"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_write_column": {
+    "title": "Write WPS Sheet Column (Web)",
+    "comment": "Write a 1D list of values to a column on an initialized WPS web sheet",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS Web Sheet Object",
+        "tip": "Initialized WPS web sheet object"
+      },
+      "col": {
+        "title": "Column",
+        "tip": "Column letter or 1-based index (e.g. A, B, 1)"
+      },
+      "values": {
+        "title": "Column Values",
+        "tip": "1D list of values to write"
+      },
+      "start_row": {
+        "title": "Start Row",
+        "tip": "1-based start row (default 1)"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Optional target worksheet name (defaults to active sheet)"
+      }
+    },
+    "outputList": {
+      "written_rows": {
+        "title": "Written Rows",
+        "tip": "Number of rows written"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_add_sheet": {
+    "title": "Add WPS Sheet Tab (Web)",
+    "comment": "Add and activate a new worksheet tab in an initialized WPS web sheet",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS Web Sheet Object",
+        "tip": "Initialized WPS web sheet object"
+      },
+      "sheet_name": {
+        "title": "New Sheet Name",
+        "tip": "Optional name for the newly created worksheet"
+      },
+      "add_button_selector": {
+        "title": "Add Tab Button Selector",
+        "tip": "Optional CSS selector for add-sheet button"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Result dictionary with sheet_name, created, and engine"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_delete_sheet": {
+    "title": "Delete WPS Sheet Tab (Web)",
+    "comment": "Delete a worksheet tab by name in an initialized WPS web sheet",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS Web Sheet Object",
+        "tip": "Initialized WPS web sheet object"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Exact worksheet name to delete"
+      },
+      "tab_selector": {
+        "title": "Tab Selector",
+        "tip": "Optional CSS selector for sheet tabs"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Result dictionary with sheet_name and deleted status"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_rename_sheet": {
+    "title": "Rename WPS Sheet Tab (Web)",
+    "comment": "Rename a specified or active worksheet tab in WPS Online Sheet",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS Web Sheet Object",
+        "tip": "Initialized WPS web sheet object"
+      },
+      "new_name": {
+        "title": "New Sheet Name",
+        "tip": "New worksheet name"
+      },
+      "old_name": {
+        "title": "Current Sheet Name",
+        "tip": "Optional: leave empty to rename the active sheet"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Result dictionary with old_name, new_name, renamed"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_get_row_col_count": {
+    "title": "Get Total Row / Column Count (Web)",
+    "comment": "Read total used row count and column count of a WPS worksheet",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS Web Sheet Object",
+        "tip": "Initialized WPS web sheet object"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Optional target worksheet name"
+      }
+    },
+    "outputList": {
+      "counts": {
+        "title": "Counts",
+        "tip": "Dictionary with row_count, col_count, last_row, last_col"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_get_first_free_row_col": {
+    "title": "Get First Free Row / Column (Web)",
+    "comment": "Get the first available empty row and column index in a WPS worksheet",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS Web Sheet Object",
+        "tip": "Initialized WPS web sheet object"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Optional target worksheet name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Dictionary with first_free_row, first_free_col, first_free_col_letter"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_get_first_free_row": {
+    "title": "Get First Free Row (Web)",
+    "comment": "Get the 1-based index of the first empty row in the sheet or a specific column",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS Web Sheet Object",
+        "tip": "Initialized WPS web sheet object"
+      },
+      "col": {
+        "title": "Column",
+        "tip": "Optional column letter (e.g. A); leave empty for whole sheet"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Optional target worksheet name"
+      }
+    },
+    "outputList": {
+      "row_index": {
+        "title": "First Free Row",
+        "tip": "1-based index of the first empty row"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_delete_row_col": {
+    "title": "Delete Row / Column (Web)",
+    "comment": "Delete one or more rows or columns in a WPS worksheet",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS Web Sheet Object",
+        "tip": "Initialized WPS web sheet object"
+      },
+      "target_type": {
+        "title": "Target Type",
+        "tip": "Delete rows or columns"
+      },
+      "index": {
+        "title": "Row / Column Index",
+        "tip": "Row number (e.g. 2) or column letter/index (e.g. B)"
+      },
+      "count": {
+        "title": "Count",
+        "tip": "Number of consecutive rows/columns to delete (default 1)"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Optional target worksheet name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Result dictionary"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_insert_row_col": {
+    "title": "Insert Row / Column (Web)",
+    "comment": "Insert one or more rows or columns at a given index in a WPS worksheet",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS Web Sheet Object",
+        "tip": "Initialized WPS web sheet object"
+      },
+      "target_type": {
+        "title": "Target Type",
+        "tip": "Insert rows or columns"
+      },
+      "index": {
+        "title": "Row / Column Index",
+        "tip": "Row number (e.g. 2) or column letter/index (e.g. B)"
+      },
+      "count": {
+        "title": "Count",
+        "tip": "Number of consecutive rows/columns to insert (default 1)"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Optional target worksheet name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Result dictionary"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_copy_range": {
+    "title": "Copy WPS Range (Web)",
+    "comment": "Copy a range or current selection in WPS Online Sheet",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS Web Sheet Object",
+        "tip": "Initialized WPS web sheet object"
+      },
+      "cell_range": {
+        "title": "Cell Range",
+        "tip": "Optional A1 range (e.g. A1:C10); leave empty for current selection"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Optional target worksheet name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Result dictionary with copied, rows, cols"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_paste_range": {
+    "title": "Paste to WPS Range (Web)",
+    "comment": "Paste copied content to a target cell in WPS Online Sheet",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS Web Sheet Object",
+        "tip": "Initialized WPS web sheet object"
+      },
+      "target_cell": {
+        "title": "Target Cell",
+        "tip": "Optional destination cell (e.g. E1); leave empty for current selection"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Optional target worksheet name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Result dictionary with pasted, target_cell"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_clear_range": {
+    "title": "Clear WPS Sheet Range (Web)",
+    "comment": "Clear contents and/or formatting of a range in WPS Online Sheet",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS Web Sheet Object",
+        "tip": "Initialized WPS web sheet object"
+      },
+      "cell_range": {
+        "title": "Cell Range",
+        "tip": "Optional A1 range; leave empty to clear UsedRange"
+      },
+      "clear_mode": {
+        "title": "Clear Mode",
+        "tip": "Clear contents only, all, or formats only"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Optional target worksheet name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Result dictionary"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_append_data": {
+    "title": "Append Data to WPS Sheet (Web)",
+    "comment": "Append one or more rows at the first free row of a WPS worksheet",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS Web Sheet Object",
+        "tip": "Initialized WPS web sheet object"
+      },
+      "rows": {
+        "title": "Rows",
+        "tip": "1D row list or 2D list of rows to append"
+      },
+      "start_col": {
+        "title": "Start Column",
+        "tip": "Start column letter (default A)"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Optional target worksheet name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Result dictionary with appended_rows, start_row, end_row, range"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_find_cells": {
+    "title": "Find WPS Cells (Web)",
+    "comment": "Find cells matching a keyword or regex in WPS online sheet",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS Sheet Object"
+      },
+      "keyword": {
+        "title": "Keyword"
+      },
+      "cell_range": {
+        "title": "Cell Range"
+      },
+      "match_mode": {
+        "title": "Match Mode"
+      },
+      "case_sensitive": {
+        "title": "Case Sensitive"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "matches": {
+        "title": "Matched Cells"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_replace_text": {
+    "title": "Find & Replace WPS Text (Web)",
+    "comment": "Find and replace text across WPS online sheet",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS Sheet Object"
+      },
+      "find_text": {
+        "title": "Find Text"
+      },
+      "replace_text": {
+        "title": "Replace With"
+      },
+      "cell_range": {
+        "title": "Cell Range"
+      },
+      "match_mode": {
+        "title": "Match Mode"
+      },
+      "case_sensitive": {
+        "title": "Case Sensitive"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_filter_rows": {
+    "title": "Filter WPS Rows (Web)",
+    "comment": "Filter rows by column condition in WPS online sheet",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS Sheet Object"
+      },
+      "col": {
+        "title": "Column"
+      },
+      "operator": {
+        "title": "Operator"
+      },
+      "value": {
+        "title": "Compare Value"
+      },
+      "has_header": {
+        "title": "First Row is Header"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "matched_rows": {
+        "title": "Matched Rows"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_delete_rows_by_condition": {
+    "title": "Delete WPS Rows by Condition (Web)",
+    "comment": "Delete rows matching a column condition in WPS online sheet",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS Sheet Object"
+      },
+      "col": {
+        "title": "Column"
+      },
+      "operator": {
+        "title": "Operator"
+      },
+      "value": {
+        "title": "Compare Value"
+      },
+      "has_header": {
+        "title": "First Row is Header"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_export_csv": {
+    "title": "Export WPS Sheet to CSV (Web)",
+    "comment": "Export WPS online sheet range to a local CSV file",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS Sheet Object"
+      },
+      "file_path": {
+        "title": "CSV File Path"
+      },
+      "cell_range": {
+        "title": "Cell Range"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      },
+      "encoding": {
+        "title": "Encoding"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_import_csv": {
+    "title": "Import CSV to WPS Sheet (Web)",
+    "comment": "Import a local CSV file into WPS online sheet",
+    "inputList": {
+      "wps_sheet_obj": {
+        "title": "WPS Sheet Object"
+      },
+      "file_path": {
+        "title": "CSV File Path"
+      },
+      "start_cell": {
+        "title": "Start Cell"
+      },
+      "import_mode": {
+        "title": "Import Mode"
+      },
+      "sheet_name": {
+        "title": "Sheet Name"
+      },
+      "encoding": {
+        "title": "Encoding"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result"
+      }
+    }
+  },
+  "WpsOnlineSheet.web_set_cell_style": "Set WPS Sheet Cell Style",
+  "WpsOnlineSheet.web_merge_cells": "Merge WPS Sheet Cells",
+  "WpsOnlineSheet.web_unmerge_cells": "Unmerge WPS Sheet Cells",
+  "WpsOnlineSheet.web_hide_row_col": "Hide WPS Sheet Row/Col",
+  "WpsOnlineSheet.web_show_row_col": "Show WPS Sheet Row/Col",
+  "WpsOnlineSheet.web_set_row_col_size": "Set WPS Sheet Row/Col Size"
 }
