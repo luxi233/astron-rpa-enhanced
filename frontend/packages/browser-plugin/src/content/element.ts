@@ -1,7 +1,10 @@
 import { FRAME_ELEMENT_TAGS, MAX_TEXT_INCLUDE_LENGTH, MAX_TEXT_LENGTH, SVG_NODETAGS } from '../common/constant'
 import { Utils } from '../common/utils'
 
+import { findElementByAnchor } from './anchorLocator'
+import { fuzzyFindElement } from './fuzzyLocator'
 import { highLight, highLightRects } from './highlight'
+import { extractStableAttrs, isDynamicToken, isStableUniqueId, isUniqueAttrInRoot, pickBestClass, scoreAttribute } from './selectorScoring'
 
 function getSupportTag(tagName: string) {
   if (Utils.isSpecialCharacter(tagName)) {
@@ -131,13 +134,7 @@ function hasSameClassSiblings(element: HTMLElement, className: string) {
 }
 
 function pickClass(element: HTMLElement) {
-  const classList = Array.from(element.classList)
-  for (const cls of classList) {
-    if (!hasSameClassSiblings(element, cls)) {
-      return cls
-    }
-  }
-  return ''
+  return pickBestClass(element)
 }
 
 function elementFromPoint(x: number, y: number, docu: Document | ShadowRoot) {
@@ -146,11 +143,11 @@ function elementFromPoint(x: number, y: number, docu: Document | ShadowRoot) {
 }
 
 function isUniqueIdFn(id: string) {
-  return id && !Utils.isNumberString(id) && !Utils.isSpecialCharacter(id) && document.querySelectorAll(`#${id}`).length === 1
+  return isStableUniqueId(id)
 }
 
 function isHighWeightClass(cls: string) {
-  return cls && !Utils.isNumberString(cls) && !Utils.isSpecialCharacter(cls) && !Utils.isDynamicAttribute('class', cls)
+  return Boolean(cls && !isDynamicToken(cls) && !Utils.isDynamicAttribute('class', cls))
 }
 
 function isSvgElement(element: Element): boolean {
@@ -456,19 +453,37 @@ function getShadowElementsBySelector(selector: string) {
  * @param dirs - An array of `ElementDirectory` objects representing the directory structure and attributes.
  * @returns The updated array of `ElementDirectory` objects with potentially modified 'index' attribute states.
  */
+const ANCHOR_STOP_ATTRS = new Set([
+  'id',
+  'data-testid',
+  'data-test-id',
+  'data-test',
+  'data-cy',
+  'data-qa',
+  'data-e2e',
+  'data-automation-id',
+  'data-automation',
+])
+
 function rebuildDirectory(originElement: HTMLElement, dirs: ElementDirectory[], minimizeXPath: boolean) {
-  const idIndex = dirs.findLastIndex(dir => dir.attrs.some(attr => attr.name === 'id' && attr.checked))
+  // Stop ancestry above the deepest node that carries a unique stable identifier (id or testid)
+  const anchorIndex = dirs.findLastIndex(dir =>
+    dir.attrs.some(attr =>
+      attr.checked
+      && ANCHOR_STOP_ATTRS.has(attr.name)
+      && (attr.name === 'id' || isUniqueAttrInRoot(dir.tag, attr.name, String(attr.value))),
+    ),
+  )
   for (let i = dirs.length - 1; i >= 0; i--) {
     const dir = dirs[i]
-    if (idIndex !== -1 && i < idIndex) {
-      // try to uncheck dir.checked
+    if (anchorIndex !== -1 && i < anchorIndex) {
       dir.checked = false
       dir.attrs.forEach(attr => attr.checked = false)
     }
     if (!minimizeXPath || !dir.checked) {
       continue
     }
-    // try to uncheck index attr
+    // try to uncheck volatile attrs (index, class) when remaining selector is already unique
     const tryUncheckAttr = (attrName: string) => {
       const attr = dir.attrs.find(a => a.name === attrName)
       if (attr?.checked) {
@@ -488,7 +503,8 @@ function rebuildDirectory(originElement: HTMLElement, dirs: ElementDirectory[], 
 
 /**
  * Generates a directory of element descriptors for the given HTMLElement, representing its ancestry and key attributes.
- * The directory is built from the element up to the root or until a unique identifier is found.
+ * Uses stability scoring to prioritize test/semantic attributes (data-testid, aria-label, name, placeholder, role)
+ * and automatically filters dynamic CSS-in-JS hashes and random IDs.
  *
  * @param element - The target HTMLElement for which to generate the directory.
  * @param minimizeXPath - Whether to evaluate shorter XPath candidates. The picker keeps positional predicates to avoid these document searches.
@@ -513,6 +529,20 @@ export function getElementDirectory(element: HTMLElement, minimizeXPath = true):
     index = isSvg ? getAllElementIndex(element) : index
     hasSubling = isSvg ? hasSiblings(element) : hasSubling
 
+    // Rank high-stability semantic attributes (data-testid, aria-label, name, placeholder, role, etc.)
+    const stableAttrs = extractStableAttrs(element)
+    const autoCheckedStableNames = new Set<string>()
+    // Auto-check the top 1-2 highest-scoring stable attributes on this node (always check Tier-1 >= 90)
+    for (const sa of stableAttrs) {
+      if (sa.score >= 90) {
+        autoCheckedStableNames.add(sa.name)
+        break
+      }
+      if (autoCheckedStableNames.size < 2 && sa.score >= 70 && (element === originElement || isUniqueAttrInRoot(tagName, sa.name, sa.value))) {
+        autoCheckedStableNames.add(sa.name)
+      }
+    }
+
     // assemble attrs with initial weights
     const attrs = []
     if (id) {
@@ -534,7 +564,7 @@ export function getElementDirectory(element: HTMLElement, minimizeXPath = true):
       attrs.push({ name: 'text', value: text, checked: textChecked, type: 1 })
     }
 
-    // other optional attrs from element attributes
+    // other optional attrs from element attributes (preserving all for UI editor, auto-checking top stable ones)
     const eleAttrs = element.attributes
     const specialAttrs = ['id', 'class', 'type', 'text', 'index', 'local-name']
     for (const key in eleAttrs) {
@@ -542,7 +572,8 @@ export function getElementDirectory(element: HTMLElement, minimizeXPath = true):
         const attrName = eleAttrs[key].name
         const attrValue = eleAttrs[key].value
         if (attrName && attrValue && !specialAttrs.includes(attrName)) {
-          attrs.push({ name: attrName, value: attrValue, checked: false, type: 0 })
+          const shouldCheck = autoCheckedStableNames.has(attrName)
+          attrs.push({ name: attrName, value: attrValue, checked: shouldCheck, type: 0 })
         }
       }
     }
@@ -928,20 +959,105 @@ export function getIframeTransform(element: Element) {
   }
 }
 
+/**
+ * Self-healing fallback: relaxes volatile attributes (class, index) in pathDirs while
+ * keeping stable semantic attributes (data-testid, id, name, aria-label, placeholder, role, text, type).
+ */
+export function relaxedDirectoryFind(elementDirectory: ElementDirectory[]): HTMLElement[] | null {
+  if (!elementDirectory || elementDirectory.length === 0)
+    return null
+  const cloned: ElementDirectory[] = JSON.parse(JSON.stringify(elementDirectory))
+  let hasSemanticAnchor = false
+  let relaxedAny = false
+
+  for (const dir of cloned) {
+    if (!dir.checked)
+      continue
+    for (const attr of dir.attrs) {
+      if (!attr.checked)
+        continue
+      if (attr.name === 'class' || attr.name === 'index') {
+        attr.checked = false
+        relaxedAny = true
+      }
+      else if (attr.name === 'text' || attr.name === 'innertext' || scoreAttribute(attr.name, String(attr.value)) >= 50) {
+        hasSemanticAnchor = true
+      }
+    }
+  }
+
+  if (!relaxedAny || !hasSemanticAnchor)
+    return null
+
+  try {
+    const found = directoryFindElement(cloned, false)
+    return found && found.length > 0 ? found : null
+  }
+  catch {
+    return null
+  }
+}
+
 export function getElementByElementInfo(params: ElementInfo): HTMLElement[] | null {
-  const { xpath, cssSelector, pathDirs, shadowRoot, checkType, matchTypes } = params
+  const { xpath, cssSelector, pathDirs, shadowRoot, checkType, matchTypes, anchor } = params
   const onlyPosition = matchTypes && matchTypes.includes('onlyPosition')
   if (shadowRoot) {
-    return getElementBySelector(cssSelector, onlyPosition)
+    const shadowEles = getElementBySelector(cssSelector, onlyPosition)
+    if (shadowEles && shadowEles.length > 0)
+      return shadowEles
+    return anchor ? findElementByAnchor(anchor) : null
   }
+
+  // Tier 1: Primary exact lookup
+  let eles: HTMLElement[] | null = null
   if (checkType === 'visualization') {
-    return directoryFindElement(pathDirs, onlyPosition)
+    eles = directoryFindElement(pathDirs, onlyPosition)
+    if (!eles || eles.length === 0) {
+      eles = getElementsByXpath(xpath, onlyPosition)
+    }
+    if (!eles || eles.length === 0) {
+      eles = getElementBySelector(cssSelector, onlyPosition)
+    }
   }
-  let eles = getElementsByXpath(xpath, onlyPosition)
-  if (!eles || eles.length === 0) {
-    eles = getElementBySelector(cssSelector, onlyPosition)
+  else {
+    eles = getElementsByXpath(xpath, onlyPosition)
+    if (!eles || eles.length === 0) {
+      eles = getElementBySelector(cssSelector, onlyPosition)
+    }
+    if ((!eles || eles.length === 0) && pathDirs && pathDirs.length > 0) {
+      eles = directoryFindElement(pathDirs, onlyPosition)
+    }
   }
-  return eles
+
+  if (eles && eles.length > 0) {
+    return eles
+  }
+
+  // Tier 2: Relaxed semantic self-healing (drops shifted class/index, keeps stable semantic attrs)
+  if (!onlyPosition && pathDirs && pathDirs.length > 0) {
+    eles = relaxedDirectoryFind(pathDirs)
+    if (eles && eles.length > 0) {
+      return eles
+    }
+  }
+
+  // Tier 3: Static anchor-based recovery (label-for / wrapping-label / table-header / left-top label)
+  if (!onlyPosition && anchor) {
+    eles = findElementByAnchor(anchor)
+    if (eles && eles.length > 0) {
+      return eles
+    }
+  }
+
+  // Tier 4: Weighted fuzzy scoring fallback (only returns unambiguous high-confidence match)
+  if (!onlyPosition) {
+    eles = fuzzyFindElement(params)
+    if (eles && eles.length > 0) {
+      return eles
+    }
+  }
+
+  return null
 }
 
 export function getChildElementByType(element: HTMLElement, params: Options): HTMLElement[] | HTMLElement | null {

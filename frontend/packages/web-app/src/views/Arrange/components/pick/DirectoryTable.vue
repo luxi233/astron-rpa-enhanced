@@ -11,6 +11,7 @@ import type { VariableTypes } from '@/views/Arrange/types/atomForm'
 import { addAttr, addNode } from '@/views/Arrange/utils/elementsUtils'
 
 import AtomConfig from '../atomForm/AtomConfig.vue'
+import { getAttrStabilityLevel } from './selectorHealth'
 
 const props = defineProps({
   nodeSource: {
@@ -204,6 +205,14 @@ const attrColumns = reactive<ColumnsType>([
   },
 ])
 
+function getRecordStability(record: any) {
+  const rawVal = record?.variableValue?.value
+  const textVal = Array.isArray(rawVal)
+    ? rawVal.map((v: any) => (typeof v === 'object' ? v?.value ?? '' : String(v ?? ''))).join('')
+    : String(rawVal ?? record?.value ?? '')
+  return getAttrStabilityLevel(record?.name, textVal)
+}
+
 watch(() => props.nodeSource, () => {
   currentNodeIndex.value = 0 // 重置当前节点索引
   currentKey.value = Math.random().toString(36).substring(2, 15) // 更新当前key以触发attrTable重新渲染
@@ -255,7 +264,21 @@ watch(() => props.nodeSource, () => {
               <a-checkbox v-model:checked="record.checked" :disabled="record._checkDisabled" />
             </template>
             <template v-else-if="column.key === 'name'">
-              <a-input v-model:value="record.name" class="attr-input font-size-12" :disabled="record._nameDisabled" :maxlength="64" />
+              <div class="attr-name-cell">
+                <a-tooltip
+                  v-if="getRecordStability(record) === 'stable'"
+                  title="高稳定性语义属性（推荐勾选）"
+                >
+                  <span class="stability-dot stability-dot--stable" />
+                </a-tooltip>
+                <a-tooltip
+                  v-else-if="getRecordStability(record) === 'dynamic'"
+                  title="疑似动态哈希或瞬态属性，页面更新后可能失效"
+                >
+                  <span class="stability-dot stability-dot--dynamic" />
+                </a-tooltip>
+                <a-input v-model:value="record.name" class="attr-input font-size-12" :disabled="record._nameDisabled" :maxlength="64" />
+              </div>
             </template>
             <template v-else-if="column.key === 'type'">
               <a-select v-model:value="record.type" class="attr-select  font-size-12" :disabled="record._typeDisabled">
@@ -354,6 +377,28 @@ watch(() => props.nodeSource, () => {
 
 .node-input:focus {
   border-bottom: 1px solid #4e68f6;
+}
+
+.attr-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stability-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  cursor: help;
+}
+
+.stability-dot--stable {
+  background-color: #52c41a;
+}
+
+.stability-dot--dynamic {
+  background-color: #fa8c16;
 }
 
 .attr-input {

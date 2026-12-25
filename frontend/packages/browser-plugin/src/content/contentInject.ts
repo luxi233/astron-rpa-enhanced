@@ -3,6 +3,8 @@ import { UrlMatcher, UrlMatchLevel } from '../common/urlMatcher'
 import { Utils } from '../common/utils'
 import { t } from '../i18n/index'
 
+import { ensureActionable } from './actionabilityGuard'
+import { captureAnchorInfo } from './anchorLocator'
 import { similarBatch, similarListBatch, tableColumnDataBatch, tableDataBatch, tableDataFormatterProcure, tableHeaderBatch } from './dataBatch'
 import {
   filterVisibleElements,
@@ -86,6 +88,7 @@ function formatElementInfo(element: HTMLElement, target: Document | ShadowRoot, 
   const tag = Utils.getTag(element)
   const innerText = Utils.pureText(getText(element)).substring(0, 10)
   const text = innerText ? Utils.pureText(innerText) : 'unknown'
+  const anchor = captureAnchorInfo(element, target) || undefined
   const elementData = {
     matchTypes: [],
     checkType: 'shadowRoot' in target ? 'customization' : 'visualization',
@@ -97,6 +100,7 @@ function formatElementInfo(element: HTMLElement, target: Document | ShadowRoot, 
     shadowRoot: target instanceof ShadowRoot,
     tag,
     text,
+    ...(anchor ? { anchor } : {}),
   }
   return elementData
 }
@@ -658,6 +662,8 @@ const ContentHandler = {
       const { buttonType } = data.atomConfig
       if (!result)
         return elementNotFoundReason(data)
+
+      await ensureActionable(result)
 
       try {
         switch (buttonType) {

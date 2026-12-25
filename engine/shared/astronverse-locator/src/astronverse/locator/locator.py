@@ -60,7 +60,7 @@ def jab_factory_callback():
 
         return jab_factory.find
     except Exception as e:
-        logger.info(f" 导入jab模块出现问题 {e}")
+        logger.warning(f"[Locator] JAB 探针模块未安装或加载失败 ({e})，已显式降级为 UIA 定位器")
         from astronverse.locator.core.uia_locator import (
             uia_factory,
         )
@@ -74,7 +74,7 @@ def sap_factory_callback():
 
         return sap_factory.find
     except Exception as e:
-        logger.info(f" 导入sap模块出现问题 {e}")
+        logger.warning(f"[Locator] SAP 探针模块未安装或加载失败 ({e})，已显式降级为 UIA 定位器")
         from astronverse.locator.core.uia_locator import (
             uia_factory,
         )
@@ -93,6 +93,7 @@ class LocatorManager:
             PickerDomain.JAB.value: [jab_factory_callback],
             PickerDomain.SAP.value: [sap_factory_callback],
         }
+        self.last_healing_report = None
 
     @staticmethod
     def parse_element_json(element_string):
@@ -120,11 +121,11 @@ class LocatorManager:
 
     def locator(self, element: Union[str, dict], **kwargs) -> Union[list[ILocator], ILocator, None]:
         """
-        定位元素
+        定位元素（支持运行期自动自愈：主定位失败时按 语义松弛 -> 多尺度CV模板 自动回退）
 
         Args:
             element: 元素信息，可以是字符串或字典
-            **kwargs: 额外参数
+            **kwargs: 额外参数（支持 enable_self_healing=True, cv_confidence=0.82）
 
         Returns:
             定位器对象或定位器列表
@@ -133,17 +134,17 @@ class LocatorManager:
         if isinstance(element, str):
             element = self.parse_element_json(element)
 
-        # 外部配置
-        # timeout = kwargs.get('timeout', 10)  超时时间(秒)
-        # use_cache = kwargs.get('use_cache', 10) 是否使用缓存
-        # search_depth = kwargs.get('search_depth', 10) 搜索深度
-        # scroll_into_view = kwargs.get('scroll_into_view', 10) 是否滚动到可视区域
+        self.last_healing_report = None
+        enable_self_healing = kwargs.pop("enable_self_healing", True)
+        cv_confidence = kwargs.pop("cv_confidence", 0.82)
+        screen_grabber = kwargs.pop("screen_grabber", None)
 
         # 元素公共配置
         locator_type = element.get("type", PickerDomain.UIA.value)
         picker_type = element.get("picker_type", "")
+        callbacks = self.locator_handler.get(locator_type, [])
         last_error = None
-        for callback in self.locator_handler[locator_type]:
+        for callback in callbacks:
             try:
                 callback_func = callback()
                 if callback_func is None:
@@ -154,6 +155,27 @@ class LocatorManager:
             except Exception as exception:
                 last_error = exception
                 logger.error(f"Strategy run error: {exception} {traceback.format_exc()}")
+
+        # 主定位失败时触发运行期自动自愈闭环
+        if enable_self_healing:
+            try:
+                from astronverse.locator.core.self_healing import SelfHealingEngine
+
+                healed_result, report = SelfHealingEngine.attempt_heal(
+                    element=element,
+                    locator_type=locator_type,
+                    picker_type=picker_type,
+                    callbacks=callbacks,
+                    cv_confidence=cv_confidence,
+                    screen_grabber=screen_grabber,
+                    **kwargs,
+                )
+                if healed_result is not None:
+                    self.last_healing_report = report
+                    return healed_result
+            except Exception as heal_exc:
+                logger.error(f"[Self-Healing] Engine error: {heal_exc}")
+
         if last_error:
             raise last_error
         return None

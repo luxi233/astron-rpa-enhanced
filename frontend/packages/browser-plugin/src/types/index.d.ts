@@ -72,6 +72,19 @@ interface Options {
   multiple?: boolean // for xpath get single or multiple elements
 }
 
+interface AnchorInfo {
+  text: string
+  tag: string
+  relation: 'label-for' | 'wrapping-label' | 'aria-labelledby' | 'table-header' | 'left' | 'top'
+  targetTag: string
+  targetRole?: string
+  targetType?: string
+  targetPlaceholder?: string
+  dx?: number
+  dy?: number
+  containerTag?: string
+}
+
 interface ElementInfo {
   xpath: string
   cssSelector: string
@@ -98,6 +111,7 @@ interface ElementInfo {
   preData?: ElementInfo
   tag?: string
   text?: string
+  anchor?: AnchorInfo
 
   openSourcePage?: boolean
   value_type?: string

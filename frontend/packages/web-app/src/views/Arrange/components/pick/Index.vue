@@ -1,10 +1,15 @@
 <!-- 元素编辑器 -->
 <script lang="ts" setup>
 import {
+  AimOutlined,
   BorderOuterOutlined,
   CheckCircleOutlined,
+  CloseCircleOutlined,
   CloseOutlined,
+  ExclamationCircleOutlined,
   RedoOutlined,
+  ThunderboltOutlined,
+  ToolOutlined,
   UnorderedListOutlined,
 } from '@ant-design/icons-vue'
 import { NiceModal } from '@rpa/components'
@@ -35,6 +40,8 @@ import {
 import CustomTable from './CustomTable.vue'
 import DirectoryTable from './DirectoryTable.vue'
 import PickForm from './PickForm.vue'
+import { repairElementByDiff } from './diffRepair'
+import { optimizeNodeSource } from './selectorHealth'
 
 defineProps({
   isContinue: {
@@ -72,6 +79,19 @@ const detailElementData = ref<PickElementType>({
   path: null,
 })
 const isShadow = ref(false) // 是否是阴影元素
+const validationState = ref<{ status: 'idle' | 'unique' | 'multiple' | 'failed', count?: number, text?: string }>({ status: 'idle' })
+const anchorEnabled = ref(true)
+const anchorInfo = ref<Record<string, any> | null>(null)
+const repairBaselineNodes = ref<any[] | null>(null)
+
+const ANCHOR_RELATION_LABELS: Record<string, string> = {
+  'label-for': 'Label 关联',
+  'wrapping-label': '包裹 Label',
+  'aria-labelledby': 'ARIA 标签',
+  'table-header': '表格列头',
+  'left': '左侧标签',
+  'top': '上方标签',
+}
 
 /**
  * 取消
@@ -106,6 +126,12 @@ function getLatestCurrentElementData(isSave: boolean) {
       pathDirs,
       checkType: formOption.value.editXPathType,
       matchTypes: formOption.value.matchTypes,
+    }
+    if (anchorInfo.value && anchorEnabled.value && String(anchorInfo.value.text || '').trim()) {
+      elementPathData.anchor = { ...toRaw(anchorInfo.value), text: String(anchorInfo.value.text).trim() }
+    }
+    else {
+      delete elementPathData.anchor
     }
     if (isSave) {
       // 删除掉不需要的数据
@@ -209,11 +235,64 @@ const handleOk = throttle(
 const handleValidateElement = throttle(
   () => {
     const elementData = getLatestCurrentElementData(false)
-    console.log('校验 elementData: ', elementData)
     const element = JSON.stringify(elementData)
-    usePick.startCheck(pickerType.value, element, (res) => {
-      if (res.success)
+    validationState.value = { status: 'idle' }
+    usePick.startCheck(pickerType.value, element, (res: any) => {
+      if (res?.success) {
+        const rects = res?.data?.rect
+        const matchCount = Array.isArray(rects) ? rects.length : 1
+        if (matchCount > 1) {
+          validationState.value = {
+            status: 'multiple',
+            count: matchCount,
+            text: `匹配到 ${matchCount} 个元素，建议收紧属性或启用锚点`,
+          }
+        }
+        else {
+          validationState.value = {
+            status: 'unique',
+            count: 1,
+            text: '校验通过（唯一匹配）',
+          }
+        }
         message.success(t('validationSuccess'))
+      }
+      else {
+        validationState.value = {
+          status: 'failed',
+          count: 0,
+          text: '未找到元素，建议点击「一键优化」或重新拾取',
+        }
+      }
+    })
+  },
+  1500,
+  { leading: true, trailing: false },
+)
+
+/**
+ * 一键优化选择器（参考影刀优化元素：自动过滤动态哈希并勾选高稳定语义属性）
+ */
+function handleOptimizeSelector() {
+  const result = optimizeNodeSource(nodeSourceData.value)
+  if (result.changedCount === 0) {
+    message.info('当前选择器属性已处于较优状态')
+  }
+  else {
+    message.success(`已优化：剔除 ${result.droppedDynamic} 项易变属性，启用 ${result.enabledStable} 项稳定属性`)
+  }
+}
+
+/**
+ * 修复元素（参考影刀双样本 Diff 修复：记录当前旧路径，重指目标后自动求属性交集剔除漂移项）
+ */
+const handleRepairElement = throttle(
+  () => {
+    repairBaselineNodes.value = JSON.parse(JSON.stringify(toRaw(nodeSourceData.value)))
+    singleLoading.value = 'repair'
+    const type = pickerType.value === 'SIMILAR' ? 'ELEMENT' : pickerType.value
+    usePick.repick(type, false, '', () => {
+      singleLoading.value = ''
     })
   },
   1500,
@@ -296,8 +375,22 @@ watch(
           item => item.value === VISUALIZATION,
         )
       }
-      // 可视化编辑元素
-      nodeSourceData.value = elementDirectoryFormat(version, type, path)
+      // 同步锚点信息与重置校验状态
+      const rawAnchor = type === 'web' ? path?.anchor : eleData?.anchor
+      anchorInfo.value = rawAnchor ? { ...rawAnchor } : null
+      anchorEnabled.value = Boolean(rawAnchor)
+      validationState.value = { status: 'idle' }
+      // 可视化编辑元素（若处于修复模式，则与旧节点树做双样本 Diff 求交集）
+      const formattedNodes = elementDirectoryFormat(version, type, path)
+      if (repairBaselineNodes.value && repairBaselineNodes.value.length > 0) {
+        const diffRes = repairElementByDiff(repairBaselineNodes.value, formattedNodes)
+        nodeSourceData.value = diffRes.repairedNodes
+        repairBaselineNodes.value = null
+        message.success(`元素修复完成：自动剔除 ${diffRes.removedVolatileCount} 项漂移属性，保留 ${diffRes.keptStableCount} 项稳定交集`)
+      }
+      else {
+        nodeSourceData.value = formattedNodes
+      }
     }
   },
   { immediate: true, deep: true },
@@ -401,6 +494,27 @@ watch(
               {{ $t("similarElementsPickup") }}
             </a-button>
           </div>
+          <div v-if="formOption.editXPathType === VISUALIZATION && !isShadow" class="pickWrapper-buttons mt-2 flex gap-1">
+            <a-button
+              size="small"
+              :icon="h(ToolOutlined)"
+              :loading="singleLoading === 'repair' && usePick.isPicking"
+              :disabled="usePick.isPicking || usePick.isChecking"
+              class="font-size-12 inline-flex-center"
+              @click="handleRepairElement"
+            >
+              修复元素
+            </a-button>
+            <a-button
+              size="small"
+              :icon="h(ThunderboltOutlined)"
+              :disabled="usePick.isPicking || usePick.isChecking"
+              class="font-size-12 inline-flex-center"
+              @click="handleOptimizeSelector"
+            >
+              优化
+            </a-button>
+          </div>
           <div v-if="similarCount" class="mt-1">
             <span class="similar-counts"><CheckCircleOutlined
               class="mr-2"
@@ -414,7 +528,31 @@ watch(
           </div>
         </a-col>
       </a-row>
-      <div class="pickWrapper-table border-t border-b border-border mt-4">
+      <div v-if="validationState.status !== 'idle'" class="validation-banner mt-2" :class="`validation-banner--${validationState.status}`">
+        <CheckCircleOutlined v-if="validationState.status === 'unique'" class="mr-1" />
+        <ExclamationCircleOutlined v-else-if="validationState.status === 'multiple'" class="mr-1" />
+        <CloseCircleOutlined v-else class="mr-1" />
+        <span>{{ validationState.text }}</span>
+      </div>
+      <div v-if="anchorInfo" class="anchor-bar mt-2">
+        <div class="anchor-bar__left">
+          <AimOutlined class="mr-1" style="color: #4E68F6" />
+          <span class="anchor-bar__title">锚点定位</span>
+          <a-tag color="blue" class="ml-1 font-size-12">
+            {{ ANCHOR_RELATION_LABELS[anchorInfo.relation] || anchorInfo.relation }}
+          </a-tag>
+          <a-input
+            v-model:value="anchorInfo.text"
+            size="small"
+            :disabled="!anchorEnabled"
+            placeholder="静态锚点文本"
+            class="anchor-bar__input font-size-12"
+            :maxlength="40"
+          />
+        </div>
+        <a-switch v-model:checked="anchorEnabled" size="small" checked-children="开" un-checked-children="关" />
+      </div>
+      <div class="pickWrapper-table border-t border-b border-border mt-3">
         <div class="table-wapper">
           <div
             v-if="formOption.editXPathType === CUSTOMIZATION"
@@ -467,6 +605,60 @@ watch(
 
 .similar-counts {
   font-size: 12px;
+}
+
+.validation-banner {
+  display: flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.validation-banner--unique {
+  background: #f6ffed;
+  border: 1px solid #b7eb8f;
+  color: #389e0d;
+}
+
+.validation-banner--multiple {
+  background: #fffbe6;
+  border: 1px solid #ffe58f;
+  color: #d48806;
+}
+
+.validation-banner--failed {
+  background: #fff2f0;
+  border: 1px solid #ffccc7;
+  color: #cf1322;
+}
+
+.anchor-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 10px;
+  border-radius: 4px;
+  background: rgba(78, 104, 246, 0.05);
+  border: 1px solid rgba(78, 104, 246, 0.18);
+  font-size: 12px;
+}
+
+.anchor-bar__left {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.anchor-bar__title {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.anchor-bar__input {
+  width: 220px;
+  margin-left: 6px;
 }
 
 .not-allowed {

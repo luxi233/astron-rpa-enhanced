@@ -6,6 +6,7 @@ from typing import Any, Optional, Union
 import pyautogui
 from astronverse.baseline.logger.logger import logger
 from astronverse.locator import ILocator, PickerType, Rect
+from astronverse.locator.utils.dpi import clamp_rect_to_virtual_screen, enable_per_monitor_dpi_awareness
 from astronverse.locator.utils.window import (
     find_window_by_enum_list,
     find_window_handles_list,
@@ -24,16 +25,14 @@ class UIALocator(ILocator):
 
     def rect(self) -> Optional[Rect]:
         if self.__rect is None:
+            enable_per_monitor_dpi_awareness()
             rect = self.__control.BoundingRectangle
             logger.info(f"校验结果的初始rect {rect.left} {rect.top} {rect.right} {rect.bottom}")
-            is_valid_rect = validate_window_rect(rect.left, rect.top, rect.right, rect.bottom)
-            # logger.info(f'UIALocator rect  {is_valid_rect}')
+            raw_rect = Rect(rect.left, rect.top, rect.right, rect.bottom)
+            is_valid_rect = validate_window_rect(raw_rect.left, raw_rect.top, raw_rect.right, raw_rect.bottom)
             if not is_valid_rect:
-                rect.left = 1 if rect.left < 0 else rect.left
-                rect.top = 1 if rect.top < 0 else rect.top
-                rect.right = pyautogui.size().width - 1 if rect.right > pyautogui.size().width else rect.right
-                rect.bottom = pyautogui.size().height - 1 if rect.bottom > pyautogui.size().height else rect.bottom
-            self.__rect = Rect(rect.left, rect.top, rect.right, rect.bottom)
+                raw_rect = clamp_rect_to_virtual_screen(raw_rect)
+            self.__rect = raw_rect
         logger.info(f"校验结果的rect {self.__rect.to_json()}")
         return self.__rect
 
@@ -435,8 +434,8 @@ class UIAFactory:
             for path in path_list
         ]
 
-        first_cls = node_list[0].cls if node_list[0].cls not in node_list[0].disable_keys else None
-        first_name = node_list[0].name if node_list[0].name not in node_list[0].disable_keys else None
+        first_cls = node_list[0].cls if "cls" not in node_list[0].disable_keys else None
+        first_name = node_list[0].name if "name" not in node_list[0].disable_keys else None
         first_app_name = app_name if app_name not in node_list[0].disable_keys else None
 
         # 2. 获取所有可能的窗口句柄

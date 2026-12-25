@@ -11,6 +11,7 @@ from astronverse.locator import (
     BROWSER_UIA_POINT_CLASS,
     BROWSER_UIA_WINDOW_CLASS,
 )
+from astronverse.locator.utils.dpi import calibrate_web_rect, enable_per_monitor_dpi_awareness, get_monitor_dpi_scale
 from astronverse.locator.utils.window import top_browser
 
 
@@ -44,7 +45,9 @@ class WebFactory:
         scroll_into_view = kwargs.get("scroll_into_view", True)
         scroll_into_center = kwargs.get("scroll_into_center", True)
 
+        enable_per_monitor_dpi_awareness()
         menu_height, menu_left = cls.__get_web_top__(ele, app=app)
+        window_dpi_scale = get_monitor_dpi_scale()
 
         # 通过插件获取元素位置信息
         rect_res = cls.__get_rect_from_browser_plugin__(
@@ -52,22 +55,13 @@ class WebFactory:
         )
         if not rect_res:
             return None
-        rect = Rect(
-            int(rect_res[0]["x"] + menu_left),
-            int(rect_res[0]["y"] + menu_height),
-            int(rect_res[0]["right"] + menu_left),
-            int(rect_res[0]["bottom"] + menu_height),
-        )
+        browser_dpr = kwargs.get("browser_dpr")
+        rect = calibrate_web_rect(rect_res[0], menu_left, menu_height, window_dpi_scale=window_dpi_scale, browser_dpr=browser_dpr)
         rects = []
         if len(rect_res) > 1:
             for s_rect in rect_res:
                 rects.append(
-                    Rect(
-                        int(s_rect["x"] + menu_left),
-                        int(s_rect["y"] + menu_height),
-                        int(s_rect["right"] + menu_left),
-                        int(s_rect["bottom"] + menu_height),
-                    )
+                    calibrate_web_rect(s_rect, menu_left, menu_height, window_dpi_scale=window_dpi_scale, browser_dpr=browser_dpr)
                 )
         return WEBLocator(rect=rect, rects=rects)
 
