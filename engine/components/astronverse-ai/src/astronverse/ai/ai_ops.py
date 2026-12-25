@@ -167,6 +167,35 @@ def _invoke_llm_text(
     api_key = str(cfg.get("api_key") or "").strip()
     base_url = str(cfg.get("base_url") or "").strip()
     if not api_key or not base_url:
+        port = atomicMg.cfg().get("GATEWAY_PORT") or "13159"
+        hub_url = f"http://127.0.0.1:{port}/scheduler/local-api/v1/llm/chat/completions"
+        hub_payload: dict[str, Any] = {
+            "scene": "default",
+            "temperature": 0.1,
+            "stream": False,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+        }
+        if model.strip():
+            hub_payload["model"] = model.strip()
+        hub_req = urllib.request.Request(
+            hub_url,
+            data=json.dumps(hub_payload, ensure_ascii=False).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(hub_req, timeout=float(cfg.get("timeout", 45.0))) as resp:
+                raw = resp.read().decode("utf-8", errors="replace")
+            body = json.loads(raw)
+            choices = body.get("choices") or []
+            text_out = str(((choices[0] if choices else {}).get("message") or {}).get("content") or "").strip()
+            if text_out:
+                return text_out
+        except Exception:
+            pass
         return None
 
     endpoint = f"{base_url.rstrip('/')}/chat/completions"

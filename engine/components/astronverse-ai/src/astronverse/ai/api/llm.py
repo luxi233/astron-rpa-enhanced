@@ -11,40 +11,42 @@ from astronverse.ai.api.http import AIRequestError, request_json
 from astronverse.ai.error import *
 from astronverse.baseline.logger.logger import logger
 
-API_URL = "http://127.0.0.1:{}/api/rpa-ai-service/v1/chat/completions".format(
-    atomicMg.cfg().get("GATEWAY_PORT") if atomicMg.cfg().get("GATEWAY_PORT") else "13159"
-)
-PROMPT_URL = "http://127.0.0.1:{}/api/rpa-ai-service/v1/chat/prompt".format(
-    atomicMg.cfg().get("GATEWAY_PORT") if atomicMg.cfg().get("GATEWAY_PORT") else "13159"
-)
+_GATEWAY_PORT = atomicMg.cfg().get("GATEWAY_PORT") if atomicMg.cfg().get("GATEWAY_PORT") else "13159"
+API_URL = f"http://127.0.0.1:{_GATEWAY_PORT}/api/rpa-ai-service/v1/chat/completions"
+PROMPT_URL = f"http://127.0.0.1:{_GATEWAY_PORT}/api/rpa-ai-service/v1/chat/prompt"
+LOCAL_LLM_API_URL = f"http://127.0.0.1:{_GATEWAY_PORT}/scheduler/local-api/v1/llm/chat/completions"
+LOCAL_LLM_PROMPT_URL = f"http://127.0.0.1:{_GATEWAY_PORT}/scheduler/local-api/v1/llm/chat/prompt"
+LOCAL_LLM_CFG_URL = f"http://127.0.0.1:{_GATEWAY_PORT}/scheduler/local-api/v1/llm/config"
 DEFAULT_MODEL = "xopdeepseekv32"
+
+
+def _has_local_llm_hub() -> bool:
+    try:
+        resp = requests.get(LOCAL_LLM_CFG_URL, timeout=1.5)
+        if resp.status_code == 200:
+            body = resp.json()
+            return bool(((body.get("data") or {}) if isinstance(body, dict) else {}).get("has_active_provider"))
+    except Exception:
+        pass
+    return False
 
 
 def chat_streamable(messages: Any, model: str = DEFAULT_MODEL):
     """
-    调用远端大模型
-
-    :param
-    messages: 历史问题
-    model: 模型id
-
-    - example
-        inputs = [
-            {"role": "assistant", "content": "请模仿李白的口吻"},
-            {"role": "user", "content": "写一首咏鹅诗"}
-        ]
-
-        outputs = {"content":"笔","reasoning_content":null}
-
+    调用大模型（若设置中心已配置本地 AI 大模型网关则优先走用户配置与故障切换链）
     """
-    chat_json = {"messages": messages, "model": model, "stream": True}
+    use_local = _has_local_llm_hub()
+    target_url = LOCAL_LLM_API_URL if use_local else API_URL
+    chat_json: dict[str, Any] = {"messages": messages, "stream": True}
+    if not use_local or (model and model != DEFAULT_MODEL):
+        chat_json["model"] = model
 
-    response = requests.post(API_URL, json=chat_json, timeout=(5, 35), stream=True)
+    response = requests.post(target_url, json=chat_json, timeout=(5, 65), stream=True)
     try:
         if response.status_code == 200:
             client = sseclient.SSEClient(response)  # type: ignore
             for event in client.events():
-                if event.data and event.data != "[DONE]":
+                if event.data and event.data.strip() != "[DONE]":
                     response_json = json.loads(event.data)
                     if response_json.get("choices"):
                         yield response_json["choices"][0]["delta"]["content"]
@@ -56,25 +58,24 @@ def chat_streamable(messages: Any, model: str = DEFAULT_MODEL):
 
 def chat_normal(user_input, system_input="", model=DEFAULT_MODEL):
     """Return None on HTTP failure in ordinary workflows; managed risk runs raise."""
-    data = {
-        "model": model,  # 选择大模型，替换为实际模型标识
+    use_local = _has_local_llm_hub()
+    target_url = LOCAL_LLM_API_URL if use_local else API_URL
+    data: dict[str, Any] = {
         "messages": [
             {"role": "system", "content": system_input},
             {"role": "user", "content": user_input},
         ],
         "stream": False,
     }
+    if not use_local or (model and model != DEFAULT_MODEL):
+        data["model"] = model
 
     try:
-        # 发送 API 请求
-        response_json = request_json("POST", API_URL, json=data)
+        response_json = request_json("POST", target_url, json=data)
 
-        # 兼容两种响应格式
         if "data" in response_json and "choices" in response_json["data"]:
-            # 新格式
             return response_json["data"]["choices"][0]["message"]["content"]
         elif "choices" in response_json:
-            # 原格式
             return response_json["choices"][0]["message"]["content"]
         else:
             raise ValueError("未知的响应格式")
@@ -91,15 +92,17 @@ def chat_normal(user_input, system_input="", model=DEFAULT_MODEL):
 
 def chat_prompt(prompt_type, params, model=DEFAULT_MODEL):
     """Return None on HTTP failure in ordinary workflows; managed risk runs raise."""
-    data = {
-        "model": model,  # 选择大模型，替换为实际模型标识
+    use_local = _has_local_llm_hub()
+    target_url = LOCAL_LLM_PROMPT_URL if use_local else PROMPT_URL
+    data: dict[str, Any] = {
         "prompt_type": prompt_type,
         "params": params,
     }
+    if not use_local or (model and model != DEFAULT_MODEL):
+        data["model"] = model
 
     try:
-        # 发送 API 请求
-        response_json = request_json("POST", PROMPT_URL, json=data)
+        response_json = request_json("POST", target_url, json=data)
         return response_json["data"]
 
     except AIRequestError:

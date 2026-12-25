@@ -842,6 +842,41 @@ export function buildOfflineAxiosAdapter(config: AxiosRequestConfig) {
   if (url.includes('/trigger/')) {
     return async () => buildJsonResponse(config, { code: '0000', data: true })
   }
+  // ------------------------------------------------------------------
+  // 21. Local AI Model Hub (LLM Hub)
+  // ------------------------------------------------------------------
+  const llmBase = `${getBaseURL()}/scheduler/local-api/v1/llm`
+  if (url.includes('/rpa-ai-service/v1/chat/prompt')) {
+    return async () => {
+      const res = await axios.post(`${llmBase}/chat/prompt`, params)
+      return buildJsonResponse(config, res.data)
+    }
+  }
+  if (url.includes('/rpa-ai-service/smart/chat')) {
+    return async () => {
+      const res = await axios.post(`${llmBase}/smart/chat`, params)
+      return buildJsonResponse(config, res.data)
+    }
+  }
+  if (url.includes('/rpa-ai-service/v1/decision/capabilities')) {
+    return async () => {
+      const res = await axios.get(`${llmBase}/decision/capabilities`)
+      return buildJsonResponse(config, res.data)
+    }
+  }
+  if (url.includes('/rpa-ai-service/v1/decision/choice')) {
+    return async () => {
+      const res = await axios.post(`${llmBase}/decision/choice`, params)
+      return buildJsonResponse(config, res.data)
+    }
+  }
+  if (url.includes('/rpa-ai-service/v1/chat/completions')) {
+    return async () => {
+      const res = await axios.post(`${llmBase}/chat/completions`, params)
+      return buildJsonResponse(config, res.data)
+    }
+  }
+
   if (url.includes('/right/tenant/') || url.includes('/uac/')) {
     return async () => buildJsonResponse(config, { code: '0000', data: { ...OFFLINE_LOCAL_USER } })
   }

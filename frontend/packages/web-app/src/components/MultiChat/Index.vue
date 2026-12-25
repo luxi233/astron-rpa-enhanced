@@ -9,7 +9,8 @@ import { get } from 'lodash-es'
 import { nanoid } from 'nanoid'
 import { computed, h, nextTick, onBeforeUnmount, ref } from 'vue'
 
-import { getAPIBaseURL } from '@/api/http/env'
+import { getAPIBaseURL, getBaseURL } from '@/api/http/env'
+import { isOfflineStandaloneMode } from '@/api/offlineAdapter'
 import { sseRequest } from '@/api/sse'
 import { WINDOW_NAME } from '@/constants'
 import { utilsManager, windowManager } from '@/platform'
@@ -258,7 +259,10 @@ function handleSend() {
       message.warning(t('multiChat.enterCommand'))
       return
     }
-    createSSE(`${getAPIBaseURL()}/rpa-ai-service/v1/chat/completions`, promptValue)
+    const chatUrl = isOfflineStandaloneMode()
+      ? `${getBaseURL()}/scheduler/local-api/v1/llm/chat/completions`
+      : `${getAPIBaseURL()}/rpa-ai-service/v1/chat/completions`
+    createSSE(chatUrl, promptValue)
     isThinking.value = true
     const responseId = nanoid()
     messagingId.value = responseId

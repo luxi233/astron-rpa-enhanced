@@ -40,11 +40,27 @@ class SemanticAI:
             normalized_options.append({"id": option_id, "label": label})
 
         port = atomicMg.cfg().get("GATEWAY_PORT") or "13159"
-        response = requests.post(
-            f"http://127.0.0.1:{port}/api/rpa-ai-service/v1/decision/choice",
-            json={"instruction": instruction.strip(), "text": text.strip(), "options": normalized_options},
-            timeout=(5, 35),
-        )
+        req_body = {"instruction": instruction.strip(), "text": text.strip(), "options": normalized_options}
+        # Prefer local AI Model Hub if configured in Settings Center
+        response = None
+        try:
+            local_resp = requests.post(
+                f"http://127.0.0.1:{port}/scheduler/local-api/v1/llm/decision/choice",
+                json=req_body,
+                timeout=(3, 45),
+            )
+            if local_resp.status_code not in (404, 412):
+                response = local_resp
+            else:
+                local_resp.close()
+        except Exception:
+            response = None
+        if response is None:
+            response = requests.post(
+                f"http://127.0.0.1:{port}/api/rpa-ai-service/v1/decision/choice",
+                json=req_body,
+                timeout=(5, 35),
+            )
         try:
             if response.status_code == 503:
                 # Only expose our configuration error, not arbitrary upstream bodies.

@@ -1,6 +1,7 @@
 import type { Component } from 'vue'
 
 import About from './components/about.vue'
+import AiModelConfig from './components/aiModelConfig/index.vue'
 import ApiKeyManage from './components/apiKeyManage/index.vue'
 import CommonSetting from './components/commonSetting/index.vue'
 import LocalApiMcp from './components/localApiMcp/index.vue'
@@ -48,6 +49,12 @@ export const menuConfig: MenuItem[] = [
     icon: 'shortcut-key',
     name: 'shortcutKey',
     component: ShortCut,
+  },
+  {
+    key: 'aiModelConfig',
+    icon: 'plugin',
+    name: 'AI 大模型配置',
+    component: AiModelConfig,
   },
   {
     key: 'apiKey',

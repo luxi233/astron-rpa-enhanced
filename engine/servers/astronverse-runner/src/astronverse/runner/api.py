@@ -13,6 +13,7 @@ from astronverse.local_mcp.server import LocalMCPServer, create_mcp_router
 from astronverse.runner.console_html import CONSOLE_HTML
 from astronverse.runner.event_triggers import EventTriggerManager
 from astronverse.runner.ipaas_vault import IPaaSCredentialVault
+from astronverse.runner.llm_hub import create_llm_hub_router
 from astronverse.runner.offline_designer import OfflineDesignerStore, create_offline_designer_router
 from astronverse.runner.offline_store import (
     OfflineWorkspaceStore,
@@ -829,6 +830,12 @@ def create_local_api_router(
     if mcp_server is not None:
         gateway = LocalRobotAgentGateway(mcp_server=mcp_server, manager=manager, repo=repo, sandbox=sandbox)
         router.include_router(create_robot_agent_router(gateway), prefix="/agent", tags=["robot-agent"])
+
+    router.include_router(
+        create_llm_hub_router(offline_store=offline_store),
+        prefix="/llm",
+        tags=["llm-hub"],
+    )
 
     if offline_store is not None:
         router.include_router(
