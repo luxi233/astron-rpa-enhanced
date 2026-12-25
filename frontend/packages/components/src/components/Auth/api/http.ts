@@ -17,9 +17,73 @@ export interface ResponseData<T = any> {
   msg?: string
 }
 
+function isOfflineStandaloneMode(): boolean {
+  try {
+    if ((window as any).__ASTRON_OFFLINE_MODE__ === true)
+      return true
+    const stored = localStorage.getItem('astron_offline_standalone_mode')
+    if (stored === '1')
+      return true
+    if (stored === '0')
+      return false
+  }
+  catch {
+    // Ignore storage access errors in restricted contexts
+  }
+  return import.meta.env.VITE_OFFLINE_STANDALONE === 'true'
+}
+
+function getOfflineAuthMockResponse(url: string): ResponseData<any> | null {
+  const path = url.split('?')[0]
+  if (path.endsWith('/rpa-auth/login-status')) {
+    return { code: SUCCESS_CODE, data: true }
+  }
+  if (path.endsWith('/rpa-auth/token')) {
+    return { code: SUCCESS_CODE, data: 'offline-local-token' }
+  }
+  if (path.endsWith('/rpa-auth/user/info')) {
+    return {
+      code: SUCCESS_CODE,
+      data: {
+        id: 'local_offline_user',
+        name: '本地离线用户',
+        loginName: 'local_offline',
+        phone: '',
+        email: '',
+        tenantId: 'local_offline_tenant',
+        tenantName: '本地单机工作区',
+        tenantType: 'personal',
+      },
+    }
+  }
+  if (path.endsWith('/rpa-auth/tenant/list')) {
+    return {
+      code: SUCCESS_CODE,
+      data: [
+        {
+          id: 'local_offline_tenant',
+          name: '本地单机工作区',
+          tenantType: 'personal',
+          isCurrent: true,
+        },
+      ],
+    }
+  }
+  if (path.endsWith('/rpa-auth/logout') || path.endsWith('/rpa-auth/tenant/switch')) {
+    return { code: SUCCESS_CODE, data: true }
+  }
+  return null
+}
+
 export async function request<T = any, P = any>(
   config: AxiosRequestConfig<P> & { url: string },
 ): Promise<ResponseData<T>> {
+  if (isOfflineStandaloneMode()) {
+    const mockRes = getOfflineAuthMockResponse(config.url || '')
+    if (mockRes)
+      return mockRes as ResponseData<T>
+  }
+
   try {
     const { data: res } = await axios<ResponseData<T>>({
       baseURL: BASE_URL,
@@ -39,10 +103,14 @@ export async function request<T = any, P = any>(
     return Promise.reject(res)
   }
   catch (err: any) {
-    const msg = err.response
-      ? `${err.response.status} ${err.response.statusText}`
-      : err.message || i18next.t('components.auth.serviceError')
-    message.error(msg)
+    const status = err?.response?.status
+    const suppressOfflineGatewayError = isOfflineStandaloneMode() && (status === 502 || status === 503 || status === 504)
+    if (!suppressOfflineGatewayError) {
+      const msg = err.response
+        ? `${err.response.status} ${err.response.statusText}`
+        : err.message || i18next.t('components.auth.serviceError')
+      message.error(msg)
+    }
     return Promise.reject(err)
   }
 }
