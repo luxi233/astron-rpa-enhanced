@@ -231,7 +231,7 @@ class AtomicManager:
             if issubclass(__annotation__, Date):
                 formType = AtomicFormTypeMeta(type=AtomicFormType.DEFAULTDATEPICKER.value, params={})
 
-        # 更新值
+        # 更新值（有 Python 默认值时默认非必填，无默认值时默认必填）
         return {
             "name": name,
             "types": types,
@@ -240,7 +240,7 @@ class AtomicManager:
             "default": default,
             "options": options,
             "noInput": noInput,
-            "required": True,
+            "required": inspect_item.default == inspect.Parameter.empty,
         }
 
     def _update_atomic_param(self, key, func):
@@ -249,11 +249,11 @@ class AtomicManager:
 
         sig = inspect.signature(func)
 
-        # 处理输入
+        # 处理输入（跳过 self/cls/args、**kwargs 及下划线开头的内部注入参数）
         inputList = []
         __has_kwargs__ = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values())
         for k, v in sig.parameters.items():
-            if k in ("self", "cls", "args"):
+            if k in ("self", "cls", "args") or k.startswith("_"):
                 continue
             if v.kind == inspect.Parameter.VAR_KEYWORD:
                 continue
@@ -339,6 +339,8 @@ class AtomicManager:
             for a in v.inputList:
                 if not a.title and a.key in inputMap:
                     a.title = inputMap[a.key].get("title", None)
+                if not a.title:
+                    a.title = a.key
                 if not a.tip and a.key in inputMap:
                     a.tip = inputMap[a.key].get("tip", None)
                 if not a.subTitle and a.key in inputMap:
@@ -365,6 +367,8 @@ class AtomicManager:
                 for o in v.outputList:
                     if not o.title and o.key in outputMap:
                         o.title = outputMap[o.key].get("title", None)
+                    if not o.title:
+                        o.title = o.key
                     if not o.tip and o.key in outputMap:
                         o.tip = outputMap[o.key].get("tip", None)
                     if not o.subTitle and o.key in outputMap:

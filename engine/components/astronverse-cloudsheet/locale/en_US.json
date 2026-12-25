@@ -1,270 +1,302 @@
 {
-  "CloudSheet.google_append_rows": {
-    "title": "Append Rows to Google Sheets",
-    "comment": "Append Rows to Google Sheets",
-    "inputList": {
-      "access_token": {
-        "title": "Access Token",
-        "tip": "OAuth/Bearer access token for API authentication"
-      },
-      "spreadsheet_id_or_url": {
-        "title": "Spreadsheet ID or URL",
-        "tip": "Google Spreadsheet ID or full URL"
-      },
-      "cell_range": {
-        "title": "Cell Range",
-        "tip": "A1-notation cell range (e.g. A1:D20)"
-      },
-      "rows": {
-        "title": "Rows",
-        "tip": "2D list of row values"
-      },
-      "value_input_option": {
-        "title": "Value Input Option",
-        "tip": "USER_ENTERED (parsed) or RAW"
-      },
-      "base_url": {
-        "title": "Base URL",
-        "tip": "Optional custom API base URL"
-      }
+    "CloudSheet.google_append_rows": {
+        "title": "Append Rows to Google Sheets",
+        "comment": "Append Rows to Google Sheets",
+        "inputList": {
+            "access_token": {
+                "title": "Access Token",
+                "tip": "OAuth/Bearer access token for API authentication"
+            },
+            "spreadsheet_id_or_url": {
+                "title": "Spreadsheet ID or URL",
+                "tip": "Google Spreadsheet ID or full URL"
+            },
+            "cell_range": {
+                "title": "Cell Range",
+                "tip": "A1-notation cell range (e.g. A1:D20)"
+            },
+            "rows": {
+                "title": "Rows",
+                "tip": "2D list of row values"
+            },
+            "value_input_option": {
+                "title": "Value Input Option",
+                "tip": "USER_ENTERED (parsed) or RAW"
+            },
+            "base_url": {
+                "title": "Base URL",
+                "tip": "Optional custom API base URL"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result",
+                "tip": "Result dictionary returned by the operation"
+            }
+        }
     },
-    "outputList": {
-      "result": {
-        "title": "Result",
-        "tip": "Result dictionary returned by the operation"
-      }
-    }
-  },
-  "CloudSheet.google_batch_clear": {
-    "title": "Batch Clear Google Sheets Ranges",
-    "comment": "Batch Clear Google Sheets Ranges",
-    "inputList": {
-      "access_token": {
-        "title": "Access Token",
-        "tip": "OAuth/Bearer access token for API authentication"
-      },
-      "spreadsheet_id_or_url": {
-        "title": "Spreadsheet ID or URL",
-        "tip": "Google Spreadsheet ID or full URL"
-      },
-      "ranges": {
-        "title": "Ranges",
-        "tip": "List of A1 ranges to clear"
-      },
-      "base_url": {
-        "title": "Base URL",
-        "tip": "Optional custom API base URL"
-      }
+    "CloudSheet.google_batch_clear": {
+        "title": "Batch Clear Google Sheets Ranges",
+        "comment": "Batch Clear Google Sheets Ranges",
+        "inputList": {
+            "access_token": {
+                "title": "Access Token",
+                "tip": "OAuth/Bearer access token for API authentication"
+            },
+            "spreadsheet_id_or_url": {
+                "title": "Spreadsheet ID or URL",
+                "tip": "Google Spreadsheet ID or full URL"
+            },
+            "ranges": {
+                "title": "Ranges",
+                "tip": "List of A1 ranges to clear"
+            },
+            "base_url": {
+                "title": "Base URL",
+                "tip": "Optional custom API base URL"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result",
+                "tip": "Result dictionary returned by the operation"
+            }
+        }
     },
-    "outputList": {
-      "result": {
-        "title": "Result",
-        "tip": "Result dictionary returned by the operation"
-      }
-    }
-  },
-  "CloudSheet.google_list_sheets": {
-    "title": "List Google Sheets Tabs",
-    "comment": "List Google Sheets Tabs",
-    "inputList": {
-      "access_token": {
-        "title": "Access Token",
-        "tip": "OAuth/Bearer access token for API authentication"
-      },
-      "spreadsheet_id_or_url": {
-        "title": "Spreadsheet ID or URL",
-        "tip": "Google Spreadsheet ID or full URL"
-      },
-      "base_url": {
-        "title": "Base URL",
-        "tip": "Optional custom API base URL"
-      }
+    "CloudSheet.google_list_sheets": {
+        "title": "List Google Sheets Tabs",
+        "comment": "List Google Sheets Tabs",
+        "inputList": {
+            "access_token": {
+                "title": "Access Token",
+                "tip": "OAuth/Bearer access token for API authentication"
+            },
+            "spreadsheet_id_or_url": {
+                "title": "Spreadsheet ID or URL",
+                "tip": "Google Spreadsheet ID or full URL"
+            },
+            "base_url": {
+                "title": "Base URL",
+                "tip": "Optional custom API base URL"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
+            }
+        },
+        "outputList": {
+            "sheets": {
+                "title": "Sheets",
+                "tip": "List of worksheet names or metadata"
+            }
+        }
     },
-    "outputList": {
-      "sheets": {
-        "title": "Sheets",
-        "tip": "List of worksheet names or metadata"
-      }
-    }
-  },
-  "CloudSheet.google_read_range": {
-    "title": "Read Google Sheets Range",
-    "comment": "Read Google Sheets Range",
-    "inputList": {
-      "access_token": {
-        "title": "Access Token",
-        "tip": "OAuth/Bearer access token for API authentication"
-      },
-      "spreadsheet_id_or_url": {
-        "title": "Spreadsheet ID or URL",
-        "tip": "Google Spreadsheet ID or full URL"
-      },
-      "cell_range": {
-        "title": "Cell Range",
-        "tip": "A1-notation cell range (e.g. A1:D20)"
-      },
-      "base_url": {
-        "title": "Base URL",
-        "tip": "Optional custom API base URL"
-      }
+    "CloudSheet.google_read_range": {
+        "title": "Read Google Sheets Range",
+        "comment": "Read Google Sheets Range",
+        "inputList": {
+            "access_token": {
+                "title": "Access Token",
+                "tip": "OAuth/Bearer access token for API authentication"
+            },
+            "spreadsheet_id_or_url": {
+                "title": "Spreadsheet ID or URL",
+                "tip": "Google Spreadsheet ID or full URL"
+            },
+            "cell_range": {
+                "title": "Cell Range",
+                "tip": "A1-notation cell range (e.g. A1:D20)"
+            },
+            "base_url": {
+                "title": "Base URL",
+                "tip": "Optional custom API base URL"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
+            }
+        },
+        "outputList": {
+            "values": {
+                "title": "Values",
+                "tip": "2D list of cell values"
+            }
+        }
     },
-    "outputList": {
-      "values": {
-        "title": "Values",
-        "tip": "2D list of cell values"
-      }
-    }
-  },
-  "CloudSheet.google_write_range": {
-    "title": "Write Google Sheets Range",
-    "comment": "Write Google Sheets Range",
-    "inputList": {
-      "access_token": {
-        "title": "Access Token",
-        "tip": "OAuth/Bearer access token for API authentication"
-      },
-      "spreadsheet_id_or_url": {
-        "title": "Spreadsheet ID or URL",
-        "tip": "Google Spreadsheet ID or full URL"
-      },
-      "cell_range": {
-        "title": "Cell Range",
-        "tip": "A1-notation cell range (e.g. A1:D20)"
-      },
-      "values": {
-        "title": "Values",
-        "tip": "2D list of cell values"
-      },
-      "value_input_option": {
-        "title": "Value Input Option",
-        "tip": "USER_ENTERED (parsed) or RAW"
-      },
-      "base_url": {
-        "title": "Base URL",
-        "tip": "Optional custom API base URL"
-      }
+    "CloudSheet.google_write_range": {
+        "title": "Write Google Sheets Range",
+        "comment": "Write Google Sheets Range",
+        "inputList": {
+            "access_token": {
+                "title": "Access Token",
+                "tip": "OAuth/Bearer access token for API authentication"
+            },
+            "spreadsheet_id_or_url": {
+                "title": "Spreadsheet ID or URL",
+                "tip": "Google Spreadsheet ID or full URL"
+            },
+            "cell_range": {
+                "title": "Cell Range",
+                "tip": "A1-notation cell range (e.g. A1:D20)"
+            },
+            "values": {
+                "title": "Values",
+                "tip": "2D list of cell values"
+            },
+            "value_input_option": {
+                "title": "Value Input Option",
+                "tip": "USER_ENTERED (parsed) or RAW"
+            },
+            "base_url": {
+                "title": "Base URL",
+                "tip": "Optional custom API base URL"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result",
+                "tip": "Result dictionary returned by the operation"
+            }
+        }
     },
-    "outputList": {
-      "result": {
-        "title": "Result",
-        "tip": "Result dictionary returned by the operation"
-      }
-    }
-  },
-  "CloudSheet.tencent_list_sheets": {
-    "title": "List Tencent Docs Sheets",
-    "comment": "List Tencent Docs Sheets",
-    "inputList": {
-      "access_token": {
-        "title": "Access Token",
-        "tip": "OAuth/Bearer access token for API authentication"
-      },
-      "client_id": {
-        "title": "Client ID",
-        "tip": "Tencent Docs Open Platform Client ID"
-      },
-      "open_id": {
-        "title": "Open ID",
-        "tip": "Authorized user Open ID"
-      },
-      "file_id_or_url": {
-        "title": "File ID or URL",
-        "tip": "Tencent Docs file ID or full URL"
-      },
-      "base_url": {
-        "title": "Base URL",
-        "tip": "Optional custom API base URL"
-      }
+    "CloudSheet.tencent_list_sheets": {
+        "title": "List Tencent Docs Sheets",
+        "comment": "List Tencent Docs Sheets",
+        "inputList": {
+            "access_token": {
+                "title": "Access Token",
+                "tip": "OAuth/Bearer access token for API authentication"
+            },
+            "client_id": {
+                "title": "Client ID",
+                "tip": "Tencent Docs Open Platform Client ID"
+            },
+            "open_id": {
+                "title": "Open ID",
+                "tip": "Authorized user Open ID"
+            },
+            "file_id_or_url": {
+                "title": "File ID or URL",
+                "tip": "Tencent Docs file ID or full URL"
+            },
+            "base_url": {
+                "title": "Base URL",
+                "tip": "Optional custom API base URL"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
+            }
+        },
+        "outputList": {
+            "sheets": {
+                "title": "Sheets",
+                "tip": "List of worksheet names or metadata"
+            }
+        }
     },
-    "outputList": {
-      "sheets": {
-        "title": "Sheets",
-        "tip": "List of worksheet names or metadata"
-      }
-    }
-  },
-  "CloudSheet.tencent_read_range": {
-    "title": "Read Tencent Docs Range",
-    "comment": "Read Tencent Docs Range",
-    "inputList": {
-      "access_token": {
-        "title": "Access Token",
-        "tip": "OAuth/Bearer access token for API authentication"
-      },
-      "client_id": {
-        "title": "Client ID",
-        "tip": "Tencent Docs Open Platform Client ID"
-      },
-      "open_id": {
-        "title": "Open ID",
-        "tip": "Authorized user Open ID"
-      },
-      "file_id_or_url": {
-        "title": "File ID or URL",
-        "tip": "Tencent Docs file ID or full URL"
-      },
-      "sheet_id": {
-        "title": "Sheet ID",
-        "tip": "Target worksheet ID"
-      },
-      "cell_range": {
-        "title": "Cell Range",
-        "tip": "A1-notation cell range (e.g. A1:D20)"
-      },
-      "base_url": {
-        "title": "Base URL",
-        "tip": "Optional custom API base URL"
-      }
+    "CloudSheet.tencent_read_range": {
+        "title": "Read Tencent Docs Range",
+        "comment": "Read Tencent Docs Range",
+        "inputList": {
+            "access_token": {
+                "title": "Access Token",
+                "tip": "OAuth/Bearer access token for API authentication"
+            },
+            "client_id": {
+                "title": "Client ID",
+                "tip": "Tencent Docs Open Platform Client ID"
+            },
+            "open_id": {
+                "title": "Open ID",
+                "tip": "Authorized user Open ID"
+            },
+            "file_id_or_url": {
+                "title": "File ID or URL",
+                "tip": "Tencent Docs file ID or full URL"
+            },
+            "sheet_id": {
+                "title": "Sheet ID",
+                "tip": "Target worksheet ID"
+            },
+            "cell_range": {
+                "title": "Cell Range",
+                "tip": "A1-notation cell range (e.g. A1:D20)"
+            },
+            "base_url": {
+                "title": "Base URL",
+                "tip": "Optional custom API base URL"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
+            }
+        },
+        "outputList": {
+            "values": {
+                "title": "Values",
+                "tip": "2D list of cell values"
+            }
+        }
     },
-    "outputList": {
-      "values": {
-        "title": "Values",
-        "tip": "2D list of cell values"
-      }
+    "CloudSheet.tencent_write_range": {
+        "title": "Write Tencent Docs Range",
+        "comment": "Write Tencent Docs Range",
+        "inputList": {
+            "access_token": {
+                "title": "Access Token",
+                "tip": "OAuth/Bearer access token for API authentication"
+            },
+            "client_id": {
+                "title": "Client ID",
+                "tip": "Tencent Docs Open Platform Client ID"
+            },
+            "open_id": {
+                "title": "Open ID",
+                "tip": "Authorized user Open ID"
+            },
+            "file_id_or_url": {
+                "title": "File ID or URL",
+                "tip": "Tencent Docs file ID or full URL"
+            },
+            "sheet_id": {
+                "title": "Sheet ID",
+                "tip": "Target worksheet ID"
+            },
+            "cell_range": {
+                "title": "Cell Range",
+                "tip": "A1-notation cell range (e.g. A1:D20)"
+            },
+            "values": {
+                "title": "Values",
+                "tip": "2D list of cell values"
+            },
+            "base_url": {
+                "title": "Base URL",
+                "tip": "Optional custom API base URL"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result",
+                "tip": "Result dictionary returned by the operation"
+            }
+        }
     }
-  },
-  "CloudSheet.tencent_write_range": {
-    "title": "Write Tencent Docs Range",
-    "comment": "Write Tencent Docs Range",
-    "inputList": {
-      "access_token": {
-        "title": "Access Token",
-        "tip": "OAuth/Bearer access token for API authentication"
-      },
-      "client_id": {
-        "title": "Client ID",
-        "tip": "Tencent Docs Open Platform Client ID"
-      },
-      "open_id": {
-        "title": "Open ID",
-        "tip": "Authorized user Open ID"
-      },
-      "file_id_or_url": {
-        "title": "File ID or URL",
-        "tip": "Tencent Docs file ID or full URL"
-      },
-      "sheet_id": {
-        "title": "Sheet ID",
-        "tip": "Target worksheet ID"
-      },
-      "cell_range": {
-        "title": "Cell Range",
-        "tip": "A1-notation cell range (e.g. A1:D20)"
-      },
-      "values": {
-        "title": "Values",
-        "tip": "2D list of cell values"
-      },
-      "base_url": {
-        "title": "Base URL",
-        "tip": "Optional custom API base URL"
-      }
-    },
-    "outputList": {
-      "result": {
-        "title": "Result",
-        "tip": "Result dictionary returned by the operation"
-      }
-    }
-  }
 }

@@ -2105,6 +2105,10 @@
             "force_refresh": {
                 "title": "Force Refresh",
                 "tip": "Parameter force_refresh"
+            },
+            "vlm_resolver": {
+                "title": "VLM Resolver",
+                "tip": "Optional custom VLM resolver callback"
             }
         },
         "outputList": {

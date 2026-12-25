@@ -2105,6 +2105,10 @@
             "force_refresh": {
                 "title": "强制刷新缓存",
                 "tip": "是否忽略缓存重新执行 VLM 解析"
+            },
+            "vlm_resolver": {
+                "title": "视觉模型解析器",
+                "tip": "可选的自定义视觉识别回调（普通用户留空即可）"
             }
         },
         "outputList": {

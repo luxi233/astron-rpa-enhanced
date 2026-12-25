@@ -388,7 +388,7 @@ class AtomicCatalogBuilder:
         params: list[ParamSpec] = []
 
         for idx, arg in enumerate(args):
-            if idx == 0 and arg.arg in {"self", "cls"}:
+            if (idx == 0 and arg.arg in {"self", "cls"}) or arg.arg.startswith("_"):
                 continue
             has_default = idx >= first_default_idx
             default_str = _safe_unparse(defaults[idx - first_default_idx]) if has_default else None

@@ -17,6 +17,10 @@
             },
             "is_at_all": {
                 "title": "是否@所有人"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
             }
         },
         "outputList": {
@@ -43,6 +47,10 @@
             },
             "is_at_all": {
                 "title": "是否@所有人"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
             }
         },
         "outputList": {
@@ -60,6 +68,14 @@
             },
             "app_secret": {
                 "title": "App Secret"
+            },
+            "base_url": {
+                "title": "接口基础地址",
+                "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
             }
         },
         "outputList": {
@@ -83,6 +99,14 @@
             },
             "msg": {
                 "title": "消息体 JSON"
+            },
+            "base_url": {
+                "title": "接口基础地址",
+                "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
             }
         },
         "outputList": {
@@ -116,6 +140,14 @@
             "mobile": {
                 "title": "手机号",
                 "tip": "目标员工的手机号码"
+            },
+            "base_url": {
+                "title": "接口基础地址",
+                "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
             }
         },
         "outputList": {
@@ -136,6 +168,14 @@
             "process_instance_id": {
                 "title": "审批实例 ID",
                 "tip": "钉钉审批实例唯一标识"
+            },
+            "base_url": {
+                "title": "接口基础地址",
+                "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
             }
         },
         "outputList": {
@@ -160,6 +200,14 @@
             "operator_id": {
                 "title": "操作者 unionId",
                 "tip": "当前操作用户的 unionId"
+            },
+            "base_url": {
+                "title": "接口基础地址",
+                "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
             }
         },
         "outputList": {
@@ -188,6 +236,14 @@
             "operator_id": {
                 "title": "操作者 unionId",
                 "tip": "当前操作用户的 unionId"
+            },
+            "base_url": {
+                "title": "接口基础地址",
+                "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
             }
         },
         "outputList": {
@@ -220,6 +276,14 @@
             "operator_id": {
                 "title": "操作者 unionId",
                 "tip": "当前操作用户的 unionId"
+            },
+            "base_url": {
+                "title": "接口基础地址",
+                "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
             }
         },
         "outputList": {
@@ -256,6 +320,14 @@
             "operator_id": {
                 "title": "操作者 unionId",
                 "tip": "当前操作用户的 unionId"
+            },
+            "base_url": {
+                "title": "接口基础地址",
+                "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
             }
         },
         "outputList": {
@@ -288,6 +360,14 @@
             "operator_id": {
                 "title": "操作者 unionId",
                 "tip": "当前操作用户的 unionId"
+            },
+            "base_url": {
+                "title": "接口基础地址",
+                "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
             }
         },
         "outputList": {

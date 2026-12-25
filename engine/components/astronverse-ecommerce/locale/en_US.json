@@ -1,170 +1,178 @@
 {
-  "EcommerceOps.aggregate_sales_summary": {
-    "title": "Aggregate Sales Summary",
-    "comment": "Aggregate Sales Summary",
-    "inputList": {
-      "orders": {
-        "title": "Orders",
-        "tip": "List of normalized order dicts"
-      },
-      "refund_statuses": {
-        "title": "Refund Statuses",
-        "tip": "Optional list of status values treated as refunded"
-      }
+    "EcommerceOps.aggregate_sales_summary": {
+        "title": "Aggregate Sales Summary",
+        "comment": "Aggregate Sales Summary",
+        "inputList": {
+            "orders": {
+                "title": "Orders",
+                "tip": "List of normalized order dicts"
+            },
+            "refund_statuses": {
+                "title": "Refund Statuses",
+                "tip": "Optional list of status values treated as refunded"
+            }
+        },
+        "outputList": {
+            "summary": {
+                "title": "Sales Summary",
+                "tip": "Summary dict with GMV, net sales, and rankings"
+            }
+        }
     },
-    "outputList": {
-      "summary": {
-        "title": "Sales Summary",
-        "tip": "Summary dict with GMV, net sales, and rankings"
-      }
-    }
-  },
-  "EcommerceOps.classify_customer_reviews": {
-    "title": "Classify Customer Reviews",
-    "comment": "Classify Customer Reviews",
-    "inputList": {
-      "reviews": {
-        "title": "Customer Reviews",
-        "tip": "List of customer review texts or dicts"
-      }
+    "EcommerceOps.classify_customer_reviews": {
+        "title": "Classify Customer Reviews",
+        "comment": "Classify Customer Reviews",
+        "inputList": {
+            "reviews": {
+                "title": "Customer Reviews",
+                "tip": "List of customer review texts or dicts"
+            }
+        },
+        "outputList": {
+            "analysis": {
+                "title": "Review Analysis",
+                "tip": "Sentiment breakdown and keyword analysis dict"
+            }
+        }
     },
-    "outputList": {
-      "analysis": {
-        "title": "Review Analysis",
-        "tip": "Sentiment breakdown and keyword analysis dict"
-      }
-    }
-  },
-  "EcommerceOps.extract_tracking_numbers": {
-    "title": "Extract Express Tracking Numbers",
-    "comment": "Extract Express Tracking Numbers",
-    "inputList": {
-      "text": {
-        "title": "Source Text",
-        "tip": "Text containing express tracking numbers"
-      }
+    "EcommerceOps.extract_tracking_numbers": {
+        "title": "Extract Express Tracking Numbers",
+        "comment": "Extract Express Tracking Numbers",
+        "inputList": {
+            "text": {
+                "title": "Source Text",
+                "tip": "Text containing express tracking numbers"
+            }
+        },
+        "outputList": {
+            "tracking_items": {
+                "title": "Tracking Numbers",
+                "tip": "List of dicts with carrier and tracking number"
+            }
+        }
     },
-    "outputList": {
-      "tracking_items": {
-        "title": "Tracking Numbers",
-        "tip": "List of dicts with carrier and tracking number"
-      }
-    }
-  },
-  "EcommerceOps.generate_price_monitor_diff": {
-    "title": "Generate Price Monitor Diff",
-    "comment": "Generate Price Monitor Diff",
-    "inputList": {
-      "previous_snapshot": {
-        "title": "Previous Snapshot",
-        "tip": "Previous product price snapshot list"
-      },
-      "current_snapshot": {
-        "title": "Current Snapshot",
-        "tip": "Latest product price snapshot list"
-      },
-      "sku_key": {
-        "title": "SKU Key",
-        "tip": "Unique SKU field name (default: sku)"
-      }
+    "EcommerceOps.generate_price_monitor_diff": {
+        "title": "Generate Price Monitor Diff",
+        "comment": "Generate Price Monitor Diff",
+        "inputList": {
+            "previous_snapshot": {
+                "title": "Previous Snapshot",
+                "tip": "Previous product price snapshot list"
+            },
+            "current_snapshot": {
+                "title": "Current Snapshot",
+                "tip": "Latest product price snapshot list"
+            },
+            "sku_key": {
+                "title": "SKU Key",
+                "tip": "Unique SKU field name (default: sku)"
+            }
+        },
+        "outputList": {
+            "diff": {
+                "title": "Price Diff Report",
+                "tip": "Dict of price increases, drops, added, and removed SKUs"
+            }
+        }
     },
-    "outputList": {
-      "diff": {
-        "title": "Price Diff Report",
-        "tip": "Dict of price increases, drops, added, and removed SKUs"
-      }
-    }
-  },
-  "EcommerceOps.normalize_orders": {
-    "title": "Normalize Multi-Platform Orders",
-    "comment": "Normalize Multi-Platform Orders",
-    "inputList": {
-      "raw_orders": {
-        "title": "Raw Orders",
-        "tip": "List of raw order dicts from platform"
-      },
-      "platform": {
-        "title": "Platform",
-        "tip": "Source e-commerce platform"
-      },
-      "field_mapping": {
-        "title": "Field Mapping",
-        "tip": "Optional custom source-to-standard field mapping"
-      }
+    "EcommerceOps.normalize_orders": {
+        "title": "Normalize Multi-Platform Orders",
+        "comment": "Normalize Multi-Platform Orders",
+        "inputList": {
+            "raw_orders": {
+                "title": "Raw Orders",
+                "tip": "List of raw order dicts from platform"
+            },
+            "platform": {
+                "title": "Platform",
+                "tip": "Source e-commerce platform"
+            },
+            "field_mapping": {
+                "title": "Field Mapping",
+                "tip": "Optional custom source-to-standard field mapping"
+            }
+        },
+        "outputList": {
+            "orders": {
+                "title": "Orders",
+                "tip": "List of normalized order dicts"
+            }
+        }
     },
-    "outputList": {
-      "orders": {
-        "title": "Orders",
-        "tip": "List of normalized order dicts"
-      }
-    }
-  },
-  "EcommerceOps.shopify_list_orders": {
-    "title": "List Shopify Orders",
-    "comment": "List Shopify Orders",
-    "inputList": {
-      "shop_domain": {
-        "title": "Shop Domain",
-        "tip": "Shopify store domain (e.g. my-store.myshopify.com)"
-      },
-      "access_token": {
-        "title": "Access Token",
-        "tip": "OAuth/Bearer access token for API authentication"
-      },
-      "status": {
-        "title": "Order Status",
-        "tip": "Filter orders by status"
-      },
-      "limit": {
-        "title": "Limit",
-        "tip": "Maximum number of orders to fetch"
-      },
-      "api_version": {
-        "title": "API Version",
-        "tip": "Shopify Admin API version"
-      }
+    "EcommerceOps.shopify_list_orders": {
+        "title": "List Shopify Orders",
+        "comment": "List Shopify Orders",
+        "inputList": {
+            "shop_domain": {
+                "title": "Shop Domain",
+                "tip": "Shopify store domain (e.g. my-store.myshopify.com)"
+            },
+            "access_token": {
+                "title": "Access Token",
+                "tip": "OAuth/Bearer access token for API authentication"
+            },
+            "status": {
+                "title": "Order Status",
+                "tip": "Filter orders by status"
+            },
+            "limit": {
+                "title": "Limit",
+                "tip": "Maximum number of orders to fetch"
+            },
+            "api_version": {
+                "title": "API Version",
+                "tip": "Shopify Admin API version"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
+            }
+        },
+        "outputList": {
+            "orders": {
+                "title": "Orders",
+                "tip": "List of normalized order dicts"
+            }
+        }
     },
-    "outputList": {
-      "orders": {
-        "title": "Orders",
-        "tip": "List of normalized order dicts"
-      }
+    "EcommerceOps.shopify_update_inventory": {
+        "title": "Update Shopify Inventory",
+        "comment": "Update Shopify Inventory",
+        "inputList": {
+            "shop_domain": {
+                "title": "Shop Domain",
+                "tip": "Shopify store domain (e.g. my-store.myshopify.com)"
+            },
+            "access_token": {
+                "title": "Access Token",
+                "tip": "OAuth/Bearer access token for API authentication"
+            },
+            "location_id": {
+                "title": "Location ID",
+                "tip": "Shopify inventory location ID"
+            },
+            "inventory_item_id": {
+                "title": "Inventory Item ID",
+                "tip": "Shopify inventory item ID"
+            },
+            "available": {
+                "title": "Available Quantity",
+                "tip": "Updated available inventory count"
+            },
+            "api_version": {
+                "title": "API Version",
+                "tip": "Shopify Admin API version"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
+            }
+        },
+        "outputList": {
+            "inventory_level": {
+                "title": "Inventory Level",
+                "tip": "Updated Shopify inventory level dict"
+            }
+        }
     }
-  },
-  "EcommerceOps.shopify_update_inventory": {
-    "title": "Update Shopify Inventory",
-    "comment": "Update Shopify Inventory",
-    "inputList": {
-      "shop_domain": {
-        "title": "Shop Domain",
-        "tip": "Shopify store domain (e.g. my-store.myshopify.com)"
-      },
-      "access_token": {
-        "title": "Access Token",
-        "tip": "OAuth/Bearer access token for API authentication"
-      },
-      "location_id": {
-        "title": "Location ID",
-        "tip": "Shopify inventory location ID"
-      },
-      "inventory_item_id": {
-        "title": "Inventory Item ID",
-        "tip": "Shopify inventory item ID"
-      },
-      "available": {
-        "title": "Available Quantity",
-        "tip": "Updated available inventory count"
-      },
-      "api_version": {
-        "title": "API Version",
-        "tip": "Shopify Admin API version"
-      }
-    },
-    "outputList": {
-      "inventory_level": {
-        "title": "Inventory Level",
-        "tip": "Updated Shopify inventory level dict"
-      }
-    }
-  }
 }

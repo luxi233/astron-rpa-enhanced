@@ -800,6 +800,10 @@
             },
             "base_url": {
                 "title": "接口基础地址"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
             }
         },
         "outputList": {
@@ -819,6 +823,10 @@
             },
             "base_url": {
                 "title": "接口基础地址"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
             }
         },
         "outputList": {
@@ -844,6 +852,10 @@
             },
             "base_url": {
                 "title": "接口基础地址"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
             }
         },
         "outputList": {
@@ -872,6 +884,10 @@
             },
             "base_url": {
                 "title": "接口基础地址"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
             }
         },
         "outputList": {
@@ -895,6 +911,10 @@
             "base_url": {
                 "title": "接口基础地址",
                 "tip": "可选的 WPS OpenAPI 基础地址"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
             }
         },
         "outputList": {

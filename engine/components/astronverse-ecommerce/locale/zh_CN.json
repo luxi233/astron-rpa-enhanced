@@ -1,170 +1,178 @@
 {
-  "EcommerceOps.aggregate_sales_summary": {
-    "title": "汇总电商销售统计",
-    "comment": "汇总电商销售统计",
-    "inputList": {
-      "orders": {
-        "title": "标准化订单列表",
-        "tip": "包含订单金额、状态与商品信息的列表"
-      },
-      "refund_statuses": {
-        "title": "退款状态集合",
-        "tip": "可选：视为退款/取消的状态值列表"
-      }
+    "EcommerceOps.aggregate_sales_summary": {
+        "title": "汇总电商销售统计",
+        "comment": "汇总电商销售统计",
+        "inputList": {
+            "orders": {
+                "title": "标准化订单列表",
+                "tip": "包含订单金额、状态与商品信息的列表"
+            },
+            "refund_statuses": {
+                "title": "退款状态集合",
+                "tip": "可选：视为退款/取消的状态值列表"
+            }
+        },
+        "outputList": {
+            "summary": {
+                "title": "销售汇总报告",
+                "tip": "包含 GMV、净额、退款率和商品排行的字典"
+            }
+        }
     },
-    "outputList": {
-      "summary": {
-        "title": "销售汇总报告",
-        "tip": "包含 GMV、净额、退款率和商品排行的字典"
-      }
-    }
-  },
-  "EcommerceOps.classify_customer_reviews": {
-    "title": "分析商品评价情感",
-    "comment": "分析商品评价情感",
-    "inputList": {
-      "reviews": {
-        "title": "用户评价列表",
-        "tip": "待情感分类的用户评价文本或字典列表"
-      }
+    "EcommerceOps.classify_customer_reviews": {
+        "title": "分析商品评价情感",
+        "comment": "分析商品评价情感",
+        "inputList": {
+            "reviews": {
+                "title": "用户评价列表",
+                "tip": "待情感分类的用户评价文本或字典列表"
+            }
+        },
+        "outputList": {
+            "analysis": {
+                "title": "评价情感分析结果",
+                "tip": "包含正负中性统计与关键词的字典"
+            }
+        }
     },
-    "outputList": {
-      "analysis": {
-        "title": "评价情感分析结果",
-        "tip": "包含正负中性统计与关键词的字典"
-      }
-    }
-  },
-  "EcommerceOps.extract_tracking_numbers": {
-    "title": "提取快递物流单号",
-    "comment": "提取快递物流单号",
-    "inputList": {
-      "text": {
-        "title": "待提取文本",
-        "tip": "包含快递单号的文本内容"
-      }
+    "EcommerceOps.extract_tracking_numbers": {
+        "title": "提取快递物流单号",
+        "comment": "提取快递物流单号",
+        "inputList": {
+            "text": {
+                "title": "待提取文本",
+                "tip": "包含快递单号的文本内容"
+            }
+        },
+        "outputList": {
+            "tracking_items": {
+                "title": "提取的物流单号列表",
+                "tip": "包含承运商与单号的字典列表"
+            }
+        }
     },
-    "outputList": {
-      "tracking_items": {
-        "title": "提取的物流单号列表",
-        "tip": "包含承运商与单号的字典列表"
-      }
-    }
-  },
-  "EcommerceOps.generate_price_monitor_diff": {
-    "title": "比对商品价格变动",
-    "comment": "比对商品价格变动",
-    "inputList": {
-      "previous_snapshot": {
-        "title": "历史价格快照",
-        "tip": "上一期商品价格字典列表"
-      },
-      "current_snapshot": {
-        "title": "当前价格快照",
-        "tip": "最新一期商品价格字典列表"
-      },
-      "sku_key": {
-        "title": "SKU 主键字段",
-        "tip": "商品唯一标识字段名，默认 sku"
-      }
+    "EcommerceOps.generate_price_monitor_diff": {
+        "title": "比对商品价格变动",
+        "comment": "比对商品价格变动",
+        "inputList": {
+            "previous_snapshot": {
+                "title": "历史价格快照",
+                "tip": "上一期商品价格字典列表"
+            },
+            "current_snapshot": {
+                "title": "当前价格快照",
+                "tip": "最新一期商品价格字典列表"
+            },
+            "sku_key": {
+                "title": "SKU 主键字段",
+                "tip": "商品唯一标识字段名，默认 sku"
+            }
+        },
+        "outputList": {
+            "diff": {
+                "title": "价格变动报告",
+                "tip": "包含涨价、降价、新增与下架明细的字典"
+            }
+        }
     },
-    "outputList": {
-      "diff": {
-        "title": "价格变动报告",
-        "tip": "包含涨价、降价、新增与下架明细的字典"
-      }
-    }
-  },
-  "EcommerceOps.normalize_orders": {
-    "title": "标准化多平台订单",
-    "comment": "标准化多平台订单",
-    "inputList": {
-      "raw_orders": {
-        "title": "原始订单列表",
-        "tip": "从电商平台导出的原始订单字典列表"
-      },
-      "platform": {
-        "title": "电商平台",
-        "tip": "选择订单来源平台"
-      },
-      "field_mapping": {
-        "title": "自定义字段映射",
-        "tip": "可选：自定义原始字段到标准字段的映射字典"
-      }
+    "EcommerceOps.normalize_orders": {
+        "title": "标准化多平台订单",
+        "comment": "标准化多平台订单",
+        "inputList": {
+            "raw_orders": {
+                "title": "原始订单列表",
+                "tip": "从电商平台导出的原始订单字典列表"
+            },
+            "platform": {
+                "title": "电商平台",
+                "tip": "选择订单来源平台"
+            },
+            "field_mapping": {
+                "title": "自定义字段映射",
+                "tip": "可选：自定义原始字段到标准字段的映射字典"
+            }
+        },
+        "outputList": {
+            "orders": {
+                "title": "标准化订单列表",
+                "tip": "包含订单金额、状态与商品信息的列表"
+            }
+        }
     },
-    "outputList": {
-      "orders": {
-        "title": "标准化订单列表",
-        "tip": "包含订单金额、状态与商品信息的列表"
-      }
-    }
-  },
-  "EcommerceOps.shopify_list_orders": {
-    "title": "获取 Shopify 订单列表",
-    "comment": "获取 Shopify 订单列表",
-    "inputList": {
-      "shop_domain": {
-        "title": "Shopify 店铺域名",
-        "tip": "例如 my-store.myshopify.com"
-      },
-      "access_token": {
-        "title": "访问令牌 (Access Token)",
-        "tip": "用于接口鉴权的 OAuth/Bearer 令牌"
-      },
-      "status": {
-        "title": "订单状态",
-        "tip": "按 Shopify 订单状态筛选"
-      },
-      "limit": {
-        "title": "返回条数上限",
-        "tip": "单次拉取订单数量上限"
-      },
-      "api_version": {
-        "title": "API 版本",
-        "tip": "Shopify Admin API 版本号"
-      }
+    "EcommerceOps.shopify_list_orders": {
+        "title": "获取 Shopify 订单列表",
+        "comment": "获取 Shopify 订单列表",
+        "inputList": {
+            "shop_domain": {
+                "title": "Shopify 店铺域名",
+                "tip": "例如 my-store.myshopify.com"
+            },
+            "access_token": {
+                "title": "访问令牌 (Access Token)",
+                "tip": "用于接口鉴权的 OAuth/Bearer 令牌"
+            },
+            "status": {
+                "title": "订单状态",
+                "tip": "按 Shopify 订单状态筛选"
+            },
+            "limit": {
+                "title": "返回条数上限",
+                "tip": "单次拉取订单数量上限"
+            },
+            "api_version": {
+                "title": "API 版本",
+                "tip": "Shopify Admin API 版本号"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
+            }
+        },
+        "outputList": {
+            "orders": {
+                "title": "标准化订单列表",
+                "tip": "包含订单金额、状态与商品信息的列表"
+            }
+        }
     },
-    "outputList": {
-      "orders": {
-        "title": "标准化订单列表",
-        "tip": "包含订单金额、状态与商品信息的列表"
-      }
+    "EcommerceOps.shopify_update_inventory": {
+        "title": "更新 Shopify 库存数量",
+        "comment": "更新 Shopify 库存数量",
+        "inputList": {
+            "shop_domain": {
+                "title": "Shopify 店铺域名",
+                "tip": "例如 my-store.myshopify.com"
+            },
+            "access_token": {
+                "title": "访问令牌 (Access Token)",
+                "tip": "用于接口鉴权的 OAuth/Bearer 令牌"
+            },
+            "location_id": {
+                "title": "仓库 Location ID",
+                "tip": "Shopify 仓库位置 ID"
+            },
+            "inventory_item_id": {
+                "title": "库存项 Item ID",
+                "tip": "Shopify Inventory Item ID"
+            },
+            "available": {
+                "title": "可用库存数",
+                "tip": "更新后的可用库存数量"
+            },
+            "api_version": {
+                "title": "API 版本",
+                "tip": "Shopify Admin API 版本号"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
+            }
+        },
+        "outputList": {
+            "inventory_level": {
+                "title": "库存更新结果",
+                "tip": "Shopify 返回的最新库存信息字典"
+            }
+        }
     }
-  },
-  "EcommerceOps.shopify_update_inventory": {
-    "title": "更新 Shopify 库存数量",
-    "comment": "更新 Shopify 库存数量",
-    "inputList": {
-      "shop_domain": {
-        "title": "Shopify 店铺域名",
-        "tip": "例如 my-store.myshopify.com"
-      },
-      "access_token": {
-        "title": "访问令牌 (Access Token)",
-        "tip": "用于接口鉴权的 OAuth/Bearer 令牌"
-      },
-      "location_id": {
-        "title": "仓库 Location ID",
-        "tip": "Shopify 仓库位置 ID"
-      },
-      "inventory_item_id": {
-        "title": "库存项 Item ID",
-        "tip": "Shopify Inventory Item ID"
-      },
-      "available": {
-        "title": "可用库存数",
-        "tip": "更新后的可用库存数量"
-      },
-      "api_version": {
-        "title": "API 版本",
-        "tip": "Shopify Admin API 版本号"
-      }
-    },
-    "outputList": {
-      "inventory_level": {
-        "title": "库存更新结果",
-        "tip": "Shopify 返回的最新库存信息字典"
-      }
-    }
-  }
 }

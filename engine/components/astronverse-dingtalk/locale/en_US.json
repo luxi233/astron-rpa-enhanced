@@ -16,6 +16,10 @@
             },
             "is_at_all": {
                 "title": "Mention All"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
             }
         },
         "outputList": {
@@ -41,6 +45,10 @@
             },
             "is_at_all": {
                 "title": "Mention All"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
             }
         },
         "outputList": {
@@ -57,6 +65,14 @@
             },
             "app_secret": {
                 "title": "App Secret"
+            },
+            "base_url": {
+                "title": "Base URL",
+                "tip": "Optional custom API base URL"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
             }
         },
         "outputList": {
@@ -79,6 +95,14 @@
             },
             "msg": {
                 "title": "Message"
+            },
+            "base_url": {
+                "title": "Base URL",
+                "tip": "Optional custom API base URL"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
             }
         },
         "outputList": {
@@ -111,6 +135,14 @@
             "mobile": {
                 "title": "Mobile Number",
                 "tip": "Target employee mobile phone number"
+            },
+            "base_url": {
+                "title": "Base URL",
+                "tip": "Optional custom API base URL"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
             }
         },
         "outputList": {
@@ -131,6 +163,14 @@
             "process_instance_id": {
                 "title": "Process Instance ID",
                 "tip": "DingTalk approval instance ID"
+            },
+            "base_url": {
+                "title": "Base URL",
+                "tip": "Optional custom API base URL"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
             }
         },
         "outputList": {
@@ -155,6 +195,14 @@
             "operator_id": {
                 "title": "Operator unionId",
                 "tip": "Operator user unionId"
+            },
+            "base_url": {
+                "title": "Base URL",
+                "tip": "Optional custom API base URL"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
             }
         },
         "outputList": {
@@ -183,6 +231,14 @@
             "operator_id": {
                 "title": "Operator unionId",
                 "tip": "Operator user unionId"
+            },
+            "base_url": {
+                "title": "Base URL",
+                "tip": "Optional custom API base URL"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
             }
         },
         "outputList": {
@@ -215,6 +271,14 @@
             "operator_id": {
                 "title": "Operator unionId",
                 "tip": "Operator user unionId"
+            },
+            "base_url": {
+                "title": "Base URL",
+                "tip": "Optional custom API base URL"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
             }
         },
         "outputList": {
@@ -251,6 +315,14 @@
             "operator_id": {
                 "title": "Operator unionId",
                 "tip": "Operator user unionId"
+            },
+            "base_url": {
+                "title": "Base URL",
+                "tip": "Optional custom API base URL"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
             }
         },
         "outputList": {
@@ -283,6 +355,14 @@
             "operator_id": {
                 "title": "Operator unionId",
                 "tip": "Operator user unionId"
+            },
+            "base_url": {
+                "title": "Base URL",
+                "tip": "Optional custom API base URL"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
             }
         },
         "outputList": {

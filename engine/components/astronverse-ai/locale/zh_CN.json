@@ -271,6 +271,10 @@
             },
             "model": {
                 "title": "模型名称"
+            },
+            "theme_text": {
+                "title": "主题文本",
+                "tip": "需要扩写的主题内容"
             }
         },
         "outputList": {
@@ -323,6 +327,10 @@
             },
             "model": {
                 "title": "模型名称"
+            },
+            "sentence_text": {
+                "title": "待缩写段落",
+                "tip": "需要进行缩写提炼的原始段落文本"
             }
         },
         "outputList": {
@@ -1003,6 +1011,10 @@
             "timeout_sec": {
                 "title": "超时时间(秒)",
                 "tip": "接口或任务超时秒数"
+            },
+            "planned_actions": {
+                "title": "预设动作序列",
+                "tip": "可选的预编排屏幕动作列表，留空由视觉 AI 实时规划"
             }
         },
         "outputList": {

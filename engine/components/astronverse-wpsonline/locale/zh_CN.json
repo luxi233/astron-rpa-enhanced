@@ -1,488 +1,533 @@
 {
-  "WpsOnlineSheet.airscript_append_rows": {
-    "title": "追加 WPS 表格行 (AirScript)",
-    "comment": "追加 WPS 表格行 (AirScript)",
-    "inputList": {
-      "webhook_url": {
-        "title": "AirScript Webhook 地址",
-        "tip": "WPS 表格脚本生成的 Webhook URL"
-      },
-      "airscript_token": {
-        "title": "AirScript 令牌",
-        "tip": "WPS AirScript Webhook 鉴权 Token"
-      },
-      "sheet_name": {
-        "title": "工作表名称",
-        "tip": "目标工作表名称（如 Sheet1）"
-      },
-      "rows": {
-        "title": "数据行列表",
-        "tip": "二维数据行列表"
-      }
+    "WpsOnlineSheet.airscript_append_rows": {
+        "title": "追加 WPS 表格行 (AirScript)",
+        "comment": "追加 WPS 表格行 (AirScript)",
+        "inputList": {
+            "webhook_url": {
+                "title": "AirScript Webhook 地址",
+                "tip": "WPS 表格脚本生成的 Webhook URL"
+            },
+            "airscript_token": {
+                "title": "AirScript 令牌",
+                "tip": "WPS AirScript Webhook 鉴权 Token"
+            },
+            "sheet_name": {
+                "title": "工作表名称",
+                "tip": "目标工作表名称（如 Sheet1）"
+            },
+            "rows": {
+                "title": "数据行列表",
+                "tip": "二维数据行列表"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "执行结果",
+                "tip": "操作返回的详细结果字典"
+            }
+        }
     },
-    "outputList": {
-      "result": {
-        "title": "执行结果",
-        "tip": "操作返回的详细结果字典"
-      }
-    }
-  },
-  "WpsOnlineSheet.airscript_clear_range": {
-    "title": "清空 WPS 表格区域 (AirScript)",
-    "comment": "清空 WPS 表格区域 (AirScript)",
-    "inputList": {
-      "webhook_url": {
-        "title": "AirScript Webhook 地址",
-        "tip": "WPS 表格脚本生成的 Webhook URL"
-      },
-      "airscript_token": {
-        "title": "AirScript 令牌",
-        "tip": "WPS AirScript Webhook 鉴权 Token"
-      },
-      "sheet_name": {
-        "title": "工作表名称",
-        "tip": "目标工作表名称（如 Sheet1）"
-      },
-      "cell_range": {
-        "title": "单元格区域",
-        "tip": "A1 表示法区域（如 A1:D20）"
-      }
+    "WpsOnlineSheet.airscript_clear_range": {
+        "title": "清空 WPS 表格区域 (AirScript)",
+        "comment": "清空 WPS 表格区域 (AirScript)",
+        "inputList": {
+            "webhook_url": {
+                "title": "AirScript Webhook 地址",
+                "tip": "WPS 表格脚本生成的 Webhook URL"
+            },
+            "airscript_token": {
+                "title": "AirScript 令牌",
+                "tip": "WPS AirScript Webhook 鉴权 Token"
+            },
+            "sheet_name": {
+                "title": "工作表名称",
+                "tip": "目标工作表名称（如 Sheet1）"
+            },
+            "cell_range": {
+                "title": "单元格区域",
+                "tip": "A1 表示法区域（如 A1:D20）"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "执行结果",
+                "tip": "操作返回的详细结果字典"
+            }
+        }
     },
-    "outputList": {
-      "result": {
-        "title": "执行结果",
-        "tip": "操作返回的详细结果字典"
-      }
-    }
-  },
-  "WpsOnlineSheet.airscript_delete_rows": {
-    "title": "删除 WPS 表格行 (AirScript)",
-    "comment": "删除 WPS 表格行 (AirScript)",
-    "inputList": {
-      "webhook_url": {
-        "title": "AirScript Webhook 地址",
-        "tip": "WPS 表格脚本生成的 Webhook URL"
-      },
-      "airscript_token": {
-        "title": "AirScript 令牌",
-        "tip": "WPS AirScript Webhook 鉴权 Token"
-      },
-      "sheet_name": {
-        "title": "工作表名称",
-        "tip": "目标工作表名称（如 Sheet1）"
-      },
-      "start_row": {
-        "title": "起始行号",
-        "tip": "开始操作的起始行号"
-      },
-      "count": {
-        "title": "行数",
-        "tip": "要删除的连续行数，默认 1"
-      }
+    "WpsOnlineSheet.airscript_delete_rows": {
+        "title": "删除 WPS 表格行 (AirScript)",
+        "comment": "删除 WPS 表格行 (AirScript)",
+        "inputList": {
+            "webhook_url": {
+                "title": "AirScript Webhook 地址",
+                "tip": "WPS 表格脚本生成的 Webhook URL"
+            },
+            "airscript_token": {
+                "title": "AirScript 令牌",
+                "tip": "WPS AirScript Webhook 鉴权 Token"
+            },
+            "sheet_name": {
+                "title": "工作表名称",
+                "tip": "目标工作表名称（如 Sheet1）"
+            },
+            "start_row": {
+                "title": "起始行号",
+                "tip": "开始操作的起始行号"
+            },
+            "count": {
+                "title": "行数",
+                "tip": "要删除的连续行数，默认 1"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "执行结果",
+                "tip": "操作返回的详细结果字典"
+            }
+        }
     },
-    "outputList": {
-      "result": {
-        "title": "执行结果",
-        "tip": "操作返回的详细结果字典"
-      }
-    }
-  },
-  "WpsOnlineSheet.airscript_find_replace": {
-    "title": "查找替换 WPS 表格内容 (AirScript)",
-    "comment": "查找替换 WPS 表格内容 (AirScript)",
-    "inputList": {
-      "webhook_url": {
-        "title": "AirScript Webhook 地址",
-        "tip": "WPS 表格脚本生成的 Webhook URL"
-      },
-      "airscript_token": {
-        "title": "AirScript 令牌",
-        "tip": "WPS AirScript Webhook 鉴权 Token"
-      },
-      "sheet_name": {
-        "title": "工作表名称",
-        "tip": "目标工作表名称（如 Sheet1）"
-      },
-      "find_text": {
-        "title": "查找文本",
-        "tip": "待查找的目标文本"
-      },
-      "replace_text": {
-        "title": "替换文本",
-        "tip": "替换后的新文本"
-      }
+    "WpsOnlineSheet.airscript_find_replace": {
+        "title": "查找替换 WPS 表格内容 (AirScript)",
+        "comment": "查找替换 WPS 表格内容 (AirScript)",
+        "inputList": {
+            "webhook_url": {
+                "title": "AirScript Webhook 地址",
+                "tip": "WPS 表格脚本生成的 Webhook URL"
+            },
+            "airscript_token": {
+                "title": "AirScript 令牌",
+                "tip": "WPS AirScript Webhook 鉴权 Token"
+            },
+            "sheet_name": {
+                "title": "工作表名称",
+                "tip": "目标工作表名称（如 Sheet1）"
+            },
+            "find_text": {
+                "title": "查找文本",
+                "tip": "待查找的目标文本"
+            },
+            "replace_text": {
+                "title": "替换文本",
+                "tip": "替换后的新文本"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "执行结果",
+                "tip": "操作返回的详细结果字典"
+            }
+        }
     },
-    "outputList": {
-      "result": {
-        "title": "执行结果",
-        "tip": "操作返回的详细结果字典"
-      }
-    }
-  },
-  "WpsOnlineSheet.airscript_insert_rows": {
-    "title": "插入 WPS 表格行 (AirScript)",
-    "comment": "插入 WPS 表格行 (AirScript)",
-    "inputList": {
-      "webhook_url": {
-        "title": "AirScript Webhook 地址",
-        "tip": "WPS 表格脚本生成的 Webhook URL"
-      },
-      "airscript_token": {
-        "title": "AirScript 令牌",
-        "tip": "WPS AirScript Webhook 鉴权 Token"
-      },
-      "sheet_name": {
-        "title": "工作表名称",
-        "tip": "目标工作表名称（如 Sheet1）"
-      },
-      "row_index": {
-        "title": "起始行号",
-        "tip": "插入行的目标行号（从 1 开始）"
-      },
-      "rows": {
-        "title": "数据行列表",
-        "tip": "二维数据行列表"
-      }
+    "WpsOnlineSheet.airscript_insert_rows": {
+        "title": "插入 WPS 表格行 (AirScript)",
+        "comment": "插入 WPS 表格行 (AirScript)",
+        "inputList": {
+            "webhook_url": {
+                "title": "AirScript Webhook 地址",
+                "tip": "WPS 表格脚本生成的 Webhook URL"
+            },
+            "airscript_token": {
+                "title": "AirScript 令牌",
+                "tip": "WPS AirScript Webhook 鉴权 Token"
+            },
+            "sheet_name": {
+                "title": "工作表名称",
+                "tip": "目标工作表名称（如 Sheet1）"
+            },
+            "row_index": {
+                "title": "起始行号",
+                "tip": "插入行的目标行号（从 1 开始）"
+            },
+            "rows": {
+                "title": "数据行列表",
+                "tip": "二维数据行列表"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "执行结果",
+                "tip": "操作返回的详细结果字典"
+            }
+        }
     },
-    "outputList": {
-      "result": {
-        "title": "执行结果",
-        "tip": "操作返回的详细结果字典"
-      }
-    }
-  },
-  "WpsOnlineSheet.airscript_invoke": {
-    "title": "调用 WPS AirScript 脚本",
-    "comment": "调用 WPS AirScript 脚本",
-    "inputList": {
-      "webhook_url": {
-        "title": "AirScript Webhook 地址",
-        "tip": "WPS 表格脚本生成的 Webhook URL"
-      },
-      "airscript_token": {
-        "title": "AirScript 令牌",
-        "tip": "WPS AirScript Webhook 鉴权 Token"
-      },
-      "argv": {
-        "title": "脚本入参字典",
-        "tip": "可选：传递给 AirScript 的 JSON 参数对象"
-      }
+    "WpsOnlineSheet.airscript_invoke": {
+        "title": "调用 WPS AirScript 脚本",
+        "comment": "调用 WPS AirScript 脚本",
+        "inputList": {
+            "webhook_url": {
+                "title": "AirScript Webhook 地址",
+                "tip": "WPS 表格脚本生成的 Webhook URL"
+            },
+            "airscript_token": {
+                "title": "AirScript 令牌",
+                "tip": "WPS AirScript Webhook 鉴权 Token"
+            },
+            "argv": {
+                "title": "脚本入参字典",
+                "tip": "可选：传递给 AirScript 的 JSON 参数对象"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "执行结果",
+                "tip": "操作返回的详细结果字典"
+            }
+        }
     },
-    "outputList": {
-      "result": {
-        "title": "执行结果",
-        "tip": "操作返回的详细结果字典"
-      }
-    }
-  },
-  "WpsOnlineSheet.airscript_list_sheets": {
-    "title": "列出 WPS 在线工作表 (AirScript)",
-    "comment": "列出 WPS 在线工作表 (AirScript)",
-    "inputList": {
-      "webhook_url": {
-        "title": "AirScript Webhook 地址",
-        "tip": "WPS 表格脚本生成的 Webhook URL"
-      },
-      "airscript_token": {
-        "title": "AirScript 令牌",
-        "tip": "WPS AirScript Webhook 鉴权 Token"
-      }
+    "WpsOnlineSheet.airscript_list_sheets": {
+        "title": "列出 WPS 在线工作表 (AirScript)",
+        "comment": "列出 WPS 在线工作表 (AirScript)",
+        "inputList": {
+            "webhook_url": {
+                "title": "AirScript Webhook 地址",
+                "tip": "WPS 表格脚本生成的 Webhook URL"
+            },
+            "airscript_token": {
+                "title": "AirScript 令牌",
+                "tip": "WPS AirScript Webhook 鉴权 Token"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
+            }
+        },
+        "outputList": {
+            "sheets": {
+                "title": "工作表列表",
+                "tip": "返回的工作表名称或元数据列表"
+            }
+        }
     },
-    "outputList": {
-      "sheets": {
-        "title": "工作表列表",
-        "tip": "返回的工作表名称或元数据列表"
-      }
-    }
-  },
-  "WpsOnlineSheet.airscript_read_range": {
-    "title": "读取 WPS 表格区域 (AirScript)",
-    "comment": "读取 WPS 表格区域 (AirScript)",
-    "inputList": {
-      "webhook_url": {
-        "title": "AirScript Webhook 地址",
-        "tip": "WPS 表格脚本生成的 Webhook URL"
-      },
-      "airscript_token": {
-        "title": "AirScript 令牌",
-        "tip": "WPS AirScript Webhook 鉴权 Token"
-      },
-      "sheet_name": {
-        "title": "工作表名称",
-        "tip": "目标工作表名称（如 Sheet1）"
-      },
-      "cell_range": {
-        "title": "单元格区域",
-        "tip": "A1 表示法区域（如 A1:D20）"
-      }
+    "WpsOnlineSheet.airscript_read_range": {
+        "title": "读取 WPS 表格区域 (AirScript)",
+        "comment": "读取 WPS 表格区域 (AirScript)",
+        "inputList": {
+            "webhook_url": {
+                "title": "AirScript Webhook 地址",
+                "tip": "WPS 表格脚本生成的 Webhook URL"
+            },
+            "airscript_token": {
+                "title": "AirScript 令牌",
+                "tip": "WPS AirScript Webhook 鉴权 Token"
+            },
+            "sheet_name": {
+                "title": "工作表名称",
+                "tip": "目标工作表名称（如 Sheet1）"
+            },
+            "cell_range": {
+                "title": "单元格区域",
+                "tip": "A1 表示法区域（如 A1:D20）"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
+            }
+        },
+        "outputList": {
+            "values": {
+                "title": "区域数据",
+                "tip": "读取到的二维列表数据"
+            }
+        }
     },
-    "outputList": {
-      "values": {
-        "title": "区域数据",
-        "tip": "读取到的二维列表数据"
-      }
-    }
-  },
-  "WpsOnlineSheet.airscript_write_range": {
-    "title": "写入 WPS 表格区域 (AirScript)",
-    "comment": "写入 WPS 表格区域 (AirScript)",
-    "inputList": {
-      "webhook_url": {
-        "title": "AirScript Webhook 地址",
-        "tip": "WPS 表格脚本生成的 Webhook URL"
-      },
-      "airscript_token": {
-        "title": "AirScript 令牌",
-        "tip": "WPS AirScript Webhook 鉴权 Token"
-      },
-      "sheet_name": {
-        "title": "工作表名称",
-        "tip": "目标工作表名称（如 Sheet1）"
-      },
-      "cell_range": {
-        "title": "单元格区域",
-        "tip": "A1 表示法区域（如 A1:D20）"
-      },
-      "values": {
-        "title": "区域数据",
-        "tip": "读取到的二维列表数据"
-      }
+    "WpsOnlineSheet.airscript_write_range": {
+        "title": "写入 WPS 表格区域 (AirScript)",
+        "comment": "写入 WPS 表格区域 (AirScript)",
+        "inputList": {
+            "webhook_url": {
+                "title": "AirScript Webhook 地址",
+                "tip": "WPS 表格脚本生成的 Webhook URL"
+            },
+            "airscript_token": {
+                "title": "AirScript 令牌",
+                "tip": "WPS AirScript Webhook 鉴权 Token"
+            },
+            "sheet_name": {
+                "title": "工作表名称",
+                "tip": "目标工作表名称（如 Sheet1）"
+            },
+            "cell_range": {
+                "title": "单元格区域",
+                "tip": "A1 表示法区域（如 A1:D20）"
+            },
+            "values": {
+                "title": "区域数据",
+                "tip": "读取到的二维列表数据"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "执行结果",
+                "tip": "操作返回的详细结果字典"
+            }
+        }
     },
-    "outputList": {
-      "result": {
-        "title": "执行结果",
-        "tip": "操作返回的详细结果字典"
-      }
-    }
-  },
-  "WpsOnlineSheet.generate_airscript_template": {
-    "title": "生成 WPS AirScript 桥接模板",
-    "comment": "生成 WPS AirScript 桥接模板",
-    "outputList": {
-      "script": {
-        "title": "AirScript 模板代码",
-        "tip": "可直接粘贴到 WPS AirScript 的桥接代码"
-      }
-    }
-  },
-  "WpsOnlineSheet.openapi_read_range": {
-    "title": "读取 WPS 表格区域 (OpenAPI)",
-    "comment": "读取 WPS 表格区域 (OpenAPI)",
-    "inputList": {
-      "access_token": {
-        "title": "访问令牌 (Access Token)",
-        "tip": "用于接口鉴权的 OAuth/Bearer 令牌"
-      },
-      "file_id": {
-        "title": "文件 ID",
-        "tip": "WPS 云文档文件唯一 ID"
-      },
-      "sheet_id": {
-        "title": "工作表 ID",
-        "tip": "目标工作表的 Sheet ID"
-      },
-      "cell_range": {
-        "title": "单元格区域",
-        "tip": "A1 表示法区域（如 A1:D20）"
-      },
-      "base_url": {
-        "title": "自定义 API 基地址",
-        "tip": "可选：私有化或代理环境的 API 基地址"
-      }
+    "WpsOnlineSheet.generate_airscript_template": {
+        "title": "生成 WPS AirScript 桥接模板",
+        "comment": "生成 WPS AirScript 桥接模板",
+        "outputList": {
+            "script": {
+                "title": "AirScript 模板代码",
+                "tip": "可直接粘贴到 WPS AirScript 的桥接代码"
+            }
+        },
+        "inputList": {}
     },
-    "outputList": {
-      "values": {
-        "title": "区域数据",
-        "tip": "读取到的二维列表数据"
-      }
-    }
-  },
-  "WpsOnlineSheet.openapi_write_range": {
-    "title": "写入 WPS 表格区域 (OpenAPI)",
-    "comment": "写入 WPS 表格区域 (OpenAPI)",
-    "inputList": {
-      "access_token": {
-        "title": "访问令牌 (Access Token)",
-        "tip": "用于接口鉴权的 OAuth/Bearer 令牌"
-      },
-      "file_id": {
-        "title": "文件 ID",
-        "tip": "WPS 云文档文件唯一 ID"
-      },
-      "sheet_id": {
-        "title": "工作表 ID",
-        "tip": "目标工作表的 Sheet ID"
-      },
-      "cell_range": {
-        "title": "单元格区域",
-        "tip": "A1 表示法区域（如 A1:D20）"
-      },
-      "values": {
-        "title": "区域数据",
-        "tip": "读取到的二维列表数据"
-      },
-      "base_url": {
-        "title": "自定义 API 基地址",
-        "tip": "可选：私有化或代理环境的 API 基地址"
-      }
+    "WpsOnlineSheet.openapi_read_range": {
+        "title": "读取 WPS 表格区域 (OpenAPI)",
+        "comment": "读取 WPS 表格区域 (OpenAPI)",
+        "inputList": {
+            "access_token": {
+                "title": "访问令牌 (Access Token)",
+                "tip": "用于接口鉴权的 OAuth/Bearer 令牌"
+            },
+            "file_id": {
+                "title": "文件 ID",
+                "tip": "WPS 云文档文件唯一 ID"
+            },
+            "sheet_id": {
+                "title": "工作表 ID",
+                "tip": "目标工作表的 Sheet ID"
+            },
+            "cell_range": {
+                "title": "单元格区域",
+                "tip": "A1 表示法区域（如 A1:D20）"
+            },
+            "base_url": {
+                "title": "自定义 API 基地址",
+                "tip": "可选：私有化或代理环境的 API 基地址"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
+            }
+        },
+        "outputList": {
+            "values": {
+                "title": "区域数据",
+                "tip": "读取到的二维列表数据"
+            }
+        }
     },
-    "outputList": {
-      "update_result": {
-        "title": "写入结果",
-        "tip": "OpenAPI 写入返回的结果字典"
-      }
-    }
-  },
-  "WpsOnlineSheet.web_list_sheets": {
-    "title": "列出 WPS 工作表标签 (Web)",
-    "comment": "列出 WPS 工作表标签 (Web)",
-    "inputList": {
-      "session_id": {
-        "title": "浏览器会话 ID",
-        "tip": "已打开受控浏览器的会话 ID"
-      },
-      "tab_selector": {
-        "title": "工作表标签选择器",
-        "tip": "可选：自定义底部工作表标签 CSS 选择器"
-      }
+    "WpsOnlineSheet.openapi_write_range": {
+        "title": "写入 WPS 表格区域 (OpenAPI)",
+        "comment": "写入 WPS 表格区域 (OpenAPI)",
+        "inputList": {
+            "access_token": {
+                "title": "访问令牌 (Access Token)",
+                "tip": "用于接口鉴权的 OAuth/Bearer 令牌"
+            },
+            "file_id": {
+                "title": "文件 ID",
+                "tip": "WPS 云文档文件唯一 ID"
+            },
+            "sheet_id": {
+                "title": "工作表 ID",
+                "tip": "目标工作表的 Sheet ID"
+            },
+            "cell_range": {
+                "title": "单元格区域",
+                "tip": "A1 表示法区域（如 A1:D20）"
+            },
+            "values": {
+                "title": "区域数据",
+                "tip": "读取到的二维列表数据"
+            },
+            "base_url": {
+                "title": "自定义 API 基地址",
+                "tip": "可选：私有化或代理环境的 API 基地址"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
+            }
+        },
+        "outputList": {
+            "update_result": {
+                "title": "写入结果",
+                "tip": "OpenAPI 写入返回的结果字典"
+            }
+        }
     },
-    "outputList": {
-      "sheets": {
-        "title": "工作表列表",
-        "tip": "返回的工作表名称或元数据列表"
-      }
-    }
-  },
-  "WpsOnlineSheet.web_open_sheet": {
-    "title": "打开 WPS 在线表格页面 (Web)",
-    "comment": "打开 WPS 在线表格页面 (Web)",
-    "inputList": {
-      "session_id": {
-        "title": "浏览器会话 ID",
-        "tip": "已打开受控浏览器的会话 ID"
-      },
-      "sheet_url": {
-        "title": "在线表格链接",
-        "tip": "WPS 在线表格完整 URL"
-      },
-      "wait_until": {
-        "title": "页面加载条件",
-        "tip": "等待页面加载完成的判定时机"
-      }
+    "WpsOnlineSheet.web_list_sheets": {
+        "title": "列出 WPS 工作表标签 (Web)",
+        "comment": "列出 WPS 工作表标签 (Web)",
+        "inputList": {
+            "session_id": {
+                "title": "浏览器会话 ID",
+                "tip": "已打开受控浏览器的会话 ID"
+            },
+            "tab_selector": {
+                "title": "工作表标签选择器",
+                "tip": "可选：自定义底部工作表标签 CSS 选择器"
+            }
+        },
+        "outputList": {
+            "sheets": {
+                "title": "工作表列表",
+                "tip": "返回的工作表名称或元数据列表"
+            }
+        }
     },
-    "outputList": {
-      "opened_url": {
-        "title": "打开的页面 URL",
-        "tip": "当前已加载的在线表格地址"
-      }
-    }
-  },
-  "WpsOnlineSheet.web_read_range": {
-    "title": "读取 WPS 单元格区域 (Web)",
-    "comment": "读取 WPS 单元格区域 (Web)",
-    "inputList": {
-      "session_id": {
-        "title": "浏览器会话 ID",
-        "tip": "已打开受控浏览器的会话 ID"
-      },
-      "cell_range": {
-        "title": "单元格区域",
-        "tip": "A1 表示法区域（如 A1:D20）"
-      },
-      "name_box_selector": {
-        "title": "名称框选择器",
-        "tip": "可选：自定义左上角单元格名称框 CSS 选择器"
-      }
+    "WpsOnlineSheet.web_open_sheet": {
+        "title": "打开 WPS 在线表格页面 (Web)",
+        "comment": "打开 WPS 在线表格页面 (Web)",
+        "inputList": {
+            "session_id": {
+                "title": "浏览器会话 ID",
+                "tip": "已打开受控浏览器的会话 ID"
+            },
+            "sheet_url": {
+                "title": "在线表格链接",
+                "tip": "WPS 在线表格完整 URL"
+            },
+            "wait_until": {
+                "title": "页面加载条件",
+                "tip": "等待页面加载完成的判定时机"
+            }
+        },
+        "outputList": {
+            "opened_url": {
+                "title": "打开的页面 URL",
+                "tip": "当前已加载的在线表格地址"
+            }
+        }
     },
-    "outputList": {
-      "values": {
-        "title": "区域数据",
-        "tip": "读取到的二维列表数据"
-      }
-    }
-  },
-  "WpsOnlineSheet.web_select_range": {
-    "title": "选中 WPS 单元格区域 (Web)",
-    "comment": "选中 WPS 单元格区域 (Web)",
-    "inputList": {
-      "session_id": {
-        "title": "浏览器会话 ID",
-        "tip": "已打开受控浏览器的会话 ID"
-      },
-      "cell_range": {
-        "title": "单元格区域",
-        "tip": "A1 表示法区域（如 A1:D20）"
-      },
-      "name_box_selector": {
-        "title": "名称框选择器",
-        "tip": "可选：自定义左上角单元格名称框 CSS 选择器"
-      }
+    "WpsOnlineSheet.web_read_range": {
+        "title": "读取 WPS 单元格区域 (Web)",
+        "comment": "读取 WPS 单元格区域 (Web)",
+        "inputList": {
+            "session_id": {
+                "title": "浏览器会话 ID",
+                "tip": "已打开受控浏览器的会话 ID"
+            },
+            "cell_range": {
+                "title": "单元格区域",
+                "tip": "A1 表示法区域（如 A1:D20）"
+            },
+            "name_box_selector": {
+                "title": "名称框选择器",
+                "tip": "可选：自定义左上角单元格名称框 CSS 选择器"
+            }
+        },
+        "outputList": {
+            "values": {
+                "title": "区域数据",
+                "tip": "读取到的二维列表数据"
+            }
+        }
     },
-    "outputList": {
-      "selected": {
-        "title": "是否选中成功",
-        "tip": "选中区域成功返回 True"
-      }
-    }
-  },
-  "WpsOnlineSheet.web_switch_sheet": {
-    "title": "切换 WPS 工作表 (Web)",
-    "comment": "切换 WPS 工作表 (Web)",
-    "inputList": {
-      "session_id": {
-        "title": "浏览器会话 ID",
-        "tip": "已打开受控浏览器的会话 ID"
-      },
-      "sheet_name": {
-        "title": "工作表名称",
-        "tip": "目标工作表名称（如 Sheet1）"
-      },
-      "create_if_missing": {
-        "title": "不存在时自动创建",
-        "tip": "开启后若目标工作表不存在则自动新建"
-      },
-      "tab_selector": {
-        "title": "工作表标签选择器",
-        "tip": "可选：自定义底部工作表标签 CSS 选择器"
-      },
-      "add_button_selector": {
-        "title": "新建工作表按钮选择器",
-        "tip": "可选：自定义新建工作表按钮 CSS 选择器"
-      }
+    "WpsOnlineSheet.web_select_range": {
+        "title": "选中 WPS 单元格区域 (Web)",
+        "comment": "选中 WPS 单元格区域 (Web)",
+        "inputList": {
+            "session_id": {
+                "title": "浏览器会话 ID",
+                "tip": "已打开受控浏览器的会话 ID"
+            },
+            "cell_range": {
+                "title": "单元格区域",
+                "tip": "A1 表示法区域（如 A1:D20）"
+            },
+            "name_box_selector": {
+                "title": "名称框选择器",
+                "tip": "可选：自定义左上角单元格名称框 CSS 选择器"
+            }
+        },
+        "outputList": {
+            "selected": {
+                "title": "是否选中成功",
+                "tip": "选中区域成功返回 True"
+            }
+        }
     },
-    "outputList": {
-      "result": {
-        "title": "执行结果",
-        "tip": "操作返回的详细结果字典"
-      }
-    }
-  },
-  "WpsOnlineSheet.web_write_range": {
-    "title": "写入 WPS 单元格区域 (Web)",
-    "comment": "写入 WPS 单元格区域 (Web)",
-    "inputList": {
-      "session_id": {
-        "title": "浏览器会话 ID",
-        "tip": "已打开受控浏览器的会话 ID"
-      },
-      "cell_range": {
-        "title": "单元格区域",
-        "tip": "A1 表示法区域（如 A1:D20）"
-      },
-      "values": {
-        "title": "区域数据",
-        "tip": "读取到的二维列表数据"
-      },
-      "name_box_selector": {
-        "title": "名称框选择器",
-        "tip": "可选：自定义左上角单元格名称框 CSS 选择器"
-      }
+    "WpsOnlineSheet.web_switch_sheet": {
+        "title": "切换 WPS 工作表 (Web)",
+        "comment": "切换 WPS 工作表 (Web)",
+        "inputList": {
+            "session_id": {
+                "title": "浏览器会话 ID",
+                "tip": "已打开受控浏览器的会话 ID"
+            },
+            "sheet_name": {
+                "title": "工作表名称",
+                "tip": "目标工作表名称（如 Sheet1）"
+            },
+            "create_if_missing": {
+                "title": "不存在时自动创建",
+                "tip": "开启后若目标工作表不存在则自动新建"
+            },
+            "tab_selector": {
+                "title": "工作表标签选择器",
+                "tip": "可选：自定义底部工作表标签 CSS 选择器"
+            },
+            "add_button_selector": {
+                "title": "新建工作表按钮选择器",
+                "tip": "可选：自定义新建工作表按钮 CSS 选择器"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "执行结果",
+                "tip": "操作返回的详细结果字典"
+            }
+        }
     },
-    "outputList": {
-      "written_rows": {
-        "title": "写入行数",
-        "tip": "成功写入的行数"
-      }
+    "WpsOnlineSheet.web_write_range": {
+        "title": "写入 WPS 单元格区域 (Web)",
+        "comment": "写入 WPS 单元格区域 (Web)",
+        "inputList": {
+            "session_id": {
+                "title": "浏览器会话 ID",
+                "tip": "已打开受控浏览器的会话 ID"
+            },
+            "cell_range": {
+                "title": "单元格区域",
+                "tip": "A1 表示法区域（如 A1:D20）"
+            },
+            "values": {
+                "title": "区域数据",
+                "tip": "读取到的二维列表数据"
+            },
+            "name_box_selector": {
+                "title": "名称框选择器",
+                "tip": "可选：自定义左上角单元格名称框 CSS 选择器"
+            }
+        },
+        "outputList": {
+            "written_rows": {
+                "title": "写入行数",
+                "tip": "成功写入的行数"
+            }
+        }
     }
-  }
 }

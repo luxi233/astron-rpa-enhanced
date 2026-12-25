@@ -800,6 +800,10 @@
             },
             "base_url": {
                 "title": "Base URL"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
             }
         },
         "outputList": {
@@ -819,6 +823,10 @@
             },
             "base_url": {
                 "title": "Base URL"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
             }
         },
         "outputList": {
@@ -844,6 +852,10 @@
             },
             "base_url": {
                 "title": "Base URL"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
             }
         },
         "outputList": {
@@ -872,6 +884,10 @@
             },
             "base_url": {
                 "title": "Base URL"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
             }
         },
         "outputList": {
@@ -895,6 +911,10 @@
             "base_url": {
                 "title": "Base Url",
                 "tip": "Parameter base_url"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
             }
         },
         "outputList": {

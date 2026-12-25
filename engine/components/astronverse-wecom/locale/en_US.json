@@ -10,6 +10,10 @@
             },
             "base_url": {
                 "title": "Base URL"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
             }
         },
         "outputList": {
@@ -32,6 +36,10 @@
             },
             "mentioned_mobile_list": {
                 "title": "Mentioned Mobiles"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
             }
         },
         "outputList": {
@@ -48,6 +56,10 @@
             },
             "markdown_content": {
                 "title": "Markdown Content"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
             }
         },
         "outputList": {
@@ -76,6 +88,14 @@
             },
             "msg_type": {
                 "title": "Message Type"
+            },
+            "base_url": {
+                "title": "Base URL",
+                "tip": "Optional custom API base URL"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
             }
         },
         "outputList": {
@@ -92,6 +112,14 @@
             },
             "mobile": {
                 "title": "Mobile Number"
+            },
+            "base_url": {
+                "title": "Base URL",
+                "tip": "Optional custom API base URL"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
             }
         },
         "outputList": {
@@ -108,6 +136,14 @@
             },
             "sp_no": {
                 "title": "Approval No"
+            },
+            "base_url": {
+                "title": "Base URL",
+                "tip": "Optional custom API base URL"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
             }
         },
         "outputList": {

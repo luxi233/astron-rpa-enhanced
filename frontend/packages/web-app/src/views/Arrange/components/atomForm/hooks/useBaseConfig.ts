@@ -22,6 +22,12 @@ export function useBaseConfig(chooseData: RPA.Atom, t) {
   checkConditionalShow(atomData)
   const random = Math.random()
 
+  // 过滤旧流程缓存中可能残留的以下划线开头的内部注入参数（如 _llm_caller），并兜底空标题
+  const safeInputList = (inputList ?? [])
+    .filter(item => item && !String(item.key || '').startsWith('_'))
+    .map(item => (item.title ? item : { ...item, title: item.key || '参数' }))
+  const safeOutputList = (outputList ?? []).map(item => (item?.title ? item : { ...item, title: item?.key || '输出' }))
+
   const atomTab: AtomTabs[] = [
     {
       key: 'baseParam',
@@ -37,12 +43,12 @@ export function useBaseConfig(chooseData: RPA.Atom, t) {
           key: `input${random}`,
           id: id ?? '',
           atomKey: key ?? '',
-          formItems: inputList ?? [],
+          formItems: safeInputList,
         },
         {
           name: { 'zh-CN': '输出信息', 'en-US': 'Output information' },
           key: `output${random}`,
-          formItems: outputList ?? [],
+          formItems: safeOutputList,
         },
       ],
     },

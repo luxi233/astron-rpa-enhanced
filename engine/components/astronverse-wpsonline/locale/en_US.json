@@ -1,488 +1,533 @@
 {
-  "WpsOnlineSheet.airscript_append_rows": {
-    "title": "Append WPS Sheet Rows (AirScript)",
-    "comment": "Append WPS Sheet Rows (AirScript)",
-    "inputList": {
-      "webhook_url": {
-        "title": "Webhook URL",
-        "tip": "WPS AirScript webhook endpoint URL"
-      },
-      "airscript_token": {
-        "title": "AirScript Token",
-        "tip": "Authentication token for WPS AirScript webhook"
-      },
-      "sheet_name": {
-        "title": "Sheet Name",
-        "tip": "Target worksheet name (e.g. Sheet1)"
-      },
-      "rows": {
-        "title": "Rows",
-        "tip": "2D list of row values"
-      }
+    "WpsOnlineSheet.airscript_append_rows": {
+        "title": "Append WPS Sheet Rows (AirScript)",
+        "comment": "Append WPS Sheet Rows (AirScript)",
+        "inputList": {
+            "webhook_url": {
+                "title": "Webhook URL",
+                "tip": "WPS AirScript webhook endpoint URL"
+            },
+            "airscript_token": {
+                "title": "AirScript Token",
+                "tip": "Authentication token for WPS AirScript webhook"
+            },
+            "sheet_name": {
+                "title": "Sheet Name",
+                "tip": "Target worksheet name (e.g. Sheet1)"
+            },
+            "rows": {
+                "title": "Rows",
+                "tip": "2D list of row values"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result",
+                "tip": "Result dictionary returned by the operation"
+            }
+        }
     },
-    "outputList": {
-      "result": {
-        "title": "Result",
-        "tip": "Result dictionary returned by the operation"
-      }
-    }
-  },
-  "WpsOnlineSheet.airscript_clear_range": {
-    "title": "Clear WPS Sheet Range (AirScript)",
-    "comment": "Clear WPS Sheet Range (AirScript)",
-    "inputList": {
-      "webhook_url": {
-        "title": "Webhook URL",
-        "tip": "WPS AirScript webhook endpoint URL"
-      },
-      "airscript_token": {
-        "title": "AirScript Token",
-        "tip": "Authentication token for WPS AirScript webhook"
-      },
-      "sheet_name": {
-        "title": "Sheet Name",
-        "tip": "Target worksheet name (e.g. Sheet1)"
-      },
-      "cell_range": {
-        "title": "Cell Range",
-        "tip": "A1-notation cell range (e.g. A1:D20)"
-      }
+    "WpsOnlineSheet.airscript_clear_range": {
+        "title": "Clear WPS Sheet Range (AirScript)",
+        "comment": "Clear WPS Sheet Range (AirScript)",
+        "inputList": {
+            "webhook_url": {
+                "title": "Webhook URL",
+                "tip": "WPS AirScript webhook endpoint URL"
+            },
+            "airscript_token": {
+                "title": "AirScript Token",
+                "tip": "Authentication token for WPS AirScript webhook"
+            },
+            "sheet_name": {
+                "title": "Sheet Name",
+                "tip": "Target worksheet name (e.g. Sheet1)"
+            },
+            "cell_range": {
+                "title": "Cell Range",
+                "tip": "A1-notation cell range (e.g. A1:D20)"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result",
+                "tip": "Result dictionary returned by the operation"
+            }
+        }
     },
-    "outputList": {
-      "result": {
-        "title": "Result",
-        "tip": "Result dictionary returned by the operation"
-      }
-    }
-  },
-  "WpsOnlineSheet.airscript_delete_rows": {
-    "title": "Delete WPS Sheet Rows (AirScript)",
-    "comment": "Delete WPS Sheet Rows (AirScript)",
-    "inputList": {
-      "webhook_url": {
-        "title": "Webhook URL",
-        "tip": "WPS AirScript webhook endpoint URL"
-      },
-      "airscript_token": {
-        "title": "AirScript Token",
-        "tip": "Authentication token for WPS AirScript webhook"
-      },
-      "sheet_name": {
-        "title": "Sheet Name",
-        "tip": "Target worksheet name (e.g. Sheet1)"
-      },
-      "start_row": {
-        "title": "Start Row",
-        "tip": "Starting row index"
-      },
-      "count": {
-        "title": "Row Count",
-        "tip": "Number of rows to delete (default: 1)"
-      }
+    "WpsOnlineSheet.airscript_delete_rows": {
+        "title": "Delete WPS Sheet Rows (AirScript)",
+        "comment": "Delete WPS Sheet Rows (AirScript)",
+        "inputList": {
+            "webhook_url": {
+                "title": "Webhook URL",
+                "tip": "WPS AirScript webhook endpoint URL"
+            },
+            "airscript_token": {
+                "title": "AirScript Token",
+                "tip": "Authentication token for WPS AirScript webhook"
+            },
+            "sheet_name": {
+                "title": "Sheet Name",
+                "tip": "Target worksheet name (e.g. Sheet1)"
+            },
+            "start_row": {
+                "title": "Start Row",
+                "tip": "Starting row index"
+            },
+            "count": {
+                "title": "Row Count",
+                "tip": "Number of rows to delete (default: 1)"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result",
+                "tip": "Result dictionary returned by the operation"
+            }
+        }
     },
-    "outputList": {
-      "result": {
-        "title": "Result",
-        "tip": "Result dictionary returned by the operation"
-      }
-    }
-  },
-  "WpsOnlineSheet.airscript_find_replace": {
-    "title": "Find & Replace in WPS Sheet (AirScript)",
-    "comment": "Find & Replace in WPS Sheet (AirScript)",
-    "inputList": {
-      "webhook_url": {
-        "title": "Webhook URL",
-        "tip": "WPS AirScript webhook endpoint URL"
-      },
-      "airscript_token": {
-        "title": "AirScript Token",
-        "tip": "Authentication token for WPS AirScript webhook"
-      },
-      "sheet_name": {
-        "title": "Sheet Name",
-        "tip": "Target worksheet name (e.g. Sheet1)"
-      },
-      "find_text": {
-        "title": "Find Text",
-        "tip": "Text to search for"
-      },
-      "replace_text": {
-        "title": "Replace Text",
-        "tip": "Replacement text"
-      }
+    "WpsOnlineSheet.airscript_find_replace": {
+        "title": "Find & Replace in WPS Sheet (AirScript)",
+        "comment": "Find & Replace in WPS Sheet (AirScript)",
+        "inputList": {
+            "webhook_url": {
+                "title": "Webhook URL",
+                "tip": "WPS AirScript webhook endpoint URL"
+            },
+            "airscript_token": {
+                "title": "AirScript Token",
+                "tip": "Authentication token for WPS AirScript webhook"
+            },
+            "sheet_name": {
+                "title": "Sheet Name",
+                "tip": "Target worksheet name (e.g. Sheet1)"
+            },
+            "find_text": {
+                "title": "Find Text",
+                "tip": "Text to search for"
+            },
+            "replace_text": {
+                "title": "Replace Text",
+                "tip": "Replacement text"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result",
+                "tip": "Result dictionary returned by the operation"
+            }
+        }
     },
-    "outputList": {
-      "result": {
-        "title": "Result",
-        "tip": "Result dictionary returned by the operation"
-      }
-    }
-  },
-  "WpsOnlineSheet.airscript_insert_rows": {
-    "title": "Insert WPS Sheet Rows (AirScript)",
-    "comment": "Insert WPS Sheet Rows (AirScript)",
-    "inputList": {
-      "webhook_url": {
-        "title": "Webhook URL",
-        "tip": "WPS AirScript webhook endpoint URL"
-      },
-      "airscript_token": {
-        "title": "AirScript Token",
-        "tip": "Authentication token for WPS AirScript webhook"
-      },
-      "sheet_name": {
-        "title": "Sheet Name",
-        "tip": "Target worksheet name (e.g. Sheet1)"
-      },
-      "row_index": {
-        "title": "Row Index",
-        "tip": "1-based row index to insert at"
-      },
-      "rows": {
-        "title": "Rows",
-        "tip": "2D list of row values"
-      }
+    "WpsOnlineSheet.airscript_insert_rows": {
+        "title": "Insert WPS Sheet Rows (AirScript)",
+        "comment": "Insert WPS Sheet Rows (AirScript)",
+        "inputList": {
+            "webhook_url": {
+                "title": "Webhook URL",
+                "tip": "WPS AirScript webhook endpoint URL"
+            },
+            "airscript_token": {
+                "title": "AirScript Token",
+                "tip": "Authentication token for WPS AirScript webhook"
+            },
+            "sheet_name": {
+                "title": "Sheet Name",
+                "tip": "Target worksheet name (e.g. Sheet1)"
+            },
+            "row_index": {
+                "title": "Row Index",
+                "tip": "1-based row index to insert at"
+            },
+            "rows": {
+                "title": "Rows",
+                "tip": "2D list of row values"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result",
+                "tip": "Result dictionary returned by the operation"
+            }
+        }
     },
-    "outputList": {
-      "result": {
-        "title": "Result",
-        "tip": "Result dictionary returned by the operation"
-      }
-    }
-  },
-  "WpsOnlineSheet.airscript_invoke": {
-    "title": "Invoke WPS AirScript",
-    "comment": "Invoke WPS AirScript",
-    "inputList": {
-      "webhook_url": {
-        "title": "Webhook URL",
-        "tip": "WPS AirScript webhook endpoint URL"
-      },
-      "airscript_token": {
-        "title": "AirScript Token",
-        "tip": "Authentication token for WPS AirScript webhook"
-      },
-      "argv": {
-        "title": "Script Arguments",
-        "tip": "Optional JSON dict passed to AirScript"
-      }
+    "WpsOnlineSheet.airscript_invoke": {
+        "title": "Invoke WPS AirScript",
+        "comment": "Invoke WPS AirScript",
+        "inputList": {
+            "webhook_url": {
+                "title": "Webhook URL",
+                "tip": "WPS AirScript webhook endpoint URL"
+            },
+            "airscript_token": {
+                "title": "AirScript Token",
+                "tip": "Authentication token for WPS AirScript webhook"
+            },
+            "argv": {
+                "title": "Script Arguments",
+                "tip": "Optional JSON dict passed to AirScript"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result",
+                "tip": "Result dictionary returned by the operation"
+            }
+        }
     },
-    "outputList": {
-      "result": {
-        "title": "Result",
-        "tip": "Result dictionary returned by the operation"
-      }
-    }
-  },
-  "WpsOnlineSheet.airscript_list_sheets": {
-    "title": "List WPS Online Sheets (AirScript)",
-    "comment": "List WPS Online Sheets (AirScript)",
-    "inputList": {
-      "webhook_url": {
-        "title": "Webhook URL",
-        "tip": "WPS AirScript webhook endpoint URL"
-      },
-      "airscript_token": {
-        "title": "AirScript Token",
-        "tip": "Authentication token for WPS AirScript webhook"
-      }
+    "WpsOnlineSheet.airscript_list_sheets": {
+        "title": "List WPS Online Sheets (AirScript)",
+        "comment": "List WPS Online Sheets (AirScript)",
+        "inputList": {
+            "webhook_url": {
+                "title": "Webhook URL",
+                "tip": "WPS AirScript webhook endpoint URL"
+            },
+            "airscript_token": {
+                "title": "AirScript Token",
+                "tip": "Authentication token for WPS AirScript webhook"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
+            }
+        },
+        "outputList": {
+            "sheets": {
+                "title": "Sheets",
+                "tip": "List of worksheet names or metadata"
+            }
+        }
     },
-    "outputList": {
-      "sheets": {
-        "title": "Sheets",
-        "tip": "List of worksheet names or metadata"
-      }
-    }
-  },
-  "WpsOnlineSheet.airscript_read_range": {
-    "title": "Read WPS Sheet Range (AirScript)",
-    "comment": "Read WPS Sheet Range (AirScript)",
-    "inputList": {
-      "webhook_url": {
-        "title": "Webhook URL",
-        "tip": "WPS AirScript webhook endpoint URL"
-      },
-      "airscript_token": {
-        "title": "AirScript Token",
-        "tip": "Authentication token for WPS AirScript webhook"
-      },
-      "sheet_name": {
-        "title": "Sheet Name",
-        "tip": "Target worksheet name (e.g. Sheet1)"
-      },
-      "cell_range": {
-        "title": "Cell Range",
-        "tip": "A1-notation cell range (e.g. A1:D20)"
-      }
+    "WpsOnlineSheet.airscript_read_range": {
+        "title": "Read WPS Sheet Range (AirScript)",
+        "comment": "Read WPS Sheet Range (AirScript)",
+        "inputList": {
+            "webhook_url": {
+                "title": "Webhook URL",
+                "tip": "WPS AirScript webhook endpoint URL"
+            },
+            "airscript_token": {
+                "title": "AirScript Token",
+                "tip": "Authentication token for WPS AirScript webhook"
+            },
+            "sheet_name": {
+                "title": "Sheet Name",
+                "tip": "Target worksheet name (e.g. Sheet1)"
+            },
+            "cell_range": {
+                "title": "Cell Range",
+                "tip": "A1-notation cell range (e.g. A1:D20)"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
+            }
+        },
+        "outputList": {
+            "values": {
+                "title": "Values",
+                "tip": "2D list of cell values"
+            }
+        }
     },
-    "outputList": {
-      "values": {
-        "title": "Values",
-        "tip": "2D list of cell values"
-      }
-    }
-  },
-  "WpsOnlineSheet.airscript_write_range": {
-    "title": "Write WPS Sheet Range (AirScript)",
-    "comment": "Write WPS Sheet Range (AirScript)",
-    "inputList": {
-      "webhook_url": {
-        "title": "Webhook URL",
-        "tip": "WPS AirScript webhook endpoint URL"
-      },
-      "airscript_token": {
-        "title": "AirScript Token",
-        "tip": "Authentication token for WPS AirScript webhook"
-      },
-      "sheet_name": {
-        "title": "Sheet Name",
-        "tip": "Target worksheet name (e.g. Sheet1)"
-      },
-      "cell_range": {
-        "title": "Cell Range",
-        "tip": "A1-notation cell range (e.g. A1:D20)"
-      },
-      "values": {
-        "title": "Values",
-        "tip": "2D list of cell values"
-      }
+    "WpsOnlineSheet.airscript_write_range": {
+        "title": "Write WPS Sheet Range (AirScript)",
+        "comment": "Write WPS Sheet Range (AirScript)",
+        "inputList": {
+            "webhook_url": {
+                "title": "Webhook URL",
+                "tip": "WPS AirScript webhook endpoint URL"
+            },
+            "airscript_token": {
+                "title": "AirScript Token",
+                "tip": "Authentication token for WPS AirScript webhook"
+            },
+            "sheet_name": {
+                "title": "Sheet Name",
+                "tip": "Target worksheet name (e.g. Sheet1)"
+            },
+            "cell_range": {
+                "title": "Cell Range",
+                "tip": "A1-notation cell range (e.g. A1:D20)"
+            },
+            "values": {
+                "title": "Values",
+                "tip": "2D list of cell values"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result",
+                "tip": "Result dictionary returned by the operation"
+            }
+        }
     },
-    "outputList": {
-      "result": {
-        "title": "Result",
-        "tip": "Result dictionary returned by the operation"
-      }
-    }
-  },
-  "WpsOnlineSheet.generate_airscript_template": {
-    "title": "Generate WPS AirScript Template",
-    "comment": "Generate WPS AirScript Template",
-    "outputList": {
-      "script": {
-        "title": "AirScript Code",
-        "tip": "Ready-to-use WPS AirScript bridge code"
-      }
-    }
-  },
-  "WpsOnlineSheet.openapi_read_range": {
-    "title": "Read WPS Sheet Range (OpenAPI)",
-    "comment": "Read WPS Sheet Range (OpenAPI)",
-    "inputList": {
-      "access_token": {
-        "title": "Access Token",
-        "tip": "OAuth/Bearer access token for API authentication"
-      },
-      "file_id": {
-        "title": "File ID",
-        "tip": "WPS cloud document file ID"
-      },
-      "sheet_id": {
-        "title": "Sheet ID",
-        "tip": "Target worksheet ID"
-      },
-      "cell_range": {
-        "title": "Cell Range",
-        "tip": "A1-notation cell range (e.g. A1:D20)"
-      },
-      "base_url": {
-        "title": "Base URL",
-        "tip": "Optional custom API base URL"
-      }
+    "WpsOnlineSheet.generate_airscript_template": {
+        "title": "Generate WPS AirScript Template",
+        "comment": "Generate WPS AirScript Template",
+        "outputList": {
+            "script": {
+                "title": "AirScript Code",
+                "tip": "Ready-to-use WPS AirScript bridge code"
+            }
+        },
+        "inputList": {}
     },
-    "outputList": {
-      "values": {
-        "title": "Values",
-        "tip": "2D list of cell values"
-      }
-    }
-  },
-  "WpsOnlineSheet.openapi_write_range": {
-    "title": "Write WPS Sheet Range (OpenAPI)",
-    "comment": "Write WPS Sheet Range (OpenAPI)",
-    "inputList": {
-      "access_token": {
-        "title": "Access Token",
-        "tip": "OAuth/Bearer access token for API authentication"
-      },
-      "file_id": {
-        "title": "File ID",
-        "tip": "WPS cloud document file ID"
-      },
-      "sheet_id": {
-        "title": "Sheet ID",
-        "tip": "Target worksheet ID"
-      },
-      "cell_range": {
-        "title": "Cell Range",
-        "tip": "A1-notation cell range (e.g. A1:D20)"
-      },
-      "values": {
-        "title": "Values",
-        "tip": "2D list of cell values"
-      },
-      "base_url": {
-        "title": "Base URL",
-        "tip": "Optional custom API base URL"
-      }
+    "WpsOnlineSheet.openapi_read_range": {
+        "title": "Read WPS Sheet Range (OpenAPI)",
+        "comment": "Read WPS Sheet Range (OpenAPI)",
+        "inputList": {
+            "access_token": {
+                "title": "Access Token",
+                "tip": "OAuth/Bearer access token for API authentication"
+            },
+            "file_id": {
+                "title": "File ID",
+                "tip": "WPS cloud document file ID"
+            },
+            "sheet_id": {
+                "title": "Sheet ID",
+                "tip": "Target worksheet ID"
+            },
+            "cell_range": {
+                "title": "Cell Range",
+                "tip": "A1-notation cell range (e.g. A1:D20)"
+            },
+            "base_url": {
+                "title": "Base URL",
+                "tip": "Optional custom API base URL"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
+            }
+        },
+        "outputList": {
+            "values": {
+                "title": "Values",
+                "tip": "2D list of cell values"
+            }
+        }
     },
-    "outputList": {
-      "update_result": {
-        "title": "Update Result",
-        "tip": "Result dictionary returned by OpenAPI write"
-      }
-    }
-  },
-  "WpsOnlineSheet.web_list_sheets": {
-    "title": "List WPS Sheet Tabs (Web)",
-    "comment": "List WPS Sheet Tabs (Web)",
-    "inputList": {
-      "session_id": {
-        "title": "Browser Session ID",
-        "tip": "Active controlled browser session ID"
-      },
-      "tab_selector": {
-        "title": "Tab Selector",
-        "tip": "Optional CSS selector for sheet tabs"
-      }
+    "WpsOnlineSheet.openapi_write_range": {
+        "title": "Write WPS Sheet Range (OpenAPI)",
+        "comment": "Write WPS Sheet Range (OpenAPI)",
+        "inputList": {
+            "access_token": {
+                "title": "Access Token",
+                "tip": "OAuth/Bearer access token for API authentication"
+            },
+            "file_id": {
+                "title": "File ID",
+                "tip": "WPS cloud document file ID"
+            },
+            "sheet_id": {
+                "title": "Sheet ID",
+                "tip": "Target worksheet ID"
+            },
+            "cell_range": {
+                "title": "Cell Range",
+                "tip": "A1-notation cell range (e.g. A1:D20)"
+            },
+            "values": {
+                "title": "Values",
+                "tip": "2D list of cell values"
+            },
+            "base_url": {
+                "title": "Base URL",
+                "tip": "Optional custom API base URL"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "HTTP request timeout in seconds"
+            }
+        },
+        "outputList": {
+            "update_result": {
+                "title": "Update Result",
+                "tip": "Result dictionary returned by OpenAPI write"
+            }
+        }
     },
-    "outputList": {
-      "sheets": {
-        "title": "Sheets",
-        "tip": "List of worksheet names or metadata"
-      }
-    }
-  },
-  "WpsOnlineSheet.web_open_sheet": {
-    "title": "Open WPS Online Sheet (Web)",
-    "comment": "Open WPS Online Sheet (Web)",
-    "inputList": {
-      "session_id": {
-        "title": "Browser Session ID",
-        "tip": "Active controlled browser session ID"
-      },
-      "sheet_url": {
-        "title": "Sheet URL",
-        "tip": "Full URL of the WPS online sheet"
-      },
-      "wait_until": {
-        "title": "Wait Until",
-        "tip": "Page load readiness condition"
-      }
+    "WpsOnlineSheet.web_list_sheets": {
+        "title": "List WPS Sheet Tabs (Web)",
+        "comment": "List WPS Sheet Tabs (Web)",
+        "inputList": {
+            "session_id": {
+                "title": "Browser Session ID",
+                "tip": "Active controlled browser session ID"
+            },
+            "tab_selector": {
+                "title": "Tab Selector",
+                "tip": "Optional CSS selector for sheet tabs"
+            }
+        },
+        "outputList": {
+            "sheets": {
+                "title": "Sheets",
+                "tip": "List of worksheet names or metadata"
+            }
+        }
     },
-    "outputList": {
-      "opened_url": {
-        "title": "Opened URL",
-        "tip": "Loaded WPS online sheet URL"
-      }
-    }
-  },
-  "WpsOnlineSheet.web_read_range": {
-    "title": "Read WPS Cell Range (Web)",
-    "comment": "Read WPS Cell Range (Web)",
-    "inputList": {
-      "session_id": {
-        "title": "Browser Session ID",
-        "tip": "Active controlled browser session ID"
-      },
-      "cell_range": {
-        "title": "Cell Range",
-        "tip": "A1-notation cell range (e.g. A1:D20)"
-      },
-      "name_box_selector": {
-        "title": "Name Box Selector",
-        "tip": "Optional CSS selector for cell name box"
-      }
+    "WpsOnlineSheet.web_open_sheet": {
+        "title": "Open WPS Online Sheet (Web)",
+        "comment": "Open WPS Online Sheet (Web)",
+        "inputList": {
+            "session_id": {
+                "title": "Browser Session ID",
+                "tip": "Active controlled browser session ID"
+            },
+            "sheet_url": {
+                "title": "Sheet URL",
+                "tip": "Full URL of the WPS online sheet"
+            },
+            "wait_until": {
+                "title": "Wait Until",
+                "tip": "Page load readiness condition"
+            }
+        },
+        "outputList": {
+            "opened_url": {
+                "title": "Opened URL",
+                "tip": "Loaded WPS online sheet URL"
+            }
+        }
     },
-    "outputList": {
-      "values": {
-        "title": "Values",
-        "tip": "2D list of cell values"
-      }
-    }
-  },
-  "WpsOnlineSheet.web_select_range": {
-    "title": "Select WPS Cell Range (Web)",
-    "comment": "Select WPS Cell Range (Web)",
-    "inputList": {
-      "session_id": {
-        "title": "Browser Session ID",
-        "tip": "Active controlled browser session ID"
-      },
-      "cell_range": {
-        "title": "Cell Range",
-        "tip": "A1-notation cell range (e.g. A1:D20)"
-      },
-      "name_box_selector": {
-        "title": "Name Box Selector",
-        "tip": "Optional CSS selector for cell name box"
-      }
+    "WpsOnlineSheet.web_read_range": {
+        "title": "Read WPS Cell Range (Web)",
+        "comment": "Read WPS Cell Range (Web)",
+        "inputList": {
+            "session_id": {
+                "title": "Browser Session ID",
+                "tip": "Active controlled browser session ID"
+            },
+            "cell_range": {
+                "title": "Cell Range",
+                "tip": "A1-notation cell range (e.g. A1:D20)"
+            },
+            "name_box_selector": {
+                "title": "Name Box Selector",
+                "tip": "Optional CSS selector for cell name box"
+            }
+        },
+        "outputList": {
+            "values": {
+                "title": "Values",
+                "tip": "2D list of cell values"
+            }
+        }
     },
-    "outputList": {
-      "selected": {
-        "title": "Selected",
-        "tip": "True if range selection succeeded"
-      }
-    }
-  },
-  "WpsOnlineSheet.web_switch_sheet": {
-    "title": "Switch WPS Sheet Tab (Web)",
-    "comment": "Switch WPS Sheet Tab (Web)",
-    "inputList": {
-      "session_id": {
-        "title": "Browser Session ID",
-        "tip": "Active controlled browser session ID"
-      },
-      "sheet_name": {
-        "title": "Sheet Name",
-        "tip": "Target worksheet name (e.g. Sheet1)"
-      },
-      "create_if_missing": {
-        "title": "Create If Missing",
-        "tip": "Create the worksheet automatically if not found"
-      },
-      "tab_selector": {
-        "title": "Tab Selector",
-        "tip": "Optional CSS selector for sheet tabs"
-      },
-      "add_button_selector": {
-        "title": "Add Tab Button Selector",
-        "tip": "Optional CSS selector for add-sheet button"
-      }
+    "WpsOnlineSheet.web_select_range": {
+        "title": "Select WPS Cell Range (Web)",
+        "comment": "Select WPS Cell Range (Web)",
+        "inputList": {
+            "session_id": {
+                "title": "Browser Session ID",
+                "tip": "Active controlled browser session ID"
+            },
+            "cell_range": {
+                "title": "Cell Range",
+                "tip": "A1-notation cell range (e.g. A1:D20)"
+            },
+            "name_box_selector": {
+                "title": "Name Box Selector",
+                "tip": "Optional CSS selector for cell name box"
+            }
+        },
+        "outputList": {
+            "selected": {
+                "title": "Selected",
+                "tip": "True if range selection succeeded"
+            }
+        }
     },
-    "outputList": {
-      "result": {
-        "title": "Result",
-        "tip": "Result dictionary returned by the operation"
-      }
-    }
-  },
-  "WpsOnlineSheet.web_write_range": {
-    "title": "Write WPS Cell Range (Web)",
-    "comment": "Write WPS Cell Range (Web)",
-    "inputList": {
-      "session_id": {
-        "title": "Browser Session ID",
-        "tip": "Active controlled browser session ID"
-      },
-      "cell_range": {
-        "title": "Cell Range",
-        "tip": "A1-notation cell range (e.g. A1:D20)"
-      },
-      "values": {
-        "title": "Values",
-        "tip": "2D list of cell values"
-      },
-      "name_box_selector": {
-        "title": "Name Box Selector",
-        "tip": "Optional CSS selector for cell name box"
-      }
+    "WpsOnlineSheet.web_switch_sheet": {
+        "title": "Switch WPS Sheet Tab (Web)",
+        "comment": "Switch WPS Sheet Tab (Web)",
+        "inputList": {
+            "session_id": {
+                "title": "Browser Session ID",
+                "tip": "Active controlled browser session ID"
+            },
+            "sheet_name": {
+                "title": "Sheet Name",
+                "tip": "Target worksheet name (e.g. Sheet1)"
+            },
+            "create_if_missing": {
+                "title": "Create If Missing",
+                "tip": "Create the worksheet automatically if not found"
+            },
+            "tab_selector": {
+                "title": "Tab Selector",
+                "tip": "Optional CSS selector for sheet tabs"
+            },
+            "add_button_selector": {
+                "title": "Add Tab Button Selector",
+                "tip": "Optional CSS selector for add-sheet button"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result",
+                "tip": "Result dictionary returned by the operation"
+            }
+        }
     },
-    "outputList": {
-      "written_rows": {
-        "title": "Written Rows",
-        "tip": "Number of rows written"
-      }
+    "WpsOnlineSheet.web_write_range": {
+        "title": "Write WPS Cell Range (Web)",
+        "comment": "Write WPS Cell Range (Web)",
+        "inputList": {
+            "session_id": {
+                "title": "Browser Session ID",
+                "tip": "Active controlled browser session ID"
+            },
+            "cell_range": {
+                "title": "Cell Range",
+                "tip": "A1-notation cell range (e.g. A1:D20)"
+            },
+            "values": {
+                "title": "Values",
+                "tip": "2D list of cell values"
+            },
+            "name_box_selector": {
+                "title": "Name Box Selector",
+                "tip": "Optional CSS selector for cell name box"
+            }
+        },
+        "outputList": {
+            "written_rows": {
+                "title": "Written Rows",
+                "tip": "Number of rows written"
+            }
+        }
     }
-  }
 }

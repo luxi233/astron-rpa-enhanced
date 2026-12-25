@@ -11,6 +11,10 @@
             },
             "base_url": {
                 "title": "接口地址"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
             }
         },
         "outputList": {
@@ -34,6 +38,10 @@
             },
             "mentioned_mobile_list": {
                 "title": "@手机号列表"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
             }
         },
         "outputList": {
@@ -51,6 +59,10 @@
             },
             "markdown_content": {
                 "title": "Markdown 内容"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
             }
         },
         "outputList": {
@@ -80,6 +92,14 @@
             },
             "msg_type": {
                 "title": "消息类型"
+            },
+            "base_url": {
+                "title": "接口基础地址",
+                "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
             }
         },
         "outputList": {
@@ -97,6 +117,14 @@
             },
             "mobile": {
                 "title": "手机号"
+            },
+            "base_url": {
+                "title": "接口基础地址",
+                "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
             }
         },
         "outputList": {
@@ -114,6 +142,14 @@
             },
             "sp_no": {
                 "title": "审批单号"
+            },
+            "base_url": {
+                "title": "接口基础地址",
+                "tip": "可选的自定义服务接口地址，留空使用官方默认地址"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
             }
         },
         "outputList": {

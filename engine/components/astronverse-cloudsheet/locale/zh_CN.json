@@ -1,270 +1,302 @@
 {
-  "CloudSheet.google_append_rows": {
-    "title": "追加 Google 表格行",
-    "comment": "追加 Google 表格行",
-    "inputList": {
-      "access_token": {
-        "title": "访问令牌 (Access Token)",
-        "tip": "用于接口鉴权的 OAuth/Bearer 令牌"
-      },
-      "spreadsheet_id_or_url": {
-        "title": "表格 ID 或链接",
-        "tip": "输入 Google 表格 ID 或完整浏览器链接"
-      },
-      "cell_range": {
-        "title": "单元格区域",
-        "tip": "A1 表示法区域（如 A1:D20）"
-      },
-      "rows": {
-        "title": "数据行列表",
-        "tip": "二维数据行列表"
-      },
-      "value_input_option": {
-        "title": "写入解析模式",
-        "tip": "选择 USER_ENTERED 或 RAW 原始写入"
-      },
-      "base_url": {
-        "title": "自定义 API 基地址",
-        "tip": "可选：私有化或代理环境的 API 基地址"
-      }
+    "CloudSheet.google_append_rows": {
+        "title": "追加 Google 表格行",
+        "comment": "追加 Google 表格行",
+        "inputList": {
+            "access_token": {
+                "title": "访问令牌 (Access Token)",
+                "tip": "用于接口鉴权的 OAuth/Bearer 令牌"
+            },
+            "spreadsheet_id_or_url": {
+                "title": "表格 ID 或链接",
+                "tip": "输入 Google 表格 ID 或完整浏览器链接"
+            },
+            "cell_range": {
+                "title": "单元格区域",
+                "tip": "A1 表示法区域（如 A1:D20）"
+            },
+            "rows": {
+                "title": "数据行列表",
+                "tip": "二维数据行列表"
+            },
+            "value_input_option": {
+                "title": "写入解析模式",
+                "tip": "选择 USER_ENTERED 或 RAW 原始写入"
+            },
+            "base_url": {
+                "title": "自定义 API 基地址",
+                "tip": "可选：私有化或代理环境的 API 基地址"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "执行结果",
+                "tip": "操作返回的详细结果字典"
+            }
+        }
     },
-    "outputList": {
-      "result": {
-        "title": "执行结果",
-        "tip": "操作返回的详细结果字典"
-      }
-    }
-  },
-  "CloudSheet.google_batch_clear": {
-    "title": "批量清空 Google 表格区域",
-    "comment": "批量清空 Google 表格区域",
-    "inputList": {
-      "access_token": {
-        "title": "访问令牌 (Access Token)",
-        "tip": "用于接口鉴权的 OAuth/Bearer 令牌"
-      },
-      "spreadsheet_id_or_url": {
-        "title": "表格 ID 或链接",
-        "tip": "输入 Google 表格 ID 或完整浏览器链接"
-      },
-      "ranges": {
-        "title": "区域列表",
-        "tip": "待清空的多个 A1 区域列表"
-      },
-      "base_url": {
-        "title": "自定义 API 基地址",
-        "tip": "可选：私有化或代理环境的 API 基地址"
-      }
+    "CloudSheet.google_batch_clear": {
+        "title": "批量清空 Google 表格区域",
+        "comment": "批量清空 Google 表格区域",
+        "inputList": {
+            "access_token": {
+                "title": "访问令牌 (Access Token)",
+                "tip": "用于接口鉴权的 OAuth/Bearer 令牌"
+            },
+            "spreadsheet_id_or_url": {
+                "title": "表格 ID 或链接",
+                "tip": "输入 Google 表格 ID 或完整浏览器链接"
+            },
+            "ranges": {
+                "title": "区域列表",
+                "tip": "待清空的多个 A1 区域列表"
+            },
+            "base_url": {
+                "title": "自定义 API 基地址",
+                "tip": "可选：私有化或代理环境的 API 基地址"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "执行结果",
+                "tip": "操作返回的详细结果字典"
+            }
+        }
     },
-    "outputList": {
-      "result": {
-        "title": "执行结果",
-        "tip": "操作返回的详细结果字典"
-      }
-    }
-  },
-  "CloudSheet.google_list_sheets": {
-    "title": "列出 Google 表格工作表",
-    "comment": "列出 Google 表格工作表",
-    "inputList": {
-      "access_token": {
-        "title": "访问令牌 (Access Token)",
-        "tip": "用于接口鉴权的 OAuth/Bearer 令牌"
-      },
-      "spreadsheet_id_or_url": {
-        "title": "表格 ID 或链接",
-        "tip": "输入 Google 表格 ID 或完整浏览器链接"
-      },
-      "base_url": {
-        "title": "自定义 API 基地址",
-        "tip": "可选：私有化或代理环境的 API 基地址"
-      }
+    "CloudSheet.google_list_sheets": {
+        "title": "列出 Google 表格工作表",
+        "comment": "列出 Google 表格工作表",
+        "inputList": {
+            "access_token": {
+                "title": "访问令牌 (Access Token)",
+                "tip": "用于接口鉴权的 OAuth/Bearer 令牌"
+            },
+            "spreadsheet_id_or_url": {
+                "title": "表格 ID 或链接",
+                "tip": "输入 Google 表格 ID 或完整浏览器链接"
+            },
+            "base_url": {
+                "title": "自定义 API 基地址",
+                "tip": "可选：私有化或代理环境的 API 基地址"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
+            }
+        },
+        "outputList": {
+            "sheets": {
+                "title": "工作表列表",
+                "tip": "返回的工作表名称或元数据列表"
+            }
+        }
     },
-    "outputList": {
-      "sheets": {
-        "title": "工作表列表",
-        "tip": "返回的工作表名称或元数据列表"
-      }
-    }
-  },
-  "CloudSheet.google_read_range": {
-    "title": "读取 Google 表格区域",
-    "comment": "读取 Google 表格区域",
-    "inputList": {
-      "access_token": {
-        "title": "访问令牌 (Access Token)",
-        "tip": "用于接口鉴权的 OAuth/Bearer 令牌"
-      },
-      "spreadsheet_id_or_url": {
-        "title": "表格 ID 或链接",
-        "tip": "输入 Google 表格 ID 或完整浏览器链接"
-      },
-      "cell_range": {
-        "title": "单元格区域",
-        "tip": "A1 表示法区域（如 A1:D20）"
-      },
-      "base_url": {
-        "title": "自定义 API 基地址",
-        "tip": "可选：私有化或代理环境的 API 基地址"
-      }
+    "CloudSheet.google_read_range": {
+        "title": "读取 Google 表格区域",
+        "comment": "读取 Google 表格区域",
+        "inputList": {
+            "access_token": {
+                "title": "访问令牌 (Access Token)",
+                "tip": "用于接口鉴权的 OAuth/Bearer 令牌"
+            },
+            "spreadsheet_id_or_url": {
+                "title": "表格 ID 或链接",
+                "tip": "输入 Google 表格 ID 或完整浏览器链接"
+            },
+            "cell_range": {
+                "title": "单元格区域",
+                "tip": "A1 表示法区域（如 A1:D20）"
+            },
+            "base_url": {
+                "title": "自定义 API 基地址",
+                "tip": "可选：私有化或代理环境的 API 基地址"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
+            }
+        },
+        "outputList": {
+            "values": {
+                "title": "区域数据",
+                "tip": "读取到的二维列表数据"
+            }
+        }
     },
-    "outputList": {
-      "values": {
-        "title": "区域数据",
-        "tip": "读取到的二维列表数据"
-      }
-    }
-  },
-  "CloudSheet.google_write_range": {
-    "title": "写入 Google 表格区域",
-    "comment": "写入 Google 表格区域",
-    "inputList": {
-      "access_token": {
-        "title": "访问令牌 (Access Token)",
-        "tip": "用于接口鉴权的 OAuth/Bearer 令牌"
-      },
-      "spreadsheet_id_or_url": {
-        "title": "表格 ID 或链接",
-        "tip": "输入 Google 表格 ID 或完整浏览器链接"
-      },
-      "cell_range": {
-        "title": "单元格区域",
-        "tip": "A1 表示法区域（如 A1:D20）"
-      },
-      "values": {
-        "title": "区域数据",
-        "tip": "读取到的二维列表数据"
-      },
-      "value_input_option": {
-        "title": "写入解析模式",
-        "tip": "选择 USER_ENTERED 或 RAW 原始写入"
-      },
-      "base_url": {
-        "title": "自定义 API 基地址",
-        "tip": "可选：私有化或代理环境的 API 基地址"
-      }
+    "CloudSheet.google_write_range": {
+        "title": "写入 Google 表格区域",
+        "comment": "写入 Google 表格区域",
+        "inputList": {
+            "access_token": {
+                "title": "访问令牌 (Access Token)",
+                "tip": "用于接口鉴权的 OAuth/Bearer 令牌"
+            },
+            "spreadsheet_id_or_url": {
+                "title": "表格 ID 或链接",
+                "tip": "输入 Google 表格 ID 或完整浏览器链接"
+            },
+            "cell_range": {
+                "title": "单元格区域",
+                "tip": "A1 表示法区域（如 A1:D20）"
+            },
+            "values": {
+                "title": "区域数据",
+                "tip": "读取到的二维列表数据"
+            },
+            "value_input_option": {
+                "title": "写入解析模式",
+                "tip": "选择 USER_ENTERED 或 RAW 原始写入"
+            },
+            "base_url": {
+                "title": "自定义 API 基地址",
+                "tip": "可选：私有化或代理环境的 API 基地址"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "执行结果",
+                "tip": "操作返回的详细结果字典"
+            }
+        }
     },
-    "outputList": {
-      "result": {
-        "title": "执行结果",
-        "tip": "操作返回的详细结果字典"
-      }
-    }
-  },
-  "CloudSheet.tencent_list_sheets": {
-    "title": "列出腾讯文档工作表",
-    "comment": "列出腾讯文档工作表",
-    "inputList": {
-      "access_token": {
-        "title": "访问令牌 (Access Token)",
-        "tip": "用于接口鉴权的 OAuth/Bearer 令牌"
-      },
-      "client_id": {
-        "title": "应用 Client ID",
-        "tip": "腾讯文档开放平台应用 Client ID"
-      },
-      "open_id": {
-        "title": "用户 Open ID",
-        "tip": "腾讯文档授权用户的 Open ID"
-      },
-      "file_id_or_url": {
-        "title": "文档 ID 或链接",
-        "tip": "输入腾讯文档文件 ID 或完整链接"
-      },
-      "base_url": {
-        "title": "自定义 API 基地址",
-        "tip": "可选：私有化或代理环境的 API 基地址"
-      }
+    "CloudSheet.tencent_list_sheets": {
+        "title": "列出腾讯文档工作表",
+        "comment": "列出腾讯文档工作表",
+        "inputList": {
+            "access_token": {
+                "title": "访问令牌 (Access Token)",
+                "tip": "用于接口鉴权的 OAuth/Bearer 令牌"
+            },
+            "client_id": {
+                "title": "应用 Client ID",
+                "tip": "腾讯文档开放平台应用 Client ID"
+            },
+            "open_id": {
+                "title": "用户 Open ID",
+                "tip": "腾讯文档授权用户的 Open ID"
+            },
+            "file_id_or_url": {
+                "title": "文档 ID 或链接",
+                "tip": "输入腾讯文档文件 ID 或完整链接"
+            },
+            "base_url": {
+                "title": "自定义 API 基地址",
+                "tip": "可选：私有化或代理环境的 API 基地址"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
+            }
+        },
+        "outputList": {
+            "sheets": {
+                "title": "工作表列表",
+                "tip": "返回的工作表名称或元数据列表"
+            }
+        }
     },
-    "outputList": {
-      "sheets": {
-        "title": "工作表列表",
-        "tip": "返回的工作表名称或元数据列表"
-      }
-    }
-  },
-  "CloudSheet.tencent_read_range": {
-    "title": "读取腾讯文档区域",
-    "comment": "读取腾讯文档区域",
-    "inputList": {
-      "access_token": {
-        "title": "访问令牌 (Access Token)",
-        "tip": "用于接口鉴权的 OAuth/Bearer 令牌"
-      },
-      "client_id": {
-        "title": "应用 Client ID",
-        "tip": "腾讯文档开放平台应用 Client ID"
-      },
-      "open_id": {
-        "title": "用户 Open ID",
-        "tip": "腾讯文档授权用户的 Open ID"
-      },
-      "file_id_or_url": {
-        "title": "文档 ID 或链接",
-        "tip": "输入腾讯文档文件 ID 或完整链接"
-      },
-      "sheet_id": {
-        "title": "工作表 ID",
-        "tip": "目标工作表的 Sheet ID"
-      },
-      "cell_range": {
-        "title": "单元格区域",
-        "tip": "A1 表示法区域（如 A1:D20）"
-      },
-      "base_url": {
-        "title": "自定义 API 基地址",
-        "tip": "可选：私有化或代理环境的 API 基地址"
-      }
+    "CloudSheet.tencent_read_range": {
+        "title": "读取腾讯文档区域",
+        "comment": "读取腾讯文档区域",
+        "inputList": {
+            "access_token": {
+                "title": "访问令牌 (Access Token)",
+                "tip": "用于接口鉴权的 OAuth/Bearer 令牌"
+            },
+            "client_id": {
+                "title": "应用 Client ID",
+                "tip": "腾讯文档开放平台应用 Client ID"
+            },
+            "open_id": {
+                "title": "用户 Open ID",
+                "tip": "腾讯文档授权用户的 Open ID"
+            },
+            "file_id_or_url": {
+                "title": "文档 ID 或链接",
+                "tip": "输入腾讯文档文件 ID 或完整链接"
+            },
+            "sheet_id": {
+                "title": "工作表 ID",
+                "tip": "目标工作表的 Sheet ID"
+            },
+            "cell_range": {
+                "title": "单元格区域",
+                "tip": "A1 表示法区域（如 A1:D20）"
+            },
+            "base_url": {
+                "title": "自定义 API 基地址",
+                "tip": "可选：私有化或代理环境的 API 基地址"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
+            }
+        },
+        "outputList": {
+            "values": {
+                "title": "区域数据",
+                "tip": "读取到的二维列表数据"
+            }
+        }
     },
-    "outputList": {
-      "values": {
-        "title": "区域数据",
-        "tip": "读取到的二维列表数据"
-      }
+    "CloudSheet.tencent_write_range": {
+        "title": "写入腾讯文档区域",
+        "comment": "写入腾讯文档区域",
+        "inputList": {
+            "access_token": {
+                "title": "访问令牌 (Access Token)",
+                "tip": "用于接口鉴权的 OAuth/Bearer 令牌"
+            },
+            "client_id": {
+                "title": "应用 Client ID",
+                "tip": "腾讯文档开放平台应用 Client ID"
+            },
+            "open_id": {
+                "title": "用户 Open ID",
+                "tip": "腾讯文档授权用户的 Open ID"
+            },
+            "file_id_or_url": {
+                "title": "文档 ID 或链接",
+                "tip": "输入腾讯文档文件 ID 或完整链接"
+            },
+            "sheet_id": {
+                "title": "工作表 ID",
+                "tip": "目标工作表的 Sheet ID"
+            },
+            "cell_range": {
+                "title": "单元格区域",
+                "tip": "A1 表示法区域（如 A1:D20）"
+            },
+            "values": {
+                "title": "区域数据",
+                "tip": "读取到的二维列表数据"
+            },
+            "base_url": {
+                "title": "自定义 API 基地址",
+                "tip": "可选：私有化或代理环境的 API 基地址"
+            },
+            "timeout": {
+                "title": "超时时间(秒)",
+                "tip": "请求超时时间（秒）"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "执行结果",
+                "tip": "操作返回的详细结果字典"
+            }
+        }
     }
-  },
-  "CloudSheet.tencent_write_range": {
-    "title": "写入腾讯文档区域",
-    "comment": "写入腾讯文档区域",
-    "inputList": {
-      "access_token": {
-        "title": "访问令牌 (Access Token)",
-        "tip": "用于接口鉴权的 OAuth/Bearer 令牌"
-      },
-      "client_id": {
-        "title": "应用 Client ID",
-        "tip": "腾讯文档开放平台应用 Client ID"
-      },
-      "open_id": {
-        "title": "用户 Open ID",
-        "tip": "腾讯文档授权用户的 Open ID"
-      },
-      "file_id_or_url": {
-        "title": "文档 ID 或链接",
-        "tip": "输入腾讯文档文件 ID 或完整链接"
-      },
-      "sheet_id": {
-        "title": "工作表 ID",
-        "tip": "目标工作表的 Sheet ID"
-      },
-      "cell_range": {
-        "title": "单元格区域",
-        "tip": "A1 表示法区域（如 A1:D20）"
-      },
-      "values": {
-        "title": "区域数据",
-        "tip": "读取到的二维列表数据"
-      },
-      "base_url": {
-        "title": "自定义 API 基地址",
-        "tip": "可选：私有化或代理环境的 API 基地址"
-      }
-    },
-    "outputList": {
-      "result": {
-        "title": "执行结果",
-        "tip": "操作返回的详细结果字典"
-      }
-    }
-  }
 }
