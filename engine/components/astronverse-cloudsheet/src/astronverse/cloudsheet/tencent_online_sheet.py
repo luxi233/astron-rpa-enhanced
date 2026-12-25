@@ -272,17 +272,19 @@ const bridge = {
     if (!sa || !sa.behaviorApi || !sa.behaviorApi.sheetApi) {
       throw new Error('未检测到腾讯表格 SpreadsheetApp.behaviorApi.sheetApi，无法添加工作表。');
     }
-    const before = this.listSheets();
-    await sa.behaviorApi.sheetApi.insertSheet();
+    const existing = this.listSheets();
+    const target = String(sheetName || '').trim() || `工作表${existing.length + 1}`;
+    const randId = Math.random().toString(36).replace(/[^a-z0-9]/g, '').slice(0, 6).padEnd(6, 'a');
+    await sa.behaviorApi.sheetApi.insertSheet({
+      sheetId: randId,
+      sheetIndex: existing.length,
+      sheetName: target,
+      sheetType: 1,
+      rowCount: 200,
+      colCount: 26,
+    });
     await sleep(200);
-    const after = this.listSheets();
-    const addedName = after.find(n => !before.includes(n)) || this.getActiveSheet();
-    const target = String(sheetName || '').trim();
-    if (target && addedName && target !== addedName) {
-      await this.renameSheet(addedName, target);
-      return { sheet_name: target, created: true, engine: 'tencent_spreadsheet_app' };
-    }
-    return { sheet_name: addedName, created: true, engine: 'tencent_spreadsheet_app' };
+    return { sheet_name: target, sheet_id: randId, created: true, engine: 'tencent_spreadsheet_app' };
   },
   async renameSheet(oldName, newName) {
     const sa = getApp();
@@ -293,9 +295,10 @@ const bridge = {
     if (!targetNew) throw new Error('新工作表名称不能为空。');
     const ws = getTargetSheet(sa, oldName);
     const sheetId = ws.getSheetId();
-    await sa.behaviorApi.sheetApi.renameSheet(sheetId, targetNew);
+    const prevName = ws.getSheetName();
+    await sa.behaviorApi.sheetApi.renameSheet({ sheetId, sheetName: targetNew });
     await sleep(120);
-    return { old_name: oldName || ws.getSheetName(), new_name: targetNew, renamed: true, engine: 'tencent_spreadsheet_app' };
+    return { old_name: oldName || prevName, new_name: targetNew, renamed: true, engine: 'tencent_spreadsheet_app' };
   },
   async deleteSheet(sheetName) {
     const sa = getApp();
@@ -306,7 +309,8 @@ const bridge = {
     if (names.length <= 1) throw new Error('无法删除最后一个工作表。');
     const ws = getTargetSheet(sa, sheetName);
     const sheetId = ws.getSheetId();
-    await sa.behaviorApi.sheetApi.deleteSheet(sheetId);
+    const sheetIndex = Math.max(0, names.indexOf(ws.getSheetName()));
+    await sa.behaviorApi.sheetApi.deleteSheet({ sheetId, sheetIndex });
     await sleep(150);
     return { sheet_name: sheetName, deleted: true, engine: 'tencent_spreadsheet_app' };
   },
@@ -360,38 +364,7 @@ const bridge = {
   },
   async writeRange(cellRange, values, tsv, sheetName, sel) {
     if (sheetName) await this.switchSheet(sheetName);
-    const sa = getApp();
-    if (sa && sa.workbook && sa.behaviorApi && sa.behaviorApi.cellApi) {
-      const ws = getTargetSheet(sa, sheetName);
-      const sheetId = ws.getSheetId();
-      const rect = parseA1Range(cellRange, null);
-      const endRow = rect.startRowIndex + Math.max(1, values.length) - 1;
-      const maxCols = Math.max(1, ...values.map(r => (Array.isArray(r) ? r.length : 1)));
-      const endCol = rect.startColIndex + maxCols - 1;
-      const gridRange = {
-        sheetId: sheetId,
-        startRowIndex: rect.startRowIndex,
-        startColIndex: rect.startColIndex,
-        endRowIndex: endRow,
-        endColIndex: endCol,
-      };
-      let wroteViaApi = false;
-      try {
-        await sa.behaviorApi.cellApi.setRangeValue(gridRange, values);
-        await sleep(80);
-        // Verify write took effect on first cell
-        const expected = values[0] && values[0][0] !== undefined && values[0][0] !== null ? String(values[0][0]) : '';
-        const checkCell = ws.cellDataGrid ? ws.cellDataGrid.getCellData(rect.startRowIndex, rect.startColIndex) : null;
-        const actual = extractCellValue(checkCell, 'value');
-        if (actual === expected || expected === '') {
-          wroteViaApi = true;
-        }
-      } catch (e) {}
-      if (wroteViaApi) {
-        return { written_rows: values.length, engine: 'tencent_spreadsheet_app' };
-      }
-    }
-    // Fallback: Name Box selection + ClipboardEvent paste
+    // Name Box selection + ClipboardEvent paste (safe, zero internal schema risk)
     selectRangeDom(cellRange, sel);
     await sleep(80);
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -403,7 +376,7 @@ const bridge = {
       const ev = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true });
       (document.activeElement || document.body).dispatchEvent(ev);
     }
-    await sleep(100);
+    await sleep(120);
     return { written_rows: values.length, engine: 'dom_tsv' };
   },
   async clearRange(cellRange, clearMode, sheetName) {
@@ -415,14 +388,14 @@ const bridge = {
     const ws = getTargetSheet(sa, sheetName);
     const sheetId = ws.getSheetId();
     const rect = parseA1Range(cellRange, ws.cellDataGrid ? ws.cellDataGrid.usedRange : null);
-    const gridRange = { sheetId, ...rect };
+    const payload = { gridRanges: [{ sheetId, ...rect }] };
     const api = sa.behaviorApi.cellApi;
     if (clearMode === 'all' && typeof api.clearRange === 'function') {
-      await api.clearRange(gridRange);
+      await api.clearRange(payload);
     } else if (clearMode === 'formats' && typeof api.clearFormat === 'function') {
-      await api.clearFormat(gridRange);
+      await api.clearFormat(payload);
     } else {
-      await api.clearContent(gridRange);
+      await api.clearContent(payload);
     }
     await sleep(80);
     return { range: cellRange || 'usedRange', clear_mode: clearMode, cleared: true, engine: 'tencent_spreadsheet_app' };
@@ -436,10 +409,16 @@ const bridge = {
     const ws = getTargetSheet(sa, sheetName);
     const sheetId = ws.getSheetId();
     const dimApi = sa.behaviorApi.dimensionApi;
+    const payload = {
+      direction: 0,
+      dimensionDataList: [{ index: indexZeroBased, count }],
+      sheetId,
+      updateDrawings: [],
+    };
     if (targetType === 'col') {
-      await dimApi.insertCols(sheetId, indexZeroBased, count);
+      await dimApi.insertCols(payload);
     } else {
-      await dimApi.insertRows(sheetId, indexZeroBased, count);
+      await dimApi.insertRows(payload);
     }
     await sleep(100);
     return { target_type: targetType, index: indexZeroBased + 1, count, inserted: true, engine: 'tencent_spreadsheet_app' };
@@ -453,10 +432,15 @@ const bridge = {
     const ws = getTargetSheet(sa, sheetName);
     const sheetId = ws.getSheetId();
     const dimApi = sa.behaviorApi.dimensionApi;
+    const payload = {
+      dimensionDataList: [{ index: indexZeroBased, count }],
+      sheetId,
+      updateDrawings: [],
+    };
     if (targetType === 'col') {
-      await dimApi.deleteCols(sheetId, indexZeroBased, count);
+      await dimApi.deleteCols(payload);
     } else {
-      await dimApi.deleteRows(sheetId, indexZeroBased, count);
+      await dimApi.deleteRows(payload);
     }
     await sleep(100);
     return { target_type: targetType, index: indexZeroBased + 1, count, deleted: true, engine: 'tencent_spreadsheet_app' };
