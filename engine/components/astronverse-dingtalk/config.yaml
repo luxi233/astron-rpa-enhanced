@@ -165,3 +165,51 @@ atomic:
     icon: approval
     path:
     - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_read_row:
+    title: 按行读取钉钉表格(Web)
+    comment: 读取钉钉表格指定行的一维数据列表
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_read_column:
+    title: 按列读取钉钉表格(Web)
+    comment: 读取钉钉表格指定列的一维数据列表
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_write_row:
+    title: 按行写入钉钉表格(Web)
+    comment: 向钉钉表格指定行按行写入一维数据列表
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_write_column:
+    title: 按列写入钉钉表格(Web)
+    comment: 向钉钉表格指定列按列写入一维数据列表
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_get_first_free_row_col:
+    title: 获取钉钉表格首个空行空列(Web)
+    comment: 获取钉钉表格工作表第一个可用行号和第一个可用列号
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_get_first_free_row:
+    title: 获取钉钉表格首个空行(Web)
+    comment: 获取钉钉表格工作表或指定列的第一个可用空行行号
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_copy_range:
+    title: 拷贝钉钉表格区域(Web)
+    comment: 拷贝钉钉表格指定区域数据到内置剪切板缓存
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_paste_range:
+    title: 粘贴钉钉表格区域(Web)
+    comment: 将最近拷贝的数据粘贴到钉钉表格指定目标起始单元格
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk

@@ -1284,3 +1284,406 @@ class TencentOnlineSheet:
             "end_row": end_row,
             "range": f"{c1}{start_row}:{c2}{end_row}",
         }
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "row_index", types="Int", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "start_col",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "end_col",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("row_values", types="List", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_read_row(
+        tencent_sheet_obj: Any,
+        row_index: int,
+        start_col: str = "A",
+        end_col: str = "Z",
+        sheet_name: str = "",
+    ) -> list[str]:
+        """读取腾讯文档指定行的一维数据列表。"""
+        r = max(1, int(row_index))
+        c1 = _index_to_col(_col_to_index(start_col))
+        c2 = _index_to_col(_col_to_index(end_col))
+        rows = TencentOnlineSheet.web_read_range(
+            tencent_sheet_obj=tencent_sheet_obj,
+            cell_range=f"{c1}{r}:{c2}{r}",
+            sheet_name=sheet_name,
+        )
+        return list(rows[0]) if rows else []
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "col", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "start_row",
+                types="Int",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "end_row",
+                types="Int",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("col_values", types="List", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_read_column(
+        tencent_sheet_obj: Any,
+        col: str,
+        start_row: int = 1,
+        end_row: int = 100,
+        sheet_name: str = "",
+    ) -> list[str]:
+        """读取腾讯文档指定列的一维数据列表。"""
+        c = _index_to_col(_col_to_index(col))
+        r1 = max(1, int(start_row))
+        r2 = max(r1, int(end_row))
+        rows = TencentOnlineSheet.web_read_range(
+            tencent_sheet_obj=tencent_sheet_obj,
+            cell_range=f"{c}{r1}:{c}{r2}",
+            sheet_name=sheet_name,
+        )
+        return [row[0] if row else "" for row in rows]
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "row_index", types="Int", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "values", types="List", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "start_col",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("written_cols", types="Int", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_write_row(
+        tencent_sheet_obj: Any,
+        row_index: int,
+        values: list[Any],
+        start_col: str = "A",
+        sheet_name: str = "",
+    ) -> int:
+        """向腾讯文档指定行按行写入一维数据列表。"""
+        row_data = list(values or [])
+        if not row_data:
+            return 0
+        r = max(1, int(row_index))
+        c1_idx = _col_to_index(start_col)
+        c1 = _index_to_col(c1_idx)
+        c2 = _index_to_col(c1_idx + len(row_data) - 1)
+        TencentOnlineSheet.web_write_range(
+            tencent_sheet_obj=tencent_sheet_obj,
+            cell_range=f"{c1}{r}:{c2}{r}",
+            values=[row_data],
+            sheet_name=sheet_name,
+        )
+        return len(row_data)
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "col", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "values", types="List", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "start_row",
+                types="Int",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("written_rows", types="Int", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_write_column(
+        tencent_sheet_obj: Any,
+        col: str,
+        values: list[Any],
+        start_row: int = 1,
+        sheet_name: str = "",
+    ) -> int:
+        """向腾讯文档指定列按列写入一维数据列表。"""
+        col_data = list(values or [])
+        if not col_data:
+            return 0
+        c = _index_to_col(_col_to_index(col))
+        r1 = max(1, int(start_row))
+        r2 = r1 + len(col_data) - 1
+        TencentOnlineSheet.web_write_range(
+            tencent_sheet_obj=tencent_sheet_obj,
+            cell_range=f"{c}{r1}:{c}{r2}",
+            values=[[v] for v in col_data],
+            sheet_name=sheet_name,
+        )
+        return len(col_data)
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_get_first_free_row_col(
+        tencent_sheet_obj: Any,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """获取腾讯文档工作表第一个可用空行行号和空列列号。"""
+        counts = TencentOnlineSheet.web_get_row_col_count(tencent_sheet_obj=tencent_sheet_obj, sheet_name=sheet_name)
+        first_row = int(counts.get("first_free_row", int(counts.get("row_count", 0)) + 1))
+        first_col = int(counts.get("first_free_col", int(counts.get("col_count", 0)) + 1))
+        return {
+            "first_free_row": first_row,
+            "first_free_col": first_col,
+            "first_free_col_letter": _index_to_col(first_col),
+            "row_count": int(counts.get("row_count", 0)),
+            "col_count": int(counts.get("col_count", 0)),
+            "engine": counts.get("engine", ""),
+        }
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "col",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("row_index", types="Int", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_get_first_free_row(
+        tencent_sheet_obj: Any,
+        col: str = "",
+        sheet_name: str = "",
+    ) -> int:
+        """获取腾讯文档整个工作表或指定列的第一个可用空行行号（从 1 开始）。"""
+        counts = TencentOnlineSheet.web_get_row_col_count(tencent_sheet_obj=tencent_sheet_obj, sheet_name=sheet_name)
+        used_rows = int(counts.get("row_count", 0))
+        if not str(col or "").strip() or used_rows <= 0:
+            return int(counts.get("first_free_row", used_rows + 1))
+        col_letter = _index_to_col(_col_to_index(col))
+        vals = TencentOnlineSheet.web_read_column(
+            tencent_sheet_obj=tencent_sheet_obj,
+            col=col_letter,
+            start_row=1,
+            end_row=used_rows,
+            sheet_name=sheet_name,
+        )
+        last_non_empty = 0
+        for idx, v in enumerate(vals, start=1):
+            if v is not None and str(v).strip() != "":
+                last_non_empty = idx
+        return last_non_empty + 1
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "cell_range",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_copy_range(
+        tencent_sheet_obj: Any,
+        cell_range: str = "",
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """拷贝腾讯文档指定区域数据到内置剪切板缓存（可配合粘贴指令跨区域/跨表粘贴）。"""
+        matrix = TencentOnlineSheet.web_read_range(
+            tencent_sheet_obj=tencent_sheet_obj,
+            cell_range=cell_range,
+            sheet_name=sheet_name,
+            value_type="value",
+        )
+        if isinstance(tencent_sheet_obj, dict):
+            tencent_sheet_obj["_clipboard_matrix"] = matrix
+        return {
+            "copied": True,
+            "rows": len(matrix),
+            "cols": len(matrix[0]) if matrix else 0,
+            "range": cell_range or "usedRange",
+        }
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "target_cell",
+                types="Str",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_paste_range(
+        tencent_sheet_obj: Any,
+        target_cell: str,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """将最近一次拷贝的区域数据粘贴到腾讯文档指定目标起始单元格（如 E1）。"""
+        cached = tencent_sheet_obj.get("_clipboard_matrix") if isinstance(tencent_sheet_obj, dict) else None
+        if not cached:
+            raise RuntimeError("内置拷贝缓存为空，请先执行「拷贝区域」指令后再粘贴。")
+        ref = _normalize_cell_ref(target_cell)
+        m = re.match(r"^([A-Z]+)([0-9]+)$", ref)
+        c1_idx = _col_to_index(m.group(1))
+        r1 = int(m.group(2))
+        max_cols = max((len(r) for r in cached), default=1)
+        r2 = r1 + len(cached) - 1
+        c2 = _index_to_col(c1_idx + max_cols - 1)
+        written = TencentOnlineSheet.web_write_range(
+            tencent_sheet_obj=tencent_sheet_obj,
+            cell_range=f"{m.group(1)}{r1}:{c2}{r2}",
+            values=cached,
+            sheet_name=sheet_name,
+        )
+        return {
+            "pasted": True,
+            "target_cell": ref,
+            "range": f"{m.group(1)}{r1}:{c2}{r2}",
+            "written_rows": written,
+        }

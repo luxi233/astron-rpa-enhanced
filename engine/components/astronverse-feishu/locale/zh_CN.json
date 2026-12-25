@@ -883,5 +883,186 @@
             }
         },
         "outputList": {}
+    },
+    "FeishuOnlineSheet.web_read_row": {
+        "title": "按行读取飞书表格(Web)",
+        "comment": "读取飞书表格指定行的一维数据列表",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "飞书表格对象"
+            },
+            "row_index": {
+                "title": "行号"
+            },
+            "start_col": {
+                "title": "起始列标"
+            },
+            "end_col": {
+                "title": "结束列标"
+            },
+            "sheet_name": {
+                "title": "工作表名称"
+            }
+        },
+        "outputList": {
+            "row_values": {
+                "title": "行数据列表"
+            }
+        }
+    },
+    "FeishuOnlineSheet.web_read_column": {
+        "title": "按列读取飞书表格(Web)",
+        "comment": "读取飞书表格指定列的一维数据列表",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "飞书表格对象"
+            },
+            "col": {
+                "title": "列标"
+            },
+            "start_row": {
+                "title": "起始行号"
+            },
+            "end_row": {
+                "title": "结束行号"
+            },
+            "sheet_name": {
+                "title": "工作表名称"
+            }
+        },
+        "outputList": {
+            "col_values": {
+                "title": "列数据列表"
+            }
+        }
+    },
+    "FeishuOnlineSheet.web_write_row": {
+        "title": "按行写入飞书表格(Web)",
+        "comment": "向飞书表格指定行按行写入一维数据列表",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "飞书表格对象"
+            },
+            "row_index": {
+                "title": "行号"
+            },
+            "values": {
+                "title": "写入数据"
+            },
+            "start_col": {
+                "title": "起始列标"
+            },
+            "sheet_name": {
+                "title": "工作表名称"
+            }
+        },
+        "outputList": {
+            "written_cols": {
+                "title": "写入列数"
+            }
+        }
+    },
+    "FeishuOnlineSheet.web_write_column": {
+        "title": "按列写入飞书表格(Web)",
+        "comment": "向飞书表格指定列按列写入一维数据列表",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "飞书表格对象"
+            },
+            "col": {
+                "title": "列标"
+            },
+            "values": {
+                "title": "写入数据"
+            },
+            "start_row": {
+                "title": "起始行号"
+            },
+            "sheet_name": {
+                "title": "工作表名称"
+            }
+        },
+        "outputList": {
+            "written_rows": {
+                "title": "写入行数"
+            }
+        }
+    },
+    "FeishuOnlineSheet.web_get_first_free_row_col": {
+        "title": "获取飞书表格首个空行空列(Web)",
+        "comment": "获取飞书表格工作表第一个可用行号和第一个可用列号",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "飞书表格对象"
+            },
+            "sheet_name": {
+                "title": "工作表名称"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "操作结果"
+            }
+        }
+    },
+    "FeishuOnlineSheet.web_get_first_free_row": {
+        "title": "获取飞书表格首个空行(Web)",
+        "comment": "获取飞书表格工作表或指定列的第一个可用空行行号",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "飞书表格对象"
+            },
+            "col": {
+                "title": "列标"
+            },
+            "sheet_name": {
+                "title": "工作表名称"
+            }
+        },
+        "outputList": {
+            "row_index": {
+                "title": "行号"
+            }
+        }
+    },
+    "FeishuOnlineSheet.web_copy_range": {
+        "title": "拷贝飞书表格区域(Web)",
+        "comment": "拷贝飞书表格指定区域数据到内置剪切板缓存",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "飞书表格对象"
+            },
+            "cell_range": {
+                "title": "单元格区域"
+            },
+            "sheet_name": {
+                "title": "工作表名称"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "操作结果"
+            }
+        }
+    },
+    "FeishuOnlineSheet.web_paste_range": {
+        "title": "粘贴飞书表格区域(Web)",
+        "comment": "将最近拷贝的数据粘贴到飞书表格指定目标起始单元格",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "飞书表格对象"
+            },
+            "target_cell": {
+                "title": "目标起始单元格"
+            },
+            "sheet_name": {
+                "title": "工作表名称"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "操作结果"
+            }
+        }
     }
 }

@@ -742,5 +742,186 @@
                 "tip": "追加结果字典"
             }
         }
+    },
+    "TencentOnlineSheet.web_read_row": {
+        "title": "Read Tencent Row (Web)",
+        "comment": "Read a 1D list of values from a row in Tencent online sheet",
+        "inputList": {
+            "tencent_sheet_obj": {
+                "title": "Tencent Sheet Object"
+            },
+            "row_index": {
+                "title": "Row Index"
+            },
+            "start_col": {
+                "title": "Start Column"
+            },
+            "end_col": {
+                "title": "End Column"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "row_values": {
+                "title": "Row Values"
+            }
+        }
+    },
+    "TencentOnlineSheet.web_read_column": {
+        "title": "Read Tencent Column (Web)",
+        "comment": "Read a 1D list of values from a column in Tencent online sheet",
+        "inputList": {
+            "tencent_sheet_obj": {
+                "title": "Tencent Sheet Object"
+            },
+            "col": {
+                "title": "Column"
+            },
+            "start_row": {
+                "title": "Start Row"
+            },
+            "end_row": {
+                "title": "End Row"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "col_values": {
+                "title": "Column Values"
+            }
+        }
+    },
+    "TencentOnlineSheet.web_write_row": {
+        "title": "Write Tencent Row (Web)",
+        "comment": "Write a 1D list of values to a row in Tencent online sheet",
+        "inputList": {
+            "tencent_sheet_obj": {
+                "title": "Tencent Sheet Object"
+            },
+            "row_index": {
+                "title": "Row Index"
+            },
+            "values": {
+                "title": "Values"
+            },
+            "start_col": {
+                "title": "Start Column"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "written_cols": {
+                "title": "Written Columns"
+            }
+        }
+    },
+    "TencentOnlineSheet.web_write_column": {
+        "title": "Write Tencent Column (Web)",
+        "comment": "Write a 1D list of values to a column in Tencent online sheet",
+        "inputList": {
+            "tencent_sheet_obj": {
+                "title": "Tencent Sheet Object"
+            },
+            "col": {
+                "title": "Column"
+            },
+            "values": {
+                "title": "Values"
+            },
+            "start_row": {
+                "title": "Start Row"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "written_rows": {
+                "title": "Written Rows"
+            }
+        }
+    },
+    "TencentOnlineSheet.web_get_first_free_row_col": {
+        "title": "Get Tencent First Free Row/Col (Web)",
+        "comment": "Get the first free row and column indices in Tencent online sheet",
+        "inputList": {
+            "tencent_sheet_obj": {
+                "title": "Tencent Sheet Object"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result"
+            }
+        }
+    },
+    "TencentOnlineSheet.web_get_first_free_row": {
+        "title": "Get Tencent First Free Row (Web)",
+        "comment": "Get the first free row index for the sheet or a column in Tencent online sheet",
+        "inputList": {
+            "tencent_sheet_obj": {
+                "title": "Tencent Sheet Object"
+            },
+            "col": {
+                "title": "Column"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "row_index": {
+                "title": "Row Index"
+            }
+        }
+    },
+    "TencentOnlineSheet.web_copy_range": {
+        "title": "Copy Tencent Range (Web)",
+        "comment": "Copy cell values from a range in Tencent online sheet",
+        "inputList": {
+            "tencent_sheet_obj": {
+                "title": "Tencent Sheet Object"
+            },
+            "cell_range": {
+                "title": "Cell Range"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result"
+            }
+        }
+    },
+    "TencentOnlineSheet.web_paste_range": {
+        "title": "Paste Tencent Range (Web)",
+        "comment": "Paste copied cell values into a target cell in Tencent online sheet",
+        "inputList": {
+            "tencent_sheet_obj": {
+                "title": "Tencent Sheet Object"
+            },
+            "target_cell": {
+                "title": "Target Cell"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result"
+            }
+        }
     }
 }

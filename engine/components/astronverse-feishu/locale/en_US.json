@@ -868,5 +868,186 @@
             }
         },
         "outputList": {}
+    },
+    "FeishuOnlineSheet.web_read_row": {
+        "title": "Read Feishu Row (Web)",
+        "comment": "Read a 1D list of values from a row in Feishu online sheet",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "Feishu Sheet Object"
+            },
+            "row_index": {
+                "title": "Row Index"
+            },
+            "start_col": {
+                "title": "Start Column"
+            },
+            "end_col": {
+                "title": "End Column"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "row_values": {
+                "title": "Row Values"
+            }
+        }
+    },
+    "FeishuOnlineSheet.web_read_column": {
+        "title": "Read Feishu Column (Web)",
+        "comment": "Read a 1D list of values from a column in Feishu online sheet",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "Feishu Sheet Object"
+            },
+            "col": {
+                "title": "Column"
+            },
+            "start_row": {
+                "title": "Start Row"
+            },
+            "end_row": {
+                "title": "End Row"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "col_values": {
+                "title": "Column Values"
+            }
+        }
+    },
+    "FeishuOnlineSheet.web_write_row": {
+        "title": "Write Feishu Row (Web)",
+        "comment": "Write a 1D list of values to a row in Feishu online sheet",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "Feishu Sheet Object"
+            },
+            "row_index": {
+                "title": "Row Index"
+            },
+            "values": {
+                "title": "Values"
+            },
+            "start_col": {
+                "title": "Start Column"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "written_cols": {
+                "title": "Written Columns"
+            }
+        }
+    },
+    "FeishuOnlineSheet.web_write_column": {
+        "title": "Write Feishu Column (Web)",
+        "comment": "Write a 1D list of values to a column in Feishu online sheet",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "Feishu Sheet Object"
+            },
+            "col": {
+                "title": "Column"
+            },
+            "values": {
+                "title": "Values"
+            },
+            "start_row": {
+                "title": "Start Row"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "written_rows": {
+                "title": "Written Rows"
+            }
+        }
+    },
+    "FeishuOnlineSheet.web_get_first_free_row_col": {
+        "title": "Get Feishu First Free Row/Col (Web)",
+        "comment": "Get the first free row and column indices in Feishu online sheet",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "Feishu Sheet Object"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result"
+            }
+        }
+    },
+    "FeishuOnlineSheet.web_get_first_free_row": {
+        "title": "Get Feishu First Free Row (Web)",
+        "comment": "Get the first free row index for the sheet or a column in Feishu online sheet",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "Feishu Sheet Object"
+            },
+            "col": {
+                "title": "Column"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "row_index": {
+                "title": "Row Index"
+            }
+        }
+    },
+    "FeishuOnlineSheet.web_copy_range": {
+        "title": "Copy Feishu Range (Web)",
+        "comment": "Copy cell values from a range in Feishu online sheet",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "Feishu Sheet Object"
+            },
+            "cell_range": {
+                "title": "Cell Range"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result"
+            }
+        }
+    },
+    "FeishuOnlineSheet.web_paste_range": {
+        "title": "Paste Feishu Range (Web)",
+        "comment": "Paste copied cell values into a target cell in Feishu online sheet",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "Feishu Sheet Object"
+            },
+            "target_cell": {
+                "title": "Target Cell"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result"
+            }
+        }
     }
 }
