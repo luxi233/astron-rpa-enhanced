@@ -57,3 +57,111 @@ atomic:
     icon: approval
     path:
     - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_init_sheet:
+    title: 钉钉表格初始化(Web)
+    comment: 与已打开的钉钉在线表格建立网页交互连接（免开发者应用）
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_check_connection:
+    title: 检查钉钉表格连接(Web)
+    comment: 检查已初始化的钉钉在线表格网页连接是否有效
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_list_sheets:
+    title: 列出钉钉工作表(Web)
+    comment: 获取钉钉在线表格的所有 Sheet 页名称列表
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_select_cell:
+    title: 选中钉钉单元格(Web)
+    comment: 选中钉钉在线表格中的指定单元格（如 A1）
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_select_range:
+    title: 选中钉钉区域(Web)
+    comment: 选中钉钉在线表格中的指定区域（如 A1:D10）
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_get_row_col_count:
+    title: 获取钉钉行列数(Web)
+    comment: 读取钉钉在线表格当前或指定 Sheet 的已用总行列数及首个空行
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_read_range:
+    title: 读取钉钉区域(Web)
+    comment: 读取钉钉在线表格指定区域（留空则读取全部已用区域）的二维数据
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_read_cell:
+    title: 读取钉钉单元格(Web)
+    comment: 读取钉钉在线表格指定单元格的内容
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_write_range:
+    title: 写入钉钉区域(Web)
+    comment: 向钉钉在线表格指定起始单元格或区域写入一维/二维数据
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_write_cell:
+    title: 写入钉钉单元格(Web)
+    comment: 向钉钉在线表格指定单元格写入单个值
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_switch_sheet:
+    title: 切换钉钉工作表(Web)
+    comment: 切换/激活指定名称的钉钉在线表格 Sheet 页
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_add_sheet:
+    title: 新建钉钉工作表(Web)
+    comment: 新建一个钉钉在线表格 Sheet 页（可选指定名称）
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_rename_sheet:
+    title: 重命名钉钉工作表(Web)
+    comment: 重命名钉钉在线表格 Sheet 页
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_delete_sheet:
+    title: 删除钉钉工作表(Web)
+    comment: 删除指定名称的钉钉在线表格 Sheet 页
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_clear_range:
+    title: 清空钉钉区域(Web)
+    comment: 清空钉钉在线表格指定区域的内容或格式
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_insert_row_col:
+    title: 插入钉钉行/列(Web)
+    comment: 在钉钉在线表格指定位置插入行或列
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_delete_row_col:
+    title: 删除钉钉行/列(Web)
+    comment: 删除钉钉在线表格指定位置的行或列
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_append_data:
+    title: 追加钉钉表格行(Web)
+    comment: 向钉钉在线表格末尾第一个可用空行追加一行或多行数据
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk

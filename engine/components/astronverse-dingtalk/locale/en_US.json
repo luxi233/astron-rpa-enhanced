@@ -371,5 +371,368 @@
                 "tip": "API response dict for the row append"
             }
         }
+    },
+    "DingTalkOnlineSheet.web_init_sheet": {
+        "title": "Init DingTalk Sheet (Web)",
+        "comment": "Connect to an open DingTalk online spreadsheet (no developer app)",
+        "inputList": {
+            "browser_obj": {
+                "title": "Browser Object / Session ID"
+            },
+            "auto_reinit": {
+                "title": "Auto Re-init on Disconnect"
+            }
+        },
+        "outputList": {
+            "dingtalk_sheet_obj": {
+                "title": "DingTalk Sheet Object"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_check_connection": {
+        "title": "Check DingTalk Sheet Connection (Web)",
+        "comment": "Check whether the initialized DingTalk web sheet connection is alive",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "DingTalk Sheet Object"
+            }
+        },
+        "outputList": {
+            "status": {
+                "title": "Connection Status"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_list_sheets": {
+        "title": "List DingTalk Sheets (Web)",
+        "comment": "List all worksheet names in the DingTalk online spreadsheet",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "DingTalk Sheet Object"
+            }
+        },
+        "outputList": {
+            "sheets": {
+                "title": "Sheet Names"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_select_cell": {
+        "title": "Select DingTalk Cell (Web)",
+        "comment": "Select a specific cell (e.g. A1) in DingTalk online sheet",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "DingTalk Sheet Object"
+            },
+            "cell": {
+                "title": "Cell Address"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "selected": {
+                "title": "Selected"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_select_range": {
+        "title": "Select DingTalk Range (Web)",
+        "comment": "Select a specific range (e.g. A1:D10) in DingTalk online sheet",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "DingTalk Sheet Object"
+            },
+            "cell_range": {
+                "title": "Cell Range"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "selected": {
+                "title": "Selected"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_get_row_col_count": {
+        "title": "Get DingTalk Row/Col Count (Web)",
+        "comment": "Get used row/column counts and first free row in DingTalk online sheet",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "DingTalk Sheet Object"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "counts": {
+                "title": "Row/Col Counts"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_read_range": {
+        "title": "Read DingTalk Range (Web)",
+        "comment": "Read 2D cell values from a DingTalk online sheet range",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "DingTalk Sheet Object"
+            },
+            "cell_range": {
+                "title": "Cell Range"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            },
+            "value_type": {
+                "title": "Value Type"
+            }
+        },
+        "outputList": {
+            "values": {
+                "title": "Values"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_read_cell": {
+        "title": "Read DingTalk Cell (Web)",
+        "comment": "Read a single cell value from DingTalk online sheet",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "DingTalk Sheet Object"
+            },
+            "cell": {
+                "title": "Cell Address"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            },
+            "value_type": {
+                "title": "Value Type"
+            }
+        },
+        "outputList": {
+            "value": {
+                "title": "Value"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_write_range": {
+        "title": "Write DingTalk Range (Web)",
+        "comment": "Write 1D/2D values into a DingTalk online sheet range",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "DingTalk Sheet Object"
+            },
+            "cell_range": {
+                "title": "Cell Range"
+            },
+            "values": {
+                "title": "Values"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "written_rows": {
+                "title": "Written Rows"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_write_cell": {
+        "title": "Write DingTalk Cell (Web)",
+        "comment": "Write a single value into a DingTalk online sheet cell",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "DingTalk Sheet Object"
+            },
+            "cell": {
+                "title": "Cell Address"
+            },
+            "value": {
+                "title": "Value"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "written": {
+                "title": "Written"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_switch_sheet": {
+        "title": "Switch DingTalk Sheet (Web)",
+        "comment": "Switch to a worksheet by name in DingTalk online sheet",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "DingTalk Sheet Object"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_add_sheet": {
+        "title": "Add DingTalk Sheet (Web)",
+        "comment": "Add a new worksheet in DingTalk online sheet",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "DingTalk Sheet Object"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_rename_sheet": {
+        "title": "Rename DingTalk Sheet (Web)",
+        "comment": "Rename a worksheet in DingTalk online sheet",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "DingTalk Sheet Object"
+            },
+            "new_name": {
+                "title": "New Sheet Name"
+            },
+            "old_name": {
+                "title": "Old Sheet Name"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_delete_sheet": {
+        "title": "Delete DingTalk Sheet (Web)",
+        "comment": "Delete a worksheet by name in DingTalk online sheet",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "DingTalk Sheet Object"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_clear_range": {
+        "title": "Clear DingTalk Range (Web)",
+        "comment": "Clear values or formats from a DingTalk online sheet range",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "DingTalk Sheet Object"
+            },
+            "cell_range": {
+                "title": "Cell Range"
+            },
+            "clear_mode": {
+                "title": "Clear Mode"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_insert_row_col": {
+        "title": "Insert DingTalk Row/Col (Web)",
+        "comment": "Insert rows or columns in DingTalk online sheet",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "DingTalk Sheet Object"
+            },
+            "target_type": {
+                "title": "Target Type (Row/Col)"
+            },
+            "index": {
+                "title": "Start Row/Col"
+            },
+            "count": {
+                "title": "Count"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_delete_row_col": {
+        "title": "Delete DingTalk Row/Col (Web)",
+        "comment": "Delete rows or columns in DingTalk online sheet",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "DingTalk Sheet Object"
+            },
+            "target_type": {
+                "title": "Target Type (Row/Col)"
+            },
+            "index": {
+                "title": "Start Row/Col"
+            },
+            "count": {
+                "title": "Count"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_append_data": {
+        "title": "Append DingTalk Rows (Web)",
+        "comment": "Append rows to the first free row of DingTalk online sheet",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "DingTalk Sheet Object"
+            },
+            "rows": {
+                "title": "Rows to Append"
+            },
+            "start_col": {
+                "title": "Start Column"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result"
+            }
+        }
     }
 }

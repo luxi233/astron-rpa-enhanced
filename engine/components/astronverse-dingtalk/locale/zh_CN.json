@@ -376,5 +376,368 @@
                 "tip": "接口返回的追加结果字典"
             }
         }
+    },
+    "DingTalkOnlineSheet.web_init_sheet": {
+        "title": "钉钉表格初始化(Web)",
+        "comment": "与已打开的钉钉在线表格建立网页交互连接（免开发者应用）",
+        "inputList": {
+            "browser_obj": {
+                "title": "网页对象/会话ID"
+            },
+            "auto_reinit": {
+                "title": "断开时自动重新初始化"
+            }
+        },
+        "outputList": {
+            "dingtalk_sheet_obj": {
+                "title": "钉钉表格对象"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_check_connection": {
+        "title": "检查钉钉表格连接(Web)",
+        "comment": "检查已初始化的钉钉在线表格网页连接是否有效",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "钉钉表格对象"
+            }
+        },
+        "outputList": {
+            "status": {
+                "title": "连接状态"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_list_sheets": {
+        "title": "列出钉钉工作表(Web)",
+        "comment": "获取钉钉在线表格的所有 Sheet 页名称列表",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "钉钉表格对象"
+            }
+        },
+        "outputList": {
+            "sheets": {
+                "title": "工作表列表"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_select_cell": {
+        "title": "选中钉钉单元格(Web)",
+        "comment": "选中钉钉在线表格中的指定单元格（如 A1）",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "钉钉表格对象"
+            },
+            "cell": {
+                "title": "单元格地址"
+            },
+            "sheet_name": {
+                "title": "工作表名称"
+            }
+        },
+        "outputList": {
+            "selected": {
+                "title": "是否选中"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_select_range": {
+        "title": "选中钉钉区域(Web)",
+        "comment": "选中钉钉在线表格中的指定区域（如 A1:D10）",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "钉钉表格对象"
+            },
+            "cell_range": {
+                "title": "单元格区域"
+            },
+            "sheet_name": {
+                "title": "工作表名称"
+            }
+        },
+        "outputList": {
+            "selected": {
+                "title": "是否选中"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_get_row_col_count": {
+        "title": "获取钉钉行列数(Web)",
+        "comment": "读取钉钉在线表格当前或指定 Sheet 的已用总行列数及首个空行",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "钉钉表格对象"
+            },
+            "sheet_name": {
+                "title": "工作表名称"
+            }
+        },
+        "outputList": {
+            "counts": {
+                "title": "行列统计信息"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_read_range": {
+        "title": "读取钉钉区域(Web)",
+        "comment": "读取钉钉在线表格指定区域（留空则读取全部已用区域）的二维数据",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "钉钉表格对象"
+            },
+            "cell_range": {
+                "title": "单元格区域"
+            },
+            "sheet_name": {
+                "title": "工作表名称"
+            },
+            "value_type": {
+                "title": "读取值类型"
+            }
+        },
+        "outputList": {
+            "values": {
+                "title": "写入数据"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_read_cell": {
+        "title": "读取钉钉单元格(Web)",
+        "comment": "读取钉钉在线表格指定单元格的内容",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "钉钉表格对象"
+            },
+            "cell": {
+                "title": "单元格地址"
+            },
+            "sheet_name": {
+                "title": "工作表名称"
+            },
+            "value_type": {
+                "title": "读取值类型"
+            }
+        },
+        "outputList": {
+            "value": {
+                "title": "写入值"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_write_range": {
+        "title": "写入钉钉区域(Web)",
+        "comment": "向钉钉在线表格指定起始单元格或区域写入一维/二维数据",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "钉钉表格对象"
+            },
+            "cell_range": {
+                "title": "单元格区域"
+            },
+            "values": {
+                "title": "写入数据"
+            },
+            "sheet_name": {
+                "title": "工作表名称"
+            }
+        },
+        "outputList": {
+            "written_rows": {
+                "title": "写入行数"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_write_cell": {
+        "title": "写入钉钉单元格(Web)",
+        "comment": "向钉钉在线表格指定单元格写入单个值",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "钉钉表格对象"
+            },
+            "cell": {
+                "title": "单元格地址"
+            },
+            "value": {
+                "title": "写入值"
+            },
+            "sheet_name": {
+                "title": "工作表名称"
+            }
+        },
+        "outputList": {
+            "written": {
+                "title": "是否写入成功"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_switch_sheet": {
+        "title": "切换钉钉工作表(Web)",
+        "comment": "切换/激活指定名称的钉钉在线表格 Sheet 页",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "钉钉表格对象"
+            },
+            "sheet_name": {
+                "title": "工作表名称"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "操作结果"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_add_sheet": {
+        "title": "新建钉钉工作表(Web)",
+        "comment": "新建一个钉钉在线表格 Sheet 页（可选指定名称）",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "钉钉表格对象"
+            },
+            "sheet_name": {
+                "title": "工作表名称"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "操作结果"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_rename_sheet": {
+        "title": "重命名钉钉工作表(Web)",
+        "comment": "重命名钉钉在线表格 Sheet 页",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "钉钉表格对象"
+            },
+            "new_name": {
+                "title": "新工作表名称"
+            },
+            "old_name": {
+                "title": "原工作表名称"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "操作结果"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_delete_sheet": {
+        "title": "删除钉钉工作表(Web)",
+        "comment": "删除指定名称的钉钉在线表格 Sheet 页",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "钉钉表格对象"
+            },
+            "sheet_name": {
+                "title": "工作表名称"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "操作结果"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_clear_range": {
+        "title": "清空钉钉区域(Web)",
+        "comment": "清空钉钉在线表格指定区域的内容或格式",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "钉钉表格对象"
+            },
+            "cell_range": {
+                "title": "单元格区域"
+            },
+            "clear_mode": {
+                "title": "清空模式"
+            },
+            "sheet_name": {
+                "title": "工作表名称"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "操作结果"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_insert_row_col": {
+        "title": "插入钉钉行/列(Web)",
+        "comment": "在钉钉在线表格指定位置插入行或列",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "钉钉表格对象"
+            },
+            "target_type": {
+                "title": "操作类型(行/列)"
+            },
+            "index": {
+                "title": "起始行号/列标"
+            },
+            "count": {
+                "title": "数量"
+            },
+            "sheet_name": {
+                "title": "工作表名称"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "操作结果"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_delete_row_col": {
+        "title": "删除钉钉行/列(Web)",
+        "comment": "删除钉钉在线表格指定位置的行或列",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "钉钉表格对象"
+            },
+            "target_type": {
+                "title": "操作类型(行/列)"
+            },
+            "index": {
+                "title": "起始行号/列标"
+            },
+            "count": {
+                "title": "数量"
+            },
+            "sheet_name": {
+                "title": "工作表名称"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "操作结果"
+            }
+        }
+    },
+    "DingTalkOnlineSheet.web_append_data": {
+        "title": "追加钉钉表格行(Web)",
+        "comment": "向钉钉在线表格末尾第一个可用空行追加一行或多行数据",
+        "inputList": {
+            "dingtalk_sheet_obj": {
+                "title": "钉钉表格对象"
+            },
+            "rows": {
+                "title": "追加行数据"
+            },
+            "start_col": {
+                "title": "起始列标"
+            },
+            "sheet_name": {
+                "title": "工作表名称"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "操作结果"
+            }
+        }
     }
 }

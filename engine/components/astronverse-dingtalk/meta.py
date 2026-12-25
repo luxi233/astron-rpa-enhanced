@@ -7,6 +7,7 @@ from astronverse.actionlib.locale import apply_locale, load_locale
 from astronverse.actionlib.tree import treeMg
 from astronverse.baseline.config.config import load_config
 from astronverse.dingtalk.dingtalk import DingTalk
+from astronverse.dingtalk.dingtalk_online_sheet import DingTalkOnlineSheet
 from astronverse.dingtalk.stream_trigger import DingTalkStream
 
 LANGS = ("zh_CN", "en_US")
@@ -15,6 +16,7 @@ if __name__ == "__main__":
     version = load_config("pyproject.toml")["project"]["version"]
     config.set_config_file("config.yaml")
     atomicMg.register(DingTalk, version=version)
+    atomicMg.register(DingTalkOnlineSheet, version=version)
     atomicMg.register(DingTalkStream, version=version)
     atomicMg.meta()
 
