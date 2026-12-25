@@ -1354,14 +1354,14 @@ class OfflineDesignerStore:
     # 10. Custom Components & Component Versions
     # ------------------------------------------------------------------
 
-    def list_components(self, keyword: str = "") -> list[dict[str, Any]]:
+    def list_components(self, keyword: str = "", robot_id: str = "") -> list[dict[str, Any]]:
         kw = keyword.strip()
-        sql = "SELECT * FROM offline_components"
-        vals: list[Any] = []
+        sql = "SELECT c.*, u.blocked AS use_blocked FROM offline_components c LEFT JOIN offline_component_uses u ON c.component_id = u.component_id AND u.robot_id = ?"
+        vals: list[Any] = [robot_id]
         if kw:
-            sql += " WHERE name LIKE ?"
+            sql += " WHERE c.name LIKE ?"
             vals.append(f"%{kw}%")
-        sql += " ORDER BY updated_at DESC"
+        sql += " ORDER BY c.updated_at DESC"
         with self._connect() as conn:
             rows = conn.execute(sql, vals).fetchall()
         return [
@@ -1373,6 +1373,7 @@ class OfflineDesignerStore:
                 "latestVersion": int(r["latest_version"]),
                 "version": int(r["latest_version"]),
                 "isShown": int(r["is_shown"]),
+                "blocked": int(r["use_blocked"]) if r["use_blocked"] is not None else 0,
                 "createTime": _fmt_ts(r["created_at"]),
                 "updateTime": _fmt_ts(r["updated_at"]),
             }
@@ -2539,8 +2540,10 @@ def create_offline_designer_router(
     # ---- 10. Custom Components ----
     @router.post("/components/list")
     def list_components(payload: dict[str, Any] | None = None) -> dict[str, Any]:
-        kw = str((payload or {}).get("name") or "")
-        items = store.list_components(keyword=kw)
+        body = payload or {}
+        kw = str(body.get("name") or "")
+        rid = str(body.get("robotId") or "")
+        items = store.list_components(keyword=kw, robot_id=rid)
         return {"code": "0000", "data": {"records": items, "total": len(items)}}
 
     @router.post("/components/create")
