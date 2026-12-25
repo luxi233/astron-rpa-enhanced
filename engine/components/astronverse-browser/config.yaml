@@ -115,7 +115,7 @@ atomic:
     path:
     - /atomicTree/web/web.cookie
   BrowserSoftware.empty_cookies:
-    icon: clear-cookie
+    icon: get-cookie
     path:
     - /atomicTree/web/web.cookie
   BrowserSoftware.web_open:
@@ -195,7 +195,7 @@ atomic:
     path:
     - /atomicTree/web/web.page
   ControlledBrowser.execute_js:
-    icon: execute-js-web
+    icon: code-xml
     path:
     - /atomicTree/web/web.page
   ControlledBrowser.validate_locator:
@@ -215,7 +215,7 @@ atomic:
     path:
     - /atomicTree/web/web.page
   ControlledBrowser.inject_init_script:
-    icon: execute-js-web
+    icon: code-xml
     path:
     - /atomicTree/web/web.page
   ControlledBrowser.enable_response_capture:
@@ -255,7 +255,7 @@ atomic:
     path:
     - /atomicTree/web
   ControlledBrowser.disable_context_menu:
-    icon: execute-js-web
+    icon: chrome
     path:
     - /atomicTree/web/web.page
   ControlledBrowser.save_html_page:
@@ -265,84 +265,126 @@ atomic:
   ControlledBrowser.disable_response_capture:
     title: 停止捕获网络响应
     comment: 停止受控浏览器会话的 HTTP/XHR 响应捕获
-    icon: browser
+    icon: get-element-text-web
+    path:
+    - /atomicTree/web/web.page
   ControlledBrowser.get_last_dialog_text:
     title: 获取最近弹窗文本
     comment: 获取最近一次 JS 弹窗的类型与提示文本
-    icon: browser
+    icon: application
+    path:
+    - /atomicTree/web/web.dialog
   ControlledBrowser.list_open_pages:
     title: 列出已打开网页
     comment: 列出当前所有受控浏览器页面，支持按 URL 过滤
-    icon: browser
+    icon: open-browser
+    path:
+    - /atomicTree/web/web.page
   ControlledBrowser.get_cookie:
     title: 获取指定 Cookie
     comment: 按名称与可选域名获取单条 Cookie
-    icon: browser
+    icon: get-cookie
+    path:
+    - /atomicTree/web/web.cookie
   ControlledBrowser.delete_cookie:
     title: 删除指定 Cookie
     comment: 仅删除匹配名称与域名的 Cookie，保留其余 Cookie
-    icon: browser
+    icon: get-cookie
+    path:
+    - /atomicTree/web/web.cookie
   ControlledBrowser.drag_and_drop:
     title: 拖拽网页元素
     comment: 将网页元素拖拽到目标元素或指定相对偏移位置
-    icon: browser
+    icon: click-element-web
+    path:
+    - /atomicTree/web/web.page
   ControlledBrowser.get_scroll_position:
     title: 获取页面滚动位置
     comment: 获取页面或指定元素的滚动坐标与滚动尺寸
-    icon: browser
+    icon: chrome
+    path:
+    - /atomicTree/web/web.page
   ControlledBrowser.select_browser_profile:
     title: 选择浏览器配置目录
     comment: 解析 Chromium/Edge 的 Local State 并定位 Profile 目录
-    icon: browser
+    icon: click-element-web
+    path:
+    - /atomicTree/web/web.page
   SmartLocator.capture_dual_selector:
     title: 捕获双保险选择器
     comment: 同时采集元素的结构化选择器与智能语义/边界框锚点
-    icon: browser
+    icon: click-element-web
+    path:
+    - /atomicTree/web/web.page
   SmartLocator.smart_locate_or_repair:
     title: 智能定位与自愈
     comment: 优先使用主选择器定位，失败时自动按智能锚点修复
-    icon: browser
+    icon: chrome
+    path:
+    - /atomicTree/web/web.page
   SmartLocator.select_date_picker:
     title: 选择网页日期控件
     comment: 通过 DOM 注入或日历面板点击设置网页日期选择器
-    icon: browser
+    icon: click-element-web
+    path:
+    - /atomicTree/web/web.page
   SmartLocator.ai_select_date_cached:
     title: AI 缓存日期选择
     comment: 首次使用 VLM 解析日期控件，后续 0-token 缓存回放
-    icon: browser
+    icon: click-element-web
+    path:
+    - /atomicTree/web/web.page
   SmartLocator.clear_vlm_selector_cache:
     title: 清理 VLM 选择器缓存
     comment: 查看或清空本地缓存的 VLM 选择器条目
-    icon: browser
+    icon: click-element-web
+    path:
+    - /atomicTree/web/web.page
   SmartLocator.web_contains:
     title: 判断网页包含内容
     comment: 检查当前网页是否包含指定文本或 CSS 选择器元素
-    icon: browser
+    icon: chrome
+    path:
+    - /atomicTree/web/web.page
   SmartLocator.is_element_visible:
     title: 判断网页元素可见
     comment: 判断网页元素是否存在且在视觉上可见
-    icon: browser
+    icon: chrome
+    path:
+    - /atomicTree/web/web.page
   WebScraper.extract_structured_list:
     title: 提取结构化列表
     comment: 从重复 DOM 列表项中批量提取结构化字段
-    icon: browser
+    icon: get-element-text-web
+    path:
+    - /atomicTree/web/web.page
   WebScraper.scrape_paginated_list:
     title: 分页抓取列表数据
     comment: 自动点击下一页循环抓取多页列表并支持去重
-    icon: browser
+    icon: get-element-text-web
+    path:
+    - /atomicTree/web/web.page
   WebScraper.scrape_detail_pages:
     title: 批量抓取详情页
     comment: 依次访问详情页 URL 列表并提取结构化字段
-    icon: browser
+    icon: get-element-text-web
+    path:
+    - /atomicTree/web/web.page
   WebScraper.export_scraped_data:
     title: 导出抓取数据
     comment: 将抓取到的字典列表导出为 CSV 或 JSON 文件
-    icon: browser
+    icon: download
+    path:
+    - /atomicTree/web/web.file
   WebScraper.capture_network_json:
     title: 提取网络 JSON 响应
     comment: 从捕获的 CDP 网络响应中过滤并按路径提取 JSON 数据
-    icon: browser
+    icon: get-element-text-web
+    path:
+    - /atomicTree/web/web.page
   WebScraper.wait_for_download:
     title: 等待浏览器下载
     comment: 点击下载触发元素并等待文件保存至指定目录
-    icon: browser
+    icon: download
+    path:
+    - /atomicTree/web/web.file

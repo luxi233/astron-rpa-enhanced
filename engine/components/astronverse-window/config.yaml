@@ -19,44 +19,66 @@ atomic:
   WindowOps.window_contains:
     title: 判断窗口包含元素
     comment: 检查桌面窗口中是否包含匹配文本/角色/名称的子控件
-    icon: window
+    icon: check-window-exists
+    path:
+    - /atomicTree/desktop/desktop.window
   WindowOps.wait_window:
     title: 等待窗口出现或消失
     comment: 轮询等待指定桌面窗口出现或消失
-    icon: window
+    icon: check-window-exists
+    path:
+    - /atomicTree/desktop/desktop.window
   WindowOps.wait_win_element:
     title: 等待窗口元素
     comment: 轮询等待桌面窗口内指定 UIA 元素出现或消失
-    icon: window
+    icon: check-window-exists
+    path:
+    - /atomicTree/desktop/desktop.window
   WindowOps.loop_similar_win_elements:
     title: 循环相似桌面元素
     comment: 查找窗口内相似子控件并按序遍历
-    icon: window
+    icon: check-window-exists
+    path:
+    - /atomicTree/desktop/desktop.window
   WindowOps.handle_os_file_dialog:
     title: 处理系统文件对话框
     comment: 自动填写并确认系统原生打开/上传或另存为对话框
-    icon: window
+    icon: check-window-exists
+    path:
+    - /atomicTree/desktop/desktop.window
   WindowOps.list_window_objects:
     title: 获取窗口对象列表
     comment: 按标题、类名或进程名枚举匹配的桌面窗口
-    icon: window
+    icon: check-window-exists
+    path:
+    - /atomicTree/desktop/desktop.window
   WindowOps.get_window_object:
     title: 获取单个窗口对象
     comment: 按标题、类名或进程名获取首个匹配的桌面窗口
-    icon: window
+    icon: check-window-exists
+    path:
+    - /atomicTree/desktop/desktop.window
   WindowOps.set_window_state:
     title: 设置窗口状态
     comment: 将窗口设为最大化、最小化、还原、置顶或取消置顶
-    icon: window
+    icon: check-window-exists
+    path:
+    - /atomicTree/desktop/desktop.window
   WindowOps.set_window_visibility:
     title: 设置窗口可见性
     comment: 显示或隐藏指定桌面窗口
-    icon: window
+    icon: check-window-exists
+    path:
+    - /atomicTree/desktop/desktop.window
   WindowOps.move_window:
     title: 移动调整窗口
     comment: 移动桌面窗口到指定屏幕坐标并可选调整宽高
-    icon: window
+    icon: check-window-exists
+    path:
+    - /atomicTree/desktop/desktop.window
   WindowOps.get_window_info:
     title: 获取窗口详细信息
     comment: 获取窗口标题、类名、句柄、矩形区域与进程信息
-    icon: window
+    icon: check-window-exists
+    path:
+    - /atomicTree/desktop/desktop.window

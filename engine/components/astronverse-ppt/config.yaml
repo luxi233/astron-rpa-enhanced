@@ -1,25 +1,33 @@
 atomic:
   PowerPoint.create_presentation:
-    icon: "ppt"
-    path: ["演示文稿(PPT)", "创建与编辑"]
+    icon: application
+    path:
+    - /atomicTree/document/document.PPT
   PowerPoint.add_slide:
-    icon: "ppt"
-    path: ["演示文稿(PPT)", "创建与编辑"]
+    icon: application
+    path:
+    - /atomicTree/document/document.PPT
   PowerPoint.add_table_slide:
-    icon: "ppt"
-    path: ["演示文稿(PPT)", "创建与编辑"]
+    icon: application
+    path:
+    - /atomicTree/document/document.PPT
   PowerPoint.add_image_slide:
-    icon: "ppt"
-    path: ["演示文稿(PPT)", "创建与编辑"]
+    icon: application
+    path:
+    - /atomicTree/document/document.PPT
   PowerPoint.read_slides_text:
-    icon: "ppt"
-    path: ["演示文稿(PPT)", "读取与转换"]
+    icon: word-read-content
+    path:
+    - /atomicTree/document/document.PPT
   PowerPoint.replace_placeholders:
-    icon: "ppt"
-    path: ["演示文稿(PPT)", "模板与批量处理"]
+    icon: application
+    path:
+    - /atomicTree/document/document.PPT
   PowerPoint.merge_presentations:
-    icon: "ppt"
-    path: ["演示文稿(PPT)", "模板与批量处理"]
+    icon: application
+    path:
+    - /atomicTree/document/document.PPT
   PowerPoint.export_outline_markdown:
-    icon: "ppt"
-    path: ["演示文稿(PPT)", "读取与转换"]
+    icon: application
+    path:
+    - /atomicTree/document/document.PPT

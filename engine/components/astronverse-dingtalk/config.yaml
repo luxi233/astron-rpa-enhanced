@@ -1,49 +1,59 @@
 atomic:
   DingTalk.send_webhook_text:
-    icon: dingtalk-bot
+    icon: approval
     path:
     - /atomicTree/enterprise/dingtalk
   DingTalk.send_webhook_markdown:
-    icon: dingtalk-md
+    icon: approval
     path:
     - /atomicTree/enterprise/dingtalk
   DingTalk.get_access_token:
-    icon: dingtalk-auth
+    icon: approval
     path:
     - /atomicTree/enterprise/dingtalk
   DingTalk.send_work_notice:
-    icon: dingtalk-notice
+    icon: approval
     path:
     - /atomicTree/enterprise/dingtalk
   DingTalkStream.parse_bot_message_event:
-    icon: dingtalk-bot
+    icon: approval
     path:
     - /atomicTree/enterprise/dingtalk
   DingTalk.get_user_by_mobile:
-    icon: dingtalk-notice
+    icon: approval
     path:
     - /atomicTree/enterprise/dingtalk
   DingTalk.get_approval_instance:
-    icon: dingtalk-notice
+    icon: approval
     path:
     - /atomicTree/enterprise/dingtalk
   DingTalk.sheets_list_sheets:
     title: 列出钉钉表格工作表
     comment: 列出钉钉在线表格工作簿中的所有工作表
-    icon: dingtalk
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
   DingTalk.sheets_create_sheet:
     title: 新建钉钉表格工作表
     comment: 在钉钉在线表格工作簿中新建工作表
-    icon: dingtalk
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
   DingTalk.sheets_read_range:
     title: 读取钉钉表格区域
     comment: 读取钉钉在线表格指定区域（如 A1:C10）的单元格数据
-    icon: dingtalk
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
   DingTalk.sheets_write_range:
     title: 写入钉钉表格区域
     comment: 向钉钉在线表格指定区域写入二维数据
-    icon: dingtalk
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
   DingTalk.sheets_append_rows:
     title: 追加钉钉表格行
     comment: 向钉钉在线表格工作表末尾追加多行数据
-    icon: dingtalk
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk

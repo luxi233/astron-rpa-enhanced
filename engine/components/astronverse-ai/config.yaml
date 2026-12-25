@@ -58,72 +58,108 @@ atomic:
   AIOps.create_ai_engine:
     title: 创建 AI 引擎配置
     comment: 创建并注册可复用的大模型/AI 服务连接配置
-    icon: ai
+    icon: ai-edit
+    path:
+    - /atomicTreeExtend/ai/llm_capability
   AIOps.extract_from_text:
     title: AI 文本结构化提取
     comment: 从非结构化文本中按字段提取结构化数据
-    icon: ai
+    icon: ai-edit
+    path:
+    - /atomicTreeExtend/ai/llm_capability
   AIOps.translate_text:
     title: AI 文本翻译
     comment: 调用大模型翻译文本并支持术语表与风格控制
-    icon: ai
+    icon: ai-edit
+    path:
+    - /atomicTreeExtend/ai/llm_capability
   AIOps.analyze_text:
     title: AI 文本综合分析
     comment: 分析文本的情感、关键词、分类标签与实体
-    icon: ai
+    icon: ai-edit
+    path:
+    - /atomicTreeExtend/ai/llm_capability
   AIOps.polish_text:
     title: AI 文本润色改写
     comment: 按指定风格和要求对文本进行语法修正与润色改写
-    icon: ai
+    icon: ai-edit
+    path:
+    - /atomicTreeExtend/ai/llm_capability
   AIOps.segment_text:
     title: 中英文分词
     comment: 对中英文文本执行分词并可选过滤停用词
-    icon: ai
+    icon: ai-edit
+    path:
+    - /atomicTreeExtend/ai/llm_capability
   AIOps.extract_entities:
     title: 命名实体抽取
     comment: 从文本中抽取邮箱、手机号、网址、日期、金额、身份证等实体
-    icon: ai
+    icon: ai-edit
+    path:
+    - /atomicTreeExtend/ai/llm_capability
   AIOps.analyze_sentiment:
     title: 文本情感分析
     comment: 分析文本的情感极性（正向/中性/负向）与置信度
-    icon: ai
+    icon: ai-edit
+    path:
+    - /atomicTreeExtend/ai/llm_capability
   AIOps.text_similarity:
     title: 文本相似度计算
     comment: 计算两段文本之间的词法或序列相似度（0.0~1.0）
-    icon: ai
+    icon: ai-edit
+    path:
+    - /atomicTreeExtend/ai/llm_capability
   ScreenAgent.ai_operate_screen:
     title: AI 操作屏幕
     comment: 运行多步视觉 AI 屏幕操作循环并记录动作轨迹
-    icon: ai
+    icon: ai-edit
+    path:
+    - /atomicTreeExtend/ai/cua
   ScreenAgent.run_dify_workflow_v2:
     title: 运行 Dify 工作流
     comment: 调用已发布的 Dify Workflow 并支持多键值 inputs 传参
-    icon: ai
+    icon: call-dify-workflow
+    path:
+    - /atomicTreeExtend/ai/ai_workflow
   ScreenAgent.run_coze_workflow:
     title: 运行 Coze 扣子工作流
     comment: 通过 Coze OpenAPI v1 执行已发布的扣子工作流
-    icon: ai
+    icon: call-dify-workflow
+    path:
+    - /atomicTreeExtend/ai/ai_workflow
   ScreenAgent.run_fastgpt_workflow:
     title: 运行 FastGPT 工作流
     comment: 调用 FastGPT 或 OpenAI 兼容工作流并传入结构化变量
-    icon: ai
+    icon: call-dify-workflow
+    path:
+    - /atomicTreeExtend/ai/ai_workflow
   ScreenAgent.magic_generate_step:
     title: AI 生成魔法指令
     comment: 生成并静态 AST 校验单个可复用的魔法步骤代码片段
-    icon: ai
+    icon: ai-edit
+    path:
+    - /atomicTreeExtend/ai/ai_workflow
   ScreenAgent.ai_select_dropdown:
     title: 选择下拉选项(AI)
     comment: 通过视觉 AI 识别并选择屏幕上的下拉框选项
-    icon: ai
+    icon: ai-edit
+    path:
+    - /atomicTreeExtend/ai/cua
   ScreenAgent.ai_screen_condition:
     title: IF 屏幕满足条件(AI)
     comment: 使用视觉 AI 判断当前屏幕是否满足自然语言条件
-    icon: ai
+    icon: ai-edit
+    path:
+    - /atomicTreeExtend/ai/cua
   ScreenAgent.ai_extract_screen_data:
     title: 提取屏幕数据(AI)
     comment: 通过视觉 AI 按字段指令从屏幕提取结构化数据
-    icon: ai
+    icon: ai-edit
+    path:
+    - /atomicTreeExtend/ai/cua
   ScreenAgent.ai_fill_form:
     title: 填写表单(AI)
     comment: 使用视觉 AI 自动识别并填写多字段界面表单
-    icon: ai
+    icon: ai-edit
+    path:
+    - /atomicTreeExtend/ai/cua

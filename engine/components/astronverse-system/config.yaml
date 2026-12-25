@@ -148,72 +148,108 @@ atomic:
   AppOps.get_app_params:
     title: 获取应用启动参数
     comment: 读取当前 RPA 应用的运行时启动参数
-    icon: system
+    icon: cmd-command
+    path:
+    - /atomicTree/os/os.system
   AppOps.terminate_app:
     title: 终止当前应用
     comment: 记录退出状态与原因并终止当前 RPA 应用执行
-    icon: system
+    icon: cmd-command
+    path:
+    - /atomicTree/os/os.system
   AppOps.save_custom_data:
     title: 保存应用自定义数据
     comment: 在应用作用域的本地 JSON 存储中持久化键值对
-    icon: system
+    icon: cmd-command
+    path:
+    - /atomicTree/os/os.system
   AppOps.read_custom_data:
     title: 读取应用自定义数据
     comment: 从应用作用域的本地 JSON 存储中读取指定键或全部数据
-    icon: system
+    icon: cmd-command
+    path:
+    - /atomicTree/os/os.system
   AppOps.get_resource_path:
     title: 获取应用资源路径
     comment: 解析应用内置资源文件的本地绝对路径
-    icon: system
+    icon: cmd-command
+    path:
+    - /atomicTree/os/os.system
   AppOps.read_resource_file:
     title: 读取应用资源文件
     comment: 以文本、JSON 或 Base64 模式读取应用内置资源文件
-    icon: system
+    icon: cmd-command
+    path:
+    - /atomicTree/os/os.system
   AppOps.copy_resource_file:
     title: 复制应用资源文件
     comment: 将应用内置资源文件复制到目标文件或目录
-    icon: system
+    icon: cmd-command
+    path:
+    - /atomicTree/os/os.system
   AppOps.copy_resource_to_clipboard:
     title: 复制资源到剪贴板
     comment: 将应用内置资源文件引用写入系统剪贴板
-    icon: system
+    icon: cmd-command
+    path:
+    - /atomicTree/os/os.system
   System.screen_lock:
     title: 锁定电脑屏幕
     comment: 锁定当前操作系统会话屏幕
-    icon: system
+    icon: cmd-command
+    path:
+    - /atomicTree/os/os.system
   System.screen_unlock:
     title: 解锁电脑屏幕
     comment: 使用账户凭据解锁系统屏幕
-    icon: system
+    icon: cmd-command
+    path:
+    - /atomicTree/os/os.system
   SystemOps.get_selected_paths:
     title: 获取资源管理器选中路径
     comment: 获取系统文件管理器中当前选中的文件或文件夹路径
-    icon: system
+    icon: cmd-command
+    path:
+    - /atomicTree/os/os.system
   SystemOps.get_system_folder_path:
     title: 获取系统特殊文件夹路径
     comment: 获取桌面、文档、下载、临时目录等系统标准文件夹路径
-    icon: system
+    icon: cmd-command
+    path:
+    - /atomicTree/os/os.system
   SystemOps.get_input_method:
     title: 获取当前输入法
     comment: 获取当前激活的系统输入法与键盘布局信息
-    icon: system
+    icon: cmd-command
+    path:
+    - /atomicTree/os/os.system
   SystemOps.set_input_method:
     title: 切换输入法状态
     comment: 切换系统输入法或中英文输入模式
-    icon: system
+    icon: cmd-command
+    path:
+    - /atomicTree/os/os.system
   SystemOps.start_screen_saver:
     title: 启动屏保/防干扰遮罩
     comment: 启动系统屏保或 RPA 运行防干扰提示遮罩
-    icon: system
+    icon: cmd-command
+    path:
+    - /atomicTree/os/os.system
   SystemOps.set_screen_saver_tip:
     title: 更新屏保提示文本
     comment: 设置或更新 RPA 防干扰屏保上的状态提示与进度
-    icon: system
+    icon: cmd-command
+    path:
+    - /atomicTree/os/os.system
   SystemOps.clear_screen_saver_tip:
     title: 清空屏保提示文本
     comment: 清空 RPA 防干扰屏保上的状态提示文本
-    icon: system
+    icon: cmd-command
+    path:
+    - /atomicTree/os/os.system
   SystemOps.stop_screen_saver:
     title: 关闭屏保/防干扰遮罩
     comment: 关闭当前活动的系统屏保或 RPA 防干扰遮罩
-    icon: system
+    icon: cmd-command
+    path:
+    - /atomicTree/os/os.system

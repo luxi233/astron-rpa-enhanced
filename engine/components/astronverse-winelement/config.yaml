@@ -26,40 +26,60 @@ atomic:
   WinEleOps.drag_element:
     title: 拖拽桌面元素
     comment: 将桌面 UI 元素拖拽至目标元素或指定偏移位置
-    icon: winelement
+    icon: click-element-win
+    path:
+    - /atomicTree/desktop
   WinEleOps.set_combobox:
     title: 设置下拉框选项
     comment: 按文本或索引选中桌面下拉框中的选项
-    icon: winelement
+    icon: click-element-win
+    path:
+    - /atomicTree/desktop
   WinEleOps.set_checkbox:
     title: 设置复选框状态
     comment: 对桌面复选框执行勾选、取消勾选或切换操作
-    icon: winelement
+    icon: click-element-win
+    path:
+    - /atomicTree/desktop
   WinEleOps.set_element_value:
     title: 设置桌面元素值
     comment: 直接通过 UIA ValuePattern 写入桌面控件的值
-    icon: winelement
+    icon: click-element-win
+    path:
+    - /atomicTree/desktop
   WinEleOps.get_element_object:
     title: 获取桌面元素对象
     comment: 按窗口标题、名称、AutomationId 或控件类型定位桌面元素
-    icon: winelement
+    icon: click-element-win
+    path:
+    - /atomicTree/desktop
   WinEleOps.get_relative_element:
     title: 获取关联桌面元素
     comment: 获取桌面元素的父元素、子元素或兄弟元素
-    icon: winelement
+    icon: click-element-win
+    path:
+    - /atomicTree/desktop
   WinEleOps.get_element_info:
     title: 获取桌面元素信息
     comment: 读取桌面元素的完整 UIA 属性或指定属性
-    icon: winelement
+    icon: click-element-win
+    path:
+    - /atomicTree/desktop
   WinEleOps.get_element_rect:
     title: 获取桌面元素位置
     comment: 获取桌面 UI 元素的边界框和中心点坐标
-    icon: winelement
+    icon: click-element-win
+    path:
+    - /atomicTree/desktop
   WinEleOps.get_combobox_options:
     title: 获取下拉框所有选项
     comment: 读取桌面下拉框的全部可选项与当前选中值
-    icon: winelement
+    icon: click-element-win
+    path:
+    - /atomicTree/desktop
   WinEleOps.get_selected_text:
     title: 获取当前选中文本
     comment: 读取当前激活窗口中选中的文本并可选保留剪贴板
-    icon: winelement
+    icon: click-element-win
+    path:
+    - /atomicTree/desktop

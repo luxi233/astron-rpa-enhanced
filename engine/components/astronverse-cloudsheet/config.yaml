@@ -1,25 +1,33 @@
 atomic:
   CloudSheet.google_read_range:
-    icon: "excel"
-    path: ["云端在线表格", "Google Sheets"]
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/cloudsheet
   CloudSheet.google_write_range:
-    icon: "excel"
-    path: ["云端在线表格", "Google Sheets"]
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/cloudsheet
   CloudSheet.google_append_rows:
-    icon: "excel"
-    path: ["云端在线表格", "Google Sheets"]
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/cloudsheet
   CloudSheet.google_batch_clear:
-    icon: "excel"
-    path: ["云端在线表格", "Google Sheets"]
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/cloudsheet
   CloudSheet.google_list_sheets:
-    icon: "excel"
-    path: ["云端在线表格", "Google Sheets"]
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/cloudsheet
   CloudSheet.tencent_read_range:
-    icon: "excel"
-    path: ["云端在线表格", "腾讯文档"]
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/cloudsheet
   CloudSheet.tencent_write_range:
-    icon: "excel"
-    path: ["云端在线表格", "腾讯文档"]
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/cloudsheet
   CloudSheet.tencent_list_sheets:
-    icon: "excel"
-    path: ["云端在线表格", "腾讯文档"]
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/cloudsheet

@@ -2,3 +2,5 @@ atomic:
   Smart.run_code:
     icon: magic-command
     hidden: true
+    path:
+    - /atomicTree/script

@@ -78,13 +78,43 @@ def merge_dicts(flow, full_flow):
 
 class IStorage(ABC):
     @abstractmethod
+    @staticmethod
+    def _is_offline_project(project_id: str) -> bool:
+        return str(project_id or "").startswith("local_")
+
+    def _get_offline_processes(self, project_id: str) -> list:
+        url = "http://127.0.0.1:{}/scheduler/local-api/v1/offline/projects/{}/processes".format(
+            self.gateway_port, project_id
+        )
+        response = requests.get(url, timeout=10)
+        if response.status_code != 200:
+            raise BaseException(
+                SERVER_ERROR_FORMAT.format(response.status_code),
+                "本地离线服务错误{}".format(response.status_code),
+            )
+        json_data = response.json()
+        return json_data.get("data", []) or []
+
     def project_info(self, project_id: str, mode: str, version: str = "") -> dict:
         """获取工程的信息"""
+        if self._is_offline_project(project_id):
+            return {"robotId": project_id, "name": project_id}
         pass
 
     @abstractmethod
     def process_list(self, project_id: str, mode: str, version: str) -> list:
         """获取工程的流程列表"""
+        if self._is_offline_project(project_id):
+            procs = self._get_offline_processes(project_id)
+            return [
+                {
+                    "resourceCategory": "process",
+                    "name": p.get("name", "主流程"),
+                    "resourceId": p.get("processId", "main"),
+                    "isMain": p.get("processId", "main") == "main",
+                }
+                for p in procs
+            ]
         pass
 
     @abstractmethod
@@ -94,6 +124,8 @@ class IStorage(ABC):
 
     @abstractmethod
     def module_detail(self, project_id: str, mode: str, version: str, module_id: str) -> str:
+        if self._is_offline_project(project_id):
+            return ""
         """获取脚本数据"""
         pass
 
@@ -105,16 +137,22 @@ class IStorage(ABC):
     @abstractmethod
     def global_list(self, project_id: str, mode: str, version: str = "") -> list:
         """获取工程的全局变量"""
+        if self._is_offline_project(project_id):
+            return []
         pass
 
     @abstractmethod
     def component_list(self, project_id: str, mode: str, version: str = "") -> list:
+        if self._is_offline_project(project_id):
+            return []
         """获取组件列表"""
         pass
 
     @abstractmethod
     def pip_list(self, project_id: str, mode: str, version: str = "") -> list:
         """获取工程的用户pip依赖详情"""
+        if self._is_offline_project(project_id):
+            return []
         pass
 
     @abstractmethod
@@ -203,25 +241,29 @@ class HttpStorage(IStorage):
 
     def process_detail(self, project_id: str, mode: str, version: str, process_id: str) -> list:
         """获取流程json"""
+        if self._is_offline_project(project_id):
+            procs = self._get_offline_processes(project_id)
+            target = next((p for p in procs if p.get("processId") == process_id), procs[0] if procs else None)
+            flow_list = list(target.get("nodes", [])) if target else []
+        else:
+            # 基础数据
+            data = {
+                "robotId": project_id,
+                "processId": process_id,
+            }
+            if mode:
+                data["mode"] = mode
+            if version:
+                data["robotVersion"] = int(version)
 
-        # 基础数据
-        data = {
-            "robotId": project_id,
-            "processId": process_id,
-        }
-        if mode:
-            data["mode"] = mode
-        if version:
-            data["robotVersion"] = int(version)
-
-        res = self.__http__("/api/robot/process/process-json", None, data)
-        try:
-            if res:
-                flow_list = json.loads(res)
-            else:
-                flow_list = []
-        except Exception as e:
-            raise BaseException(PROCESS_ACCESS_ERROR_FORMAT.format(process_id), "工程数据异常 {}".format(e))
+            res = self.__http__("/api/robot/process/process-json", None, data)
+            try:
+                if res:
+                    flow_list = json.loads(res)
+                else:
+                    flow_list = []
+            except Exception as e:
+                raise BaseException(PROCESS_ACCESS_ERROR_FORMAT.format(process_id), "工程数据异常 {}".format(e))
 
         # 附加数据
         atom_key_list = []
@@ -286,6 +328,8 @@ class HttpStorage(IStorage):
 
     def param_list(self, project_id: str, mode: str, version: str, process_id: str = "", module_id: str = "") -> list:
         """运行参数列表"""
+        if self._is_offline_project(project_id):
+            return []
 
         data = {
             "robotId": project_id,

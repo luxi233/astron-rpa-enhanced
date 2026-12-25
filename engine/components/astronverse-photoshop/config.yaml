@@ -1,25 +1,25 @@
 atomic:
   Photoshop.open_document:
-    icon: photoshop
+    icon: application
     path:
     - /atomicTree/enterprise/photoshop
   Photoshop.replace_text_layer:
-    icon: photoshop
+    icon: application
     path:
     - /atomicTree/enterprise/photoshop
   Photoshop.toggle_layer_visibility:
-    icon: photoshop
+    icon: application
     path:
     - /atomicTree/enterprise/photoshop
   Photoshop.export_image:
-    icon: photoshop
+    icon: application
     path:
     - /atomicTree/enterprise/photoshop
   Photoshop.close_document:
-    icon: photoshop
+    icon: application
     path:
     - /atomicTree/enterprise/photoshop
   Photoshop.batch_render_templates:
-    icon: photoshop
+    icon: application
     path:
     - /atomicTree/enterprise/photoshop

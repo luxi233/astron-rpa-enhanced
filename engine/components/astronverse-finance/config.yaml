@@ -1,22 +1,29 @@
 atomic:
   FinanceOps.parse_einvoice_xml_or_ofd:
-    icon: "finance"
-    path: ["财务与税务", "发票解析"]
+    icon: avatar-finance
+    path:
+    - /atomicTreeExtend/industry/finance
   FinanceOps.parse_invoice_text:
-    icon: "finance"
-    path: ["财务与税务", "发票解析"]
+    icon: avatar-finance
+    path:
+    - /atomicTreeExtend/industry/finance
   FinanceOps.build_invoice_ledger:
-    icon: "finance"
-    path: ["财务与税务", "台账与对账"]
+    icon: avatar-finance
+    path:
+    - /atomicTreeExtend/industry/finance
   FinanceOps.reconcile_statements:
-    icon: "finance"
-    path: ["财务与税务", "台账与对账"]
+    icon: avatar-finance
+    path:
+    - /atomicTreeExtend/industry/finance
   FinanceOps.amount_to_chinese_upper:
-    icon: "finance"
-    path: ["财务与税务", "金额与税率"]
+    icon: avatar-finance
+    path:
+    - /atomicTreeExtend/industry/finance
   FinanceOps.calculate_tax_breakdown:
-    icon: "finance"
-    path: ["财务与税务", "金额与税率"]
+    icon: avatar-finance
+    path:
+    - /atomicTreeExtend/industry/finance
   FinanceOps.validate_china_tax_id:
-    icon: "finance"
-    path: ["财务与税务", "合规校验"]
+    icon: avatar-finance
+    path:
+    - /atomicTreeExtend/industry/finance

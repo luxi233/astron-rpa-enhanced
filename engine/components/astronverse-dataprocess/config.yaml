@@ -186,8 +186,12 @@ atomic:
   TimeProcess.parse_datetime:
     title: 解析日期时间文本
     comment: 将日期时间文本解析为标准 Date 对象（支持指定格式、中文格式与自动识别）
-    icon: time
+    icon: application
+    path:
+    - /atomicTree/data/data.Time
   TimeProcess.get_datetime_details:
     title: 提取日期时间详情
     comment: 提取日期时间的年、月、日、时、分、秒、星期、周数、季度、闰年等详细信息
-    icon: time
+    icon: application
+    path:
+    - /atomicTree/data/data.Time

@@ -50,4 +50,6 @@ atomic:
   Network.http_export_message:
     title: 导出 HTTP 报文
     comment: 执行 HTTP 请求并将完整请求与响应报文导出为 TXT、JSON 或 HAR 文件
-    icon: network
+    icon: application
+    path:
+    - /atomicTree/network/http

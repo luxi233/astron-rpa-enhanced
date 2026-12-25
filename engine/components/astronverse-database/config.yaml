@@ -1,21 +1,21 @@
 atomic:
   Database.connect_database:
-    icon: database
+    icon: connect-table
     path:
-    - /atomicTree/database
+    - /atomicTree/data/data.Database
   Database.disconnect_database:
-    icon: database
+    icon: connect-table
     path:
-    - /atomicTree/database
+    - /atomicTree/data/data.Database
   Database.execute_sql:
-    icon: database
+    icon: connect-table
     path:
-    - /atomicTree/database
+    - /atomicTree/data/data.Database
   Database.query_sql:
-    icon: database
+    icon: connect-table
     path:
-    - /atomicTree/database
+    - /atomicTree/data/data.Database
   Database.batch_insert:
-    icon: database
+    icon: connect-table
     path:
-    - /atomicTree/database
+    - /atomicTree/data/data.Database

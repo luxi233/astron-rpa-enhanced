@@ -1,22 +1,29 @@
 atomic:
   EcommerceOps.shopify_list_orders:
-    icon: "shop"
-    path: ["电商运营", "独立站API"]
+    icon: avatar-ecommerce
+    path:
+    - /atomicTreeExtend/industry/ecommerce
   EcommerceOps.shopify_update_inventory:
-    icon: "shop"
-    path: ["电商运营", "独立站API"]
+    icon: avatar-ecommerce
+    path:
+    - /atomicTreeExtend/industry/ecommerce
   EcommerceOps.normalize_orders:
-    icon: "shop"
-    path: ["电商运营", "订单与销售分析"]
+    icon: avatar-ecommerce
+    path:
+    - /atomicTreeExtend/industry/ecommerce
   EcommerceOps.aggregate_sales_summary:
-    icon: "shop"
-    path: ["电商运营", "订单与销售分析"]
+    icon: avatar-ecommerce
+    path:
+    - /atomicTreeExtend/industry/ecommerce
   EcommerceOps.extract_tracking_numbers:
-    icon: "shop"
-    path: ["电商运营", "物流与售后"]
+    icon: avatar-ecommerce
+    path:
+    - /atomicTreeExtend/industry/ecommerce
   EcommerceOps.classify_customer_reviews:
-    icon: "shop"
-    path: ["电商运营", "评价与监控"]
+    icon: avatar-ecommerce
+    path:
+    - /atomicTreeExtend/industry/ecommerce
   EcommerceOps.generate_price_monitor_diff:
-    icon: "shop"
-    path: ["电商运营", "评价与监控"]
+    icon: avatar-ecommerce
+    path:
+    - /atomicTreeExtend/industry/ecommerce

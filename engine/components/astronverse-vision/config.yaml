@@ -21,62 +21,76 @@ atomic:
     path:
     - /atomicTree/cv
   ColorVision.get_pixel_color:
-    icon: color-picker
+    icon: click-image
     path:
     - /atomicTree/cv
   ColorVision.find_color:
-    icon: color-search
+    icon: click-image
     path:
     - /atomicTree/cv
   ColorVision.find_multi_color:
-    icon: color-search
+    icon: click-image
     path:
     - /atomicTree/cv
   ColorVision.find_color_regions:
-    icon: color-region
+    icon: click-image
     path:
     - /atomicTree/cv
   OfflineOCR.recognize_image:
-    icon: ocr-offline
+    icon: business-license-recognition
     path:
     - /atomicTree/cv
   OfflineOCR.find_text_position:
-    icon: ocr-offline
+    icon: business-license-recognition
     path:
     - /atomicTree/cv
   OfflineOCR.recognize_captcha:
-    icon: ocr-offline
+    icon: business-license-recognition
     path:
     - /atomicTree/cv
   OfflineOCR.recognize_wechat_ocr:
-    icon: ocr-offline
+    icon: business-license-recognition
     path:
     - /atomicTree/cv
   OfflineOCR.screen_contains_text:
     title: 判断屏幕包含文本
     comment: 通过离线 OCR 判断当前屏幕或截图是否包含指定文本
-    icon: vision
+    icon: business-license-recognition
+    path:
+    - /atomicTreeExtend/ai/ocr
   OfflineOCR.wait_text_ocr:
     title: 等待屏幕出现文本
     comment: 轮询 OCR 等待目标文本在屏幕上出现或消失
-    icon: vision
+    icon: business-license-recognition
+    path:
+    - /atomicTreeExtend/ai/ocr
   OfflineOCR.click_text_ocr:
     title: OCR 定位并点击文本
     comment: 通过离线 OCR 定位目标文本中心并执行鼠标点击
-    icon: vision
+    icon: business-license-recognition
+    path:
+    - /atomicTreeExtend/ai/ocr
   OfflineOCR.hover_text_ocr:
     title: OCR 定位并悬停文本
     comment: 通过离线 OCR 定位目标文本中心并将鼠标悬停
-    icon: vision
+    icon: business-license-recognition
+    path:
+    - /atomicTreeExtend/ai/ocr
   OfflineOCR.recognize_table:
     title: 离线 OCR 表格识别
     comment: 将图片中的 OCR 文本框按行列聚类为结构化表格并可选导出 Excel
-    icon: vision
+    icon: business-license-recognition
+    path:
+    - /atomicTreeExtend/ai/ocr
   OfflineOCR.recognize_card:
     title: 离线 OCR 证照识别
     comment: 识别身份证、银行卡、营业执照、驾驶证等结构化字段
-    icon: vision
+    icon: business-license-recognition
+    path:
+    - /atomicTreeExtend/ai/ocr
   OfflineOCR.recognize_receipt:
     title: 离线 OCR 票据识别
     comment: 识别增值税发票、火车票及通用票据的结构化字段
-    icon: vision
+    icon: business-license-recognition
+    path:
+    - /atomicTreeExtend/ai/ocr

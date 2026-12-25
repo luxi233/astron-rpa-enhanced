@@ -1,91 +1,121 @@
 atomic:
   MobileDevice.list_devices:
-    icon: "mobile"
-    path: ["手机自动化", "设备管理"]
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
   MobileDevice.connect_device:
-    icon: "mobile"
-    path: ["手机自动化", "设备管理"]
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
   MobileDevice.disconnect_device:
-    icon: "mobile"
-    path: ["手机自动化", "设备管理"]
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
   MobileDevice.get_device_info:
-    icon: "mobile"
-    path: ["手机自动化", "设备管理"]
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
   MobileDevice.list_users:
-    icon: "mobile"
-    path: ["手机自动化", "设备管理"]
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
   MobileDevice.start_app:
-    icon: "mobile"
-    path: ["手机自动化", "应用控制"]
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
   MobileDevice.stop_app:
-    icon: "mobile"
-    path: ["手机自动化", "应用控制"]
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
   MobileDevice.tap:
-    icon: "mobile"
-    path: ["手机自动化", "触控操作"]
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
   MobileDevice.swipe:
-    icon: "mobile"
-    path: ["手机自动化", "触控操作"]
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
   MobileDevice.input_text:
-    icon: "mobile"
-    path: ["手机自动化", "触控操作"]
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
   MobileDevice.press_key:
-    icon: "mobile"
-    path: ["手机自动化", "触控操作"]
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
   MobileDevice.take_screenshot:
-    icon: "mobile"
-    path: ["手机自动化", "界面识别"]
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
   MobileDevice.dump_ui_hierarchy:
-    icon: "mobile"
-    path: ["手机自动化", "界面识别"]
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
   MobileDevice.tap_element_by_text:
-    icon: "mobile"
-    path: ["手机自动化", "界面识别"]
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
   MobileDevice.contains_element_or_text:
-    icon: "mobile"
-    path: ["手机自动化", "界面识别"]
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
   MobileDevice.image_exists:
-    icon: "mobile"
-    path: ["手机自动化", "界面识别"]
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
   MobileDevice.find_similar_elements:
-    icon: "mobile"
-    path: ["手机自动化", "界面识别"]
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
   MobileDevice.loop_similar_elements:
-    icon: "mobile"
-    path: ["手机自动化", "界面识别"]
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
   MobileDevice.wait_image:
-    icon: "mobile"
-    path: ["手机自动化", "界面识别"]
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
   MobileDevice.wait_element:
-    icon: "mobile"
-    path: ["手机自动化", "界面识别"]
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
   MobileDevice.get_element:
-    icon: "mobile"
-    path: ["手机自动化", "界面识别"]
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
   MobileDevice.get_element_info:
-    icon: "mobile"
-    path: ["手机自动化", "界面识别"]
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
   MobileDevice.screenshot_element:
-    icon: "mobile"
-    path: ["手机自动化", "界面识别"]
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
   MobileDevice.get_clipboard:
-    icon: "mobile"
-    path: ["手机自动化", "系统与文件"]
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
   MobileDevice.set_clipboard:
-    icon: "mobile"
-    path: ["手机自动化", "系统与文件"]
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
   MobileDevice.get_screen_orientation:
-    icon: "mobile"
-    path: ["手机自动化", "系统与文件"]
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
   MobileDevice.set_screen_orientation:
-    icon: "mobile"
-    path: ["手机自动化", "系统与文件"]
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
   MobileDevice.set_screen_lock:
-    icon: "mobile"
-    path: ["手机自动化", "系统与文件"]
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
   MobileDevice.push_file:
-    icon: "mobile"
-    path: ["手机自动化", "系统与文件"]
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
   MobileDevice.pull_file:
-    icon: "mobile"
-    path: ["手机自动化", "系统与文件"]
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
