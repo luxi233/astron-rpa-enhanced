@@ -14,6 +14,7 @@ import MessageTip from '../MesssageTip/Index.vue'
 
 import ControlButton from './ControlButton.vue'
 import Help from './Help.vue'
+import OfflineModeCapsule from './OfflineModeCapsule.vue'
 import Updater from './Updater.vue'
 import UserInfo from './UserInfo.vue'
 
@@ -49,6 +50,8 @@ function handleToControl() {
 </script>
 
 <template>
+  <OfflineModeCapsule />
+
   <Updater />
 
   <Help />
