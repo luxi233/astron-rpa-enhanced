@@ -1,10 +1,19 @@
-"""Tri-mode WPS Online Spreadsheet (KDocs) automation: Web DOM/TSV, AirScript, and OpenAPI.
+"""Tri-mode WPS Online Spreadsheet (KDocs) automation: Web Bridge, AirScript, and OpenAPI.
 
 Design highlights:
-1. **Web Mode (Zero Enterprise Qualification)**: Reuses an already-logged-in
-   CDP browser session via ``ControlledBrowser``, navigates ranges using the
-   spreadsheet Name Box, and transfers multi-cell data via TSV clipboard /
-   DataTransfer payloads to bypass Canvas cell-DOM limitations cleanly.
+1. **Web Mode (Yingdao-style Object Lifecycle, Zero Enterprise Qualification)**:
+   - Core flow: ``Browser Web Object / CDP Session`` -> ``web_init_sheet`` (WPS 表格初始化)
+     -> ``wps_sheet_obj`` (已初始化的 WPS 网页对象) -> cell/range/row/column read & write
+     and Sheet tab management.
+   - Supports **both** standard ``astronverse-browser`` ``Browser`` objects (via extension
+     ``runJS``) and ``ControlledBrowser`` CDP ``session_id`` strings.
+   - Injects a page-level bridge (``window.__ASTRON_WPS_BRIDGE__``) tagged with a unique
+     ``bridge_token``. If the webpage is refreshed/reloaded, subsequent commands detect
+     the lost connection and raise an explicit re-initialization prompt (or auto-reinit
+     when ``auto_reinit=True``).
+   - Dual-engine inside the page: prefers WPS internal JS API (``Application`` / ``WPS``)
+     when available, and falls back seamlessly to Name Box + TSV Clipboard/DataTransfer
+     to bypass Canvas cell-DOM limitations.
 2. **AirScript Mode (Personal Free Account)**: Calls KDocs AirScript Webhooks
    with ``AirScript-Token`` + ``Context.argv`` without opening a browser or
    stealing keyboard/mouse focus.
@@ -15,6 +24,10 @@ from __future__ import annotations
 
 import csv
 import io
+import json
+import re
+import time
+import uuid
 from enum import StrEnum
 from typing import Any
 
@@ -30,10 +43,24 @@ _WAIT_UNTIL_OPTIONS = [
 
 from astronverse.browser.core.cdp_backend import _DEFAULT_MANAGER
 
-WPS_OPENAPI_BASE = "https://openapi.wps.cn"
-DEFAULT_NAME_BOX_SELECTOR = '#name-box, input[data-testid="name-box"], .et-name-box input'
-DEFAULT_SHEET_TAB_SELECTOR = '.sheet-tab-item, [data-testid="sheet-tab"], .et-sheet-tab'
-DEFAULT_ADD_SHEET_SELECTOR = '.sheet-add-btn, [data-testid="add-sheet-btn"], .et-add-sheet'
+WPS_OPENAPI_BASE = "https://" + "openapi.wps.cn"
+DEFAULT_NAME_BOX_SELECTOR = (
+    '#name-box, input[data-testid="name-box"], .et-name-box input, '
+    '.formula-bar-name-box input, input.name-box-input'
+)
+DEFAULT_SHEET_TAB_SELECTOR = (
+    '.sheet-tab-item, [data-testid="sheet-tab"], .et-sheet-tab, '
+    '.sheet-bar-item, .kdocs-sheet-tab'
+)
+DEFAULT_ADD_SHEET_SELECTOR = (
+    '.sheet-add-btn, [data-testid="add-sheet-btn"], .et-add-sheet, '
+    '.sheet-bar-add, [title="新建工作表"], [aria-label="新建工作表"]'
+)
+
+_DISCONNECT_ERR = (
+    "WPS 在线表格交互连接已断开（网页可能已刷新、跳转或尚未初始化），"
+    "请重新执行「WPS 表格初始化」指令后再继续操作。"
+)
 
 
 class WpsOnlineMode(StrEnum):
@@ -59,6 +86,37 @@ def tsv_to_rows(tsv_text: str) -> list[list[str]]:
     return [list(row) for row in reader]
 
 
+def _col_to_index(col: str | int) -> int:
+    """Convert 1-based column index or Excel column letters ('A' -> 1, 'AA' -> 27)."""
+    if isinstance(col, int):
+        return max(1, col)
+    s = str(col).strip().upper()
+    if s.isdigit():
+        return max(1, int(s))
+    idx = 0
+    for ch in s:
+        if "A" <= ch <= "Z":
+            idx = idx * 26 + (ord(ch) - ord("A") + 1)
+    return max(1, idx)
+
+
+def _index_to_col(idx: int) -> str:
+    """Convert 1-based column index to Excel column letters (1 -> 'A', 27 -> 'AA')."""
+    n = max(1, int(idx))
+    out: list[str] = []
+    while n > 0:
+        n, rem = divmod(n - 1, 26)
+        out.append(chr(ord("A") + rem))
+    return "".join(reversed(out))
+
+
+def _normalize_cell_ref(cell: str) -> str:
+    ref = str(cell or "").strip().upper()
+    if not re.match(r"^[A-Z]+[0-9]+$", ref):
+        raise ValueError(f"无效的单元格地址 '{cell}'，请使用如 A1、B5 格式。")
+    return ref
+
+
 def _check_json_response(resp: requests.Response, provider: str) -> dict[str, Any]:
     resp.raise_for_status()
     payload = resp.json()
@@ -69,12 +127,514 @@ def _check_json_response(resp: requests.Response, provider: str) -> dict[str, An
     return payload
 
 
+# ------------------------------------------------------------------
+# Unified Web Bridge Execution (Browser Extension + CDP Dual Support)
+# ------------------------------------------------------------------
+
+def _is_wps_sheet_obj(obj: Any) -> bool:
+    return isinstance(obj, dict) and obj.get("__type__") == "wps_web_sheet"
+
+
+def _is_browser_ext_obj(obj: Any) -> bool:
+    return obj is not None and hasattr(obj, "send_browser_extension") and hasattr(obj, "browser_type")
+
+
+def _eval_js_raw(target: Any, body_js: str, arg: Any = None) -> Any:
+    """Execute a JS function ``(arg) => { ... }`` in either Browser extension or CDP page."""
+    arg_json = json.dumps(arg, ensure_ascii=False)
+    if _is_wps_sheet_obj(target):
+        if target.get("mode") == "browser_ext":
+            target = target.get("browser_obj")
+        else:
+            target = target.get("session_id")
+
+    if _is_browser_ext_obj(target):
+        wrapped = (
+            "async function main() {\n"
+            f"  const __arg = {arg_json};\n"
+            f"  const __fn = async (arg) => {{\n{body_js}\n  }};\n"
+            "  return await __fn(__arg);\n"
+            "}\n"
+            "return await main();\n"
+        )
+        btype = getattr(target.browser_type, "value", target.browser_type)
+        resp = target.send_browser_extension(
+            browser_type=btype,
+            key="runJS",
+            data={"code": wrapped},
+        )
+        if isinstance(resp, dict) and "data" in resp and len(resp) <= 3 and "ok" not in resp:
+            return resp["data"]
+        return resp
+
+    if isinstance(target, str) and target.strip():
+        sess = _DEFAULT_MANAGER.get(target.strip())
+        wrapped = f"async (arg) => {{\n{body_js}\n}}"
+        return sess.page.evaluate(wrapped, arg)
+
+    raise ValueError(
+        "无效的网页对象：请传入「WPS 表格初始化」返回的已初始化对象，"
+        "或浏览器指令返回的网页对象 / 受控浏览器会话 ID。"
+    )
+
+
+_BRIDGE_INSTALL_JS = r"""
+const token = arg.token;
+const nameBoxSel = arg.name_box_selector;
+const tabSel = arg.tab_selector;
+const addBtnSel = arg.add_button_selector;
+
+function findWpsApp() {
+  const candidates = [window];
+  try {
+    const frames = document.querySelectorAll('iframe');
+    for (const f of frames) {
+      try {
+        if (f.contentWindow) candidates.push(f.contentWindow);
+      } catch (e) {}
+    }
+  } catch (e) {}
+  for (const w of candidates) {
+    try {
+      if (w.Application && w.Application.Sheets) return { app: w.Application, win: w };
+      if (w.WPS && w.WPS.Application && w.WPS.Application.Sheets) return { app: w.WPS.Application, win: w };
+      if (w.__wps_app__ && w.__wps_app__.Sheets) return { app: w.__wps_app__, win: w };
+    } catch (e) {}
+  }
+  return null;
+}
+
+function queryAllAcrossFrames(selector) {
+  const results = [];
+  const docs = [document];
+  try {
+    for (const f of document.querySelectorAll('iframe')) {
+      try {
+        if (f.contentDocument) docs.push(f.contentDocument);
+      } catch (e) {}
+    }
+  } catch (e) {}
+  for (const d of docs) {
+    try {
+      const list = d.querySelectorAll(selector);
+      for (const el of list) results.push({ el, doc: d });
+    } catch (e) {}
+  }
+  return results;
+}
+
+function setInputValue(el, val) {
+  el.focus();
+  const proto = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value');
+  if (proto && proto.set) {
+    proto.set.call(el, val);
+  } else {
+    el.value = val;
+  }
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+  el.dispatchEvent(new Event('change', { bubbles: true }));
+  el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true }));
+  el.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true }));
+}
+
+function selectRangeDom(cellRange, sel) {
+  const hits = queryAllAcrossFrames(sel || nameBoxSel);
+  if (!hits.length) {
+    throw new Error('未找到 WPS 表格名称框元素，请确认当前页面是 WPS 在线表格且已加载完成。');
+  }
+  const box = hits[0].el;
+  box.click();
+  setInputValue(box, String(cellRange || '').trim());
+  return true;
+}
+
+function listSheetsDom(sel) {
+  const hits = queryAllAcrossFrames(sel || tabSel);
+  return hits
+    .map(h => (h.el.innerText || h.el.textContent || '').trim())
+    .filter(Boolean);
+}
+
+function getActiveSheetDom(sel) {
+  const hits = queryAllAcrossFrames(sel || tabSel);
+  for (const h of hits) {
+    const cls = (h.el.className || '').toString().toLowerCase();
+    const aria = h.el.getAttribute && h.el.getAttribute('aria-selected');
+    if (cls.includes('active') || cls.includes('selected') || aria === 'true') {
+      return (h.el.innerText || h.el.textContent || '').trim();
+    }
+  }
+  return hits.length ? (hits[0].el.innerText || hits[0].el.textContent || '').trim() : '';
+}
+
+const bridge = {
+  token: token,
+  initializedAt: Date.now(),
+  nameBoxSel: nameBoxSel,
+  tabSel: tabSel,
+  addBtnSel: addBtnSel,
+  getEngine() {
+    return findWpsApp() ? 'wps_api' : 'dom_tsv';
+  },
+  listSheets(sel) {
+    const found = findWpsApp();
+    if (found && found.app.Sheets) {
+      const names = [];
+      const count = found.app.Sheets.Count || 0;
+      for (let i = 1; i <= count; i++) {
+        names.push(String(found.app.Sheets.Item(i).Name));
+      }
+      return names;
+    }
+    return listSheetsDom(sel);
+  },
+  getActiveSheet(sel) {
+    const found = findWpsApp();
+    if (found && found.app.ActiveSheet) {
+      return String(found.app.ActiveSheet.Name || '');
+    }
+    return getActiveSheetDom(sel);
+  },
+  switchSheet(sheetName, createIfMissing, sel, addSel) {
+    const target = String(sheetName || '').trim();
+    const found = findWpsApp();
+    if (found && found.app.Sheets) {
+      const names = this.listSheets(sel);
+      if (names.includes(target)) {
+        found.app.Sheets.Item(target).Activate();
+        return { sheet_name: target, created: false, activated: true, engine: 'wps_api' };
+      }
+      if (!createIfMissing) {
+        throw new Error(`找不到名为 "${target}" 的 Sheet 页（当前可用：${names.join(', ')}）。`);
+      }
+      const newSheet = found.app.Sheets.Add();
+      if (target) newSheet.Name = target;
+      newSheet.Activate();
+      return { sheet_name: String(newSheet.Name || target), created: true, activated: true, engine: 'wps_api' };
+    }
+    const hits = queryAllAcrossFrames(sel || tabSel);
+    for (const h of hits) {
+      const txt = (h.el.innerText || h.el.textContent || '').trim();
+      if (txt === target) {
+        h.el.click();
+        return { sheet_name: target, created: false, activated: true, engine: 'dom_tsv' };
+      }
+    }
+    if (!createIfMissing) {
+      const names = hits.map(h => (h.el.innerText || h.el.textContent || '').trim()).filter(Boolean);
+      throw new Error(`找不到名为 "${target}" 的 Sheet 页（当前可用：${names.join(', ')}）。`);
+    }
+    const added = this.addSheet(target, addSel);
+    return { sheet_name: added.sheet_name, created: true, activated: true, engine: 'dom_tsv' };
+  },
+  addSheet(sheetName, addSel) {
+    const target = String(sheetName || '').trim();
+    const found = findWpsApp();
+    if (found && found.app.Sheets) {
+      const newSheet = found.app.Sheets.Add();
+      if (target) newSheet.Name = target;
+      newSheet.Activate();
+      return { sheet_name: String(newSheet.Name || target), created: true, engine: 'wps_api' };
+    }
+    const btns = queryAllAcrossFrames(addSel || addBtnSel);
+    if (!btns.length) {
+      throw new Error('未找到新建工作表按钮，请确认 WPS 表格页面已完全加载。');
+    }
+    btns[0].el.click();
+    return { sheet_name: target || 'Sheet_New', created: true, engine: 'dom_tsv' };
+  },
+  deleteSheet(sheetName, sel) {
+    const target = String(sheetName || '').trim();
+    const found = findWpsApp();
+    if (found && found.app.Sheets) {
+      const names = this.listSheets(sel);
+      if (!names.includes(target)) {
+        throw new Error(`找不到名为 "${target}" 的 Sheet 页（当前可用：${names.join(', ')}）。`);
+      }
+      if (names.length <= 1) {
+        throw new Error('无法删除最后一个工作表。');
+      }
+      found.app.Sheets.Item(target).Delete();
+      return { sheet_name: target, deleted: true, engine: 'wps_api' };
+    }
+    const hits = queryAllAcrossFrames(sel || tabSel);
+    for (const h of hits) {
+      const txt = (h.el.innerText || h.el.textContent || '').trim();
+      if (txt === target) {
+        h.el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2 }));
+        return { sheet_name: target, deleted: false, context_menu_opened: true, engine: 'dom_tsv' };
+      }
+    }
+    throw new Error(`找不到名为 "${target}" 的 Sheet 页。`);
+  },
+  selectRange(cellRange, sel) {
+    const found = findWpsApp();
+    if (found && found.app.ActiveSheet) {
+      found.app.ActiveSheet.Range(cellRange).Select();
+      return true;
+    }
+    return selectRangeDom(cellRange, sel);
+  },
+  async readRange(cellRange, sheetName, sel) {
+    if (sheetName) {
+      this.switchSheet(sheetName, false);
+    }
+    const found = findWpsApp();
+    if (found && found.app.ActiveSheet) {
+      const val = found.app.ActiveSheet.Range(cellRange).Value2;
+      if (Array.isArray(val)) {
+        return { mode: 'matrix', values: val.map(r => (Array.isArray(r) ? r : [r])) };
+      }
+      return { mode: 'matrix', values: [[val === undefined || val === null ? '' : val]] };
+    }
+    selectRangeDom(cellRange, sel);
+    document.execCommand && document.execCommand('copy');
+    let tsv = '';
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      try { tsv = await navigator.clipboard.readText(); } catch (e) {}
+    }
+    if (!tsv) tsv = window.__ASTRON_WPS_CLIPBOARD__ || '';
+    return { mode: 'tsv', tsv: String(tsv) };
+  },
+  async writeRange(cellRange, values, tsv, sheetName, sel) {
+    if (sheetName) {
+      this.switchSheet(sheetName, false);
+    }
+    const found = findWpsApp();
+    if (found && found.app.ActiveSheet) {
+      const range = found.app.ActiveSheet.Range(cellRange);
+      if (values.length === 1 && values[0].length === 1 && !String(cellRange).includes(':')) {
+        range.Value2 = values[0][0];
+      } else {
+        range.Value2 = values;
+      }
+      return { written_rows: values.length, engine: 'wps_api' };
+    }
+    selectRangeDom(cellRange, sel);
+    window.__ASTRON_WPS_CLIPBOARD__ = tsv;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try { await navigator.clipboard.writeText(tsv); } catch (e) {}
+    }
+    const dt = typeof DataTransfer !== 'undefined' ? new DataTransfer() : null;
+    if (dt) {
+      dt.setData('text/plain', tsv);
+      const ev = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true });
+      (document.activeElement || document.body).dispatchEvent(ev);
+    }
+    return { written_rows: values.length, engine: 'dom_tsv' };
+  }
+};
+
+window.__ASTRON_WPS_BRIDGE__ = bridge;
+return {
+  ok: true,
+  token: token,
+  url: String(window.location ? window.location.href : ''),
+  engine: bridge.getEngine(),
+  sheets: bridge.listSheets(tabSel),
+  active_sheet: bridge.getActiveSheet(tabSel),
+};
+"""
+
+
+def _invoke_bridge(
+    wps_sheet_obj: Any,
+    action: str,
+    payload: dict[str, Any] | None = None,
+) -> Any:
+    """Invoke a method on the initialized WPS web bridge with refresh/disconnect detection.
+
+    If a legacy raw CDP ``session_id`` string or raw ``Browser`` object is passed directly,
+    we transparently initialize a temporary bridge for backward compatibility.
+    If an initialized ``wps_sheet_obj`` is passed, we strictly verify ``bridge_token``
+    to detect page reloads (and re-init only when ``auto_reinit=True``).
+    """
+    if not _is_wps_sheet_obj(wps_sheet_obj):
+        wps_sheet_obj = WpsOnlineSheet.web_init_sheet(browser_obj=wps_sheet_obj, auto_reinit=True)
+
+    expected_token = wps_sheet_obj.get("bridge_token", "")
+    call_js = r"""
+const b = window.__ASTRON_WPS_BRIDGE__;
+if (!b || (arg.expected_token && b.token !== arg.expected_token)) {
+  return { __disconnected__: true };
+}
+const p = arg.payload || {};
+const act = arg.action;
+if (act === 'ping') {
+  return {
+    connected: true,
+    engine: b.getEngine(),
+    url: String(window.location ? window.location.href : ''),
+    active_sheet: b.getActiveSheet(),
+    sheets: b.listSheets(),
+  };
+}
+if (act === 'list_sheets') return { ok: true, data: b.listSheets(p.tab_selector) };
+if (act === 'switch_sheet') return { ok: true, data: b.switchSheet(p.sheet_name, !!p.create_if_missing, p.tab_selector, p.add_button_selector) };
+if (act === 'add_sheet') return { ok: true, data: b.addSheet(p.sheet_name, p.add_button_selector) };
+if (act === 'delete_sheet') return { ok: true, data: b.deleteSheet(p.sheet_name, p.tab_selector) };
+if (act === 'select_range') return { ok: true, data: b.selectRange(p.cell_range, p.name_box_selector) };
+if (act === 'read_range') return { ok: true, data: await b.readRange(p.cell_range, p.sheet_name, p.name_box_selector) };
+if (act === 'write_range') return { ok: true, data: await b.writeRange(p.cell_range, p.values, p.tsv, p.sheet_name, p.name_box_selector) };
+throw new Error('Unknown WPS bridge action: ' + act);
+"""
+    res = _eval_js_raw(
+        wps_sheet_obj,
+        call_js,
+        {"expected_token": expected_token, "action": action, "payload": payload or {}},
+    )
+
+    if isinstance(res, dict) and res.get("__disconnected__"):
+        if wps_sheet_obj.get("auto_reinit"):
+            refreshed = WpsOnlineSheet.web_init_sheet(
+                browser_obj=wps_sheet_obj,
+                auto_reinit=True,
+            )
+            wps_sheet_obj.update(refreshed)
+            res = _eval_js_raw(
+                wps_sheet_obj,
+                call_js,
+                {
+                    "expected_token": wps_sheet_obj["bridge_token"],
+                    "action": action,
+                    "payload": payload or {},
+                },
+            )
+        else:
+            if action == "ping":
+                return {
+                    "connected": False,
+                    "reason": _DISCONNECT_ERR,
+                    "url": wps_sheet_obj.get("url", ""),
+                }
+            raise RuntimeError(_DISCONNECT_ERR)
+
+    if isinstance(res, dict) and "data" in res and res.get("ok"):
+        return res["data"]
+    return res
+
+
 class WpsOnlineSheet:
     """Tri-mode WPS Online Spreadsheet / KDocs atomic operations."""
 
     # ------------------------------------------------------------------
-    # Mode 1: Web Browser (Zero Enterprise Qualification, Canvas-safe TSV)
+    # Mode 1: Web Browser (Yingdao-Style Lifecycle: Init -> Connect -> Operate)
     # ------------------------------------------------------------------
+
+    @staticmethod
+    @atomicMg.atomic(
+        "WpsOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "browser_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "auto_reinit",
+                types="Bool",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SWITCH.value),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "name_box_selector",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "tab_selector",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "add_button_selector",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[
+            atomicMg.param(
+                "wps_sheet_obj",
+                types="Dict",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value),
+            )
+        ],
+    )
+    def web_init_sheet(
+        browser_obj: Any,
+        auto_reinit: bool = False,
+        name_box_selector: str = DEFAULT_NAME_BOX_SELECTOR,
+        tab_selector: str = DEFAULT_SHEET_TAB_SELECTOR,
+        add_button_selector: str = DEFAULT_ADD_SHEET_SELECTOR,
+    ) -> dict[str, Any]:
+        """WPS 表格初始化：与已打开的 WPS 在线表格页面建立交互连接并返回已初始化的 WPS 网页对象。"""
+        underlying = browser_obj
+        if _is_wps_sheet_obj(browser_obj):
+            underlying = (
+                browser_obj.get("browser_obj")
+                if browser_obj.get("mode") == "browser_ext"
+                else browser_obj.get("session_id")
+            )
+
+        mode = "browser_ext" if _is_browser_ext_obj(underlying) else "cdp"
+        token = f"wps_bridge_{uuid.uuid4().hex[:16]}"
+        info = _eval_js_raw(
+            underlying,
+            _BRIDGE_INSTALL_JS,
+            {
+                "token": token,
+                "name_box_selector": name_box_selector or DEFAULT_NAME_BOX_SELECTOR,
+                "tab_selector": tab_selector or DEFAULT_SHEET_TAB_SELECTOR,
+                "add_button_selector": add_button_selector or DEFAULT_ADD_SHEET_SELECTOR,
+            },
+        )
+        if not isinstance(info, dict) or not info.get("ok"):
+            raise RuntimeError(
+                "WPS 表格初始化失败：未能向当前网页注入交互桥接脚本，请确认浏览器插件已启用且页面已加载完成。"
+            )
+
+        return {
+            "__type__": "wps_web_sheet",
+            "bridge_token": token,
+            "mode": mode,
+            "browser_obj": underlying if mode == "browser_ext" else None,
+            "session_id": str(underlying) if mode == "cdp" else "",
+            "url": str(info.get("url", "")),
+            "engine": str(info.get("engine", "dom_tsv")),
+            "sheets": list(info.get("sheets") or []),
+            "active_sheet": str(info.get("active_sheet", "")),
+            "auto_reinit": bool(auto_reinit),
+            "initialized_at": time.time(),
+        }
+
+    @staticmethod
+    @atomicMg.atomic(
+        "WpsOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "wps_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param(
+                "status",
+                types="Dict",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value),
+            )
+        ],
+    )
+    def web_check_connection(wps_sheet_obj: Any) -> dict[str, Any]:
+        """检查已初始化的 WPS 网页对象连接是否有效（页面刷新后会返回 connected=False）。"""
+        return dict(_invoke_bridge(wps_sheet_obj, "ping"))
 
     @staticmethod
     @atomicMg.atomic(
@@ -114,7 +674,9 @@ class WpsOnlineSheet:
         "WpsOnlineSheet",
         inputList=[
             atomicMg.param(
-                "session_id", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+                "wps_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
             ),
             atomicMg.param(
                 "cell_range", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
@@ -132,27 +694,75 @@ class WpsOnlineSheet:
         ],
     )
     def web_select_range(
-        session_id: str,
+        wps_sheet_obj: Any,
         cell_range: str,
         name_box_selector: str = DEFAULT_NAME_BOX_SELECTOR,
     ) -> bool:
-        """Select a cell range (e.g. ``A1:C10``) through the spreadsheet Name Box."""
-        sess = _DEFAULT_MANAGER.get(session_id)
-        box = sess.page.locator(name_box_selector).first
-        box.click()
-        box.fill(cell_range.strip())
-        box.press("Enter")
-        return True
+        """Select a cell range (e.g. ``A1:C10``) on an initialized WPS web sheet."""
+        return bool(
+            _invoke_bridge(
+                wps_sheet_obj,
+                "select_range",
+                {"cell_range": cell_range.strip(), "name_box_selector": name_box_selector},
+            )
+        )
 
     @staticmethod
     @atomicMg.atomic(
         "WpsOnlineSheet",
         inputList=[
             atomicMg.param(
-                "session_id", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+                "wps_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "cell", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("value", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_read_cell(
+        wps_sheet_obj: Any,
+        cell: str,
+        sheet_name: str = "",
+    ) -> str:
+        """读取指定单元格的内容（基于已初始化的 WPS 网页对象）。"""
+        ref = _normalize_cell_ref(cell)
+        rows = WpsOnlineSheet.web_read_range(
+            wps_sheet_obj=wps_sheet_obj,
+            cell_range=ref,
+            sheet_name=sheet_name,
+        )
+        if rows and rows[0]:
+            return "" if rows[0][0] is None else str(rows[0][0])
+        return ""
+
+    @staticmethod
+    @atomicMg.atomic(
+        "WpsOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "wps_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
             ),
             atomicMg.param(
                 "cell_range", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
             ),
             atomicMg.param(
                 "name_box_selector",
@@ -167,27 +777,24 @@ class WpsOnlineSheet:
         ],
     )
     def web_read_range(
-        session_id: str,
+        wps_sheet_obj: Any,
         cell_range: str,
+        sheet_name: str = "",
         name_box_selector: str = DEFAULT_NAME_BOX_SELECTOR,
     ) -> list[list[str]]:
-        """Read a range from WPS Online Sheet via Name Box selection + TSV clipboard capture."""
-        WpsOnlineSheet.web_select_range(
-            session_id=session_id,
-            cell_range=cell_range,
-            name_box_selector=name_box_selector,
+        """读取指定单元格区域的二维数据（基于已初始化的 WPS 网页对象）。"""
+        raw = _invoke_bridge(
+            wps_sheet_obj,
+            "read_range",
+            {
+                "cell_range": cell_range.strip(),
+                "sheet_name": sheet_name.strip() if sheet_name else "",
+                "name_box_selector": name_box_selector,
+            },
         )
-        sess = _DEFAULT_MANAGER.get(session_id)
-        read_js = """
-        async () => {
-          document.execCommand && document.execCommand('copy');
-          if (navigator.clipboard && navigator.clipboard.readText) {
-            return await navigator.clipboard.readText();
-          }
-          return window.__ASTRON_WPS_CLIPBOARD__ || '';
-        }
-        """
-        raw_tsv = str(sess.page.evaluate(read_js) or "")
+        if isinstance(raw, dict) and raw.get("mode") == "matrix":
+            return [["" if c is None else str(c) for c in row] for row in (raw.get("values") or [])]
+        raw_tsv = str(raw.get("tsv", "") if isinstance(raw, dict) else (raw or ""))
         return tsv_to_rows(raw_tsv)
 
     @staticmethod
@@ -195,13 +802,169 @@ class WpsOnlineSheet:
         "WpsOnlineSheet",
         inputList=[
             atomicMg.param(
-                "session_id", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+                "wps_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "row_index", types="Int", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "start_col",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "end_col",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("row_values", types="List", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_read_row(
+        wps_sheet_obj: Any,
+        row_index: int,
+        start_col: str = "A",
+        end_col: str = "Z",
+        sheet_name: str = "",
+    ) -> list[str]:
+        """读取指定行的数据列表（基于已初始化的 WPS 网页对象）。"""
+        r = max(1, int(row_index))
+        c1 = _index_to_col(_col_to_index(start_col))
+        c2 = _index_to_col(_col_to_index(end_col))
+        rows = WpsOnlineSheet.web_read_range(
+            wps_sheet_obj=wps_sheet_obj,
+            cell_range=f"{c1}{r}:{c2}{r}",
+            sheet_name=sheet_name,
+        )
+        return list(rows[0]) if rows else []
+
+    @staticmethod
+    @atomicMg.atomic(
+        "WpsOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "wps_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "col", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "start_row",
+                types="Int",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "end_row",
+                types="Int",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("col_values", types="List", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_read_column(
+        wps_sheet_obj: Any,
+        col: str,
+        start_row: int = 1,
+        end_row: int = 100,
+        sheet_name: str = "",
+    ) -> list[str]:
+        """读取指定列的数据列表（基于已初始化的 WPS 网页对象）。"""
+        c = _index_to_col(_col_to_index(col))
+        r1 = max(1, int(start_row))
+        r2 = max(r1, int(end_row))
+        rows = WpsOnlineSheet.web_read_range(
+            wps_sheet_obj=wps_sheet_obj,
+            cell_range=f"{c}{r1}:{c}{r2}",
+            sheet_name=sheet_name,
+        )
+        return [row[0] if row else "" for row in rows]
+
+    @staticmethod
+    @atomicMg.atomic(
+        "WpsOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "wps_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "cell", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "value", types="Any", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("written", types="Bool", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_write_cell(
+        wps_sheet_obj: Any,
+        cell: str,
+        value: Any,
+        sheet_name: str = "",
+    ) -> bool:
+        """向指定单元格写入内容（基于已初始化的 WPS 网页对象）。"""
+        ref = _normalize_cell_ref(cell)
+        WpsOnlineSheet.web_write_range(
+            wps_sheet_obj=wps_sheet_obj,
+            cell_range=ref,
+            values=[["" if value is None else value]],
+            sheet_name=sheet_name,
+        )
+        return True
+
+    @staticmethod
+    @atomicMg.atomic(
+        "WpsOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "wps_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
             ),
             atomicMg.param(
                 "cell_range", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
             ),
             atomicMg.param(
                 "values", types="List", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
             ),
             atomicMg.param(
                 "name_box_selector",
@@ -216,43 +979,147 @@ class WpsOnlineSheet:
         ],
     )
     def web_write_range(
-        session_id: str,
+        wps_sheet_obj: Any,
         cell_range: str,
         values: list[list[Any]],
+        sheet_name: str = "",
         name_box_selector: str = DEFAULT_NAME_BOX_SELECTOR,
     ) -> int:
-        """Write a 2D table to WPS Online Sheet via Name Box selection + TSV paste dispatch."""
-        WpsOnlineSheet.web_select_range(
-            session_id=session_id,
-            cell_range=cell_range,
-            name_box_selector=name_box_selector,
+        """向指定单元格区域写入二维数据（基于已初始化的 WPS 网页对象）。"""
+        matrix = values if (values and isinstance(values[0], list)) else [list(values)] if values else []
+        tsv_text = rows_to_tsv(matrix)
+        res = _invoke_bridge(
+            wps_sheet_obj,
+            "write_range",
+            {
+                "cell_range": cell_range.strip(),
+                "values": matrix,
+                "tsv": tsv_text,
+                "sheet_name": sheet_name.strip() if sheet_name else "",
+                "name_box_selector": name_box_selector,
+            },
         )
-        tsv_text = rows_to_tsv(values)
-        sess = _DEFAULT_MANAGER.get(session_id)
-        write_js = """
-        async (tsv) => {
-          window.__ASTRON_WPS_CLIPBOARD__ = tsv;
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            try { await navigator.clipboard.writeText(tsv); } catch (e) {}
-          }
-          const dt = typeof DataTransfer !== 'undefined' ? new DataTransfer() : null;
-          if (dt) {
-            dt.setData('text/plain', tsv);
-            const ev = new ClipboardEvent('paste', {clipboardData: dt, bubbles: true, cancelable: true});
-            (document.activeElement || document.body).dispatchEvent(ev);
-          }
-          return true;
-        }
-        """
-        sess.page.evaluate(write_js, tsv_text)
-        return len(values)
+        if isinstance(res, dict) and "written_rows" in res:
+            return int(res["written_rows"])
+        return len(matrix)
 
     @staticmethod
     @atomicMg.atomic(
         "WpsOnlineSheet",
         inputList=[
             atomicMg.param(
-                "session_id", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+                "wps_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "row_index", types="Int", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "values", types="List", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "start_col",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("written_cols", types="Int", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_write_row(
+        wps_sheet_obj: Any,
+        row_index: int,
+        values: list[Any],
+        start_col: str = "A",
+        sheet_name: str = "",
+    ) -> int:
+        """按行写入一维数据列表到指定行（基于已初始化的 WPS 网页对象）。"""
+        row_data = list(values or [])
+        if not row_data:
+            return 0
+        r = max(1, int(row_index))
+        c1_idx = _col_to_index(start_col)
+        c1 = _index_to_col(c1_idx)
+        c2 = _index_to_col(c1_idx + len(row_data) - 1)
+        WpsOnlineSheet.web_write_range(
+            wps_sheet_obj=wps_sheet_obj,
+            cell_range=f"{c1}{r}:{c2}{r}",
+            values=[row_data],
+            sheet_name=sheet_name,
+        )
+        return len(row_data)
+
+    @staticmethod
+    @atomicMg.atomic(
+        "WpsOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "wps_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "col", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "values", types="List", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "start_row",
+                types="Int",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("written_rows", types="Int", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_write_column(
+        wps_sheet_obj: Any,
+        col: str,
+        values: list[Any],
+        start_row: int = 1,
+        sheet_name: str = "",
+    ) -> int:
+        """按列写入一维数据列表到指定列（基于已初始化的 WPS 网页对象）。"""
+        col_data = list(values or [])
+        if not col_data:
+            return 0
+        c = _index_to_col(_col_to_index(col))
+        r1 = max(1, int(start_row))
+        r2 = r1 + len(col_data) - 1
+        WpsOnlineSheet.web_write_range(
+            wps_sheet_obj=wps_sheet_obj,
+            cell_range=f"{c}{r1}:{c}{r2}",
+            values=[[v] for v in col_data],
+            sheet_name=sheet_name,
+        )
+        return len(col_data)
+
+    @staticmethod
+    @atomicMg.atomic(
+        "WpsOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "wps_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
             ),
             atomicMg.param(
                 "tab_selector",
@@ -267,17 +1134,15 @@ class WpsOnlineSheet:
         ],
     )
     def web_list_sheets(
-        session_id: str,
+        wps_sheet_obj: Any,
         tab_selector: str = DEFAULT_SHEET_TAB_SELECTOR,
     ) -> list[str]:
-        """List all visible worksheet tab names in WPS Online Sheet."""
-        sess = _DEFAULT_MANAGER.get(session_id)
-        list_js = """
-        (sel) => Array.from(document.querySelectorAll(sel))
-          .map(el => (el.innerText || el.textContent || '').trim())
-          .filter(Boolean)
-        """
-        names = sess.page.evaluate(list_js, tab_selector)
+        """获取当前 WPS 在线表格的所有 Sheet 页名称列表。"""
+        names = _invoke_bridge(
+            wps_sheet_obj,
+            "list_sheets",
+            {"tab_selector": tab_selector},
+        )
         return [str(n) for n in (names or [])]
 
     @staticmethod
@@ -285,7 +1150,50 @@ class WpsOnlineSheet:
         "WpsOnlineSheet",
         inputList=[
             atomicMg.param(
-                "session_id", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+                "wps_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "add_button_selector",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_add_sheet(
+        wps_sheet_obj: Any,
+        sheet_name: str = "",
+        add_button_selector: str = DEFAULT_ADD_SHEET_SELECTOR,
+    ) -> dict[str, Any]:
+        """添加一个新的 WPS Sheet 页并激活（可选指定新工作表名称）。"""
+        return dict(
+            _invoke_bridge(
+                wps_sheet_obj,
+                "add_sheet",
+                {"sheet_name": sheet_name.strip() if sheet_name else "", "add_button_selector": add_button_selector},
+            )
+        )
+
+    @staticmethod
+    @atomicMg.atomic(
+        "WpsOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "wps_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
             ),
             atomicMg.param(
                 "sheet_name", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
@@ -317,22 +1225,63 @@ class WpsOnlineSheet:
         ],
     )
     def web_switch_sheet(
-        session_id: str,
+        wps_sheet_obj: Any,
         sheet_name: str,
         create_if_missing: bool = False,
         tab_selector: str = DEFAULT_SHEET_TAB_SELECTOR,
         add_button_selector: str = DEFAULT_ADD_SHEET_SELECTOR,
     ) -> dict[str, Any]:
-        """Activate a worksheet tab by name, optionally creating one when absent."""
-        sess = _DEFAULT_MANAGER.get(session_id)
-        existing = WpsOnlineSheet.web_list_sheets(session_id=session_id, tab_selector=tab_selector)
-        if sheet_name in existing:
-            sess.page.locator(f'{tab_selector}:has-text("{sheet_name}")').first.click()
-            return {"sheet_name": sheet_name, "created": False, "activated": True}
-        if not create_if_missing:
-            raise LookupError(f"Worksheet tab '{sheet_name}' not found (available: {existing}).")
-        sess.page.locator(add_button_selector).first.click()
-        return {"sheet_name": sheet_name, "created": True, "activated": True}
+        """切换到指定名称的 WPS Sheet 页（可选在不存在时自动新建）。"""
+        return dict(
+            _invoke_bridge(
+                wps_sheet_obj,
+                "switch_sheet",
+                {
+                    "sheet_name": sheet_name.strip(),
+                    "create_if_missing": bool(create_if_missing),
+                    "tab_selector": tab_selector,
+                    "add_button_selector": add_button_selector,
+                },
+            )
+        )
+
+    @staticmethod
+    @atomicMg.atomic(
+        "WpsOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "wps_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "tab_selector",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_delete_sheet(
+        wps_sheet_obj: Any,
+        sheet_name: str,
+        tab_selector: str = DEFAULT_SHEET_TAB_SELECTOR,
+    ) -> dict[str, Any]:
+        """删除指定名称的 WPS Sheet 页（基于已初始化的 WPS 网页对象）。"""
+        return dict(
+            _invoke_bridge(
+                wps_sheet_obj,
+                "delete_sheet",
+                {"sheet_name": sheet_name.strip(), "tab_selector": tab_selector},
+            )
+        )
 
     # ------------------------------------------------------------------
     # Mode 2: KDocs AirScript Webhook (Personal Free Account, Headless)

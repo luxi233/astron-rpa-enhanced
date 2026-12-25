@@ -1,4 +1,12 @@
 atomic:
+  WpsOnlineSheet.web_init_sheet:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/wpsonline
+  WpsOnlineSheet.web_check_connection:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/wpsonline
   WpsOnlineSheet.web_open_sheet:
     icon: connect-to-multi-sheet
     path:
@@ -7,7 +15,23 @@ atomic:
     icon: connect-to-multi-sheet
     path:
     - /atomicTreeExtend/office_collab/wpsonline
+  WpsOnlineSheet.web_read_cell:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/wpsonline
   WpsOnlineSheet.web_read_range:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/wpsonline
+  WpsOnlineSheet.web_read_row:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/wpsonline
+  WpsOnlineSheet.web_read_column:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/wpsonline
+  WpsOnlineSheet.web_write_cell:
     icon: connect-to-multi-sheet
     path:
     - /atomicTreeExtend/office_collab/wpsonline
@@ -15,11 +39,27 @@ atomic:
     icon: connect-to-multi-sheet
     path:
     - /atomicTreeExtend/office_collab/wpsonline
+  WpsOnlineSheet.web_write_row:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/wpsonline
+  WpsOnlineSheet.web_write_column:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/wpsonline
   WpsOnlineSheet.web_list_sheets:
     icon: connect-to-multi-sheet
     path:
     - /atomicTreeExtend/office_collab/wpsonline
+  WpsOnlineSheet.web_add_sheet:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/wpsonline
   WpsOnlineSheet.web_switch_sheet:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/wpsonline
+  WpsOnlineSheet.web_delete_sheet:
     icon: connect-to-multi-sheet
     path:
     - /atomicTreeExtend/office_collab/wpsonline
