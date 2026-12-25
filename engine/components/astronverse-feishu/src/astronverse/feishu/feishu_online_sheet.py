@@ -227,13 +227,17 @@ const bridge = {
   },
   async addSheet(sheetName) {
     const sp = getSpread();
-    if (!sp || typeof sp.createWorksheet !== 'function') {
-      throw new Error('未检测到飞书表格 createWorksheet 方法，无法新建工作表。');
-    }
+    if (!sp) throw new Error('未检测到飞书表格 window.spread 对象。');
     const target = String(sheetName || '').trim();
-    const ws = target ? sp.createWorksheet(target) : sp.createWorksheet();
-    await sleep(200);
-    const finalName = ws ? getSheetName(ws) : (target || this.getActiveSheetName());
+    if (typeof sp.addSheet === 'function') {
+      sp.addSheet(target || undefined);
+    } else if (typeof sp.createWorksheet === 'function') {
+      target ? sp.createWorksheet(target) : sp.createWorksheet();
+    } else {
+      throw new Error('未检测到飞书表格 addSheet 方法，无法新建工作表。');
+    }
+    await sleep(250);
+    const finalName = target || this.getActiveSheetName();
     return { sheet_name: finalName, created: true, engine: 'feishu_spread_engine' };
   },
   async renameSheet(oldName, newName) {
@@ -243,25 +247,31 @@ const bridge = {
     if (!targetNew) throw new Error('新工作表名称不能为空。');
     const ws = getTargetSheet(sp, oldName);
     const prev = getSheetName(ws);
-    if (typeof ws.name === 'function') {
+    if (ws && ws.id && typeof sp.renameSheet === 'function') {
+      sp.renameSheet(ws.id, targetNew);
+    } else if (typeof ws.name === 'function') {
       ws.name(targetNew);
     } else {
       ws.name = targetNew;
     }
-    await sleep(120);
+    await sleep(150);
     return { old_name: prev, new_name: targetNew, renamed: true, engine: 'feishu_spread_engine' };
   },
   async deleteSheet(sheetName) {
     const sp = getSpread();
-    if (!sp || typeof sp.removeSheetFromId !== 'function') {
-      throw new Error('未检测到飞书表格 removeSheetFromId 方法，无法删除工作表。');
-    }
+    if (!sp) throw new Error('未检测到飞书表格 window.spread 对象。');
     const list = getSheetsList(sp);
     if (list.length <= 1) throw new Error('无法删除最后一个工作表。');
     const ws = getTargetSheet(sp, sheetName);
     if (!ws || !ws.id) throw new Error('无法获取目标 Sheet 的 ID。');
-    sp.removeSheetFromId(ws.id);
-    await sleep(150);
+    if (typeof sp.delSheet === 'function') {
+      sp.delSheet(ws.id);
+    } else if (typeof sp.removeSheetFromId === 'function') {
+      sp.removeSheetFromId(ws.id);
+    } else {
+      throw new Error('未检测到飞书表格 delSheet 方法，无法删除工作表。');
+    }
+    await sleep(200);
     return { sheet_name: sheetName, deleted: true, engine: 'feishu_spread_engine' };
   },
   async selectRange(cellRange, sheetName) {
@@ -272,7 +282,12 @@ const bridge = {
     const rect = parseA1Range(cellRange, ws);
     const rowCount = rect.endRow - rect.startRow + 1;
     const colCount = rect.endCol - rect.startCol + 1;
-    ws.setSelection(rect.startRow, rect.startCol, rowCount, colCount);
+    const RangeCtor = window.Spread && window.Spread.Range;
+    if (RangeCtor) {
+      ws.setSelection(new RangeCtor(rect.startRow, rect.startCol, rowCount, colCount));
+    } else {
+      ws.setSelection(rect.startRow, rect.startCol, rowCount, colCount);
+    }
     await sleep(60);
     return true;
   },
@@ -348,15 +363,31 @@ const bridge = {
     if (!sp) throw new Error('未检测到飞书表格 window.spread 对象。');
     if (sheetName) await this.switchSheet(sheetName);
     const ws = getTargetSheet(sp, sheetName);
+    const RangeCtor = window.Spread && window.Spread.Range;
     if (targetType === 'col') {
-      if (typeof ws.addColumns === 'function') ws.addColumns(indexZeroBased, count);
-      else throw new Error('当前飞书表格实例未暴露 addColumns 方法。');
+      if (typeof ws.addColumns === 'function') {
+        ws.addColumns(indexZeroBased, count);
+      } else if (typeof ws.addCol === 'function' && RangeCtor) {
+        const totalRows = typeof ws.getRowCount === 'function' ? ws.getRowCount() : 200;
+        ws.addCol([new RangeCtor(0, indexZeroBased, totalRows, count)]);
+      } else {
+        throw new Error('当前飞书表格实例未暴露 addColumns/addCol 方法。');
+      }
     } else {
-      if (typeof ws.addRows === 'function') ws.addRows(indexZeroBased, count);
-      else if (typeof ws.insertRows === 'function') ws.insertRows(indexZeroBased, count);
-      else throw new Error('当前飞书表格实例未暴露 addRows/insertRows 方法。');
+      if (typeof ws.addRow === 'function' && RangeCtor) {
+        const totalCols = typeof ws.getColumnCount === 'function' ? ws.getColumnCount() : 20;
+        try {
+          ws.addRow([new RangeCtor(indexZeroBased, -1, count, -1)]);
+        } catch (e) {
+          ws.addRow([new RangeCtor(indexZeroBased, 0, count, totalCols)]);
+        }
+      } else if (typeof ws.addRows === 'function') {
+        ws.addRows(indexZeroBased, count);
+      } else {
+        throw new Error('当前飞书表格实例未暴露 addRow/addRows 方法。');
+      }
     }
-    await sleep(100);
+    await sleep(120);
     return { target_type: targetType, index: indexZeroBased + 1, count, inserted: true, engine: 'feishu_spread_engine' };
   },
   async deleteRowCol(targetType, indexZeroBased, count, sheetName) {
@@ -364,15 +395,31 @@ const bridge = {
     if (!sp) throw new Error('未检测到飞书表格 window.spread 对象。');
     if (sheetName) await this.switchSheet(sheetName);
     const ws = getTargetSheet(sp, sheetName);
+    const RangeCtor = window.Spread && window.Spread.Range;
     if (targetType === 'col') {
-      if (typeof ws.deleteColumns === 'function') ws.deleteColumns(indexZeroBased, count);
-      else throw new Error('当前飞书表格实例未暴露 deleteColumns 方法。');
+      if (typeof ws.deleteColumns === 'function') {
+        ws.deleteColumns(indexZeroBased, count);
+      } else if (typeof ws.delCol === 'function' && RangeCtor) {
+        const totalRows = typeof ws.getRowCount === 'function' ? ws.getRowCount() : 200;
+        ws.delCol([new RangeCtor(0, indexZeroBased, totalRows, count)]);
+      } else {
+        throw new Error('当前飞书表格实例未暴露 deleteColumns/delCol 方法。');
+      }
     } else {
-      if (typeof ws.deleteRows === 'function') ws.deleteRows(indexZeroBased, count);
-      else if (typeof ws.removeRows === 'function') ws.removeRows(indexZeroBased, count);
-      else throw new Error('当前飞书表格实例未暴露 deleteRows/removeRows 方法。');
+      if (typeof ws.delRow === 'function' && RangeCtor) {
+        const totalCols = typeof ws.getColumnCount === 'function' ? ws.getColumnCount() : 20;
+        try {
+          ws.delRow([new RangeCtor(indexZeroBased, -1, count, -1)]);
+        } catch (e) {
+          ws.delRow([new RangeCtor(indexZeroBased, 0, count, totalCols)]);
+        }
+      } else if (typeof ws.deleteRows === 'function') {
+        ws.deleteRows(indexZeroBased, count);
+      } else {
+        throw new Error('当前飞书表格实例未暴露 delRow/deleteRows 方法。');
+      }
     }
-    await sleep(100);
+    await sleep(120);
     return { target_type: targetType, index: indexZeroBased + 1, count, deleted: true, engine: 'feishu_spread_engine' };
   },
 };
