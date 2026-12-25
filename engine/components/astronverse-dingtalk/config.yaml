@@ -213,3 +213,39 @@ atomic:
     icon: approval
     path:
     - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_find_cells:
+    title: 查找钉钉表格单元格(Web)
+    comment: 按包含/精确/正则查找钉钉表格单元格并返回匹配位置列表
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_replace_text:
+    title: 查找并替换钉钉表格文本(Web)
+    comment: 在钉钉表格指定区域或全表中批量查找并替换文本
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_filter_rows:
+    title: 按条件筛选钉钉表格行(Web)
+    comment: 按指定列条件筛选钉钉表格匹配的行号与行数据
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_delete_rows_by_condition:
+    title: 按条件删除钉钉表格行(Web)
+    comment: 按指定列条件批量倒序删除钉钉表格匹配行
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_export_csv:
+    title: 导出钉钉表格为CSV(Web)
+    comment: 将钉钉表格指定区域或整个工作表导出为本地 CSV 文件
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk
+  DingTalkOnlineSheet.web_import_csv:
+    title: 导入CSV到钉钉表格(Web)
+    comment: 将本地 CSV 文件批量覆盖写入或追加到钉钉表格
+    icon: approval
+    path:
+    - /atomicTreeExtend/office_collab/dingtalk

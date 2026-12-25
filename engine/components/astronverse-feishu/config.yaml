@@ -235,3 +235,39 @@ atomic:
     icon: connect-to-multi-sheet
     path:
     - /atomicTreeExtend/office_collab/feishu
+  FeishuOnlineSheet.web_find_cells:
+    title: 查找飞书表格单元格(Web)
+    comment: 按包含/精确/正则查找飞书表格单元格并返回匹配位置列表
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/feishu
+  FeishuOnlineSheet.web_replace_text:
+    title: 查找并替换飞书表格文本(Web)
+    comment: 在飞书表格指定区域或全表中批量查找并替换文本
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/feishu
+  FeishuOnlineSheet.web_filter_rows:
+    title: 按条件筛选飞书表格行(Web)
+    comment: 按指定列条件筛选飞书表格匹配的行号与行数据
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/feishu
+  FeishuOnlineSheet.web_delete_rows_by_condition:
+    title: 按条件删除飞书表格行(Web)
+    comment: 按指定列条件批量倒序删除飞书表格匹配行
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/feishu
+  FeishuOnlineSheet.web_export_csv:
+    title: 导出飞书表格为CSV(Web)
+    comment: 将飞书表格指定区域或整个工作表导出为本地 CSV 文件
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/feishu
+  FeishuOnlineSheet.web_import_csv:
+    title: 导入CSV到飞书表格(Web)
+    comment: 将本地 CSV 文件批量覆盖写入或追加到飞书表格
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/feishu

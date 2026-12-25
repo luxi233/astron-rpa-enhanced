@@ -698,5 +698,179 @@
                 "tip": "Result dictionary with appended_rows, start_row, end_row, range"
             }
         }
+    },
+    "WpsOnlineSheet.web_find_cells": {
+        "title": "Find WPS Cells (Web)",
+        "comment": "Find cells matching a keyword or regex in WPS online sheet",
+        "inputList": {
+            "wps_sheet_obj": {
+                "title": "WPS Sheet Object"
+            },
+            "keyword": {
+                "title": "Keyword"
+            },
+            "cell_range": {
+                "title": "Cell Range"
+            },
+            "match_mode": {
+                "title": "Match Mode"
+            },
+            "case_sensitive": {
+                "title": "Case Sensitive"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "matches": {
+                "title": "Matched Cells"
+            }
+        }
+    },
+    "WpsOnlineSheet.web_replace_text": {
+        "title": "Find & Replace WPS Text (Web)",
+        "comment": "Find and replace text across WPS online sheet",
+        "inputList": {
+            "wps_sheet_obj": {
+                "title": "WPS Sheet Object"
+            },
+            "find_text": {
+                "title": "Find Text"
+            },
+            "replace_text": {
+                "title": "Replace With"
+            },
+            "cell_range": {
+                "title": "Cell Range"
+            },
+            "match_mode": {
+                "title": "Match Mode"
+            },
+            "case_sensitive": {
+                "title": "Case Sensitive"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result"
+            }
+        }
+    },
+    "WpsOnlineSheet.web_filter_rows": {
+        "title": "Filter WPS Rows (Web)",
+        "comment": "Filter rows by column condition in WPS online sheet",
+        "inputList": {
+            "wps_sheet_obj": {
+                "title": "WPS Sheet Object"
+            },
+            "col": {
+                "title": "Column"
+            },
+            "operator": {
+                "title": "Operator"
+            },
+            "value": {
+                "title": "Compare Value"
+            },
+            "has_header": {
+                "title": "First Row is Header"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "matched_rows": {
+                "title": "Matched Rows"
+            }
+        }
+    },
+    "WpsOnlineSheet.web_delete_rows_by_condition": {
+        "title": "Delete WPS Rows by Condition (Web)",
+        "comment": "Delete rows matching a column condition in WPS online sheet",
+        "inputList": {
+            "wps_sheet_obj": {
+                "title": "WPS Sheet Object"
+            },
+            "col": {
+                "title": "Column"
+            },
+            "operator": {
+                "title": "Operator"
+            },
+            "value": {
+                "title": "Compare Value"
+            },
+            "has_header": {
+                "title": "First Row is Header"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result"
+            }
+        }
+    },
+    "WpsOnlineSheet.web_export_csv": {
+        "title": "Export WPS Sheet to CSV (Web)",
+        "comment": "Export WPS online sheet range to a local CSV file",
+        "inputList": {
+            "wps_sheet_obj": {
+                "title": "WPS Sheet Object"
+            },
+            "file_path": {
+                "title": "CSV File Path"
+            },
+            "cell_range": {
+                "title": "Cell Range"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            },
+            "encoding": {
+                "title": "Encoding"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result"
+            }
+        }
+    },
+    "WpsOnlineSheet.web_import_csv": {
+        "title": "Import CSV to WPS Sheet (Web)",
+        "comment": "Import a local CSV file into WPS online sheet",
+        "inputList": {
+            "wps_sheet_obj": {
+                "title": "WPS Sheet Object"
+            },
+            "file_path": {
+                "title": "CSV File Path"
+            },
+            "start_cell": {
+                "title": "Start Cell"
+            },
+            "import_mode": {
+                "title": "Import Mode"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            },
+            "encoding": {
+                "title": "Encoding"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result"
+            }
+        }
     }
 }

@@ -1064,5 +1064,179 @@
                 "title": "操作结果"
             }
         }
+    },
+    "FeishuOnlineSheet.web_find_cells": {
+        "title": "查找飞书表格单元格(Web)",
+        "comment": "按包含/精确/正则查找飞书表格单元格并返回匹配位置列表",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "飞书表格对象"
+            },
+            "keyword": {
+                "title": "查找关键词"
+            },
+            "cell_range": {
+                "title": "单元格区域"
+            },
+            "match_mode": {
+                "title": "匹配模式"
+            },
+            "case_sensitive": {
+                "title": "区分大小写"
+            },
+            "sheet_name": {
+                "title": "工作表名称"
+            }
+        },
+        "outputList": {
+            "matches": {
+                "title": "匹配单元格列表"
+            }
+        }
+    },
+    "FeishuOnlineSheet.web_replace_text": {
+        "title": "查找并替换飞书表格文本(Web)",
+        "comment": "在飞书表格指定区域或全表中批量查找并替换文本",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "飞书表格对象"
+            },
+            "find_text": {
+                "title": "查找内容"
+            },
+            "replace_text": {
+                "title": "替换为"
+            },
+            "cell_range": {
+                "title": "单元格区域"
+            },
+            "match_mode": {
+                "title": "匹配模式"
+            },
+            "case_sensitive": {
+                "title": "区分大小写"
+            },
+            "sheet_name": {
+                "title": "工作表名称"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "操作结果"
+            }
+        }
+    },
+    "FeishuOnlineSheet.web_filter_rows": {
+        "title": "按条件筛选飞书表格行(Web)",
+        "comment": "按指定列条件筛选飞书表格匹配的行号与行数据",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "飞书表格对象"
+            },
+            "col": {
+                "title": "条件列标"
+            },
+            "operator": {
+                "title": "比较条件"
+            },
+            "value": {
+                "title": "比较值"
+            },
+            "has_header": {
+                "title": "首行为表头"
+            },
+            "sheet_name": {
+                "title": "工作表名称"
+            }
+        },
+        "outputList": {
+            "matched_rows": {
+                "title": "筛选结果行列表"
+            }
+        }
+    },
+    "FeishuOnlineSheet.web_delete_rows_by_condition": {
+        "title": "按条件删除飞书表格行(Web)",
+        "comment": "按指定列条件批量倒序删除飞书表格匹配行",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "飞书表格对象"
+            },
+            "col": {
+                "title": "条件列标"
+            },
+            "operator": {
+                "title": "比较条件"
+            },
+            "value": {
+                "title": "比较值"
+            },
+            "has_header": {
+                "title": "首行为表头"
+            },
+            "sheet_name": {
+                "title": "工作表名称"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "操作结果"
+            }
+        }
+    },
+    "FeishuOnlineSheet.web_export_csv": {
+        "title": "导出飞书表格为CSV(Web)",
+        "comment": "将飞书表格指定区域或整个工作表导出为本地 CSV 文件",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "飞书表格对象"
+            },
+            "file_path": {
+                "title": "CSV文件路径"
+            },
+            "cell_range": {
+                "title": "单元格区域"
+            },
+            "sheet_name": {
+                "title": "工作表名称"
+            },
+            "encoding": {
+                "title": "文件编码"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "操作结果"
+            }
+        }
+    },
+    "FeishuOnlineSheet.web_import_csv": {
+        "title": "导入CSV到飞书表格(Web)",
+        "comment": "将本地 CSV 文件批量覆盖写入或追加到飞书表格",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "飞书表格对象"
+            },
+            "file_path": {
+                "title": "CSV文件路径"
+            },
+            "start_cell": {
+                "title": "起始单元格"
+            },
+            "import_mode": {
+                "title": "导入模式"
+            },
+            "sheet_name": {
+                "title": "工作表名称"
+            },
+            "encoding": {
+                "title": "文件编码"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "操作结果"
+            }
+        }
     }
 }

@@ -1049,5 +1049,179 @@
                 "title": "Result"
             }
         }
+    },
+    "FeishuOnlineSheet.web_find_cells": {
+        "title": "Find Feishu Cells (Web)",
+        "comment": "Find cells matching a keyword or regex in Feishu online sheet",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "Feishu Sheet Object"
+            },
+            "keyword": {
+                "title": "Keyword"
+            },
+            "cell_range": {
+                "title": "Cell Range"
+            },
+            "match_mode": {
+                "title": "Match Mode"
+            },
+            "case_sensitive": {
+                "title": "Case Sensitive"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "matches": {
+                "title": "Matched Cells"
+            }
+        }
+    },
+    "FeishuOnlineSheet.web_replace_text": {
+        "title": "Find & Replace Feishu Text (Web)",
+        "comment": "Find and replace text across Feishu online sheet",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "Feishu Sheet Object"
+            },
+            "find_text": {
+                "title": "Find Text"
+            },
+            "replace_text": {
+                "title": "Replace With"
+            },
+            "cell_range": {
+                "title": "Cell Range"
+            },
+            "match_mode": {
+                "title": "Match Mode"
+            },
+            "case_sensitive": {
+                "title": "Case Sensitive"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result"
+            }
+        }
+    },
+    "FeishuOnlineSheet.web_filter_rows": {
+        "title": "Filter Feishu Rows (Web)",
+        "comment": "Filter rows by column condition in Feishu online sheet",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "Feishu Sheet Object"
+            },
+            "col": {
+                "title": "Column"
+            },
+            "operator": {
+                "title": "Operator"
+            },
+            "value": {
+                "title": "Compare Value"
+            },
+            "has_header": {
+                "title": "First Row is Header"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "matched_rows": {
+                "title": "Matched Rows"
+            }
+        }
+    },
+    "FeishuOnlineSheet.web_delete_rows_by_condition": {
+        "title": "Delete Feishu Rows by Condition (Web)",
+        "comment": "Delete rows matching a column condition in Feishu online sheet",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "Feishu Sheet Object"
+            },
+            "col": {
+                "title": "Column"
+            },
+            "operator": {
+                "title": "Operator"
+            },
+            "value": {
+                "title": "Compare Value"
+            },
+            "has_header": {
+                "title": "First Row is Header"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result"
+            }
+        }
+    },
+    "FeishuOnlineSheet.web_export_csv": {
+        "title": "Export Feishu Sheet to CSV (Web)",
+        "comment": "Export Feishu online sheet range to a local CSV file",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "Feishu Sheet Object"
+            },
+            "file_path": {
+                "title": "CSV File Path"
+            },
+            "cell_range": {
+                "title": "Cell Range"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            },
+            "encoding": {
+                "title": "Encoding"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result"
+            }
+        }
+    },
+    "FeishuOnlineSheet.web_import_csv": {
+        "title": "Import CSV to Feishu Sheet (Web)",
+        "comment": "Import a local CSV file into Feishu online sheet",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "Feishu Sheet Object"
+            },
+            "file_path": {
+                "title": "CSV File Path"
+            },
+            "start_cell": {
+                "title": "Start Cell"
+            },
+            "import_mode": {
+                "title": "Import Mode"
+            },
+            "sheet_name": {
+                "title": "Sheet Name"
+            },
+            "encoding": {
+                "title": "Encoding"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result"
+            }
+        }
     }
 }

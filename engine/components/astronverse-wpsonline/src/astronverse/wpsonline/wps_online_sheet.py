@@ -826,6 +826,81 @@ throw new Error('Unknown WPS bridge action: ' + act);
     return res
 
 
+_MATCH_MODE_OPTIONS = [
+    AtomicOption(label="包含 (contains)", value="contains"),
+    AtomicOption(label="精确匹配 (exact)", value="exact"),
+    AtomicOption(label="正则匹配 (regex)", value="regex"),
+]
+
+_FILTER_OP_OPTIONS = [
+    AtomicOption(label="等于 (eq)", value="eq"),
+    AtomicOption(label="不等于 (ne)", value="ne"),
+    AtomicOption(label="包含 (contains)", value="contains"),
+    AtomicOption(label="不包含 (not_contains)", value="not_contains"),
+    AtomicOption(label="大于 (gt)", value="gt"),
+    AtomicOption(label="小于 (lt)", value="lt"),
+    AtomicOption(label="为空 (empty)", value="empty"),
+    AtomicOption(label="不为空 (not_empty)", value="not_empty"),
+]
+
+_IMPORT_MODE_OPTIONS = [
+    AtomicOption(label="覆盖写入 (overwrite)", value="overwrite"),
+    AtomicOption(label="末尾追加 (append)", value="append"),
+]
+
+
+def _parse_range_origin(cell_range: str) -> tuple[int, int]:
+    """Return 1-based (start_row, start_col) for an A1 range string, or (1, 1) if empty."""
+    raw = str(cell_range or "").strip().upper()
+    if not raw:
+        return (1, 1)
+    first = raw.split(":")[0].strip()
+    m = re.match(r"^([A-Z]+)([0-9]+)$", first)
+    if not m:
+        return (1, 1)
+    return (max(1, int(m.group(2))), _col_to_index(m.group(1)))
+
+
+def _match_text(cell_text: str, keyword: str, match_mode: str, case_sensitive: bool) -> bool:
+    hay = str(cell_text or "")
+    nee = str(keyword or "")
+    if match_mode == "regex":
+        flags = 0 if case_sensitive else re.IGNORECASE
+        return bool(re.search(nee, hay, flags))
+    if not case_sensitive:
+        hay_cmp, nee_cmp = hay.lower(), nee.lower()
+    else:
+        hay_cmp, nee_cmp = hay, nee
+    if match_mode == "exact":
+        return hay_cmp == nee_cmp
+    return nee_cmp in hay_cmp
+
+
+def _eval_filter_op(cell_val: Any, operator: str, target: str) -> bool:
+    s = "" if cell_val is None else str(cell_val)
+    t = "" if target is None else str(target)
+    op = (operator or "eq").strip().lower()
+    if op == "empty":
+        return s.strip() == ""
+    if op == "not_empty":
+        return s.strip() != ""
+    if op == "eq":
+        return s == t
+    if op == "ne":
+        return s != t
+    if op == "contains":
+        return t in s
+    if op == "not_contains":
+        return t not in s
+    if op in ("gt", "lt"):
+        try:
+            a, b = float(s.replace(",", "")), float(t.replace(",", ""))
+            return a > b if op == "gt" else a < b
+        except Exception:
+            return s > t if op == "gt" else s < t
+    return s == t
+
+
 class WpsOnlineSheet:
     """Web-mode WPS Online Spreadsheet / KDocs atomic operations."""
 
@@ -2083,3 +2158,460 @@ class WpsOnlineSheet:
             "end_row": end_row,
             "range": f"{c1}{start_row}:{c2}{end_row}",
         }
+
+    @staticmethod
+    @atomicMg.atomic(
+        "WpsOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "wps_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "keyword", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "cell_range",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "match_mode",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SELECT.value),
+                options=_MATCH_MODE_OPTIONS,
+            ),
+            atomicMg.param(
+                "case_sensitive",
+                types="Bool",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SWITCH.value),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("matches", types="List", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_find_cells(
+        wps_sheet_obj: Any,
+        keyword: str,
+        cell_range: str = "",
+        match_mode: str = "contains",
+        case_sensitive: bool = False,
+        sheet_name: str = "",
+    ) -> list[dict[str, Any]]:
+        """在WPS表格中按包含/精确/正则查找单元格，返回所有匹配位置与内容列表。"""
+
+        eff_range = cell_range.strip() if cell_range else ""
+        if not eff_range:
+            cnt = WpsOnlineSheet.web_get_row_col_count(wps_sheet_obj=wps_sheet_obj, sheet_name=sheet_name)
+            lr = int(cnt.get("last_row", 0))
+            lc = int(cnt.get("last_col", 0))
+            if lr <= 0 or lc <= 0:
+                return []
+            eff_range = f"A1:{_index_to_col(lc)}{lr}"
+        matrix = WpsOnlineSheet.web_read_range(wps_sheet_obj=wps_sheet_obj, cell_range=eff_range, sheet_name=sheet_name)
+        base_r, base_c = _parse_range_origin(eff_range)
+
+        hits: list[dict[str, Any]] = []
+        for r_off, row in enumerate(matrix or []):
+            for c_off, val in enumerate(row):
+                s = "" if val is None else str(val)
+                if _match_text(s, keyword, match_mode or "contains", bool(case_sensitive)):
+                    r_num = base_r + r_off
+                    c_num = base_c + c_off
+                    col_l = _index_to_col(c_num)
+                    hits.append({
+                        "cell": f"{col_l}{r_num}",
+                        "row": r_num,
+                        "col": c_num,
+                        "col_letter": col_l,
+                        "value": s,
+                    })
+        return hits
+
+    @staticmethod
+    @atomicMg.atomic(
+        "WpsOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "wps_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "find_text", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "replace_text",
+                types="Str",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "cell_range",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "match_mode",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SELECT.value),
+                options=_MATCH_MODE_OPTIONS,
+            ),
+            atomicMg.param(
+                "case_sensitive",
+                types="Bool",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SWITCH.value),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_replace_text(
+        wps_sheet_obj: Any,
+        find_text: str,
+        replace_text: str,
+        cell_range: str = "",
+        match_mode: str = "contains",
+        case_sensitive: bool = False,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """在WPS表格指定区域或全表中批量查找并替换文本。"""
+
+        eff_range = cell_range.strip() if cell_range else ""
+        if not eff_range:
+            cnt = WpsOnlineSheet.web_get_row_col_count(wps_sheet_obj=wps_sheet_obj, sheet_name=sheet_name)
+            lr = int(cnt.get("last_row", 0))
+            lc = int(cnt.get("last_col", 0))
+            if lr <= 0 or lc <= 0:
+                return {"replaced_count": 0, "cells": []}
+            eff_range = f"A1:{_index_to_col(lc)}{lr}"
+        matrix = WpsOnlineSheet.web_read_range(wps_sheet_obj=wps_sheet_obj, cell_range=eff_range, sheet_name=sheet_name)
+        base_r, base_c = _parse_range_origin(eff_range)
+
+        mode = match_mode or "contains"
+        changed_cells: list[str] = []
+        flags = 0 if case_sensitive else re.IGNORECASE
+        for r_off, row in enumerate(matrix or []):
+            for c_off, val in enumerate(row):
+                s = "" if val is None else str(val)
+                if not _match_text(s, find_text, mode, bool(case_sensitive)):
+                    continue
+                if mode == "exact":
+                    new_s = str(replace_text)
+                elif mode == "regex":
+                    new_s = re.sub(find_text, str(replace_text), s, flags=flags)
+                else:
+                    new_s = re.sub(re.escape(find_text), lambda _: str(replace_text), s, flags=flags)
+                if new_s != s:
+                    cell_ref = f"{_index_to_col(base_c + c_off)}{base_r + r_off}"
+                    WpsOnlineSheet.web_write_cell(wps_sheet_obj=wps_sheet_obj, cell=cell_ref, value=new_s, sheet_name=sheet_name)
+                    changed_cells.append(cell_ref)
+        return {"replaced_count": len(changed_cells), "cells": changed_cells}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "WpsOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "wps_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "col", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "operator",
+                types="Str",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SELECT.value),
+                options=_FILTER_OP_OPTIONS,
+            ),
+            atomicMg.param(
+                "value",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "has_header",
+                types="Bool",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SWITCH.value),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("matched_rows", types="List", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_filter_rows(
+        wps_sheet_obj: Any,
+        col: str,
+        operator: str = "eq",
+        value: str = "",
+        has_header: bool = True,
+        sheet_name: str = "",
+    ) -> list[dict[str, Any]]:
+        """按指定列条件筛选WPS表格行数据，返回匹配的行号与整行内容列表。"""
+
+        cnt = WpsOnlineSheet.web_get_row_col_count(wps_sheet_obj=wps_sheet_obj, sheet_name=sheet_name)
+        lr = int(cnt.get("last_row", 0))
+        lc = int(cnt.get("last_col", 0))
+        if lr <= 0 or lc <= 0:
+            matrix = []
+        else:
+            matrix = WpsOnlineSheet.web_read_range(wps_sheet_obj=wps_sheet_obj, cell_range=f"A1:{_index_to_col(lc)}{lr}", sheet_name=sheet_name)
+
+        col_idx = _col_to_index(col) - 1
+        start_idx = 1 if has_header else 0
+        matched: list[dict[str, Any]] = []
+        for idx in range(start_idx, len(matrix)):
+            row = matrix[idx]
+            cell_v = row[col_idx] if col_idx < len(row) else ""
+            if _eval_filter_op(cell_v, operator, value):
+                matched.append({"row_index": idx + 1, "values": list(row)})
+        return matched
+
+    @staticmethod
+    @atomicMg.atomic(
+        "WpsOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "wps_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "col", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "operator",
+                types="Str",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SELECT.value),
+                options=_FILTER_OP_OPTIONS,
+            ),
+            atomicMg.param(
+                "value",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "has_header",
+                types="Bool",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SWITCH.value),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_delete_rows_by_condition(
+        wps_sheet_obj: Any,
+        col: str,
+        operator: str = "eq",
+        value: str = "",
+        has_header: bool = True,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """按指定列条件批量删除WPS表格匹配行（自动从下往上倒序删除避免行号错位）。"""
+        matched = WpsOnlineSheet.web_filter_rows(
+            wps_sheet_obj=wps_sheet_obj,
+            col=col,
+            operator=operator,
+            value=value,
+            has_header=has_header,
+            sheet_name=sheet_name,
+        )
+        row_indices = sorted((int(item["row_index"]) for item in matched), reverse=True)
+        for r_idx in row_indices:
+            WpsOnlineSheet.web_delete_row_col(
+                wps_sheet_obj=wps_sheet_obj,
+                target_type="row",
+                index=str(r_idx),
+                count=1,
+                sheet_name=sheet_name,
+            )
+        return {"deleted_count": len(row_indices), "deleted_rows": sorted(row_indices)}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "WpsOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "wps_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "file_path", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "cell_range",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "encoding",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_export_csv(
+        wps_sheet_obj: Any,
+        file_path: str,
+        cell_range: str = "",
+        sheet_name: str = "",
+        encoding: str = "utf-8-sig",
+    ) -> dict[str, Any]:
+        """将WPS表格指定区域或整个工作表导出为本地 CSV 文件。"""
+        import csv as _csv
+        import pathlib as _pathlib
+
+        eff_range = cell_range.strip() if cell_range else ""
+        if not eff_range:
+            cnt = WpsOnlineSheet.web_get_row_col_count(wps_sheet_obj=wps_sheet_obj, sheet_name=sheet_name)
+            lr = int(cnt.get("last_row", 0))
+            lc = int(cnt.get("last_col", 0))
+            if lr <= 0 or lc <= 0:
+                matrix = []
+            else:
+                eff_range = f"A1:{_index_to_col(lc)}{lr}"
+                matrix = WpsOnlineSheet.web_read_range(wps_sheet_obj=wps_sheet_obj, cell_range=eff_range, sheet_name=sheet_name)
+        else:
+            matrix = WpsOnlineSheet.web_read_range(wps_sheet_obj=wps_sheet_obj, cell_range=eff_range, sheet_name=sheet_name)
+
+        out_path = _pathlib.Path(str(file_path).strip())
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        with out_path.open("w", encoding=encoding or "utf-8-sig", newline="") as fp:
+            writer = _csv.writer(fp)
+            for row in matrix or []:
+                writer.writerow(["" if c is None else str(c) for c in row])
+        return {"file_path": str(out_path), "exported_rows": len(matrix or [])}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "WpsOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "wps_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "file_path", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "start_cell",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "import_mode",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SELECT.value),
+                options=_IMPORT_MODE_OPTIONS,
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "encoding",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_import_csv(
+        wps_sheet_obj: Any,
+        file_path: str,
+        start_cell: str = "A1",
+        import_mode: str = "overwrite",
+        sheet_name: str = "",
+        encoding: str = "utf-8-sig",
+    ) -> dict[str, Any]:
+        """将本地 CSV 文件批量导入WPS表格（支持指定起始单元格覆盖写入或末尾追加）。"""
+        import csv as _csv
+        import pathlib as _pathlib
+
+        in_path = _pathlib.Path(str(file_path).strip())
+        if not in_path.exists():
+            raise FileNotFoundError(f"找不到待导入的 CSV 文件：{in_path}")
+        with in_path.open("r", encoding=encoding or "utf-8-sig", newline="") as fp:
+            rows = [list(r) for r in _csv.reader(fp)]
+        if not rows:
+            return {"imported_rows": 0, "import_mode": import_mode}
+        if (import_mode or "overwrite").strip().lower() == "append":
+            col_m = re.match(r"^([A-Z]+)", str(start_cell or "A1").strip().upper())
+            start_col = col_m.group(1) if col_m else "A"
+            res = WpsOnlineSheet.web_append_data(wps_sheet_obj=wps_sheet_obj, rows=rows, start_col=start_col, sheet_name=sheet_name)
+            return {"imported_rows": len(rows), "import_mode": "append", **res}
+        ref = _normalize_cell_ref(start_cell or "A1")
+        m = re.match(r"^([A-Z]+)([0-9]+)$", ref)
+        c1_idx = _col_to_index(m.group(1))
+        r1 = int(m.group(2))
+        max_cols = max((len(r) for r in rows), default=1)
+        r2 = r1 + len(rows) - 1
+        c2 = _index_to_col(c1_idx + max_cols - 1)
+        target_range = f"{m.group(1)}{r1}:{c2}{r2}"
+        written = WpsOnlineSheet.web_write_range(wps_sheet_obj=wps_sheet_obj, cell_range=target_range, values=rows, sheet_name=sheet_name)
+        return {"imported_rows": written, "import_mode": "overwrite", "range": target_range}
