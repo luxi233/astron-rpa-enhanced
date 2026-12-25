@@ -14,10 +14,6 @@ Design highlights:
    - Dual-engine inside the page: prefers WPS internal JS API (``Application`` / ``WPS``)
      when available, and falls back seamlessly to Name Box + TSV Clipboard/DataTransfer
      to bypass Canvas cell-DOM limitations.
-2. **AirScript Mode (Personal Free Account)**: Calls KDocs AirScript Webhooks
-   with ``AirScript-Token`` + ``Context.argv`` without opening a browser or
-   stealing keyboard/mouse focus.
-3. **OpenAPI Mode (Enterprise)**: Standard WPS Open Platform REST range read/write.
 """
 
 from __future__ import annotations
@@ -31,7 +27,6 @@ import uuid
 from enum import StrEnum
 from typing import Any
 
-import requests
 from astronverse.actionlib import AtomicFormType, AtomicFormTypeMeta, AtomicLevel, AtomicOption
 from astronverse.actionlib.atomic import atomicMg
 
@@ -59,7 +54,6 @@ _WAIT_UNTIL_OPTIONS = [
 
 from astronverse.browser.core.cdp_backend import _DEFAULT_MANAGER
 
-WPS_OPENAPI_BASE = "https://" + "openapi.wps.cn"
 DEFAULT_NAME_BOX_SELECTOR = (
     '.name-box input.edit-box, #name-box, input[data-testid="name-box"], '
     '.et-name-box input, .formula-bar-name-box input'
@@ -81,8 +75,6 @@ _DISCONNECT_ERR = (
 
 class WpsOnlineMode(StrEnum):
     WEB = "web"
-    AIRSCRIPT = "airscript"
-    OPENAPI = "openapi"
 
 
 def rows_to_tsv(values: list[list[Any]]) -> str:
@@ -131,16 +123,6 @@ def _normalize_cell_ref(cell: str) -> str:
     if not re.match(r"^[A-Z]+[0-9]+$", ref):
         raise ValueError(f"无效的单元格地址 '{cell}'，请使用如 A1、B5 格式。")
     return ref
-
-
-def _check_json_response(resp: requests.Response, provider: str) -> dict[str, Any]:
-    resp.raise_for_status()
-    payload = resp.json()
-    code = payload.get("code", payload.get("result", 0))
-    if isinstance(code, int) and code != 0:
-        msg = payload.get("msg") or payload.get("message") or payload.get("error") or "API error"
-        raise RuntimeError(f"{provider} error (code={code}): {msg}")
-    return payload
 
 
 # ------------------------------------------------------------------
@@ -1159,7 +1141,7 @@ class WpsOnlineSheet:
             _invoke_bridge(
                 wps_sheet_obj,
                 "select_range",
-                {"cell_range": cell_range.strip(), "name_box_selector": name_box_selector},
+                {"cell_range": str(cell_range or "").strip(), "name_box_selector": name_box_selector},
             )
         )
 
@@ -1262,7 +1244,7 @@ class WpsOnlineSheet:
             wps_sheet_obj,
             "read_range",
             {
-                "cell_range": cell_range.strip(),
+                "cell_range": str(cell_range or "").strip(),
                 "sheet_name": sheet_name.strip() if sheet_name else "",
                 "value_type": value_type or "value",
                 "name_box_selector": name_box_selector,
@@ -1468,7 +1450,7 @@ class WpsOnlineSheet:
             wps_sheet_obj,
             "write_range",
             {
-                "cell_range": cell_range.strip(),
+                "cell_range": str(cell_range or "").strip(),
                 "values": matrix,
                 "tsv": tsv_text,
                 "sheet_name": sheet_name.strip() if sheet_name else "",
@@ -1713,7 +1695,7 @@ class WpsOnlineSheet:
                 wps_sheet_obj,
                 "switch_sheet",
                 {
-                    "sheet_name": sheet_name.strip(),
+                    "sheet_name": str(sheet_name or "").strip(),
                     "create_if_missing": bool(create_if_missing),
                     "tab_selector": tab_selector,
                     "add_button_selector": add_button_selector,
@@ -1755,7 +1737,7 @@ class WpsOnlineSheet:
             _invoke_bridge(
                 wps_sheet_obj,
                 "delete_sheet",
-                {"sheet_name": sheet_name.strip(), "tab_selector": tab_selector},
+                {"sheet_name": str(sheet_name or "").strip(), "tab_selector": tab_selector},
             )
         )
 
@@ -1792,7 +1774,7 @@ class WpsOnlineSheet:
             _invoke_bridge(
                 wps_sheet_obj,
                 "rename_sheet",
-                {"old_name": old_name.strip() if old_name else "", "new_name": new_name.strip()},
+                {"old_name": old_name.strip() if old_name else "", "new_name": str(new_name or "").strip()},
             )
         )
 
@@ -2733,7 +2715,7 @@ class WpsOnlineSheet:
                 wps_sheet_obj,
                 "set_cell_style",
                 {
-                    "cell_range": cell_range.strip(),
+                    "cell_range": str(cell_range or "").strip(),
                     "bg_color": bg_color.strip() if bg_color else "",
                     "font_color": font_color.strip() if font_color else "",
                     "sheet_name": sheet_name.strip() if sheet_name else "",
@@ -2775,7 +2757,7 @@ class WpsOnlineSheet:
                 wps_sheet_obj,
                 "merge_cells",
                 {
-                    "cell_range": cell_range.strip(),
+                    "cell_range": str(cell_range or "").strip(),
                     "sheet_name": sheet_name.strip() if sheet_name else "",
                 },
             )
@@ -2815,7 +2797,7 @@ class WpsOnlineSheet:
                 wps_sheet_obj,
                 "unmerge_cells",
                 {
-                    "cell_range": cell_range.strip(),
+                    "cell_range": str(cell_range or "").strip(),
                     "sheet_name": sheet_name.strip() if sheet_name else "",
                 },
             )

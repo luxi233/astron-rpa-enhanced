@@ -906,7 +906,7 @@ class DingTalkOnlineSheet:
             _invoke_bridge(
                 dingtalk_sheet_obj,
                 "select_range",
-                {"cell_range": cell_range.strip(), "sheet_name": sheet_name.strip() if sheet_name else ""},
+                {"cell_range": str(cell_range or "").strip(), "sheet_name": sheet_name.strip() if sheet_name else ""},
             )
         )
 
@@ -1078,7 +1078,7 @@ class DingTalkOnlineSheet:
             dingtalk_sheet_obj,
             "write_range",
             {
-                "cell_range": cell_range.strip(),
+                "cell_range": str(cell_range or "").strip(),
                 "values": matrix,
                 "sheet_name": sheet_name.strip() if sheet_name else "",
             },
@@ -1148,7 +1148,7 @@ class DingTalkOnlineSheet:
     )
     def web_switch_sheet(dingtalk_sheet_obj: Any, sheet_name: str) -> dict[str, Any]:
         """切换/激活指定名称的钉钉在线表格 Sheet 页。"""
-        return dict(_invoke_bridge(dingtalk_sheet_obj, "switch_sheet", {"sheet_name": sheet_name.strip()}))
+        return dict(_invoke_bridge(dingtalk_sheet_obj, "switch_sheet", {"sheet_name": str(sheet_name or "").strip()}))
 
     @staticmethod
     @atomicMg.atomic(
@@ -1203,7 +1203,7 @@ class DingTalkOnlineSheet:
             _invoke_bridge(
                 dingtalk_sheet_obj,
                 "rename_sheet",
-                {"old_name": old_name.strip() if old_name else "", "new_name": new_name.strip()},
+                {"old_name": old_name.strip() if old_name else "", "new_name": str(new_name or "").strip()},
             )
         )
 
@@ -1226,7 +1226,7 @@ class DingTalkOnlineSheet:
     )
     def web_delete_sheet(dingtalk_sheet_obj: Any, sheet_name: str) -> dict[str, Any]:
         """删除指定名称的钉钉在线表格 Sheet 页。"""
-        return dict(_invoke_bridge(dingtalk_sheet_obj, "delete_sheet", {"sheet_name": sheet_name.strip()}))
+        return dict(_invoke_bridge(dingtalk_sheet_obj, "delete_sheet", {"sheet_name": str(sheet_name or "").strip()}))
 
     @staticmethod
     @atomicMg.atomic(
@@ -2334,7 +2334,7 @@ class DingTalkOnlineSheet:
                 dingtalk_sheet_obj,
                 "set_cell_style",
                 {
-                    "cell_range": cell_range.strip(),
+                    "cell_range": str(cell_range or "").strip(),
                     "bg_color": bg_color.strip() if bg_color else "",
                     "font_color": font_color.strip() if font_color else "",
                     "sheet_name": sheet_name.strip() if sheet_name else "",
@@ -2376,7 +2376,7 @@ class DingTalkOnlineSheet:
                 dingtalk_sheet_obj,
                 "merge_cells",
                 {
-                    "cell_range": cell_range.strip(),
+                    "cell_range": str(cell_range or "").strip(),
                     "sheet_name": sheet_name.strip() if sheet_name else "",
                 },
             )
@@ -2416,7 +2416,7 @@ class DingTalkOnlineSheet:
                 dingtalk_sheet_obj,
                 "unmerge_cells",
                 {
-                    "cell_range": cell_range.strip(),
+                    "cell_range": str(cell_range or "").strip(),
                     "sheet_name": sheet_name.strip() if sheet_name else "",
                 },
             )
