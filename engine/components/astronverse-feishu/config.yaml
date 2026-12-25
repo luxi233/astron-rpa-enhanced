@@ -79,3 +79,111 @@ atomic:
     icon: connect-to-multi-sheet
     path:
     - /atomicTreeExtend/office_collab/feishu
+  FeishuOnlineSheet.web_init_sheet:
+    title: 飞书表格初始化
+    comment: 与已打开的飞书在线表格（含知识库内嵌表格）建立交互连接
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/feishu
+  FeishuOnlineSheet.web_check_connection:
+    title: 检查飞书表格连接状态
+    comment: 检查已初始化的飞书在线表格连接是否有效
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/feishu
+  FeishuOnlineSheet.web_list_sheets:
+    title: 获取所有 Sheet 页名称（飞书表格）
+    comment: 获取飞书在线表格的所有工作表名称列表
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/feishu
+  FeishuOnlineSheet.web_select_cell:
+    title: 选中单元格（飞书表格）
+    comment: 选中飞书在线表格中的指定单元格
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/feishu
+  FeishuOnlineSheet.web_select_range:
+    title: 选中区域（飞书表格）
+    comment: 选中飞书在线表格中的指定区域
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/feishu
+  FeishuOnlineSheet.web_get_row_col_count:
+    title: 读取总行/列数（飞书表格）
+    comment: 读取飞书在线表格已使用总行数、总列数及首个可用空行
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/feishu
+  FeishuOnlineSheet.web_read_range:
+    title: 读取表格内容（飞书表格）
+    comment: 读取飞书在线表格指定区域或整个已使用区域的二维数据
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/feishu
+  FeishuOnlineSheet.web_read_cell:
+    title: 读取单元格内容（飞书表格）
+    comment: 读取飞书在线表格指定单元格的内容
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/feishu
+  FeishuOnlineSheet.web_write_range:
+    title: 写入内容至表格（飞书表格）
+    comment: 向飞书在线表格指定起始单元格或区域写入一维/二维数据
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/feishu
+  FeishuOnlineSheet.web_write_cell:
+    title: 写入单元格内容（飞书表格）
+    comment: 向飞书在线表格指定单元格写入单个值
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/feishu
+  FeishuOnlineSheet.web_switch_sheet:
+    title: 激活 Sheet 页（飞书表格）
+    comment: 切换/激活指定名称的飞书在线表格工作表
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/feishu
+  FeishuOnlineSheet.web_add_sheet:
+    title: 添加 Sheet 页（飞书表格）
+    comment: 新建一个飞书在线表格工作表
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/feishu
+  FeishuOnlineSheet.web_rename_sheet:
+    title: 重命名 Sheet 页（飞书表格）
+    comment: 重命名飞书在线表格中的指定或当前工作表
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/feishu
+  FeishuOnlineSheet.web_delete_sheet:
+    title: 删除 Sheet 页（飞书表格）
+    comment: 删除指定名称的飞书在线表格工作表
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/feishu
+  FeishuOnlineSheet.web_clear_range:
+    title: 清空表格内容（飞书表格）
+    comment: 清空飞书在线表格指定区域的内容
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/feishu
+  FeishuOnlineSheet.web_insert_row_col:
+    title: 插入行/列（飞书表格）
+    comment: 在飞书在线表格指定位置插入行或列
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/feishu
+  FeishuOnlineSheet.web_delete_row_col:
+    title: 删除行/列（飞书表格）
+    comment: 删除飞书在线表格指定位置的行或列
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/feishu
+  FeishuOnlineSheet.web_append_data:
+    title: 追加数据（飞书表格）
+    comment: 向飞书在线表格末尾第一个可用空行追加一行或多行数据
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/feishu

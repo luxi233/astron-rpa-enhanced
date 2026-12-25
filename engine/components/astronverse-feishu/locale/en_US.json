@@ -526,5 +526,347 @@
                 "tip": "List of newly created records"
             }
         }
+    },
+    "FeishuOnlineSheet.web_init_sheet": {
+        "title": "Web Init Sheet (Feishu Sheet)",
+        "comment": "与已打开的飞书在线表格（含知识库内嵌表格）建立交互连接",
+        "inputList": {
+            "browser_obj": {
+                "title": "Browser Obj",
+                "tip": "传入浏览器打开/获取的网页对象或受控浏览器 CDP 会话 ID"
+            },
+            "auto_reinit": {
+                "title": "Auto Reinit",
+                "tip": "页面刷新导致连接断开时是否自动重新初始化"
+            }
+        },
+        "outputList": {}
+    },
+    "FeishuOnlineSheet.web_check_connection": {
+        "title": "Web Check Connection (Feishu Sheet)",
+        "comment": "检查已初始化的飞书在线表格连接是否有效",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "Feishu Sheet Obj",
+                "tip": "由「飞书表格初始化」返回的已初始化对象"
+            }
+        },
+        "outputList": {}
+    },
+    "FeishuOnlineSheet.web_list_sheets": {
+        "title": "Web List Sheets (Feishu Sheet)",
+        "comment": "获取飞书在线表格的所有工作表名称列表",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "Feishu Sheet Obj",
+                "tip": "由「飞书表格初始化」返回的已初始化对象"
+            }
+        },
+        "outputList": {}
+    },
+    "FeishuOnlineSheet.web_select_cell": {
+        "title": "Web Select Cell (Feishu Sheet)",
+        "comment": "选中飞书在线表格中的指定单元格",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "Feishu Sheet Obj",
+                "tip": "由「飞书表格初始化」返回的已初始化对象"
+            },
+            "cell": {
+                "title": "Cell",
+                "tip": "例如 A1、B5"
+            },
+            "sheet_name": {
+                "title": "Sheet Name",
+                "tip": "可选：留空则操作当前激活的 Sheet 页"
+            }
+        },
+        "outputList": {}
+    },
+    "FeishuOnlineSheet.web_select_range": {
+        "title": "Web Select Range (Feishu Sheet)",
+        "comment": "选中飞书在线表格中的指定区域",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "Feishu Sheet Obj",
+                "tip": "由「飞书表格初始化」返回的已初始化对象"
+            },
+            "cell_range": {
+                "title": "Cell Range",
+                "tip": "例如 A1:D10，留空则操作整个已使用区域"
+            },
+            "sheet_name": {
+                "title": "Sheet Name",
+                "tip": "可选：留空则操作当前激活的 Sheet 页"
+            }
+        },
+        "outputList": {}
+    },
+    "FeishuOnlineSheet.web_get_row_col_count": {
+        "title": "Web Get Row Col Count (Feishu Sheet)",
+        "comment": "读取飞书在线表格已使用总行数、总列数及首个可用空行",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "Feishu Sheet Obj",
+                "tip": "由「飞书表格初始化」返回的已初始化对象"
+            },
+            "sheet_name": {
+                "title": "Sheet Name",
+                "tip": "可选：留空则操作当前激活的 Sheet 页"
+            }
+        },
+        "outputList": {}
+    },
+    "FeishuOnlineSheet.web_read_range": {
+        "title": "Web Read Range (Feishu Sheet)",
+        "comment": "读取飞书在线表格指定区域或整个已使用区域的二维数据",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "Feishu Sheet Obj",
+                "tip": "由「飞书表格初始化」返回的已初始化对象"
+            },
+            "cell_range": {
+                "title": "Cell Range",
+                "tip": "例如 A1:D10，留空则操作整个已使用区域"
+            },
+            "sheet_name": {
+                "title": "Sheet Name",
+                "tip": "可选：留空则操作当前激活的 Sheet 页"
+            },
+            "value_type": {
+                "title": "Value Type",
+                "tip": "选择显示文本 (getText) 或原始值 (getValue)"
+            }
+        },
+        "outputList": {}
+    },
+    "FeishuOnlineSheet.web_read_cell": {
+        "title": "Web Read Cell (Feishu Sheet)",
+        "comment": "读取飞书在线表格指定单元格的内容",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "Feishu Sheet Obj",
+                "tip": "由「飞书表格初始化」返回的已初始化对象"
+            },
+            "cell": {
+                "title": "Cell",
+                "tip": "例如 A1、B5"
+            },
+            "sheet_name": {
+                "title": "Sheet Name",
+                "tip": "可选：留空则操作当前激活的 Sheet 页"
+            },
+            "value_type": {
+                "title": "Value Type",
+                "tip": "选择显示文本 (getText) 或原始值 (getValue)"
+            }
+        },
+        "outputList": {}
+    },
+    "FeishuOnlineSheet.web_write_range": {
+        "title": "Web Write Range (Feishu Sheet)",
+        "comment": "向飞书在线表格指定起始单元格或区域写入一维/二维数据",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "Feishu Sheet Obj",
+                "tip": "由「飞书表格初始化」返回的已初始化对象"
+            },
+            "cell_range": {
+                "title": "Cell Range",
+                "tip": "例如 A1:D10，留空则操作整个已使用区域"
+            },
+            "values": {
+                "title": "Values",
+                "tip": "一维或二维列表数据"
+            },
+            "sheet_name": {
+                "title": "Sheet Name",
+                "tip": "可选：留空则操作当前激活的 Sheet 页"
+            }
+        },
+        "outputList": {}
+    },
+    "FeishuOnlineSheet.web_write_cell": {
+        "title": "Web Write Cell (Feishu Sheet)",
+        "comment": "向飞书在线表格指定单元格写入单个值",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "Feishu Sheet Obj",
+                "tip": "由「飞书表格初始化」返回的已初始化对象"
+            },
+            "cell": {
+                "title": "Cell",
+                "tip": "例如 A1、B5"
+            },
+            "value": {
+                "title": "Value",
+                "tip": "要写入单元格的内容"
+            },
+            "sheet_name": {
+                "title": "Sheet Name",
+                "tip": "可选：留空则操作当前激活的 Sheet 页"
+            }
+        },
+        "outputList": {}
+    },
+    "FeishuOnlineSheet.web_switch_sheet": {
+        "title": "Web Switch Sheet (Feishu Sheet)",
+        "comment": "切换/激活指定名称的飞书在线表格工作表",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "Feishu Sheet Obj",
+                "tip": "由「飞书表格初始化」返回的已初始化对象"
+            },
+            "sheet_name": {
+                "title": "Sheet Name",
+                "tip": "可选：留空则操作当前激活的 Sheet 页"
+            }
+        },
+        "outputList": {}
+    },
+    "FeishuOnlineSheet.web_add_sheet": {
+        "title": "Web Add Sheet (Feishu Sheet)",
+        "comment": "新建一个飞书在线表格工作表",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "Feishu Sheet Obj",
+                "tip": "由「飞书表格初始化」返回的已初始化对象"
+            },
+            "sheet_name": {
+                "title": "Sheet Name",
+                "tip": "可选：留空则操作当前激活的 Sheet 页"
+            }
+        },
+        "outputList": {}
+    },
+    "FeishuOnlineSheet.web_rename_sheet": {
+        "title": "Web Rename Sheet (Feishu Sheet)",
+        "comment": "重命名飞书在线表格中的指定或当前工作表",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "Feishu Sheet Obj",
+                "tip": "由「飞书表格初始化」返回的已初始化对象"
+            },
+            "new_name": {
+                "title": "New Name",
+                "tip": "重命名后的 Sheet 页名称"
+            },
+            "old_name": {
+                "title": "Old Name",
+                "tip": "可选：留空则重命名当前激活的 Sheet 页"
+            }
+        },
+        "outputList": {}
+    },
+    "FeishuOnlineSheet.web_delete_sheet": {
+        "title": "Web Delete Sheet (Feishu Sheet)",
+        "comment": "删除指定名称的飞书在线表格工作表",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "Feishu Sheet Obj",
+                "tip": "由「飞书表格初始化」返回的已初始化对象"
+            },
+            "sheet_name": {
+                "title": "Sheet Name",
+                "tip": "可选：留空则操作当前激活的 Sheet 页"
+            }
+        },
+        "outputList": {}
+    },
+    "FeishuOnlineSheet.web_clear_range": {
+        "title": "Web Clear Range (Feishu Sheet)",
+        "comment": "清空飞书在线表格指定区域的内容",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "Feishu Sheet Obj",
+                "tip": "由「飞书表格初始化」返回的已初始化对象"
+            },
+            "cell_range": {
+                "title": "Cell Range",
+                "tip": "例如 A1:D10，留空则操作整个已使用区域"
+            },
+            "sheet_name": {
+                "title": "Sheet Name",
+                "tip": "可选：留空则操作当前激活的 Sheet 页"
+            }
+        },
+        "outputList": {}
+    },
+    "FeishuOnlineSheet.web_insert_row_col": {
+        "title": "Web Insert Row Col (Feishu Sheet)",
+        "comment": "在飞书在线表格指定位置插入行或列",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "Feishu Sheet Obj",
+                "tip": "由「飞书表格初始化」返回的已初始化对象"
+            },
+            "target_type": {
+                "title": "Target Type",
+                "tip": "选择行 (row) 或列 (col)"
+            },
+            "index": {
+                "title": "Index",
+                "tip": "行号（如 2）或列号/列字母（如 B 或 2）"
+            },
+            "count": {
+                "title": "Count",
+                "tip": "要插入/删除的数量，默认 1"
+            },
+            "sheet_name": {
+                "title": "Sheet Name",
+                "tip": "可选：留空则操作当前激活的 Sheet 页"
+            }
+        },
+        "outputList": {}
+    },
+    "FeishuOnlineSheet.web_delete_row_col": {
+        "title": "Web Delete Row Col (Feishu Sheet)",
+        "comment": "删除飞书在线表格指定位置的行或列",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "Feishu Sheet Obj",
+                "tip": "由「飞书表格初始化」返回的已初始化对象"
+            },
+            "target_type": {
+                "title": "Target Type",
+                "tip": "选择行 (row) 或列 (col)"
+            },
+            "index": {
+                "title": "Index",
+                "tip": "行号（如 2）或列号/列字母（如 B 或 2）"
+            },
+            "count": {
+                "title": "Count",
+                "tip": "要插入/删除的数量，默认 1"
+            },
+            "sheet_name": {
+                "title": "Sheet Name",
+                "tip": "可选：留空则操作当前激活的 Sheet 页"
+            }
+        },
+        "outputList": {}
+    },
+    "FeishuOnlineSheet.web_append_data": {
+        "title": "Web Append Data (Feishu Sheet)",
+        "comment": "向飞书在线表格末尾第一个可用空行追加一行或多行数据",
+        "inputList": {
+            "feishu_sheet_obj": {
+                "title": "Feishu Sheet Obj",
+                "tip": "由「飞书表格初始化」返回的已初始化对象"
+            },
+            "rows": {
+                "title": "Rows",
+                "tip": "一维或二维列表数据"
+            },
+            "start_col": {
+                "title": "Start Col",
+                "tip": "默认 A 列"
+            },
+            "sheet_name": {
+                "title": "Sheet Name",
+                "tip": "可选：留空则操作当前激活的 Sheet 页"
+            }
+        },
+        "outputList": {}
     }
 }

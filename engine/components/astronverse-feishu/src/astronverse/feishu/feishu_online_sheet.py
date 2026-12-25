@@ -1,0 +1,1166 @@
+"""Web-mode Feishu / Lark Online Spreadsheet automation (zero developer app required).
+
+Works on both standalone Feishu Sheets (``*.feishu.cn/sheets/...``) and Wiki-embedded
+Feishu Sheets (``*.feishu.cn/wiki/...``).
+
+Architecture:
+- Lifecycle: ``Browser Web Object / CDP Session`` -> ``web_init_sheet`` (飞书表格初始化)
+  -> ``feishu_sheet_obj`` (已初始化的飞书表格对象) -> read/write/select/sheet/row-col commands.
+- Page engine: Direct Main World bridge onto live-verified ``window.spread``
+  (``sheets``, ``activeSheet$``, ``setActiveSheetId``, ``setActiveSheetIndex``,
+  ``createWorksheet``, ``removeSheetFromId``, ``active.getValue``, ``active.setValue``,
+  ``active.getText``, ``active.setSelection``, ``active.getLastBlankRowPos``,
+  ``active.getLastBlankColPos``, ``active.name``, ``active.addColumns``, ``active.deleteColumns``).
+- Dual browser mode: Supports both standard ``astronverse-browser`` ``Browser`` objects
+  (via ``runJS`` with ``world="MAIN"``) and ``ControlledBrowser`` CDP ``session_id`` strings.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import time
+import uuid
+from typing import Any
+
+from astronverse.actionlib import AtomicFormType, AtomicFormTypeMeta, AtomicLevel, AtomicOption
+from astronverse.actionlib.atomic import atomicMg
+from astronverse.browser.core.cdp_backend import _DEFAULT_MANAGER
+
+_ROW_COL_TYPE_OPTIONS = [
+    AtomicOption(label="行 (row)", value="row"),
+    AtomicOption(label="列 (col)", value="col"),
+]
+
+_VALUE_TYPE_OPTIONS = [
+    AtomicOption(label="显示文本 (getText)", value="text"),
+    AtomicOption(label="原始值 (getValue)", value="value"),
+]
+
+_DISCONNECT_ERR = (
+    "飞书在线表格交互连接已断开（网页可能已刷新、跳转或尚未初始化），"
+    "请重新执行「飞书表格初始化」指令后再继续操作。"
+)
+
+
+def _col_to_index(col: str | int) -> int:
+    if isinstance(col, int):
+        return max(1, col)
+    s = str(col).strip().upper()
+    if s.isdigit():
+        return max(1, int(s))
+    idx = 0
+    for ch in s:
+        if "A" <= ch <= "Z":
+            idx = idx * 26 + (ord(ch) - ord("A") + 1)
+    return max(1, idx)
+
+
+def _index_to_col(idx: int) -> str:
+    n = max(1, int(idx))
+    out: list[str] = []
+    while n > 0:
+        n, rem = divmod(n - 1, 26)
+        out.append(chr(ord("A") + rem))
+    return "".join(reversed(out))
+
+
+def _normalize_cell_ref(cell: str) -> str:
+    ref = str(cell or "").strip().upper()
+    if not re.match(r"^[A-Z]+[0-9]+$", ref):
+        raise ValueError(f"无效的单元格地址 '{cell}'，请使用如 A1、B5 格式。")
+    return ref
+
+
+def _is_feishu_sheet_obj(obj: Any) -> bool:
+    return isinstance(obj, dict) and obj.get("__type__") == "feishu_web_sheet"
+
+
+def _is_browser_ext_obj(obj: Any) -> bool:
+    return obj is not None and hasattr(obj, "send_browser_extension") and hasattr(obj, "browser_type")
+
+
+def _unwrap_ext_resp(resp: Any) -> Any:
+    if isinstance(resp, dict) and "data" in resp and len(resp) <= 3 and "ok" not in resp:
+        return resp["data"]
+    return resp
+
+
+def _eval_js_raw(target: Any, body_js: str, arg: Any = None) -> Any:
+    """Execute an async JS function ``async (arg) => { ... }`` in the page's Main World."""
+    arg_json = json.dumps(arg, ensure_ascii=False)
+    if _is_feishu_sheet_obj(target):
+        if target.get("mode") == "browser_ext":
+            target = target.get("browser_obj")
+        else:
+            target = target.get("session_id")
+
+    if _is_browser_ext_obj(target):
+        btype = getattr(target.browser_type, "value", target.browser_type)
+        main_world_code = (
+            f"const __arg = {arg_json};\n"
+            f"const __fn = async (arg) => {{\n{body_js}\n}};\n"
+            "return await __fn(__arg);\n"
+        )
+        resp = target.send_browser_extension(
+            browser_type=btype,
+            key="runJS",
+            data={"code": main_world_code, "world": "MAIN"},
+        )
+        return _unwrap_ext_resp(resp)
+
+    if isinstance(target, str) and target.strip():
+        sess = _DEFAULT_MANAGER.get(target.strip())
+        wrapped = f"async (arg) => {{\n{body_js}\n}}"
+        return sess.page.evaluate(wrapped, arg)
+
+    raise ValueError(
+        "无效的网页对象：请传入「飞书表格初始化」返回的已初始化对象，"
+        "或浏览器指令返回的网页对象 / 受控浏览器会话 ID。"
+    )
+
+
+_FEISHU_BRIDGE_INSTALL_JS = r"""
+const token = arg.token;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function getSpread() {
+  return window.spread || (window.Spread && window.Spread.spread) || null;
+}
+
+function getSheetsList(sp) {
+  if (!sp || !sp.sheets) return [];
+  return Array.isArray(sp.sheets) ? sp.sheets : Object.values(sp.sheets);
+}
+
+function getSheetName(s) {
+  if (!s) return '';
+  if (typeof s.name === 'function') return String(s.name() || '');
+  return String(s.name || s.title || s.id || '');
+}
+
+function getActiveSheet(sp) {
+  if (!sp) return null;
+  if (typeof sp.getActiveSheet === 'function') {
+    const a = sp.getActiveSheet();
+    if (a) return a;
+  }
+  if (sp.activeSheet$ && sp.activeSheet$.value) return sp.activeSheet$.value;
+  const list = getSheetsList(sp);
+  return list.length ? list[0] : null;
+}
+
+function getTargetSheet(sp, sheetName) {
+  if (!sheetName) return getActiveSheet(sp);
+  const target = String(sheetName).trim();
+  const list = getSheetsList(sp);
+  const found = list.find(s => getSheetName(s) === target);
+  if (!found) {
+    throw new Error(`找不到名为 "${target}" 的 Sheet 页（当前可用：${list.map(getSheetName).join(', ')}）。`);
+  }
+  return found;
+}
+
+function colLettersToZeroIdx(letters) {
+  let n = 0;
+  for (const ch of String(letters || '').toUpperCase()) {
+    n = n * 26 + (ch.charCodeAt(0) - 64);
+  }
+  return Math.max(0, n - 1);
+}
+
+function parseA1Range(rangeStr, sheet) {
+  const raw = String(rangeStr || '').trim().toUpperCase();
+  if (!raw) {
+    const endRow = sheet && typeof sheet.getLastBlankRowPos === 'function' ? Math.max(0, Number(sheet.getLastBlankRowPos()) - 1) : 0;
+    const endCol = sheet && typeof sheet.getLastBlankColPos === 'function' ? Math.max(0, Number(sheet.getLastBlankColPos()) - 1) : 0;
+    return { startRow: 0, startCol: 0, endRow, endCol };
+  }
+  const parts = raw.split(':');
+  const parseCell = (c) => {
+    const m = c.trim().match(/^([A-Z]+)([0-9]+)$/);
+    if (!m) throw new Error('无效的单元格区域地址: ' + rangeStr);
+    return { row: Math.max(0, parseInt(m[2], 10) - 1), col: colLettersToZeroIdx(m[1]) };
+  };
+  const p1 = parseCell(parts[0]);
+  const p2 = parts.length > 1 ? parseCell(parts[1]) : p1;
+  return {
+    startRow: Math.min(p1.row, p2.row),
+    startCol: Math.min(p1.col, p2.col),
+    endRow: Math.max(p1.row, p2.row),
+    endCol: Math.max(p1.col, p2.col),
+  };
+}
+
+const bridge = {
+  token: token,
+  initializedAt: Date.now(),
+  getEngine() {
+    return getSpread() ? 'feishu_spread_engine' : 'dom_fallback';
+  },
+  listSheets() {
+    const sp = getSpread();
+    if (!sp) return [];
+    return getSheetsList(sp).map(getSheetName);
+  },
+  getActiveSheetName() {
+    const sp = getSpread();
+    return getSheetName(getActiveSheet(sp));
+  },
+  async switchSheet(sheetName) {
+    const sp = getSpread();
+    if (!sp) throw new Error('未检测到飞书表格 window.spread 对象。');
+    const target = String(sheetName || '').trim();
+    const list = getSheetsList(sp);
+    const idx = list.findIndex(s => getSheetName(s) === target);
+    if (idx < 0) {
+      throw new Error(`找不到名为 "${target}" 的 Sheet 页（当前可用：${list.map(getSheetName).join(', ')}）。`);
+    }
+    const ws = list[idx];
+    if (ws && ws.id && typeof sp.setActiveSheetId === 'function') {
+      sp.setActiveSheetId(ws.id);
+    } else if (typeof sp.setActiveSheetIndex === 'function') {
+      sp.setActiveSheetIndex(idx);
+    }
+    await sleep(150);
+    return { sheet_name: target, activated: true, engine: 'feishu_spread_engine' };
+  },
+  async addSheet(sheetName) {
+    const sp = getSpread();
+    if (!sp || typeof sp.createWorksheet !== 'function') {
+      throw new Error('未检测到飞书表格 createWorksheet 方法，无法新建工作表。');
+    }
+    const target = String(sheetName || '').trim();
+    const ws = target ? sp.createWorksheet(target) : sp.createWorksheet();
+    await sleep(200);
+    const finalName = ws ? getSheetName(ws) : (target || this.getActiveSheetName());
+    return { sheet_name: finalName, created: true, engine: 'feishu_spread_engine' };
+  },
+  async renameSheet(oldName, newName) {
+    const sp = getSpread();
+    if (!sp) throw new Error('未检测到飞书表格 window.spread 对象。');
+    const targetNew = String(newName || '').trim();
+    if (!targetNew) throw new Error('新工作表名称不能为空。');
+    const ws = getTargetSheet(sp, oldName);
+    const prev = getSheetName(ws);
+    if (typeof ws.name === 'function') {
+      ws.name(targetNew);
+    } else {
+      ws.name = targetNew;
+    }
+    await sleep(120);
+    return { old_name: prev, new_name: targetNew, renamed: true, engine: 'feishu_spread_engine' };
+  },
+  async deleteSheet(sheetName) {
+    const sp = getSpread();
+    if (!sp || typeof sp.removeSheetFromId !== 'function') {
+      throw new Error('未检测到飞书表格 removeSheetFromId 方法，无法删除工作表。');
+    }
+    const list = getSheetsList(sp);
+    if (list.length <= 1) throw new Error('无法删除最后一个工作表。');
+    const ws = getTargetSheet(sp, sheetName);
+    if (!ws || !ws.id) throw new Error('无法获取目标 Sheet 的 ID。');
+    sp.removeSheetFromId(ws.id);
+    await sleep(150);
+    return { sheet_name: sheetName, deleted: true, engine: 'feishu_spread_engine' };
+  },
+  async selectRange(cellRange, sheetName) {
+    const sp = getSpread();
+    if (!sp) throw new Error('未检测到飞书表格 window.spread 对象。');
+    if (sheetName) await this.switchSheet(sheetName);
+    const ws = getActiveSheet(sp);
+    const rect = parseA1Range(cellRange, ws);
+    const rowCount = rect.endRow - rect.startRow + 1;
+    const colCount = rect.endCol - rect.startCol + 1;
+    ws.setSelection(rect.startRow, rect.startCol, rowCount, colCount);
+    await sleep(60);
+    return true;
+  },
+  getRowColCount(sheetName) {
+    const sp = getSpread();
+    if (!sp) throw new Error('未检测到飞书表格 window.spread 对象。');
+    const ws = getTargetSheet(sp, sheetName);
+    const totalRows = typeof ws.getRowCount === 'function' ? Number(ws.getRowCount()) : 0;
+    const totalCols = typeof ws.getColumnCount === 'function' ? Number(ws.getColumnCount()) : 0;
+    const usedRows = typeof ws.getLastBlankRowPos === 'function' ? Number(ws.getLastBlankRowPos()) : 0;
+    const usedCols = typeof ws.getLastBlankColPos === 'function' ? Number(ws.getLastBlankColPos()) : 0;
+    return {
+      row_count: usedRows,
+      col_count: usedCols,
+      used_row_count: usedRows,
+      used_col_count: usedCols,
+      sheet_total_rows: totalRows,
+      sheet_total_cols: totalCols,
+      first_free_row: usedRows + 1,
+      first_free_col: usedCols + 1,
+      engine: 'feishu_spread_engine',
+    };
+  },
+  readRange(cellRange, sheetName, valueType) {
+    const sp = getSpread();
+    if (!sp) throw new Error('未检测到飞书表格 window.spread 对象。');
+    const ws = getTargetSheet(sp, sheetName);
+    const rect = parseA1Range(cellRange, ws);
+    const useText = valueType === 'text' && typeof ws.getText === 'function';
+    const rows = [];
+    for (let r = rect.startRow; r <= rect.endRow; r++) {
+      const rowArr = [];
+      for (let c = rect.startCol; c <= rect.endCol; c++) {
+        let v = useText ? ws.getText(r, c) : ws.getValue(r, c);
+        if (v === undefined || v === null) v = '';
+        rowArr.push(String(v));
+      }
+      rows.push(rowArr);
+    }
+    return { values: rows, engine: 'feishu_spread_engine' };
+  },
+  async writeRange(cellRange, values, sheetName) {
+    const sp = getSpread();
+    if (!sp) throw new Error('未检测到飞书表格 window.spread 对象。');
+    if (sheetName) await this.switchSheet(sheetName);
+    const ws = getTargetSheet(sp, sheetName);
+    const rect = parseA1Range(cellRange, ws);
+    for (let i = 0; i < values.length; i++) {
+      const row = Array.isArray(values[i]) ? values[i] : [values[i]];
+      for (let j = 0; j < row.length; j++) {
+        ws.setValue(rect.startRow + i, rect.startCol + j, row[j]);
+      }
+    }
+    await sleep(80);
+    return { written_rows: values.length, engine: 'feishu_spread_engine' };
+  },
+  async clearRange(cellRange, sheetName) {
+    const sp = getSpread();
+    if (!sp) throw new Error('未检测到飞书表格 window.spread 对象。');
+    if (sheetName) await this.switchSheet(sheetName);
+    const ws = getTargetSheet(sp, sheetName);
+    const rect = parseA1Range(cellRange, ws);
+    for (let r = rect.startRow; r <= rect.endRow; r++) {
+      for (let c = rect.startCol; c <= rect.endCol; c++) {
+        ws.setValue(r, c, null);
+      }
+    }
+    await sleep(80);
+    return { range: cellRange || 'usedRange', cleared: true, engine: 'feishu_spread_engine' };
+  },
+  async insertRowCol(targetType, indexZeroBased, count, sheetName) {
+    const sp = getSpread();
+    if (!sp) throw new Error('未检测到飞书表格 window.spread 对象。');
+    if (sheetName) await this.switchSheet(sheetName);
+    const ws = getTargetSheet(sp, sheetName);
+    if (targetType === 'col') {
+      if (typeof ws.addColumns === 'function') ws.addColumns(indexZeroBased, count);
+      else throw new Error('当前飞书表格实例未暴露 addColumns 方法。');
+    } else {
+      if (typeof ws.addRows === 'function') ws.addRows(indexZeroBased, count);
+      else if (typeof ws.insertRows === 'function') ws.insertRows(indexZeroBased, count);
+      else throw new Error('当前飞书表格实例未暴露 addRows/insertRows 方法。');
+    }
+    await sleep(100);
+    return { target_type: targetType, index: indexZeroBased + 1, count, inserted: true, engine: 'feishu_spread_engine' };
+  },
+  async deleteRowCol(targetType, indexZeroBased, count, sheetName) {
+    const sp = getSpread();
+    if (!sp) throw new Error('未检测到飞书表格 window.spread 对象。');
+    if (sheetName) await this.switchSheet(sheetName);
+    const ws = getTargetSheet(sp, sheetName);
+    if (targetType === 'col') {
+      if (typeof ws.deleteColumns === 'function') ws.deleteColumns(indexZeroBased, count);
+      else throw new Error('当前飞书表格实例未暴露 deleteColumns 方法。');
+    } else {
+      if (typeof ws.deleteRows === 'function') ws.deleteRows(indexZeroBased, count);
+      else if (typeof ws.removeRows === 'function') ws.removeRows(indexZeroBased, count);
+      else throw new Error('当前飞书表格实例未暴露 deleteRows/removeRows 方法。');
+    }
+    await sleep(100);
+    return { target_type: targetType, index: indexZeroBased + 1, count, deleted: true, engine: 'feishu_spread_engine' };
+  },
+};
+
+window.__ASTRON_FEISHU_BRIDGE__ = bridge;
+return {
+  ok: true,
+  token: token,
+  url: String(window.location ? window.location.href : ''),
+  engine: bridge.getEngine(),
+  sheets: bridge.listSheets(),
+  active_sheet: bridge.getActiveSheetName(),
+};
+"""
+
+
+def _invoke_bridge(
+    feishu_sheet_obj: Any,
+    action: str,
+    payload: dict[str, Any] | None = None,
+) -> Any:
+    if not _is_feishu_sheet_obj(feishu_sheet_obj):
+        feishu_sheet_obj = FeishuOnlineSheet.web_init_sheet(browser_obj=feishu_sheet_obj, auto_reinit=True)
+
+    expected_token = feishu_sheet_obj.get("bridge_token", "")
+    call_js = r"""
+const b = window.__ASTRON_FEISHU_BRIDGE__;
+if (!b || (arg.expected_token && b.token !== arg.expected_token)) {
+  return { __disconnected__: true };
+}
+const p = arg.payload || {};
+const act = arg.action;
+if (act === 'ping') {
+  return {
+    connected: true,
+    engine: b.getEngine(),
+    url: String(window.location ? window.location.href : ''),
+    active_sheet: b.getActiveSheetName(),
+    sheets: b.listSheets(),
+  };
+}
+if (act === 'list_sheets') return { ok: true, data: b.listSheets() };
+if (act === 'switch_sheet') return { ok: true, data: await b.switchSheet(p.sheet_name) };
+if (act === 'add_sheet') return { ok: true, data: await b.addSheet(p.sheet_name) };
+if (act === 'rename_sheet') return { ok: true, data: await b.renameSheet(p.old_name, p.new_name) };
+if (act === 'delete_sheet') return { ok: true, data: await b.deleteSheet(p.sheet_name) };
+if (act === 'select_range') return { ok: true, data: await b.selectRange(p.cell_range, p.sheet_name) };
+if (act === 'get_row_col_count') return { ok: true, data: b.getRowColCount(p.sheet_name) };
+if (act === 'read_range') return { ok: true, data: b.readRange(p.cell_range, p.sheet_name, p.value_type) };
+if (act === 'write_range') return { ok: true, data: await b.writeRange(p.cell_range, p.values, p.sheet_name) };
+if (act === 'clear_range') return { ok: true, data: await b.clearRange(p.cell_range, p.sheet_name) };
+if (act === 'insert_row_col') return { ok: true, data: await b.insertRowCol(p.target_type, p.index_zero, p.count, p.sheet_name) };
+if (act === 'delete_row_col') return { ok: true, data: await b.deleteRowCol(p.target_type, p.index_zero, p.count, p.sheet_name) };
+throw new Error('Unknown Feishu sheet bridge action: ' + act);
+"""
+    res = _eval_js_raw(
+        feishu_sheet_obj,
+        call_js,
+        {"expected_token": expected_token, "action": action, "payload": payload or {}},
+    )
+
+    if isinstance(res, dict) and res.get("__disconnected__"):
+        if feishu_sheet_obj.get("auto_reinit"):
+            refreshed = FeishuOnlineSheet.web_init_sheet(
+                browser_obj=feishu_sheet_obj,
+                auto_reinit=True,
+            )
+            feishu_sheet_obj.update(refreshed)
+            res = _eval_js_raw(
+                feishu_sheet_obj,
+                call_js,
+                {
+                    "expected_token": feishu_sheet_obj["bridge_token"],
+                    "action": action,
+                    "payload": payload or {},
+                },
+            )
+        else:
+            if action == "ping":
+                return {
+                    "connected": False,
+                    "reason": _DISCONNECT_ERR,
+                    "url": feishu_sheet_obj.get("url", ""),
+                }
+            raise RuntimeError(_DISCONNECT_ERR)
+
+    if isinstance(res, dict) and "data" in res and res.get("ok"):
+        return res["data"]
+    return res
+
+
+class FeishuOnlineSheet:
+    """Web-mode Feishu / Lark Online Spreadsheet atomic operations."""
+
+    @staticmethod
+    @atomicMg.atomic(
+        "FeishuOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "browser_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "auto_reinit",
+                types="Bool",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SWITCH.value),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[
+            atomicMg.param(
+                "feishu_sheet_obj",
+                types="Dict",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value),
+            )
+        ],
+    )
+    def web_init_sheet(
+        browser_obj: Any,
+        auto_reinit: bool = False,
+    ) -> dict[str, Any]:
+        """飞书表格初始化：与已打开的飞书在线表格（含知识库内嵌表格）建立交互连接。"""
+        underlying = browser_obj
+        if _is_feishu_sheet_obj(browser_obj):
+            underlying = (
+                browser_obj.get("browser_obj")
+                if browser_obj.get("mode") == "browser_ext"
+                else browser_obj.get("session_id")
+            )
+
+        mode = "browser_ext" if _is_browser_ext_obj(underlying) else "cdp"
+        token = f"feishu_bridge_{uuid.uuid4().hex[:16]}"
+        info = _eval_js_raw(underlying, _FEISHU_BRIDGE_INSTALL_JS, {"token": token})
+        if not isinstance(info, dict) or not info.get("ok"):
+            raise RuntimeError(
+                "飞书表格初始化失败：未能向当前网页注入交互桥接脚本，请确认已打开飞书在线表格页面且插件已更新启用。"
+            )
+
+        return {
+            "__type__": "feishu_web_sheet",
+            "bridge_token": token,
+            "mode": mode,
+            "browser_obj": underlying if mode == "browser_ext" else None,
+            "session_id": str(underlying) if mode == "cdp" else "",
+            "url": str(info.get("url", "")),
+            "engine": str(info.get("engine", "dom_fallback")),
+            "sheets": list(info.get("sheets") or []),
+            "active_sheet": str(info.get("active_sheet", "")),
+            "auto_reinit": bool(auto_reinit),
+            "initialized_at": time.time(),
+        }
+
+    @staticmethod
+    @atomicMg.atomic(
+        "FeishuOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "feishu_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param(
+                "status",
+                types="Dict",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value),
+            )
+        ],
+    )
+    def web_check_connection(feishu_sheet_obj: Any) -> dict[str, Any]:
+        """检查已初始化的飞书在线表格连接是否有效。"""
+        return dict(_invoke_bridge(feishu_sheet_obj, "ping"))
+
+    @staticmethod
+    @atomicMg.atomic(
+        "FeishuOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "feishu_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("sheets", types="List", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_list_sheets(feishu_sheet_obj: Any) -> list[str]:
+        """获取飞书在线表格的所有 Sheet 页名称列表。"""
+        names = _invoke_bridge(feishu_sheet_obj, "list_sheets", {})
+        return [str(n) for n in (names or [])]
+
+    @staticmethod
+    @atomicMg.atomic(
+        "FeishuOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "feishu_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "cell", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("selected", types="Bool", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_select_cell(feishu_sheet_obj: Any, cell: str, sheet_name: str = "") -> bool:
+        """选中飞书在线表格中的指定单元格（如 A1）。"""
+        ref = _normalize_cell_ref(cell)
+        return bool(
+            _invoke_bridge(
+                feishu_sheet_obj,
+                "select_range",
+                {"cell_range": ref, "sheet_name": sheet_name.strip() if sheet_name else ""},
+            )
+        )
+
+    @staticmethod
+    @atomicMg.atomic(
+        "FeishuOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "feishu_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "cell_range", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("selected", types="Bool", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_select_range(feishu_sheet_obj: Any, cell_range: str, sheet_name: str = "") -> bool:
+        """选中飞书在线表格中的指定区域（如 A1:D10）。"""
+        return bool(
+            _invoke_bridge(
+                feishu_sheet_obj,
+                "select_range",
+                {"cell_range": cell_range.strip(), "sheet_name": sheet_name.strip() if sheet_name else ""},
+            )
+        )
+
+    @staticmethod
+    @atomicMg.atomic(
+        "FeishuOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "feishu_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("counts", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_get_row_col_count(feishu_sheet_obj: Any, sheet_name: str = "") -> dict[str, Any]:
+        """读取飞书在线表格当前或指定 Sheet 页的已使用总行数、总列数及首个可用空行。"""
+        return dict(
+            _invoke_bridge(
+                feishu_sheet_obj,
+                "get_row_col_count",
+                {"sheet_name": sheet_name.strip() if sheet_name else ""},
+            )
+        )
+
+    @staticmethod
+    @atomicMg.atomic(
+        "FeishuOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "feishu_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "cell_range",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "value_type",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SELECT.value),
+                options=_VALUE_TYPE_OPTIONS,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[
+            atomicMg.param("values", types="List", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_read_range(
+        feishu_sheet_obj: Any,
+        cell_range: str = "",
+        sheet_name: str = "",
+        value_type: str = "text",
+    ) -> list[list[str]]:
+        """读取飞书在线表格指定区域（留空则读取整个已使用区域）的二维数据。"""
+        raw = _invoke_bridge(
+            feishu_sheet_obj,
+            "read_range",
+            {
+                "cell_range": cell_range.strip() if cell_range else "",
+                "sheet_name": sheet_name.strip() if sheet_name else "",
+                "value_type": value_type or "text",
+            },
+        )
+        rows = raw.get("values") if isinstance(raw, dict) else []
+        return [["" if c is None else str(c) for c in r] for r in (rows or [])]
+
+    @staticmethod
+    @atomicMg.atomic(
+        "FeishuOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "feishu_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "cell", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "value_type",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SELECT.value),
+                options=_VALUE_TYPE_OPTIONS,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[
+            atomicMg.param("value", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_read_cell(
+        feishu_sheet_obj: Any,
+        cell: str,
+        sheet_name: str = "",
+        value_type: str = "text",
+    ) -> str:
+        """读取飞书在线表格指定单元格的内容。"""
+        ref = _normalize_cell_ref(cell)
+        rows = FeishuOnlineSheet.web_read_range(
+            feishu_sheet_obj=feishu_sheet_obj,
+            cell_range=ref,
+            sheet_name=sheet_name,
+            value_type=value_type,
+        )
+        return str(rows[0][0]) if (rows and rows[0]) else ""
+
+    @staticmethod
+    @atomicMg.atomic(
+        "FeishuOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "feishu_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "cell_range", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "values", types="List", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("written_rows", types="Int", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_write_range(
+        feishu_sheet_obj: Any,
+        cell_range: str,
+        values: list[Any],
+        sheet_name: str = "",
+    ) -> int:
+        """向飞书在线表格指定起始单元格或区域写入一维/二维数据。"""
+        matrix = values if (values and isinstance(values[0], list)) else [list(values)] if values else []
+        res = _invoke_bridge(
+            feishu_sheet_obj,
+            "write_range",
+            {
+                "cell_range": cell_range.strip(),
+                "values": matrix,
+                "sheet_name": sheet_name.strip() if sheet_name else "",
+            },
+        )
+        if isinstance(res, dict) and "written_rows" in res:
+            return int(res["written_rows"])
+        return len(matrix)
+
+    @staticmethod
+    @atomicMg.atomic(
+        "FeishuOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "feishu_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "cell", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "value", types="Any", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("written", types="Bool", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_write_cell(
+        feishu_sheet_obj: Any,
+        cell: str,
+        value: Any,
+        sheet_name: str = "",
+    ) -> bool:
+        """向飞书在线表格指定单元格写入单个值。"""
+        ref = _normalize_cell_ref(cell)
+        FeishuOnlineSheet.web_write_range(
+            feishu_sheet_obj=feishu_sheet_obj,
+            cell_range=ref,
+            values=[["" if value is None else value]],
+            sheet_name=sheet_name,
+        )
+        return True
+
+    @staticmethod
+    @atomicMg.atomic(
+        "FeishuOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "feishu_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_switch_sheet(feishu_sheet_obj: Any, sheet_name: str) -> dict[str, Any]:
+        """切换/激活指定名称的飞书在线表格 Sheet 页。"""
+        return dict(_invoke_bridge(feishu_sheet_obj, "switch_sheet", {"sheet_name": sheet_name.strip()}))
+
+    @staticmethod
+    @atomicMg.atomic(
+        "FeishuOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "feishu_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_add_sheet(feishu_sheet_obj: Any, sheet_name: str = "") -> dict[str, Any]:
+        """新建一个飞书在线表格 Sheet 页（可选指定名称）。"""
+        return dict(_invoke_bridge(feishu_sheet_obj, "add_sheet", {"sheet_name": sheet_name.strip() if sheet_name else ""}))
+
+    @staticmethod
+    @atomicMg.atomic(
+        "FeishuOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "feishu_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "new_name", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "old_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_rename_sheet(feishu_sheet_obj: Any, new_name: str, old_name: str = "") -> dict[str, Any]:
+        """重命名飞书在线表格 Sheet 页（old_name 留空则重命名当前激活表）。"""
+        return dict(
+            _invoke_bridge(
+                feishu_sheet_obj,
+                "rename_sheet",
+                {"old_name": old_name.strip() if old_name else "", "new_name": new_name.strip()},
+            )
+        )
+
+    @staticmethod
+    @atomicMg.atomic(
+        "FeishuOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "feishu_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_delete_sheet(feishu_sheet_obj: Any, sheet_name: str) -> dict[str, Any]:
+        """删除指定名称的飞书在线表格 Sheet 页。"""
+        return dict(_invoke_bridge(feishu_sheet_obj, "delete_sheet", {"sheet_name": sheet_name.strip()}))
+
+    @staticmethod
+    @atomicMg.atomic(
+        "FeishuOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "feishu_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "cell_range",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_clear_range(feishu_sheet_obj: Any, cell_range: str = "", sheet_name: str = "") -> dict[str, Any]:
+        """清空飞书在线表格指定区域的内容（留空则清空整个已使用区域）。"""
+        return dict(
+            _invoke_bridge(
+                feishu_sheet_obj,
+                "clear_range",
+                {
+                    "cell_range": cell_range.strip() if cell_range else "",
+                    "sheet_name": sheet_name.strip() if sheet_name else "",
+                },
+            )
+        )
+
+    @staticmethod
+    @atomicMg.atomic(
+        "FeishuOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "feishu_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "target_type",
+                types="Str",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SELECT.value),
+                options=_ROW_COL_TYPE_OPTIONS,
+            ),
+            atomicMg.param(
+                "index", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "count",
+                types="Int",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_insert_row_col(
+        feishu_sheet_obj: Any,
+        target_type: str = "col",
+        index: str = "1",
+        count: int = 1,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """在飞书在线表格指定位置插入行或列。"""
+        idx_zero = (_col_to_index(index) - 1) if target_type == "col" else max(0, int(str(index).strip()) - 1)
+        return dict(
+            _invoke_bridge(
+                feishu_sheet_obj,
+                "insert_row_col",
+                {
+                    "target_type": target_type,
+                    "index_zero": idx_zero,
+                    "count": max(1, int(count)),
+                    "sheet_name": sheet_name.strip() if sheet_name else "",
+                },
+            )
+        )
+
+    @staticmethod
+    @atomicMg.atomic(
+        "FeishuOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "feishu_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "target_type",
+                types="Str",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SELECT.value),
+                options=_ROW_COL_TYPE_OPTIONS,
+            ),
+            atomicMg.param(
+                "index", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "count",
+                types="Int",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_delete_row_col(
+        feishu_sheet_obj: Any,
+        target_type: str = "col",
+        index: str = "1",
+        count: int = 1,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """删除飞书在线表格指定位置的行或列。"""
+        idx_zero = (_col_to_index(index) - 1) if target_type == "col" else max(0, int(str(index).strip()) - 1)
+        return dict(
+            _invoke_bridge(
+                feishu_sheet_obj,
+                "delete_row_col",
+                {
+                    "target_type": target_type,
+                    "index_zero": idx_zero,
+                    "count": max(1, int(count)),
+                    "sheet_name": sheet_name.strip() if sheet_name else "",
+                },
+            )
+        )
+
+    @staticmethod
+    @atomicMg.atomic(
+        "FeishuOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "feishu_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "rows", types="List", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "start_col",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_append_data(
+        feishu_sheet_obj: Any,
+        rows: list[Any],
+        start_col: str = "A",
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """向飞书在线表格末尾第一个可用空行追加一行或多行数据。"""
+        if not rows:
+            return {"appended_rows": 0, "start_row": 0}
+        matrix = rows if isinstance(rows[0], list) else [list(rows)]
+        counts = FeishuOnlineSheet.web_get_row_col_count(feishu_sheet_obj=feishu_sheet_obj, sheet_name=sheet_name)
+        start_row = int(counts.get("first_free_row", 1))
+        max_cols = max((len(r) for r in matrix), default=1)
+        c1_idx = _col_to_index(start_col)
+        c1 = _index_to_col(c1_idx)
+        c2 = _index_to_col(c1_idx + max_cols - 1)
+        end_row = start_row + len(matrix) - 1
+        written = FeishuOnlineSheet.web_write_range(
+            feishu_sheet_obj=feishu_sheet_obj,
+            cell_range=f"{c1}{start_row}:{c2}{end_row}",
+            values=matrix,
+            sheet_name=sheet_name,
+        )
+        return {
+            "appended_rows": written,
+            "start_row": start_row,
+            "end_row": end_row,
+            "range": f"{c1}{start_row}:{c2}{end_row}",
+        }
