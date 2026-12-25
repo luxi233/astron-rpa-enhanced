@@ -13,7 +13,7 @@ from astronverse.local_mcp.server import LocalMCPServer, create_mcp_router
 from astronverse.runner.console_html import CONSOLE_HTML
 from astronverse.runner.event_triggers import EventTriggerManager
 from astronverse.runner.ipaas_vault import IPaaSCredentialVault
-from astronverse.runner.offline_designer import create_offline_designer_router
+from astronverse.runner.offline_designer import OfflineDesignerStore, create_offline_designer_router
 from astronverse.runner.offline_store import (
     OfflineWorkspaceStore,
     extract_mapped_params,
@@ -282,7 +282,22 @@ def create_local_api_router(
 
     @router.post("/flows/list", dependencies=[Depends(_guard_header)])
     def list_flows() -> dict[str, Any]:
-        flows = repo.list_flows()
+        flows = list(repo.list_flows())
+        existing_ids = {f.get("flow_id") for f in flows}
+        if offline_store is not None:
+            designer_store = OfflineDesignerStore(offline_store.db_path)
+            for proj in designer_store.list_projects():
+                rid = proj["robotId"]
+                if rid not in existing_ids:
+                    flows.append(
+                        {
+                            "flow_id": rid,
+                            "name": proj["name"],
+                            "description": proj.get("description", ""),
+                            "source": "offline_designer",
+                            "updated_at": proj.get("updatedAt", 0),
+                        }
+                    )
         return {"ok": True, "count": len(flows), "flows": flows}
 
     @router.post("/flows/import")
@@ -616,7 +631,15 @@ def create_local_api_router(
         try:
             flow_dir = repo.get_flow_dir(req.flow_id)
         except (FileNotFoundError, ValueError) as exc:
-            raise HTTPException(status_code=404, detail=str(exc))
+            if offline_store is not None and str(req.flow_id).startswith("local_"):
+                designer_store = OfflineDesignerStore(offline_store.db_path)
+                staging_dir = (bundle_root or repo.root_dir.parent) / "exported_flows" / req.flow_id
+                try:
+                    flow_dir = designer_store.materialize_flow_dir(req.flow_id, staging_dir)
+                except FileNotFoundError as exc2:
+                    raise HTTPException(status_code=404, detail=str(exc2))
+            else:
+                raise HTTPException(status_code=404, detail=str(exc))
         return {"ok": True, "preflight": preflight_package_check(flow_dir)}
 
     @router.post("/flows/package")
@@ -625,7 +648,15 @@ def create_local_api_router(
         try:
             flow_dir = repo.get_flow_dir(req.flow_id)
         except (FileNotFoundError, ValueError) as exc:
-            raise HTTPException(status_code=404, detail=str(exc))
+            if offline_store is not None and str(req.flow_id).startswith("local_"):
+                designer_store = OfflineDesignerStore(offline_store.db_path)
+                staging_dir = (bundle_root or repo.root_dir.parent) / "exported_flows" / req.flow_id
+                try:
+                    flow_dir = designer_store.materialize_flow_dir(req.flow_id, staging_dir)
+                except FileNotFoundError as exc2:
+                    raise HTTPException(status_code=404, detail=str(exc2))
+            else:
+                raise HTTPException(status_code=404, detail=str(exc))
         dist_root = (bundle_root or repo.root_dir.parent) / "packages"
         safe_name = (req.app_name or req.flow_id).strip()
         if not safe_name or "/" in safe_name or "\\" in safe_name or ".." in safe_name:
@@ -801,7 +832,7 @@ def create_local_api_router(
 
     if offline_store is not None:
         router.include_router(
-            create_offline_designer_router(offline_store.db_path, catalog=catalog),
+            create_offline_designer_router(offline_store.db_path, catalog=catalog, bundle_root=bundle_root),
             prefix="/offline",
             tags=["offline-designer"],
         )

@@ -166,6 +166,19 @@ class HttpStorage(IStorage):
         self.svc = svc
         self.gateway_port = self.svc.conf.gateway_port
 
+    def _offline_http(self, path: str, data: Optional[dict] = None, method: str = "post") -> Any:
+        url = "http://127.0.0.1:{}/scheduler/local-api/v1/offline{}".format(self.gateway_port, path)
+        if method == "get":
+            resp = requests.get(url, params=data, timeout=10)
+        else:
+            resp = requests.post(url, json=data or {}, timeout=10)
+        if resp.status_code != 200:
+            raise BaseException(
+                SERVER_ERROR_FORMAT.format(resp.status_code),
+                "本地离线服务错误{}".format(resp.status_code),
+            )
+        return resp.json().get("data")
+
     def __http__(self, shot_url: str, params: Optional[dict], data: Optional[dict], meta: str = "post") -> Any:
         """post 请求"""
         logger.debug("请求开始 {}:{}:{}".format(shot_url, params, data))
@@ -208,6 +221,11 @@ class HttpStorage(IStorage):
 
     def project_info(self, project_id: str, mode: str, version: str = "") -> dict:
         """获取工程的信息"""
+        if self._is_offline_project(project_id):
+            try:
+                return self._offline_http(f"/projects/{project_id}/detail", method="get") or {"robotId": project_id, "name": project_id}
+            except Exception:
+                return {"robotId": project_id, "name": project_id}
 
         data = {
             "robotId": project_id,
@@ -228,6 +246,8 @@ class HttpStorage(IStorage):
 
     def process_list(self, project_id: str, mode: str, version: str) -> list:
         """获取工程的流程列表"""
+        if self._is_offline_project(project_id):
+            return self._offline_http(f"/projects/{project_id}/process-modules", method="get") or []
 
         data = {
             "robotId": project_id,
@@ -311,6 +331,9 @@ class HttpStorage(IStorage):
         return flow_list
 
     def module_detail(self, project_id: str, mode: str, version: str, module_id: str) -> str:
+        if self._is_offline_project(project_id):
+            res = self._offline_http("/modules/open", {"robotId": project_id, "moduleId": module_id}) or {}
+            return res.get("moduleContent", "")
         data = {
             "robotId": project_id,
             "moduleId": module_id,
@@ -329,7 +352,10 @@ class HttpStorage(IStorage):
     def param_list(self, project_id: str, mode: str, version: str, process_id: str = "", module_id: str = "") -> list:
         """运行参数列表"""
         if self._is_offline_project(project_id):
-            return []
+            return self._offline_http(
+                "/params/all",
+                {"robotId": project_id, "processId": process_id, "moduleId": module_id},
+            ) or []
 
         data = {
             "robotId": project_id,
@@ -350,6 +376,8 @@ class HttpStorage(IStorage):
 
     def global_list(self, project_id: str, mode: str, version: str = "") -> list:
         """获取工程的全局变量"""
+        if self._is_offline_project(project_id):
+            return self._offline_http("/globals/all", {"robotId": project_id}) or []
 
         params = {
             "robotId": project_id,
@@ -362,6 +390,8 @@ class HttpStorage(IStorage):
         return self.__http__("/api/robot/global/all", params, None)
 
     def component_list(self, project_id: str, mode: str, version: str = "") -> list:
+        if self._is_offline_project(project_id):
+            return self._offline_http("/components/use/list", {"robotId": project_id}) or []
         params = {
             "robotId": project_id,
         }
@@ -372,6 +402,8 @@ class HttpStorage(IStorage):
         return self.__http__("/api/robot/component-robot-use/component-use", None, params, meta="post")
 
     def pip_list(self, project_id: str, mode: str, version: str = "") -> list:
+        if self._is_offline_project(project_id):
+            return self._offline_http("/requires/list", {"robotId": project_id}) or []
         data = {
             "robotId": project_id,
         }

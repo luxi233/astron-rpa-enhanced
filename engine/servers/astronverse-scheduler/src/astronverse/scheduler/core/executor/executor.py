@@ -553,7 +553,7 @@ class ExecutorManager:
         paramJson="",
     ):
         """服务端获取工程运行ID，用于日志上报"""
-        api = "/api/robot/robot-record/save-result"
+        api = "/scheduler/local-api/v1/offline/records/save" if str(project_id or "").startswith("local_") else "/api/robot/robot-record/save-result"
         try:
             data = {
                 "robotId": project_id,
@@ -660,8 +660,9 @@ class ExecutorManager:
                 executor.execute_reason = execute_reason
                 executor.execute_data = execute_data
 
-            # 4. 日志上报
-            if executor.exec_position in [
+            # 4. 日志上报（本地离线项目 local_* 无论在编辑页还是执行器页均写入本地 SQLite 记录）
+            is_local_offline = str(executor.project_id or "").startswith("local_")
+            if is_local_offline or executor.exec_position in [
                 ProjectExecPosition.CRONTAB,
                 ProjectExecPosition.DISPATCH,
                 ProjectExecPosition.EXECUTOR,
@@ -694,7 +695,7 @@ class ExecutorManager:
                 if self.svc.terminal_mod:
                     data["dispatchTaskExecuteId"] = executor.task_exec_id
                 response = requests.post(
-                    url="http://127.0.0.1:{}/api/robot/robot-record/save-result".format(self.svc.rpa_route_port),
+                    url="http://127.0.0.1:{}{}".format(self.svc.rpa_route_port, "/scheduler/local-api/v1/offline/records/save" if is_local_offline else "/api/robot/robot-record/save-result"),
                     json=data,
                     timeout=10,
                 )

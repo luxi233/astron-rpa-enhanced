@@ -11,6 +11,7 @@ import { useAiCanvasBridge } from '@/views/Arrange/utils/aiCanvasPatch'
 import ProjectName from '../../components/projectName/Index.vue'
 
 import AiCanvasModal from './AiCanvasModal.vue'
+import ExportExeModal from './ExportExeModal.vue'
 
 import { useHotkey } from './hooks/useHotkey'
 import { useToolsBack } from './hooks/useToolsBack'
@@ -110,6 +111,7 @@ function toolItemFn(item: ArrangeTools) {
 useHotkey(btnList, toolItemFn)
 useAiCanvasBridge()
 const aiCanvasModalOpen = ref(false)
+const exportExeModalOpen = ref(false)
 
 const [DefineTool, ReuseTool] = createReusableTemplate<{ item: ReturnType<typeof getComputedTool>['value'] }>()
 </script>
@@ -166,9 +168,13 @@ const [DefineTool, ReuseTool] = createReusableTemplate<{ item: ReturnType<typeof
       <a-divider type="vertical" class="h-4 border-s-[#000000]/[.16] dark:border-s-[#FFFFFF]/[.16]" />
       <ReuseTool :item="toolsSave" />
       <ReuseTool :item="toolsPublish" />
+      <a-button size="small" type="link" class="mx-1" @click="exportExeModalOpen = true">
+        导出 EXE
+      </a-button>
     </section>
   </nav>
   <AiCanvasModal v-model:open="aiCanvasModalOpen" />
+  <ExportExeModal v-model:open="exportExeModalOpen" />
 </template>
 
 <style lang="scss" scoped>
