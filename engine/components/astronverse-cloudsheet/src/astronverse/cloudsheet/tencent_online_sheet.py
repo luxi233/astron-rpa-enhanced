@@ -1,0 +1,1302 @@
+"""Web-mode Tencent Docs Online Spreadsheet (docs.qq.com) automation with Yingdao parity.
+
+Architecture:
+- Lifecycle: ``Browser Web Object / CDP Session`` -> ``web_init_sheet`` (腾讯文档初始化)
+  -> ``tencent_sheet_obj`` (已初始化的腾讯文档对象) -> read/write/select/sheet/row-col commands.
+- Page engine: Direct Main World bridge onto live-verified ``window.SpreadsheetApp``
+  (``workbook.worksheetManager``, ``workbook.activeSheet.cellDataGrid``,
+  ``behaviorApi.cellApi``, ``behaviorApi.sheetApi``, ``behaviorApi.dimensionApi``),
+  with live-verified ``docs.qq.com`` DOM fallbacks (Name Box ``input.bar-label``,
+  Sheet tabs ``.tab-bar-item``).
+- CSP handling: ``docs.qq.com`` enforces strict CSP blocking inline ``<script>`` tags,
+  so browser-extension mode invokes ``runJS`` with ``world="MAIN"`` (handled by
+  ``Debugger.evaluateMainWorld`` in ``browser-plugin``) and CDP mode uses ``page.evaluate``.
+"""
+
+from __future__ import annotations
+
+import csv
+import io
+import json
+import re
+import time
+import uuid
+from typing import Any
+
+from astronverse.actionlib import AtomicFormType, AtomicFormTypeMeta, AtomicLevel, AtomicOption
+from astronverse.actionlib.atomic import atomicMg
+from astronverse.browser.core.cdp_backend import _DEFAULT_MANAGER
+
+DEFAULT_TDOC_NAME_BOX_SELECTOR = "input.bar-label"
+DEFAULT_TDOC_SHEET_TAB_SELECTOR = ".tab-bar-item"
+
+_ROW_COL_TYPE_OPTIONS = [
+    AtomicOption(label="行 (row)", value="row"),
+    AtomicOption(label="列 (col)", value="col"),
+]
+
+_CLEAR_MODE_OPTIONS = [
+    AtomicOption(label="仅清空内容 (contents)", value="contents"),
+    AtomicOption(label="清空内容与格式 (all)", value="all"),
+    AtomicOption(label="仅清空格式 (formats)", value="formats"),
+]
+
+_VALUE_TYPE_OPTIONS = [
+    AtomicOption(label="显示文本 (formattedValue)", value="text"),
+    AtomicOption(label="原始值 (value)", value="value"),
+]
+
+_DISCONNECT_ERR = (
+    "腾讯在线表格交互连接已断开（网页可能已刷新、跳转或尚未初始化），"
+    "请重新执行「腾讯文档初始化」指令后再继续操作。"
+)
+
+
+def _rows_to_tsv(values: list[list[Any]]) -> str:
+    buf = io.StringIO()
+    writer = csv.writer(buf, delimiter="\t", lineterminator="\n")
+    for row in values:
+        writer.writerow(["" if cell is None else str(cell) for cell in row])
+    return buf.getvalue().rstrip("\n")
+
+
+def _col_to_index(col: str | int) -> int:
+    if isinstance(col, int):
+        return max(1, col)
+    s = str(col).strip().upper()
+    if s.isdigit():
+        return max(1, int(s))
+    idx = 0
+    for ch in s:
+        if "A" <= ch <= "Z":
+            idx = idx * 26 + (ord(ch) - ord("A") + 1)
+    return max(1, idx)
+
+
+def _index_to_col(idx: int) -> str:
+    n = max(1, int(idx))
+    out: list[str] = []
+    while n > 0:
+        n, rem = divmod(n - 1, 26)
+        out.append(chr(ord("A") + rem))
+    return "".join(reversed(out))
+
+
+def _normalize_cell_ref(cell: str) -> str:
+    ref = str(cell or "").strip().upper()
+    if not re.match(r"^[A-Z]+[0-9]+$", ref):
+        raise ValueError(f"无效的单元格地址 '{cell}'，请使用如 A1、B5 格式。")
+    return ref
+
+
+def _is_tdoc_sheet_obj(obj: Any) -> bool:
+    return isinstance(obj, dict) and obj.get("__type__") == "tencent_web_sheet"
+
+
+def _is_browser_ext_obj(obj: Any) -> bool:
+    return obj is not None and hasattr(obj, "send_browser_extension") and hasattr(obj, "browser_type")
+
+
+def _unwrap_ext_resp(resp: Any) -> Any:
+    if isinstance(resp, dict) and "data" in resp and len(resp) <= 3 and "ok" not in resp:
+        return resp["data"]
+    return resp
+
+
+def _eval_js_raw(target: Any, body_js: str, arg: Any = None) -> Any:
+    """Execute an async JS function ``async (arg) => { ... }`` in the page's Main World."""
+    arg_json = json.dumps(arg, ensure_ascii=False)
+    if _is_tdoc_sheet_obj(target):
+        if target.get("mode") == "browser_ext":
+            target = target.get("browser_obj")
+        else:
+            target = target.get("session_id")
+
+    if _is_browser_ext_obj(target):
+        btype = getattr(target.browser_type, "value", target.browser_type)
+        main_world_code = (
+            f"const __arg = {arg_json};\n"
+            f"const __fn = async (arg) => {{\n{body_js}\n}};\n"
+            "return await __fn(__arg);\n"
+        )
+        resp = target.send_browser_extension(
+            browser_type=btype,
+            key="runJS",
+            data={"code": main_world_code, "world": "MAIN"},
+        )
+        return _unwrap_ext_resp(resp)
+
+    if isinstance(target, str) and target.strip():
+        sess = _DEFAULT_MANAGER.get(target.strip())
+        wrapped = f"async (arg) => {{\n{body_js}\n}}"
+        return sess.page.evaluate(wrapped, arg)
+
+    raise ValueError(
+        "无效的网页对象：请传入「腾讯文档初始化」返回的已初始化对象，"
+        "或浏览器指令返回的网页对象 / 受控浏览器会话 ID。"
+    )
+
+
+_TDOC_BRIDGE_INSTALL_JS = r"""
+const token = arg.token;
+const nameBoxSel = arg.name_box_selector;
+const tabSel = arg.tab_selector;
+
+function getApp() {
+  return window.SpreadsheetApp || null;
+}
+
+function colLettersToZeroIdx(letters) {
+  let n = 0;
+  for (const ch of String(letters || '').toUpperCase()) {
+    n = n * 26 + (ch.charCodeAt(0) - 64);
+  }
+  return Math.max(0, n - 1);
+}
+
+function parseA1Range(rangeStr, usedRange) {
+  const raw = String(rangeStr || '').trim().toUpperCase();
+  if (!raw) {
+    if (usedRange) {
+      return {
+        startRowIndex: usedRange.startRowIndex || 0,
+        startColIndex: usedRange.startColIndex || 0,
+        endRowIndex: usedRange.endRowIndex || 0,
+        endColIndex: usedRange.endColIndex || 0,
+      };
+    }
+    return { startRowIndex: 0, startColIndex: 0, endRowIndex: 0, endColIndex: 0 };
+  }
+  const parts = raw.split(':');
+  const parseCell = (c) => {
+    const m = c.trim().match(/^([A-Z]+)([0-9]+)$/);
+    if (!m) throw new Error('无效的单元格区域地址: ' + rangeStr);
+    return { row: Math.max(0, parseInt(m[2], 10) - 1), col: colLettersToZeroIdx(m[1]) };
+  };
+  const p1 = parseCell(parts[0]);
+  const p2 = parts.length > 1 ? parseCell(parts[1]) : p1;
+  return {
+    startRowIndex: Math.min(p1.row, p2.row),
+    startColIndex: Math.min(p1.col, p2.col),
+    endRowIndex: Math.max(p1.row, p2.row),
+    endColIndex: Math.max(p1.col, p2.col),
+  };
+}
+
+function selectRangeDom(cellRange, sel) {
+  const box = document.querySelector(sel || nameBoxSel) || document.querySelector('input.bar-label');
+  if (!box) {
+    throw new Error('未找到腾讯表格名称框元素 (input.bar-label)，请确认当前页面已加载完成。');
+  }
+  box.focus();
+  box.click();
+  const proto = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value');
+  if (proto && proto.set) proto.set.call(box, String(cellRange || '').trim());
+  else box.value = String(cellRange || '').trim();
+  box.dispatchEvent(new Event('input', { bubbles: true }));
+  box.dispatchEvent(new Event('change', { bubbles: true }));
+  box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true }));
+  box.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true }));
+  return true;
+}
+
+function getTargetSheet(sa, sheetName) {
+  const wb = sa.workbook;
+  if (!sheetName) return wb.activeSheet;
+  const target = String(sheetName).trim();
+  const wm = wb.worksheetManager;
+  if (wm && typeof wm.getSheetBySheetName === 'function') {
+    const found = wm.getSheetBySheetName(target);
+    if (found) return found;
+  }
+  throw new Error(`找不到名为 "${target}" 的 Sheet 页。`);
+}
+
+function extractCellValue(cell, valueType) {
+  if (!cell) return '';
+  if (valueType === 'text') {
+    if (cell.formattedValue && cell.formattedValue.value !== undefined && cell.formattedValue.value !== null) {
+      return String(cell.formattedValue.value);
+    }
+  }
+  if (cell.value !== undefined && cell.value !== null) {
+    return String(cell.value);
+  }
+  if (cell.formattedValue && cell.formattedValue.value !== undefined && cell.formattedValue.value !== null) {
+    return String(cell.formattedValue.value);
+  }
+  return '';
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const bridge = {
+  token: token,
+  initializedAt: Date.now(),
+  nameBoxSel: nameBoxSel,
+  tabSel: tabSel,
+  getEngine() {
+    return getApp() ? 'tencent_spreadsheet_app' : 'dom_tsv';
+  },
+  listSheets(sel) {
+    const sa = getApp();
+    if (sa && sa.workbook && sa.workbook.worksheetManager && typeof sa.workbook.worksheetManager.getSheetNameList === 'function') {
+      return Array.from(sa.workbook.worksheetManager.getSheetNameList()).map(String);
+    }
+    const tabs = Array.from(document.querySelectorAll(sel || tabSel));
+    return tabs.map(el => (el.innerText || el.textContent || '').trim()).filter(Boolean);
+  },
+  getActiveSheet(sel) {
+    const sa = getApp();
+    if (sa && sa.workbook && sa.workbook.activeSheet && typeof sa.workbook.activeSheet.getSheetName === 'function') {
+      return String(sa.workbook.activeSheet.getSheetName() || '');
+    }
+    const active = document.querySelector('.tab-bar-item-selected');
+    return active ? (active.innerText || active.textContent || '').trim() : '';
+  },
+  async switchSheet(sheetName, sel) {
+    const target = String(sheetName || '').trim();
+    const tabs = Array.from(document.querySelectorAll(sel || tabSel));
+    for (const el of tabs) {
+      const txt = (el.innerText || el.textContent || '').trim();
+      if (txt === target) {
+        el.click();
+        await sleep(150);
+        return { sheet_name: target, activated: true, engine: this.getEngine() };
+      }
+    }
+    throw new Error(`找不到名为 "${target}" 的 Sheet 页（当前可用：${this.listSheets(sel).join(', ')}）。`);
+  },
+  async addSheet(sheetName) {
+    const sa = getApp();
+    if (!sa || !sa.behaviorApi || !sa.behaviorApi.sheetApi) {
+      throw new Error('未检测到腾讯表格 SpreadsheetApp.behaviorApi.sheetApi，无法添加工作表。');
+    }
+    const before = this.listSheets();
+    await sa.behaviorApi.sheetApi.insertSheet();
+    await sleep(200);
+    const after = this.listSheets();
+    const addedName = after.find(n => !before.includes(n)) || this.getActiveSheet();
+    const target = String(sheetName || '').trim();
+    if (target && addedName && target !== addedName) {
+      await this.renameSheet(addedName, target);
+      return { sheet_name: target, created: true, engine: 'tencent_spreadsheet_app' };
+    }
+    return { sheet_name: addedName, created: true, engine: 'tencent_spreadsheet_app' };
+  },
+  async renameSheet(oldName, newName) {
+    const sa = getApp();
+    if (!sa || !sa.behaviorApi || !sa.behaviorApi.sheetApi) {
+      throw new Error('未检测到腾讯表格 SpreadsheetApp.behaviorApi.sheetApi，无法重命名工作表。');
+    }
+    const targetNew = String(newName || '').trim();
+    if (!targetNew) throw new Error('新工作表名称不能为空。');
+    const ws = getTargetSheet(sa, oldName);
+    const sheetId = ws.getSheetId();
+    await sa.behaviorApi.sheetApi.renameSheet(sheetId, targetNew);
+    await sleep(120);
+    return { old_name: oldName || ws.getSheetName(), new_name: targetNew, renamed: true, engine: 'tencent_spreadsheet_app' };
+  },
+  async deleteSheet(sheetName) {
+    const sa = getApp();
+    if (!sa || !sa.behaviorApi || !sa.behaviorApi.sheetApi) {
+      throw new Error('未检测到腾讯表格 SpreadsheetApp.behaviorApi.sheetApi，无法删除工作表。');
+    }
+    const names = this.listSheets();
+    if (names.length <= 1) throw new Error('无法删除最后一个工作表。');
+    const ws = getTargetSheet(sa, sheetName);
+    const sheetId = ws.getSheetId();
+    await sa.behaviorApi.sheetApi.deleteSheet(sheetId);
+    await sleep(150);
+    return { sheet_name: sheetName, deleted: true, engine: 'tencent_spreadsheet_app' };
+  },
+  async selectRange(cellRange, sheetName, sel) {
+    if (sheetName) await this.switchSheet(sheetName);
+    selectRangeDom(cellRange, sel);
+    await sleep(80);
+    return true;
+  },
+  getRowColCount(sheetName) {
+    const sa = getApp();
+    if (!sa || !sa.workbook) {
+      throw new Error('未检测到腾讯表格 SpreadsheetApp，无法读取总行列数。');
+    }
+    const ws = getTargetSheet(sa, sheetName);
+    const used = ws.cellDataGrid ? ws.cellDataGrid.usedRange : null;
+    const totalRows = typeof ws.getRowCount === 'function' ? Number(ws.getRowCount()) : 0;
+    const totalCols = typeof ws.getColCount === 'function' ? Number(ws.getColCount()) : 0;
+    const usedRows = used ? (Number(used.endRowIndex) + 1) : 0;
+    const usedCols = used ? (Number(used.endColIndex) + 1) : 0;
+    return {
+      row_count: usedRows,
+      col_count: usedCols,
+      used_row_count: usedRows,
+      used_col_count: usedCols,
+      sheet_total_rows: totalRows,
+      sheet_total_cols: totalCols,
+      first_free_row: usedRows + 1,
+      first_free_col: usedCols + 1,
+      engine: 'tencent_spreadsheet_app',
+    };
+  },
+  readRange(cellRange, sheetName, valueType) {
+    const sa = getApp();
+    if (!sa || !sa.workbook) {
+      throw new Error('未检测到腾讯表格 SpreadsheetApp，无法读取表格内容。');
+    }
+    const ws = getTargetSheet(sa, sheetName);
+    const grid = ws.cellDataGrid;
+    const rect = parseA1Range(cellRange, grid ? grid.usedRange : null);
+    const rows = [];
+    for (let r = rect.startRowIndex; r <= rect.endRowIndex; r++) {
+      const rowArr = [];
+      for (let c = rect.startColIndex; c <= rect.endColIndex; c++) {
+        const cell = grid && typeof grid.getCellData === 'function' ? grid.getCellData(r, c) : null;
+        rowArr.push(extractCellValue(cell, valueType || 'text'));
+      }
+      rows.push(rowArr);
+    }
+    return { values: rows, engine: 'tencent_spreadsheet_app' };
+  },
+  async writeRange(cellRange, values, tsv, sheetName, sel) {
+    if (sheetName) await this.switchSheet(sheetName);
+    const sa = getApp();
+    if (sa && sa.workbook && sa.behaviorApi && sa.behaviorApi.cellApi) {
+      const ws = getTargetSheet(sa, sheetName);
+      const sheetId = ws.getSheetId();
+      const rect = parseA1Range(cellRange, null);
+      const endRow = rect.startRowIndex + Math.max(1, values.length) - 1;
+      const maxCols = Math.max(1, ...values.map(r => (Array.isArray(r) ? r.length : 1)));
+      const endCol = rect.startColIndex + maxCols - 1;
+      const gridRange = {
+        sheetId: sheetId,
+        startRowIndex: rect.startRowIndex,
+        startColIndex: rect.startColIndex,
+        endRowIndex: endRow,
+        endColIndex: endCol,
+      };
+      let wroteViaApi = false;
+      try {
+        await sa.behaviorApi.cellApi.setRangeValue(gridRange, values);
+        await sleep(80);
+        // Verify write took effect on first cell
+        const expected = values[0] && values[0][0] !== undefined && values[0][0] !== null ? String(values[0][0]) : '';
+        const checkCell = ws.cellDataGrid ? ws.cellDataGrid.getCellData(rect.startRowIndex, rect.startColIndex) : null;
+        const actual = extractCellValue(checkCell, 'value');
+        if (actual === expected || expected === '') {
+          wroteViaApi = true;
+        }
+      } catch (e) {}
+      if (wroteViaApi) {
+        return { written_rows: values.length, engine: 'tencent_spreadsheet_app' };
+      }
+    }
+    // Fallback: Name Box selection + ClipboardEvent paste
+    selectRangeDom(cellRange, sel);
+    await sleep(80);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try { await navigator.clipboard.writeText(tsv); } catch (e) {}
+    }
+    const dt = typeof DataTransfer !== 'undefined' ? new DataTransfer() : null;
+    if (dt) {
+      dt.setData('text/plain', tsv);
+      const ev = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true });
+      (document.activeElement || document.body).dispatchEvent(ev);
+    }
+    await sleep(100);
+    return { written_rows: values.length, engine: 'dom_tsv' };
+  },
+  async clearRange(cellRange, clearMode, sheetName) {
+    if (sheetName) await this.switchSheet(sheetName);
+    const sa = getApp();
+    if (!sa || !sa.workbook || !sa.behaviorApi || !sa.behaviorApi.cellApi) {
+      throw new Error('未检测到腾讯表格 SpreadsheetApp.behaviorApi.cellApi，无法清空表格内容。');
+    }
+    const ws = getTargetSheet(sa, sheetName);
+    const sheetId = ws.getSheetId();
+    const rect = parseA1Range(cellRange, ws.cellDataGrid ? ws.cellDataGrid.usedRange : null);
+    const gridRange = { sheetId, ...rect };
+    const api = sa.behaviorApi.cellApi;
+    if (clearMode === 'all' && typeof api.clearRange === 'function') {
+      await api.clearRange(gridRange);
+    } else if (clearMode === 'formats' && typeof api.clearFormat === 'function') {
+      await api.clearFormat(gridRange);
+    } else {
+      await api.clearContent(gridRange);
+    }
+    await sleep(80);
+    return { range: cellRange || 'usedRange', clear_mode: clearMode, cleared: true, engine: 'tencent_spreadsheet_app' };
+  },
+  async insertRowCol(targetType, indexZeroBased, count, sheetName) {
+    if (sheetName) await this.switchSheet(sheetName);
+    const sa = getApp();
+    if (!sa || !sa.workbook || !sa.behaviorApi || !sa.behaviorApi.dimensionApi) {
+      throw new Error('未检测到腾讯表格 SpreadsheetApp.behaviorApi.dimensionApi，无法插入行/列。');
+    }
+    const ws = getTargetSheet(sa, sheetName);
+    const sheetId = ws.getSheetId();
+    const dimApi = sa.behaviorApi.dimensionApi;
+    if (targetType === 'col') {
+      await dimApi.insertCols(sheetId, indexZeroBased, count);
+    } else {
+      await dimApi.insertRows(sheetId, indexZeroBased, count);
+    }
+    await sleep(100);
+    return { target_type: targetType, index: indexZeroBased + 1, count, inserted: true, engine: 'tencent_spreadsheet_app' };
+  },
+  async deleteRowCol(targetType, indexZeroBased, count, sheetName) {
+    if (sheetName) await this.switchSheet(sheetName);
+    const sa = getApp();
+    if (!sa || !sa.workbook || !sa.behaviorApi || !sa.behaviorApi.dimensionApi) {
+      throw new Error('未检测到腾讯表格 SpreadsheetApp.behaviorApi.dimensionApi，无法删除行/列。');
+    }
+    const ws = getTargetSheet(sa, sheetName);
+    const sheetId = ws.getSheetId();
+    const dimApi = sa.behaviorApi.dimensionApi;
+    if (targetType === 'col') {
+      await dimApi.deleteCols(sheetId, indexZeroBased, count);
+    } else {
+      await dimApi.deleteRows(sheetId, indexZeroBased, count);
+    }
+    await sleep(100);
+    return { target_type: targetType, index: indexZeroBased + 1, count, deleted: true, engine: 'tencent_spreadsheet_app' };
+  },
+};
+
+window.__ASTRON_TDOC_BRIDGE__ = bridge;
+return {
+  ok: true,
+  token: token,
+  url: String(window.location ? window.location.href : ''),
+  engine: bridge.getEngine(),
+  sheets: bridge.listSheets(tabSel),
+  active_sheet: bridge.getActiveSheet(tabSel),
+};
+"""
+
+
+def _invoke_bridge(
+    tencent_sheet_obj: Any,
+    action: str,
+    payload: dict[str, Any] | None = None,
+) -> Any:
+    if not _is_tdoc_sheet_obj(tencent_sheet_obj):
+        tencent_sheet_obj = TencentOnlineSheet.web_init_sheet(browser_obj=tencent_sheet_obj, auto_reinit=True)
+
+    expected_token = tencent_sheet_obj.get("bridge_token", "")
+    call_js = r"""
+const b = window.__ASTRON_TDOC_BRIDGE__;
+if (!b || (arg.expected_token && b.token !== arg.expected_token)) {
+  return { __disconnected__: true };
+}
+const p = arg.payload || {};
+const act = arg.action;
+if (act === 'ping') {
+  return {
+    connected: true,
+    engine: b.getEngine(),
+    url: String(window.location ? window.location.href : ''),
+    active_sheet: b.getActiveSheet(),
+    sheets: b.listSheets(),
+  };
+}
+if (act === 'list_sheets') return { ok: true, data: b.listSheets(p.tab_selector) };
+if (act === 'switch_sheet') return { ok: true, data: await b.switchSheet(p.sheet_name, p.tab_selector) };
+if (act === 'add_sheet') return { ok: true, data: await b.addSheet(p.sheet_name) };
+if (act === 'rename_sheet') return { ok: true, data: await b.renameSheet(p.old_name, p.new_name) };
+if (act === 'delete_sheet') return { ok: true, data: await b.deleteSheet(p.sheet_name) };
+if (act === 'select_range') return { ok: true, data: await b.selectRange(p.cell_range, p.sheet_name, p.name_box_selector) };
+if (act === 'get_row_col_count') return { ok: true, data: b.getRowColCount(p.sheet_name) };
+if (act === 'read_range') return { ok: true, data: b.readRange(p.cell_range, p.sheet_name, p.value_type) };
+if (act === 'write_range') return { ok: true, data: await b.writeRange(p.cell_range, p.values, p.tsv, p.sheet_name, p.name_box_selector) };
+if (act === 'clear_range') return { ok: true, data: await b.clearRange(p.cell_range, p.clear_mode, p.sheet_name) };
+if (act === 'insert_row_col') return { ok: true, data: await b.insertRowCol(p.target_type, p.index_zero, p.count, p.sheet_name) };
+if (act === 'delete_row_col') return { ok: true, data: await b.deleteRowCol(p.target_type, p.index_zero, p.count, p.sheet_name) };
+throw new Error('Unknown Tencent Docs bridge action: ' + act);
+"""
+    res = _eval_js_raw(
+        tencent_sheet_obj,
+        call_js,
+        {"expected_token": expected_token, "action": action, "payload": payload or {}},
+    )
+
+    if isinstance(res, dict) and res.get("__disconnected__"):
+        if tencent_sheet_obj.get("auto_reinit"):
+            refreshed = TencentOnlineSheet.web_init_sheet(
+                browser_obj=tencent_sheet_obj,
+                auto_reinit=True,
+            )
+            tencent_sheet_obj.update(refreshed)
+            res = _eval_js_raw(
+                tencent_sheet_obj,
+                call_js,
+                {
+                    "expected_token": tencent_sheet_obj["bridge_token"],
+                    "action": action,
+                    "payload": payload or {},
+                },
+            )
+        else:
+            if action == "ping":
+                return {
+                    "connected": False,
+                    "reason": _DISCONNECT_ERR,
+                    "url": tencent_sheet_obj.get("url", ""),
+                }
+            raise RuntimeError(_DISCONNECT_ERR)
+
+    if isinstance(res, dict) and "data" in res and res.get("ok"):
+        return res["data"]
+    return res
+
+
+class TencentOnlineSheet:
+    """Web-mode Tencent Docs Online Spreadsheet (docs.qq.com) atomic operations."""
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "browser_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "auto_reinit",
+                types="Bool",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SWITCH.value),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "name_box_selector",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "tab_selector",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Dict",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value),
+            )
+        ],
+    )
+    def web_init_sheet(
+        browser_obj: Any,
+        auto_reinit: bool = False,
+        name_box_selector: str = DEFAULT_TDOC_NAME_BOX_SELECTOR,
+        tab_selector: str = DEFAULT_TDOC_SHEET_TAB_SELECTOR,
+    ) -> dict[str, Any]:
+        """腾讯文档初始化：与已打开的腾讯在线表格页面建立交互连接并返回已初始化的腾讯文档对象。"""
+        underlying = browser_obj
+        if _is_tdoc_sheet_obj(browser_obj):
+            underlying = (
+                browser_obj.get("browser_obj")
+                if browser_obj.get("mode") == "browser_ext"
+                else browser_obj.get("session_id")
+            )
+
+        mode = "browser_ext" if _is_browser_ext_obj(underlying) else "cdp"
+        token = f"tdoc_bridge_{uuid.uuid4().hex[:16]}"
+        info = _eval_js_raw(
+            underlying,
+            _TDOC_BRIDGE_INSTALL_JS,
+            {
+                "token": token,
+                "name_box_selector": name_box_selector or DEFAULT_TDOC_NAME_BOX_SELECTOR,
+                "tab_selector": tab_selector or DEFAULT_TDOC_SHEET_TAB_SELECTOR,
+            },
+        )
+        if not isinstance(info, dict) or not info.get("ok"):
+            raise RuntimeError(
+                "腾讯文档初始化失败：未能向当前网页注入交互桥接脚本，请确认已打开腾讯在线表格页面且插件已更新启用。"
+            )
+
+        return {
+            "__type__": "tencent_web_sheet",
+            "bridge_token": token,
+            "mode": mode,
+            "browser_obj": underlying if mode == "browser_ext" else None,
+            "session_id": str(underlying) if mode == "cdp" else "",
+            "url": str(info.get("url", "")),
+            "engine": str(info.get("engine", "dom_tsv")),
+            "sheets": list(info.get("sheets") or []),
+            "active_sheet": str(info.get("active_sheet", "")),
+            "auto_reinit": bool(auto_reinit),
+            "initialized_at": time.time(),
+        }
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param(
+                "status",
+                types="Dict",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value),
+            )
+        ],
+    )
+    def web_check_connection(tencent_sheet_obj: Any) -> dict[str, Any]:
+        """检查已初始化的腾讯在线表格对象连接是否有效。"""
+        return dict(_invoke_bridge(tencent_sheet_obj, "ping"))
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("sheets", types="List", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_list_sheets(tencent_sheet_obj: Any) -> list[str]:
+        """获取腾讯在线表格的所有 Sheet 页名称列表。"""
+        names = _invoke_bridge(tencent_sheet_obj, "list_sheets", {})
+        return [str(n) for n in (names or [])]
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "cell", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("selected", types="Bool", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_select_cell(
+        tencent_sheet_obj: Any,
+        cell: str,
+        sheet_name: str = "",
+    ) -> bool:
+        """选中腾讯在线表格中的指定单元格（如 A1）。"""
+        ref = _normalize_cell_ref(cell)
+        return bool(
+            _invoke_bridge(
+                tencent_sheet_obj,
+                "select_range",
+                {"cell_range": ref, "sheet_name": sheet_name.strip() if sheet_name else ""},
+            )
+        )
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "cell_range", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("selected", types="Bool", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_select_range(
+        tencent_sheet_obj: Any,
+        cell_range: str,
+        sheet_name: str = "",
+    ) -> bool:
+        """选中腾讯在线表格中的指定区域（如 A1:D10）。"""
+        return bool(
+            _invoke_bridge(
+                tencent_sheet_obj,
+                "select_range",
+                {"cell_range": cell_range.strip(), "sheet_name": sheet_name.strip() if sheet_name else ""},
+            )
+        )
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("counts", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_get_row_col_count(
+        tencent_sheet_obj: Any,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """读取腾讯在线表格当前或指定 Sheet 页的已使用总行数与总列数。"""
+        return dict(
+            _invoke_bridge(
+                tencent_sheet_obj,
+                "get_row_col_count",
+                {"sheet_name": sheet_name.strip() if sheet_name else ""},
+            )
+        )
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "cell_range",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "value_type",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SELECT.value),
+                options=_VALUE_TYPE_OPTIONS,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[
+            atomicMg.param("values", types="List", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_read_range(
+        tencent_sheet_obj: Any,
+        cell_range: str = "",
+        sheet_name: str = "",
+        value_type: str = "text",
+    ) -> list[list[str]]:
+        """读取腾讯在线表格指定区域（留空则读取整个已使用区域）的二维数据。"""
+        raw = _invoke_bridge(
+            tencent_sheet_obj,
+            "read_range",
+            {
+                "cell_range": cell_range.strip() if cell_range else "",
+                "sheet_name": sheet_name.strip() if sheet_name else "",
+                "value_type": value_type or "text",
+            },
+        )
+        rows = raw.get("values") if isinstance(raw, dict) else []
+        return [["" if c is None else str(c) for c in r] for r in (rows or [])]
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "cell", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "value_type",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SELECT.value),
+                options=_VALUE_TYPE_OPTIONS,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[
+            atomicMg.param("value", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_read_cell(
+        tencent_sheet_obj: Any,
+        cell: str,
+        sheet_name: str = "",
+        value_type: str = "text",
+    ) -> str:
+        """读取腾讯在线表格指定单元格的内容。"""
+        ref = _normalize_cell_ref(cell)
+        rows = TencentOnlineSheet.web_read_range(
+            tencent_sheet_obj=tencent_sheet_obj,
+            cell_range=ref,
+            sheet_name=sheet_name,
+            value_type=value_type,
+        )
+        return str(rows[0][0]) if (rows and rows[0]) else ""
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "cell_range", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "values", types="List", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("written_rows", types="Int", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_write_range(
+        tencent_sheet_obj: Any,
+        cell_range: str,
+        values: list[Any],
+        sheet_name: str = "",
+    ) -> int:
+        """向腾讯在线表格指定单元格或区域写入一维或二维数据。"""
+        matrix = values if (values and isinstance(values[0], list)) else [list(values)] if values else []
+        tsv_text = _rows_to_tsv(matrix)
+        res = _invoke_bridge(
+            tencent_sheet_obj,
+            "write_range",
+            {
+                "cell_range": cell_range.strip(),
+                "values": matrix,
+                "tsv": tsv_text,
+                "sheet_name": sheet_name.strip() if sheet_name else "",
+            },
+        )
+        if isinstance(res, dict) and "written_rows" in res:
+            return int(res["written_rows"])
+        return len(matrix)
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "cell", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "value", types="Any", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("written", types="Bool", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_write_cell(
+        tencent_sheet_obj: Any,
+        cell: str,
+        value: Any,
+        sheet_name: str = "",
+    ) -> bool:
+        """向腾讯在线表格指定单元格写入内容。"""
+        ref = _normalize_cell_ref(cell)
+        TencentOnlineSheet.web_write_range(
+            tencent_sheet_obj=tencent_sheet_obj,
+            cell_range=ref,
+            values=[["" if value is None else value]],
+            sheet_name=sheet_name,
+        )
+        return True
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_switch_sheet(tencent_sheet_obj: Any, sheet_name: str) -> dict[str, Any]:
+        """切换/激活指定名称的腾讯在线表格 Sheet 页。"""
+        return dict(_invoke_bridge(tencent_sheet_obj, "switch_sheet", {"sheet_name": sheet_name.strip()}))
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_add_sheet(tencent_sheet_obj: Any, sheet_name: str = "") -> dict[str, Any]:
+        """添加一个新的腾讯在线表格 Sheet 页（可选指定名称）。"""
+        return dict(_invoke_bridge(tencent_sheet_obj, "add_sheet", {"sheet_name": sheet_name.strip() if sheet_name else ""}))
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "new_name", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "old_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_rename_sheet(tencent_sheet_obj: Any, new_name: str, old_name: str = "") -> dict[str, Any]:
+        """重命名腾讯在线表格 Sheet 页（old_name 留空则重命名当前激活表）。"""
+        return dict(
+            _invoke_bridge(
+                tencent_sheet_obj,
+                "rename_sheet",
+                {"old_name": old_name.strip() if old_name else "", "new_name": new_name.strip()},
+            )
+        )
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_delete_sheet(tencent_sheet_obj: Any, sheet_name: str) -> dict[str, Any]:
+        """删除指定名称的腾讯在线表格 Sheet 页。"""
+        return dict(_invoke_bridge(tencent_sheet_obj, "delete_sheet", {"sheet_name": sheet_name.strip()}))
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "cell_range",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "clear_mode",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SELECT.value),
+                options=_CLEAR_MODE_OPTIONS,
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_clear_range(
+        tencent_sheet_obj: Any,
+        cell_range: str = "",
+        clear_mode: str = "contents",
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """清空腾讯在线表格指定区域的内容或格式（留空则清空整个已使用区域）。"""
+        return dict(
+            _invoke_bridge(
+                tencent_sheet_obj,
+                "clear_range",
+                {
+                    "cell_range": cell_range.strip() if cell_range else "",
+                    "clear_mode": clear_mode or "contents",
+                    "sheet_name": sheet_name.strip() if sheet_name else "",
+                },
+            )
+        )
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "target_type",
+                types="Str",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SELECT.value),
+                options=_ROW_COL_TYPE_OPTIONS,
+            ),
+            atomicMg.param(
+                "index", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "count",
+                types="Int",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_insert_row_col(
+        tencent_sheet_obj: Any,
+        target_type: str = "row",
+        index: str = "1",
+        count: int = 1,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """在腾讯在线表格指定位置插入行或列。"""
+        idx_zero = (_col_to_index(index) - 1) if target_type == "col" else max(0, int(str(index).strip()) - 1)
+        return dict(
+            _invoke_bridge(
+                tencent_sheet_obj,
+                "insert_row_col",
+                {
+                    "target_type": target_type,
+                    "index_zero": idx_zero,
+                    "count": max(1, int(count)),
+                    "sheet_name": sheet_name.strip() if sheet_name else "",
+                },
+            )
+        )
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "target_type",
+                types="Str",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SELECT.value),
+                options=_ROW_COL_TYPE_OPTIONS,
+            ),
+            atomicMg.param(
+                "index", types="Str", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "count",
+                types="Int",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_delete_row_col(
+        tencent_sheet_obj: Any,
+        target_type: str = "row",
+        index: str = "1",
+        count: int = 1,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """删除腾讯在线表格指定位置的行或列。"""
+        idx_zero = (_col_to_index(index) - 1) if target_type == "col" else max(0, int(str(index).strip()) - 1)
+        return dict(
+            _invoke_bridge(
+                tencent_sheet_obj,
+                "delete_row_col",
+                {
+                    "target_type": target_type,
+                    "index_zero": idx_zero,
+                    "count": max(1, int(count)),
+                    "sheet_name": sheet_name.strip() if sheet_name else "",
+                },
+            )
+        )
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TencentOnlineSheet",
+        inputList=[
+            atomicMg.param(
+                "tencent_sheet_obj",
+                types="Any",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "rows", types="List", formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+            ),
+            atomicMg.param(
+                "start_col",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "sheet_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+        ],
+        outputList=[
+            atomicMg.param("result", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def web_append_data(
+        tencent_sheet_obj: Any,
+        rows: list[Any],
+        start_col: str = "A",
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """向腾讯在线表格末尾第一个可用空行追加一行或多行数据。"""
+        if not rows:
+            return {"appended_rows": 0, "start_row": 0}
+        matrix = rows if isinstance(rows[0], list) else [list(rows)]
+        counts = TencentOnlineSheet.web_get_row_col_count(tencent_sheet_obj=tencent_sheet_obj, sheet_name=sheet_name)
+        start_row = int(counts.get("first_free_row", 1))
+        max_cols = max((len(r) for r in matrix), default=1)
+        c1_idx = _col_to_index(start_col)
+        c1 = _index_to_col(c1_idx)
+        c2 = _index_to_col(c1_idx + max_cols - 1)
+        end_row = start_row + len(matrix) - 1
+        written = TencentOnlineSheet.web_write_range(
+            tencent_sheet_obj=tencent_sheet_obj,
+            cell_range=f"{c1}{start_row}:{c2}{end_row}",
+            values=matrix,
+            sheet_name=sheet_name,
+        )
+        return {
+            "appended_rows": written,
+            "start_row": start_row,
+            "end_row": end_row,
+            "range": f"{c1}{start_row}:{c2}{end_row}",
+        }

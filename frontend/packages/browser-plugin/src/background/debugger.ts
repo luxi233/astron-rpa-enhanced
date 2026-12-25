@@ -159,6 +159,24 @@ const Debugger = {
       throw new Error(ErrorMessage.EXECUTE_ERROR)
     }
   },
+  /**
+   * Execute async code directly in the top frame's Main World (bypasses page CSP and awaits Promises).
+   */
+  evaluateMainWorld: async (tabId: number, code: string) => {
+    const wrapped = `(async function() { ${code} })()`
+    await Debugger.attachDebugger(tabId)
+    await Debugger.enableRuntime(tabId)
+    const res = await chrome.debugger.sendCommand({ tabId }, 'Runtime.evaluate', {
+      expression: wrapped,
+      awaitPromise: true,
+      returnByValue: true,
+    }) as any
+    if (res && res.exceptionDetails) {
+      const msg = res.exceptionDetails.exception?.description || res.exceptionDetails.text || ErrorMessage.EXECUTE_ERROR
+      throw new Error(msg)
+    }
+    return res?.result?.value ?? ''
+  },
   getDomSnapshot: async (tabId: number) => {
     await Debugger.attachDebugger(tabId)
     await Debugger.enableRuntime(tabId)

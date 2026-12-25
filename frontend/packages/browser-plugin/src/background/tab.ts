@@ -188,12 +188,21 @@ export const Tabs = {
         }).catch((error) => { reject(error) })
       }
       else {
-        const { code } = params.data
-        Tabs.executeScriptOnFrame(tabId, frameId, code).then((result) => {
-          resolve(result)
-        }, (error) => {
-          reject(error)
-        })
+        const { code, world } = params.data
+        if (world === 'MAIN') {
+          Debugger.evaluateMainWorld(tabId, code).then((result) => {
+            resolve(result)
+          }, (error) => {
+            reject(error)
+          })
+        }
+        else {
+          Tabs.executeScriptOnFrame(tabId, frameId, code).then((result) => {
+            resolve(result)
+          }, (error) => {
+            reject(error)
+          })
+        }
       }
     })
   },

@@ -31,3 +31,75 @@ atomic:
     icon: connect-to-multi-sheet
     path:
     - /atomicTreeExtend/office_collab/cloudsheet
+  TencentOnlineSheet.web_init_sheet:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/cloudsheet
+  TencentOnlineSheet.web_check_connection:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/cloudsheet
+  TencentOnlineSheet.web_list_sheets:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/cloudsheet
+  TencentOnlineSheet.web_select_cell:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/cloudsheet
+  TencentOnlineSheet.web_select_range:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/cloudsheet
+  TencentOnlineSheet.web_get_row_col_count:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/cloudsheet
+  TencentOnlineSheet.web_read_range:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/cloudsheet
+  TencentOnlineSheet.web_read_cell:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/cloudsheet
+  TencentOnlineSheet.web_write_range:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/cloudsheet
+  TencentOnlineSheet.web_write_cell:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/cloudsheet
+  TencentOnlineSheet.web_switch_sheet:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/cloudsheet
+  TencentOnlineSheet.web_add_sheet:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/cloudsheet
+  TencentOnlineSheet.web_rename_sheet:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/cloudsheet
+  TencentOnlineSheet.web_delete_sheet:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/cloudsheet
+  TencentOnlineSheet.web_clear_range:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/cloudsheet
+  TencentOnlineSheet.web_insert_row_col:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/cloudsheet
+  TencentOnlineSheet.web_delete_row_col:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/cloudsheet
+  TencentOnlineSheet.web_append_data:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/cloudsheet
