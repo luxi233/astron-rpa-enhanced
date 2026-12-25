@@ -10,6 +10,7 @@ import BUS from '@/utils/eventBus'
 import { storage } from '@/utils/storage'
 
 import { expiredModal, getAPIBaseURL } from '@/api/http/env'
+import { isOfflineStandaloneMode, setOfflineStandaloneMode } from '@/api/offlineAdapter'
 import BootHeader from '@/components/Boot/Header.vue'
 import LaunchCarousel from '@/components/Boot/LaunchCarousel.vue'
 import ConfigProvider from '@/components/ConfigProvider/index.vue'
@@ -54,12 +55,21 @@ utilsManager.listenEvent('scheduler-event', (eventMsg) => {
   }
 })
 
+function enterOfflineStandaloneMode() {
+  setOfflineStandaloneMode(true)
+  location.replace('/index.html')
+}
+
 function loginAuto() {
   if (sessionStorage.getItem('launch') === '1') {
-    isLogin.value = true
     const searchParams = new URLSearchParams(window.location.search)
     const code = searchParams.get('code')
     const tenantType = searchParams.get('tenantType')
+    if (isOfflineStandaloneMode() && code !== 'logout') {
+      location.replace('/index.html')
+      return
+    }
+    isLogin.value = true
     autoLogin.value = !code
     if (code === '900005') {
       expiredModal(tenantType)
@@ -118,7 +128,16 @@ onUnmounted(() => {
           </LaunchCarousel>
         </div>
       </template>
-      <Auth.LoginForm v-if="isLogin" ref="loginFormRef" :base-url="getAPIBaseURL()" :auto-login="autoLogin" :auth-type="appInfo.appAuthType" :edition="appInfo.appEdition" @finish="loginSuccess" />
+      <div v-if="isLogin" class="flex flex-col items-center">
+        <Auth.LoginForm ref="loginFormRef" :base-url="getAPIBaseURL()" :auto-login="autoLogin" :auth-type="appInfo.appAuthType" :edition="appInfo.appEdition" @finish="loginSuccess" />
+        <a-button
+          type="link"
+          class="mt-2 text-xs opacity-85 hover:opacity-100"
+          @click="enterOfflineStandaloneMode"
+        >
+          进入单机模式（免登录 / 无需 Docker）
+        </a-button>
+      </div>
     </Auth.PageLayout>
     <Loading />
   </ConfigProvider>

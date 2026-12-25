@@ -25,10 +25,15 @@ export function getImageURL(str: string): string {
   return isBase64Image(str) ? str : `${getBaseURL()}${str}`
 }
 
+import { isOfflineStandaloneMode } from '@/api/offlineAdapter'
+
 /**
  * 登录失效
  */
 export function unauthorize(response) {
+  if (isOfflineStandaloneMode()) {
+    return
+  }
   if (response.config.toast === false) {
     message.error(response.data.message || response.data.msg || '登录失效，请重新登录')
   }

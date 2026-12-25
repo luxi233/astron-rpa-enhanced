@@ -6,7 +6,7 @@ import { computed, ref } from 'vue'
 import i18next from '@/plugins/i18next'
 
 import { getTermianlStatus } from '@/api/engine'
-import { isOfflineStandaloneMode, OFFLINE_LOCAL_USER } from '@/api/offlineAdapter'
+import { isOfflineStandaloneMode, OFFLINE_LOCAL_USER, setOfflineStandaloneMode } from '@/api/offlineAdapter'
 import { taskNotify } from '@/api/task'
 import GlobalModal from '@/components/GlobalModal/index.ts'
 import { useRoutePush } from '@/hooks/useCommonRoute'
@@ -76,6 +76,11 @@ export const useUserStore = defineStore('user', () => {
   }
 
   async function logout() {
+    if (isOfflineStandaloneMode()) {
+      setOfflineStandaloneMode(false)
+      location.replace('/boot.html?code=logout')
+      return
+    }
     await Auth.logout()
   }
 
