@@ -77,7 +77,6 @@ def merge_dicts(flow, full_flow):
 
 
 class IStorage(ABC):
-    @abstractmethod
     @staticmethod
     def _is_offline_project(project_id: str) -> bool:
         return str(project_id or "").startswith("local_")
@@ -95,10 +94,9 @@ class IStorage(ABC):
         json_data = response.json()
         return json_data.get("data", []) or []
 
+    @abstractmethod
     def project_info(self, project_id: str, mode: str, version: str = "") -> dict:
         """获取工程的信息"""
-        if self._is_offline_project(project_id):
-            return {"robotId": project_id, "name": project_id}
         pass
 
     @abstractmethod
@@ -223,7 +221,11 @@ class HttpStorage(IStorage):
         """获取工程的信息"""
         if self._is_offline_project(project_id):
             try:
-                return self._offline_http(f"/projects/{project_id}/detail", method="get") or {"robotId": project_id, "name": project_id}
+                if self.svc.conf.is_custom_component or str(project_id).startswith("local_comp_"):
+                    res = self._offline_http("/components/info", {"componentId": project_id}, method="get")
+                    return res or {"componentId": project_id, "name": project_id}
+                res = self._offline_http(f"/projects/{project_id}/detail", method="get")
+                return res or {"robotId": project_id, "name": project_id}
             except Exception:
                 return {"robotId": project_id, "name": project_id}
 

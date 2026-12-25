@@ -25,6 +25,7 @@ from __future__ import annotations
 import datetime
 import imaplib
 import json
+import os
 import mimetypes
 import poplib
 import re
@@ -38,7 +39,7 @@ from typing import Any
 
 from astronverse.local_mcp.catalog import AtomicCatalog
 from astronverse.runner.packager import build_standalone_exe_bundle
-from fastapi import APIRouter, File, HTTPException, Query, Request, UploadFile
+from fastapi import APIRouter, Body, File, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
@@ -52,6 +53,9 @@ OFFLINE_USER_PROFILE: dict[str, Any] = {
     "tenantName": "单机离线工作空间",
     "offlineMode": True,
 }
+
+_TRIGGER_DAEMON_LOCK = threading.Lock()
+_STARTED_TRIGGER_DBS: set[str] = set()
 
 
 def _fmt_ts(ts: float | None) -> str:
@@ -2151,7 +2155,7 @@ def create_offline_designer_router(
         return {"code": "0000", "data": proj}
 
     @router.post("/projects/copy")
-    def copy_project(payload: dict[str, Any]) -> dict[str, Any]:
+    def copy_project(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         try:
             proj = store.copy_project(str(payload.get("robotId") or ""), payload.get("name"))
             return {"code": "0000", "data": proj}
@@ -2214,12 +2218,12 @@ def create_offline_designer_router(
             raise HTTPException(status_code=404, detail=str(exc))
 
     @router.post("/projects/{robot_id}/process/delete")
-    def delete_process(robot_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+    def delete_process(robot_id: str, payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         pid = str(payload.get("processId") or payload.get("resourceId") or "")
         return {"code": "0000", "data": store.delete_process(robot_id, pid)}
 
     @router.post("/projects/{robot_id}/process/copy")
-    def copy_process(robot_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+    def copy_process(robot_id: str, payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         pid = str(payload.get("processId") or "")
         kind = str(payload.get("type") or "process")
         try:
@@ -2231,18 +2235,18 @@ def create_offline_designer_router(
 
     # ---- 3. Python Code Modules ----
     @router.post("/modules/list")
-    def list_modules(payload: dict[str, Any]) -> dict[str, Any]:
+    def list_modules(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {"code": "0000", "data": store.list_modules(str(payload.get("robotId") or ""))}
 
     @router.post("/modules/open")
-    def open_module(payload: dict[str, Any]) -> dict[str, Any]:
+    def open_module(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {
             "code": "0000",
             "data": store.open_module(str(payload.get("robotId") or ""), str(payload.get("moduleId") or "")),
         }
 
     @router.post("/modules/create")
-    def create_module(payload: dict[str, Any]) -> dict[str, Any]:
+    def create_module(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         res = store.create_module(
             str(payload.get("robotId") or ""),
             str(payload.get("moduleName") or payload.get("name") or ""),
@@ -2251,7 +2255,7 @@ def create_offline_designer_router(
         return {"code": "0000", "data": res}
 
     @router.post("/modules/save")
-    def save_module(payload: dict[str, Any]) -> dict[str, Any]:
+    def save_module(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         ok = store.save_module(
             str(payload.get("robotId") or ""),
             str(payload.get("moduleId") or ""),
@@ -2260,7 +2264,7 @@ def create_offline_designer_router(
         return {"code": "0000", "data": ok}
 
     @router.post("/modules/rename")
-    def rename_module(payload: dict[str, Any]) -> dict[str, Any]:
+    def rename_module(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         ok = store.rename_module(
             str(payload.get("robotId") or ""),
             str(payload.get("moduleId") or ""),
@@ -2269,13 +2273,13 @@ def create_offline_designer_router(
         return {"code": "0000", "data": ok}
 
     @router.post("/modules/delete")
-    def delete_module(payload: dict[str, Any]) -> dict[str, Any]:
+    def delete_module(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         ok = store.delete_module(str(payload.get("moduleId") or ""), str(payload.get("robotId") or ""))
         return {"code": "0000", "data": ok}
 
     # ---- 4. Element / CV Groups & Elements + Local Files ----
     @router.post("/groups/create")
-    def create_group(payload: dict[str, Any]) -> dict[str, Any]:
+    def create_group(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {
             "code": "0000",
             "data": store.create_group(
@@ -2286,7 +2290,7 @@ def create_offline_designer_router(
         }
 
     @router.post("/groups/rename")
-    def rename_group(payload: dict[str, Any]) -> dict[str, Any]:
+    def rename_group(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {
             "code": "0000",
             "data": store.rename_group(
@@ -2297,14 +2301,14 @@ def create_offline_designer_router(
         }
 
     @router.post("/groups/delete")
-    def delete_group(payload: dict[str, Any]) -> dict[str, Any]:
+    def delete_group(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {
             "code": "0000",
             "data": store.delete_group(str(payload.get("robotId") or ""), str(payload.get("groupId") or "")),
         }
 
     @router.post("/elements/all")
-    def list_elements(payload: dict[str, Any]) -> dict[str, Any]:
+    def list_elements(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {
             "code": "0000",
             "data": store.list_elements_tree(
@@ -2314,22 +2318,22 @@ def create_offline_designer_router(
         }
 
     @router.post("/elements/detail")
-    def element_detail(payload: dict[str, Any]) -> dict[str, Any]:
+    def element_detail(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {
             "code": "0000",
             "data": store.get_element_detail(str(payload.get("robotId") or ""), str(payload.get("elementId") or "")),
         }
 
     @router.post("/elements/create")
-    def create_element(payload: dict[str, Any]) -> dict[str, Any]:
+    def create_element(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {"code": "0000", "data": store.create_element(payload)}
 
     @router.post("/elements/update")
-    def update_element(payload: dict[str, Any]) -> dict[str, Any]:
+    def update_element(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {"code": "0000", "data": store.update_element(payload)}
 
     @router.post("/elements/move")
-    def move_element(payload: dict[str, Any]) -> dict[str, Any]:
+    def move_element(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {
             "code": "0000",
             "data": store.move_element(
@@ -2340,14 +2344,14 @@ def create_offline_designer_router(
         }
 
     @router.post("/elements/delete")
-    def delete_element(payload: dict[str, Any]) -> dict[str, Any]:
+    def delete_element(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {
             "code": "0000",
             "data": store.delete_element(str(payload.get("robotId") or ""), str(payload.get("elementId") or "")),
         }
 
     @router.post("/elements/copy")
-    def copy_element(payload: dict[str, Any]) -> dict[str, Any]:
+    def copy_element(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         try:
             return {
                 "code": "0000",
@@ -2372,15 +2376,15 @@ def create_offline_designer_router(
 
     # ---- 5. Global Variables ----
     @router.post("/globals/all")
-    def list_globals(payload: dict[str, Any]) -> dict[str, Any]:
+    def list_globals(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {"code": "0000", "data": store.list_globals(str(payload.get("robotId") or ""))}
 
     @router.post("/globals/save")
-    def save_global(payload: dict[str, Any]) -> dict[str, Any]:
+    def save_global(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {"code": "0000", "data": store.save_global(payload)}
 
     @router.post("/globals/delete")
-    def delete_global(payload: dict[str, Any]) -> dict[str, Any]:
+    def delete_global(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {
             "code": "0000",
             "data": store.delete_global(str(payload.get("robotId") or ""), str(payload.get("globalId") or "")),
@@ -2388,7 +2392,7 @@ def create_offline_designer_router(
 
     # ---- 6. Config Parameters ----
     @router.post("/params/all")
-    def list_params(payload: dict[str, Any]) -> dict[str, Any]:
+    def list_params(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {
             "code": "0000",
             "data": store.list_params(
@@ -2399,11 +2403,11 @@ def create_offline_designer_router(
         }
 
     @router.post("/params/save")
-    def save_param(payload: dict[str, Any]) -> dict[str, Any]:
+    def save_param(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {"code": "0000", "data": store.add_param(payload)}
 
     @router.post("/params/save-user")
-    def save_user_params(payload: dict[str, Any]) -> dict[str, Any]:
+    def save_user_params(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         robot_id = str(payload.get("robotId") or "")
         for p in payload.get("paramList") or []:
             if isinstance(p, dict):
@@ -2417,11 +2421,11 @@ def create_offline_designer_router(
 
     # ---- 7. Python Package Requirements ----
     @router.post("/requires/list")
-    def list_requires(payload: dict[str, Any]) -> dict[str, Any]:
+    def list_requires(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {"code": "0000", "data": store.list_requires(str(payload.get("robotId") or ""))}
 
     @router.post("/requires/upsert")
-    def upsert_require(payload: dict[str, Any]) -> dict[str, Any]:
+    def upsert_require(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {
             "code": "0000",
             "data": store.upsert_require(
@@ -2433,7 +2437,7 @@ def create_offline_designer_router(
         }
 
     @router.post("/requires/delete")
-    def delete_requires(payload: dict[str, Any]) -> dict[str, Any]:
+    def delete_requires(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {
             "code": "0000",
             "data": store.delete_requires(
@@ -2448,16 +2452,16 @@ def create_offline_designer_router(
         return {"code": "0000", "data": store.list_atom_likes()}
 
     @router.post("/atom-likes/create")
-    def create_atom_like(payload: dict[str, Any]) -> dict[str, Any]:
+    def create_atom_like(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {"code": "0000", "data": store.create_atom_like(str(payload.get("atomKey") or ""))}
 
     @router.post("/atom-likes/cancel")
-    def cancel_atom_like(payload: dict[str, Any]) -> dict[str, Any]:
+    def cancel_atom_like(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {"code": "0000", "data": store.cancel_atom_like(str(payload.get("likeId") or ""))}
 
     # ---- 9. Versions ----
     @router.post("/versions/publish")
-    def publish_version(payload: dict[str, Any]) -> dict[str, Any]:
+    def publish_version(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         try:
             return {"code": "0000", "data": store.publish_version(payload)}
         except FileNotFoundError as exc:
@@ -2468,19 +2472,19 @@ def create_offline_designer_router(
         return {"code": "0000", "data": store.list_versions(robotId)}
 
     @router.post("/versions/latest")
-    def latest_version(payload: dict[str, Any]) -> dict[str, Any]:
+    def latest_version(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         vers = store.list_versions(str(payload.get("robotId") or ""))
         return {"code": "0000", "data": vers[0] if vers else {}}
 
     @router.post("/versions/enable")
-    def enable_version(payload: dict[str, Any]) -> dict[str, Any]:
+    def enable_version(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {
             "code": "0000",
             "data": store.enable_version(str(payload.get("robotId") or ""), int(payload.get("version") or 1)),
         }
 
     @router.post("/versions/recover")
-    def recover_version(payload: dict[str, Any]) -> dict[str, Any]:
+    def recover_version(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {
             "code": "0000",
             "data": store.recover_version(str(payload.get("robotId") or ""), int(payload.get("version") or 1)),
@@ -2494,7 +2498,7 @@ def create_offline_designer_router(
         return {"code": "0000", "data": {"records": items, "total": len(items)}}
 
     @router.post("/components/create")
-    def create_component(payload: dict[str, Any]) -> dict[str, Any]:
+    def create_component(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {
             "code": "0000",
             "data": store.create_component(str(payload.get("componentName") or payload.get("name") or "")),
@@ -2505,7 +2509,7 @@ def create_offline_designer_router(
         return {"code": "0000", "data": store.get_component(componentId)}
 
     @router.post("/components/rename")
-    def rename_component(payload: dict[str, Any]) -> dict[str, Any]:
+    def rename_component(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {
             "code": "0000",
             "data": store.rename_component(
@@ -2515,22 +2519,22 @@ def create_offline_designer_router(
         }
 
     @router.post("/components/delete")
-    def delete_component(payload: dict[str, Any]) -> dict[str, Any]:
+    def delete_component(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {"code": "0000", "data": store.delete_component(str(payload.get("componentId") or ""))}
 
     @router.post("/components/version/create")
-    def create_component_version(payload: dict[str, Any]) -> dict[str, Any]:
+    def create_component_version(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         try:
             return {"code": "0000", "data": store.publish_component_version(payload)}
         except FileNotFoundError as exc:
             raise HTTPException(status_code=404, detail=str(exc))
 
     @router.post("/components/use/list")
-    def list_component_uses(payload: dict[str, Any]) -> dict[str, Any]:
+    def list_component_uses(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {"code": "0000", "data": store.list_component_uses(str(payload.get("robotId") or ""))}
 
     @router.post("/components/use/upsert")
-    def upsert_component_use(payload: dict[str, Any]) -> dict[str, Any]:
+    def upsert_component_use(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {
             "code": "0000",
             "data": store.upsert_component_use(
@@ -2542,7 +2546,7 @@ def create_offline_designer_router(
         }
 
     @router.post("/components/use/delete")
-    def delete_component_use(payload: dict[str, Any]) -> dict[str, Any]:
+    def delete_component_use(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {
             "code": "0000",
             "data": store.delete_component_use(
@@ -2553,7 +2557,7 @@ def create_offline_designer_router(
 
     # ---- 11. Execution Records & Logs ----
     @router.post("/records/save")
-    def save_record(payload: dict[str, Any]) -> dict[str, Any]:
+    def save_record(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         eid = store.save_record(payload)
         return {"code": "0000", "data": eid}
 
@@ -2562,11 +2566,11 @@ def create_offline_designer_router(
         return {"code": "0000", "data": store.list_records(payload)}
 
     @router.post("/records/log")
-    def record_log(payload: dict[str, Any]) -> dict[str, Any]:
+    def record_log(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {"code": "0000", "data": store.get_record_log(str(payload.get("executeId") or ""))}
 
     @router.post("/records/delete")
-    def delete_records(payload: dict[str, Any]) -> dict[str, Any]:
+    def delete_records(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         ids = [str(x) for x in (payload.get("recordIds") or payload.get("taskExecuteIdList") or [])]
         return {"code": "0000", "data": store.delete_records(ids)}
 
@@ -2581,15 +2585,15 @@ def create_offline_designer_router(
         return {"code": "0000", "data": store.get_trigger(taskId)}
 
     @router.post("/triggers/save")
-    def save_trigger(payload: dict[str, Any]) -> dict[str, Any]:
+    def save_trigger(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {"code": "0000", "data": store.upsert_trigger(payload)}
 
     @router.post("/triggers/delete")
-    def delete_trigger(payload: dict[str, Any]) -> dict[str, Any]:
+    def delete_trigger(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {"code": "0000", "data": store.delete_trigger(str(payload.get("taskId") or ""))}
 
     @router.post("/triggers/enable")
-    def enable_trigger(payload: dict[str, Any]) -> dict[str, Any]:
+    def enable_trigger(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {
             "code": "0000",
             "data": store.enable_trigger(str(payload.get("taskId") or ""), int(payload.get("enable") or 0)),
@@ -2629,7 +2633,7 @@ def create_offline_designer_router(
 
     # ---- 14. Execution Record Overview Stats ----
     @router.post("/records/overview")
-    def records_overview(payload: dict[str, Any]) -> dict[str, Any]:
+    def records_overview(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {
             "code": "0000",
             "data": store.get_record_overview(
@@ -2641,7 +2645,7 @@ def create_offline_designer_router(
 
     # ---- 15. Component Block & Edit Detail ----
     @router.post("/components/block")
-    def component_block(payload: dict[str, Any]) -> dict[str, Any]:
+    def component_block(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         ok = store.set_component_block(
             str(payload.get("robotId") or ""),
             str(payload.get("componentId") or ""),
@@ -2650,7 +2654,7 @@ def create_offline_designer_router(
         return {"code": "0000", "data": ok}
 
     @router.post("/components/use/edit")
-    def component_use_edit(payload: dict[str, Any]) -> dict[str, Any]:
+    def component_use_edit(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {
             "code": "0000",
             "data": store.get_edit_component_detail(
@@ -2661,12 +2665,12 @@ def create_offline_designer_router(
 
     # ---- 16. AI Smart Components ----
     @router.post("/smart/save")
-    def smart_save(payload: dict[str, Any]) -> dict[str, Any]:
+    def smart_save(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {"code": "0000", "data": store.save_smart_component(payload)}
 
     @router.post("/smart/detail/all")
     @router.post("/smart/detail/version")
-    def smart_detail(payload: dict[str, Any]) -> dict[str, Any]:
+    def smart_detail(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {
             "code": "0000",
             "data": store.get_smart_component(
@@ -2682,15 +2686,15 @@ def create_offline_designer_router(
         return {"code": "0000", "data": store.list_task_mails()}
 
     @router.post("/task-mails/save")
-    def task_mails_save(payload: dict[str, Any]) -> dict[str, Any]:
+    def task_mails_save(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {"code": "0000", "data": store.save_task_mail(payload)}
 
     @router.post("/task-mails/delete")
-    def task_mails_delete(payload: dict[str, Any]) -> dict[str, Any]:
+    def task_mails_delete(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {"code": "0000", "data": store.delete_task_mail(str(payload.get("resourceId") or ""))}
 
     @router.post("/task-mails/connect")
-    def task_mails_connect(payload: dict[str, Any]) -> dict[str, Any]:
+    def task_mails_connect(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         res = store.test_task_mail_connection(payload)
         return {"code": "0000" if res["connected"] else "5001", "message": res["message"], "data": res["connected"]}
 
@@ -2700,11 +2704,11 @@ def create_offline_designer_router(
         return {"code": "0000", "data": store.list_shared_vars()}
 
     @router.post("/shared-vars/save")
-    def shared_vars_save(payload: dict[str, Any]) -> dict[str, Any]:
+    def shared_vars_save(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {"code": "0000", "data": store.upsert_shared_var(payload)}
 
     @router.post("/shared-vars/delete")
-    def shared_vars_delete(payload: dict[str, Any]) -> dict[str, Any]:
+    def shared_vars_delete(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {"code": "0000", "data": store.delete_shared_var(int(payload.get("id") or 0))}
 
     @router.post("/shared-files/list")
@@ -2722,11 +2726,12 @@ def create_offline_designer_router(
         return {"code": "0000", "data": rec}
 
     @router.post("/shared-files/delete")
-    def shared_files_delete(payload: dict[str, Any]) -> dict[str, Any]:
+    def shared_files_delete(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         return {"code": "0000", "data": store.delete_shared_file(str(payload.get("fileId") or ""))}
 
     # ---- 19. Local Trigger Daemon (Real Background Cron + Manual Run + Future Preview) ----
-    def _dispatch_trigger_task(task: dict[str, Any], gateway_port: int = 13159) -> dict[str, Any]:
+    def _dispatch_trigger_task(task: dict[str, Any], gateway_port: int | None = None) -> dict[str, Any]:
+        port = gateway_port or int(os.environ.get("ASTRON_GATEWAY_PORT") or os.environ.get("RPA_ROUTE_PORT") or "13159")
         robot_id = ""
         robots = task.get("robotInfoList") or task.get("robotList") or []
         if isinstance(robots, list) and robots:
@@ -2740,7 +2745,7 @@ def create_offline_designer_router(
             ensure_ascii=False,
         ).encode("utf-8")
         req = urllib.request.Request(
-            f"http://127.0.0.1:{gateway_port}/scheduler/executor/run",
+            f"http://127.0.0.1:{port}/scheduler/executor/run",
             data=payload_bytes,
             headers={"Content-Type": "application/json"},
             method="POST",
@@ -2752,7 +2757,7 @@ def create_offline_designer_router(
             return {"dispatched": False, "reason": str(exc), "robotId": robot_id}
 
     @router.post("/triggers/future")
-    def triggers_future(payload: dict[str, Any]) -> dict[str, Any]:
+    def triggers_future(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         cron = str(payload.get("cronExpression") or payload.get("frequency_flag") or "")
         if not cron and payload.get("task_id"):
             t = store.get_trigger(str(payload["task_id"]))
@@ -2764,7 +2769,7 @@ def create_offline_designer_router(
         return {"code": "0000", "data": store.compute_future_cron_times(cron, count=min(max(times, 1), 20))}
 
     @router.post("/triggers/run-now")
-    def triggers_run_now(payload: dict[str, Any]) -> dict[str, Any]:
+    def triggers_run_now(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         tid = str(payload.get("task_id") or payload.get("taskId") or "")
         task = store.get_trigger(tid)
         if not task:
@@ -2794,6 +2799,10 @@ def create_offline_designer_router(
             except Exception:
                 pass
 
-    threading.Thread(target=_trigger_poll_loop, name="astron-offline-trigger-daemon", daemon=True).start()
+    db_key = str(store.db_path)
+    with _TRIGGER_DAEMON_LOCK:
+        if db_key not in _STARTED_TRIGGER_DBS:
+            _STARTED_TRIGGER_DBS.add(db_key)
+            threading.Thread(target=_trigger_poll_loop, name="astron-offline-trigger-daemon", daemon=True).start()
 
     return router
