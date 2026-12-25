@@ -45,16 +45,16 @@ from astronverse.browser.core.cdp_backend import _DEFAULT_MANAGER
 
 WPS_OPENAPI_BASE = "https://" + "openapi.wps.cn"
 DEFAULT_NAME_BOX_SELECTOR = (
-    '#name-box, input[data-testid="name-box"], .et-name-box input, '
-    '.formula-bar-name-box input, input.name-box-input'
+    '.name-box input.edit-box, #name-box, input[data-testid="name-box"], '
+    '.et-name-box input, .formula-bar-name-box input'
 )
 DEFAULT_SHEET_TAB_SELECTOR = (
-    '.sheet-tab-item, [data-testid="sheet-tab"], .et-sheet-tab, '
-    '.sheet-bar-item, .kdocs-sheet-tab'
+    '.et-status-sheet-item .sheet-name, .et-status-sheet-item, '
+    '.sheet-tab-item, [data-testid="sheet-tab"], .et-sheet-tab'
 )
 DEFAULT_ADD_SHEET_SELECTOR = (
-    '.sheet-add-btn, [data-testid="add-sheet-btn"], .et-add-sheet, '
-    '.sheet-bar-add, [title="新建工作表"], [aria-label="新建工作表"]'
+    '.sheets-add-btn-wrapper, .guide-app-panel-add-btn, '
+    '.sheet-add-btn, [data-testid="add-sheet-btn"], .et-add-sheet'
 )
 
 _DISCONNECT_ERR = (
@@ -184,7 +184,7 @@ const nameBoxSel = arg.name_box_selector;
 const tabSel = arg.tab_selector;
 const addBtnSel = arg.add_button_selector;
 
-function findWpsApp() {
+async function findWpsApp() {
   const candidates = [window];
   try {
     const frames = document.querySelectorAll('iframe');
@@ -196,9 +196,17 @@ function findWpsApp() {
   } catch (e) {}
   for (const w of candidates) {
     try {
-      if (w.Application && w.Application.Sheets) return { app: w.Application, win: w };
-      if (w.WPS && w.WPS.Application && w.WPS.Application.Sheets) return { app: w.WPS.Application, win: w };
-      if (w.__wps_app__ && w.__wps_app__.Sheets) return { app: w.__wps_app__, win: w };
+      // 1. Live-verified primary engine on kdocs.cn: window.WPSOpenApi.Application / EtApplication
+      if (w.WPSOpenApi) {
+        if (typeof w.WPSOpenApi.ready === 'function') {
+          try { await w.WPSOpenApi.ready(); } catch (e) {}
+        }
+        const openApp = w.WPSOpenApi.Application || w.WPSOpenApi.EtApplication;
+        if (openApp) return { app: openApp, win: w, kind: 'wps_openapi_sdk' };
+      }
+      // 2. Direct Application / WPS.Application fallback
+      if (w.Application && w.Application.Sheets) return { app: w.Application, win: w, kind: 'wps_api' };
+      if (w.WPS && w.WPS.Application && w.WPS.Application.Sheets) return { app: w.WPS.Application, win: w, kind: 'wps_api' };
     } catch (e) {}
   }
   return null;
@@ -250,15 +258,22 @@ function selectRangeDom(cellRange, sel) {
 
 function listSheetsDom(sel) {
   const hits = queryAllAcrossFrames(sel || tabSel);
-  return hits
-    .map(h => (h.el.innerText || h.el.textContent || '').trim())
-    .filter(Boolean);
+  const seen = new Set();
+  const names = [];
+  for (const h of hits) {
+    const txt = (h.el.innerText || h.el.textContent || '').trim();
+    if (txt && !seen.has(txt)) {
+      seen.add(txt);
+      names.push(txt);
+    }
+  }
+  return names;
 }
 
 function getActiveSheetDom(sel) {
   const hits = queryAllAcrossFrames(sel || tabSel);
   for (const h of hits) {
-    const cls = (h.el.className || '').toString().toLowerCase();
+    const cls = ((h.el.className || '') + ' ' + (h.el.parentElement ? h.el.parentElement.className : '')).toLowerCase();
     const aria = h.el.getAttribute && h.el.getAttribute('aria-selected');
     if (cls.includes('active') || cls.includes('selected') || aria === 'true') {
       return (h.el.innerText || h.el.textContent || '').trim();
@@ -273,44 +288,51 @@ const bridge = {
   nameBoxSel: nameBoxSel,
   tabSel: tabSel,
   addBtnSel: addBtnSel,
-  getEngine() {
-    return findWpsApp() ? 'wps_api' : 'dom_tsv';
+  async getEngine() {
+    const found = await findWpsApp();
+    return found ? found.kind : 'dom_tsv';
   },
-  listSheets(sel) {
-    const found = findWpsApp();
-    if (found && found.app.Sheets) {
+  async listSheets(sel) {
+    const found = await findWpsApp();
+    if (found) {
+      const sheets = await found.app.Sheets;
+      const count = Number(await sheets.Count) || 0;
       const names = [];
-      const count = found.app.Sheets.Count || 0;
       for (let i = 1; i <= count; i++) {
-        names.push(String(found.app.Sheets.Item(i).Name));
+        const s = await sheets.Item(i);
+        names.push(String(await s.Name));
       }
       return names;
     }
     return listSheetsDom(sel);
   },
-  getActiveSheet(sel) {
-    const found = findWpsApp();
-    if (found && found.app.ActiveSheet) {
-      return String(found.app.ActiveSheet.Name || '');
+  async getActiveSheet(sel) {
+    const found = await findWpsApp();
+    if (found) {
+      const active = await found.app.ActiveSheet;
+      return active ? String(await active.Name || '') : '';
     }
     return getActiveSheetDom(sel);
   },
-  switchSheet(sheetName, createIfMissing, sel, addSel) {
+  async switchSheet(sheetName, createIfMissing, sel, addSel) {
     const target = String(sheetName || '').trim();
-    const found = findWpsApp();
-    if (found && found.app.Sheets) {
-      const names = this.listSheets(sel);
+    const found = await findWpsApp();
+    if (found) {
+      const names = await this.listSheets(sel);
+      const sheets = await found.app.Sheets;
       if (names.includes(target)) {
-        found.app.Sheets.Item(target).Activate();
-        return { sheet_name: target, created: false, activated: true, engine: 'wps_api' };
+        const s = await sheets.Item(target);
+        await s.Activate();
+        return { sheet_name: target, created: false, activated: true, engine: found.kind };
       }
       if (!createIfMissing) {
         throw new Error(`找不到名为 "${target}" 的 Sheet 页（当前可用：${names.join(', ')}）。`);
       }
-      const newSheet = found.app.Sheets.Add();
+      const newSheet = await sheets.Add();
       if (target) newSheet.Name = target;
-      newSheet.Activate();
-      return { sheet_name: String(newSheet.Name || target), created: true, activated: true, engine: 'wps_api' };
+      await newSheet.Activate();
+      const finalName = String((await newSheet.Name) || target);
+      return { sheet_name: finalName, created: true, activated: true, engine: found.kind };
     }
     const hits = queryAllAcrossFrames(sel || tabSel);
     for (const h of hits) {
@@ -321,20 +343,22 @@ const bridge = {
       }
     }
     if (!createIfMissing) {
-      const names = hits.map(h => (h.el.innerText || h.el.textContent || '').trim()).filter(Boolean);
+      const names = listSheetsDom(sel);
       throw new Error(`找不到名为 "${target}" 的 Sheet 页（当前可用：${names.join(', ')}）。`);
     }
-    const added = this.addSheet(target, addSel);
+    const added = await this.addSheet(target, addSel);
     return { sheet_name: added.sheet_name, created: true, activated: true, engine: 'dom_tsv' };
   },
-  addSheet(sheetName, addSel) {
+  async addSheet(sheetName, addSel) {
     const target = String(sheetName || '').trim();
-    const found = findWpsApp();
-    if (found && found.app.Sheets) {
-      const newSheet = found.app.Sheets.Add();
+    const found = await findWpsApp();
+    if (found) {
+      const sheets = await found.app.Sheets;
+      const newSheet = await sheets.Add();
       if (target) newSheet.Name = target;
-      newSheet.Activate();
-      return { sheet_name: String(newSheet.Name || target), created: true, engine: 'wps_api' };
+      await newSheet.Activate();
+      const finalName = String((await newSheet.Name) || target);
+      return { sheet_name: finalName, created: true, engine: found.kind };
     }
     const btns = queryAllAcrossFrames(addSel || addBtnSel);
     if (!btns.length) {
@@ -343,19 +367,21 @@ const bridge = {
     btns[0].el.click();
     return { sheet_name: target || 'Sheet_New', created: true, engine: 'dom_tsv' };
   },
-  deleteSheet(sheetName, sel) {
+  async deleteSheet(sheetName, sel) {
     const target = String(sheetName || '').trim();
-    const found = findWpsApp();
-    if (found && found.app.Sheets) {
-      const names = this.listSheets(sel);
+    const found = await findWpsApp();
+    if (found) {
+      const names = await this.listSheets(sel);
       if (!names.includes(target)) {
         throw new Error(`找不到名为 "${target}" 的 Sheet 页（当前可用：${names.join(', ')}）。`);
       }
       if (names.length <= 1) {
         throw new Error('无法删除最后一个工作表。');
       }
-      found.app.Sheets.Item(target).Delete();
-      return { sheet_name: target, deleted: true, engine: 'wps_api' };
+      const sheets = await found.app.Sheets;
+      const s = await sheets.Item(target);
+      await s.Delete();
+      return { sheet_name: target, deleted: true, engine: found.kind };
     }
     const hits = queryAllAcrossFrames(sel || tabSel);
     for (const h of hits) {
@@ -367,21 +393,25 @@ const bridge = {
     }
     throw new Error(`找不到名为 "${target}" 的 Sheet 页。`);
   },
-  selectRange(cellRange, sel) {
-    const found = findWpsApp();
-    if (found && found.app.ActiveSheet) {
-      found.app.ActiveSheet.Range(cellRange).Select();
+  async selectRange(cellRange, sel) {
+    const found = await findWpsApp();
+    if (found) {
+      const active = await found.app.ActiveSheet;
+      const range = await active.Range(cellRange);
+      await range.Select();
       return true;
     }
     return selectRangeDom(cellRange, sel);
   },
   async readRange(cellRange, sheetName, sel) {
     if (sheetName) {
-      this.switchSheet(sheetName, false);
+      await this.switchSheet(sheetName, false);
     }
-    const found = findWpsApp();
-    if (found && found.app.ActiveSheet) {
-      const val = found.app.ActiveSheet.Range(cellRange).Value2;
+    const found = await findWpsApp();
+    if (found) {
+      const active = await found.app.ActiveSheet;
+      const range = await active.Range(cellRange);
+      const val = await range.Value2;
       if (Array.isArray(val)) {
         return { mode: 'matrix', values: val.map(r => (Array.isArray(r) ? r : [r])) };
       }
@@ -398,17 +428,18 @@ const bridge = {
   },
   async writeRange(cellRange, values, tsv, sheetName, sel) {
     if (sheetName) {
-      this.switchSheet(sheetName, false);
+      await this.switchSheet(sheetName, false);
     }
-    const found = findWpsApp();
-    if (found && found.app.ActiveSheet) {
-      const range = found.app.ActiveSheet.Range(cellRange);
+    const found = await findWpsApp();
+    if (found) {
+      const active = await found.app.ActiveSheet;
+      const range = await active.Range(cellRange);
       if (values.length === 1 && values[0].length === 1 && !String(cellRange).includes(':')) {
         range.Value2 = values[0][0];
       } else {
         range.Value2 = values;
       }
-      return { written_rows: values.length, engine: 'wps_api' };
+      return { written_rows: values.length, engine: found.kind };
     }
     selectRangeDom(cellRange, sel);
     window.__ASTRON_WPS_CLIPBOARD__ = tsv;
@@ -430,9 +461,9 @@ return {
   ok: true,
   token: token,
   url: String(window.location ? window.location.href : ''),
-  engine: bridge.getEngine(),
-  sheets: bridge.listSheets(tabSel),
-  active_sheet: bridge.getActiveSheet(tabSel),
+  engine: await bridge.getEngine(),
+  sheets: await bridge.listSheets(tabSel),
+  active_sheet: await bridge.getActiveSheet(tabSel),
 };
 """
 
@@ -463,17 +494,17 @@ const act = arg.action;
 if (act === 'ping') {
   return {
     connected: true,
-    engine: b.getEngine(),
+    engine: await b.getEngine(),
     url: String(window.location ? window.location.href : ''),
-    active_sheet: b.getActiveSheet(),
-    sheets: b.listSheets(),
+    active_sheet: await b.getActiveSheet(),
+    sheets: await b.listSheets(),
   };
 }
-if (act === 'list_sheets') return { ok: true, data: b.listSheets(p.tab_selector) };
-if (act === 'switch_sheet') return { ok: true, data: b.switchSheet(p.sheet_name, !!p.create_if_missing, p.tab_selector, p.add_button_selector) };
-if (act === 'add_sheet') return { ok: true, data: b.addSheet(p.sheet_name, p.add_button_selector) };
-if (act === 'delete_sheet') return { ok: true, data: b.deleteSheet(p.sheet_name, p.tab_selector) };
-if (act === 'select_range') return { ok: true, data: b.selectRange(p.cell_range, p.name_box_selector) };
+if (act === 'list_sheets') return { ok: true, data: await b.listSheets(p.tab_selector) };
+if (act === 'switch_sheet') return { ok: true, data: await b.switchSheet(p.sheet_name, !!p.create_if_missing, p.tab_selector, p.add_button_selector) };
+if (act === 'add_sheet') return { ok: true, data: await b.addSheet(p.sheet_name, p.add_button_selector) };
+if (act === 'delete_sheet') return { ok: true, data: await b.deleteSheet(p.sheet_name, p.tab_selector) };
+if (act === 'select_range') return { ok: true, data: await b.selectRange(p.cell_range, p.name_box_selector) };
 if (act === 'read_range') return { ok: true, data: await b.readRange(p.cell_range, p.sheet_name, p.name_box_selector) };
 if (act === 'write_range') return { ok: true, data: await b.writeRange(p.cell_range, p.values, p.tsv, p.sheet_name, p.name_box_selector) };
 throw new Error('Unknown WPS bridge action: ' + act);
