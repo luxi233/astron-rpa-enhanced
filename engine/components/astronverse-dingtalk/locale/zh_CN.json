@@ -115,6 +115,94 @@
       }
     }
   },
+  "DingTalk.connect_robot": {
+    "title": "建立钉钉机器人连接",
+    "comment": "通过 @{app_key} 建立钉钉机器人连接并返回机器人对象",
+    "inputList": {
+      "app_key": {
+        "title": "AppKey (Client ID)",
+        "tip": "钉钉企业内部应用的 AppKey / Client ID"
+      },
+      "app_secret": {
+        "title": "AppSecret (Client Secret)",
+        "tip": "钉钉企业内部应用的 AppSecret / Client Secret"
+      },
+      "robot_code": {
+        "title": "RobotCode",
+        "tip": "可选，企业内部应用机器人默认与 AppKey 一致，留空自动复用 AppKey"
+      },
+      "base_url": {
+        "title": "新版 API 地址",
+        "tip": "默认 https://api.dingtalk.com"
+      },
+      "oapi_base_url": {
+        "title": "旧版 OAPI 地址",
+        "tip": "用于媒体上传或令牌兜底，默认 https://oapi.dingtalk.com"
+      },
+      "timeout": {
+        "title": "超时时间(秒)",
+        "tip": "请求超时时间（秒）"
+      }
+    },
+    "outputList": {
+      "ding_robot": {
+        "title": "钉钉机器人对象",
+        "tip": "可供「机器人发送单聊消息」复用的机器人连接对象"
+      }
+    }
+  },
+  "DingTalk.send_robot_single_chat": {
+    "title": "机器人发送单聊消息",
+    "comment": "通过钉钉机器人 @{ding_robot} 向 @{user_ids} 发送单聊消息",
+    "inputList": {
+      "ding_robot": {
+        "title": "钉钉机器人对象",
+        "tip": "由「建立钉钉机器人连接」返回的机器人对象"
+      },
+      "user_ids": {
+        "title": "接收人 UserID",
+        "tip": "支持单个 userId、逗号/换行分隔字符串或列表，超过 20 人自动分批发送"
+      },
+      "msg_type": {
+        "title": "消息类型",
+        "tip": "支持文本、Markdown、图片、链接、卡片消息、文件及自定义模板"
+      },
+      "content": {
+        "title": "消息内容",
+        "tip": "文本/Markdown正文、图片URL或本地路径、文件本地路径或mediaId、自定义JSON"
+      },
+      "title": {
+        "title": "消息标题",
+        "tip": "Markdown/链接/卡片标题，或文件消息自定义文件名"
+      },
+      "pic_url": {
+        "title": "图片链接",
+        "tip": "链接消息或图片消息的封面图片 URL"
+      },
+      "message_url": {
+        "title": "跳转链接",
+        "tip": "链接消息的跳转地址或卡片消息单按钮跳转地址"
+      },
+      "single_title": {
+        "title": "按钮标题",
+        "tip": "卡片消息（action_card）的单按钮文字，默认「查看详情」"
+      },
+      "msg_key": {
+        "title": "自定义 msgKey",
+        "tip": "仅消息类型为 raw 时必填，如 sampleText / sampleActionCard6"
+      },
+      "timeout": {
+        "title": "超时时间(秒)",
+        "tip": "请求超时时间（秒）"
+      }
+    },
+    "outputList": {
+      "response": {
+        "title": "发送结果",
+        "tip": "包含 processQueryKey、invalidStaffIdList、flowControlledStaffIdList 与实际发送人数"
+      }
+    }
+  },
   "DingTalkStream.parse_bot_message_event": {
     "title": "解析钉钉Stream机器人事件",
     "comment": "解析钉钉 Stream 长连接事件 @{event_payload}",

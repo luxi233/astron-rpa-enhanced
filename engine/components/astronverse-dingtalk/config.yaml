@@ -15,6 +15,18 @@ atomic:
     icon: approval
     path:
     - /atomicTree/enterprise/dingtalk
+  DingTalk.connect_robot:
+    title: 建立钉钉机器人连接
+    comment: 使用企业内部应用 AppKey 和 AppSecret 建立钉钉机器人连接，返回机器人对象
+    icon: approval
+    path:
+    - /atomicTree/enterprise/dingtalk
+  DingTalk.send_robot_single_chat:
+    title: 机器人发送单聊消息
+    comment: 使用已连接的钉钉机器人向指定员工批量发送单聊消息（支持文本/Markdown/图片/链接/卡片/文件）
+    icon: approval
+    path:
+    - /atomicTree/enterprise/dingtalk
   DingTalkStream.parse_bot_message_event:
     icon: approval
     path:

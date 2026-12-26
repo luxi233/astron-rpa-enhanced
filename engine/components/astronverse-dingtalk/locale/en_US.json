@@ -111,6 +111,94 @@
       }
     }
   },
+  "DingTalk.connect_robot": {
+    "title": "Connect DingTalk Robot",
+    "comment": "Establish a DingTalk enterprise robot connection with @{app_key}",
+    "inputList": {
+      "app_key": {
+        "title": "AppKey (Client ID)",
+        "tip": "DingTalk internal app AppKey / Client ID"
+      },
+      "app_secret": {
+        "title": "AppSecret (Client Secret)",
+        "tip": "DingTalk internal app AppSecret / Client Secret"
+      },
+      "robot_code": {
+        "title": "RobotCode",
+        "tip": "Optional robotCode; defaults to app_key for internal app robots"
+      },
+      "base_url": {
+        "title": "New API Base URL",
+        "tip": "Defaults to https://api.dingtalk.com"
+      },
+      "oapi_base_url": {
+        "title": "Legacy OAPI Base URL",
+        "tip": "Used for media upload or token fallback; defaults to https://oapi.dingtalk.com"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "ding_robot": {
+        "title": "DingTalk Robot Object",
+        "tip": "Reusable robot connection dict for single-chat messaging"
+      }
+    }
+  },
+  "DingTalk.send_robot_single_chat": {
+    "title": "Robot Send Single Chat Message",
+    "comment": "Send a DingTalk robot 1-on-1 message via @{ding_robot} to @{user_ids}",
+    "inputList": {
+      "ding_robot": {
+        "title": "DingTalk Robot Object",
+        "tip": "Robot connection dict returned by Connect DingTalk Robot"
+      },
+      "user_ids": {
+        "title": "Recipient User IDs",
+        "tip": "Single userId, comma/newline separated string, or list (auto-batched per 20 users)"
+      },
+      "msg_type": {
+        "title": "Message Type",
+        "tip": "text, markdown, image, link, action_card, file, or raw"
+      },
+      "content": {
+        "title": "Message Content",
+        "tip": "Text/Markdown body, image URL/local path, file local path/mediaId, or raw JSON"
+      },
+      "title": {
+        "title": "Title",
+        "tip": "Title for markdown/link/action_card or custom filename for file"
+      },
+      "pic_url": {
+        "title": "Image URL",
+        "tip": "Cover image URL for link/image messages"
+      },
+      "message_url": {
+        "title": "Target URL",
+        "tip": "Link destination URL or ActionCard single button URL"
+      },
+      "single_title": {
+        "title": "Button Title",
+        "tip": "Single button label for action_card"
+      },
+      "msg_key": {
+        "title": "Custom msgKey",
+        "tip": "Required only when msg_type is raw"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "HTTP request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "response": {
+        "title": "Send Result",
+        "tip": "Contains processQueryKey, invalidStaffIdList, flowControlledStaffIdList, and sentUserCount"
+      }
+    }
+  },
   "DingTalkStream.parse_bot_message_event": {
     "title": "Parse DingTalk Stream Bot Event",
     "inputList": {
