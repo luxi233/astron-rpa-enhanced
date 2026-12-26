@@ -6,6 +6,7 @@ from astronverse.actionlib.config import config
 from astronverse.actionlib.locale import apply_locale, load_locale
 from astronverse.actionlib.tree import treeMg
 from astronverse.baseline.config.config import load_config
+from astronverse.control.assertion import Assertion
 from astronverse.control.concurrency import Concurrency
 from astronverse.control.conditions import ConditionOps
 from astronverse.control.control import Code
@@ -18,6 +19,7 @@ if __name__ == "__main__":
     atomicMg.register(Code, version=version)
     atomicMg.register(Concurrency, version=version)
     atomicMg.register(ConditionOps, version=version)
+    atomicMg.register(Assertion, version=version)
     atomicMg.meta()
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

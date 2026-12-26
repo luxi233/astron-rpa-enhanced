@@ -367,5 +367,153 @@
                 "tip": "当前拟人操作模拟开关与参数字典"
             }
         }
+    },
+    "Assertion.assert_condition": {
+        "title": "条件断言",
+        "comment": "断言 @{left_value} @{operator} @{right_value}，输出至 @{assert_result}",
+        "inputList": {
+            "left_value": {
+                "title": "左值/实际值",
+                "tip": "参与断言比较的左侧值或表达式结果"
+            },
+            "operator": {
+                "title": "比较运算符",
+                "tip": "支持等于、不等于、大小比较、包含、前后缀、正则、属于及真假判断"
+            },
+            "right_value": {
+                "title": "右值/期望值",
+                "tip": "参与比较的期望值（is_true / is_false 时可留空）"
+            },
+            "case_sensitive": {
+                "title": "区分大小写",
+                "tip": "字符串比较和正则匹配时是否区分大小写"
+            },
+            "message": {
+                "title": "失败提示信息",
+                "tip": "断言失败时抛出的自定义错误说明"
+            },
+            "raise_on_fail": {
+                "title": "失败时抛出异常",
+                "tip": "勾选则断言失败直接抛出 AssertionError，取消则返回结果字典"
+            }
+        },
+        "outputList": {
+            "assert_result": {
+                "title": "断言结果",
+                "tip": "包含 passed、operator、left_value、right_value、message 的字典"
+            }
+        }
+    },
+    "Assertion.assert_empty": {
+        "title": "空值断言",
+        "comment": "对 @{value} 执行 @{expect_mode} 断言，输出至 @{assert_result}",
+        "inputList": {
+            "value": {
+                "title": "待校验值",
+                "tip": "需要检查是否为空的变量或数据"
+            },
+            "expect_mode": {
+                "title": "断言模式",
+                "tip": "选择断言非空(not_empty)或断言为空(is_empty)"
+            },
+            "strip_whitespace": {
+                "title": "忽略首尾空白",
+                "tip": "对字符串判空时是否将纯空白字符视为空值"
+            },
+            "message": {
+                "title": "失败提示信息",
+                "tip": "断言失败时抛出的自定义错误说明"
+            },
+            "raise_on_fail": {
+                "title": "失败时抛出异常",
+                "tip": "勾选则断言失败抛出 AssertionError"
+            }
+        },
+        "outputList": {
+            "assert_result": {
+                "title": "断言结果",
+                "tip": "包含 passed、expect_mode、is_empty、message 的字典"
+            }
+        }
+    },
+    "Assertion.assert_path": {
+        "title": "文件/文件夹断言",
+        "comment": "断言路径 @{path}（@{target_type}）满足 @{expect_mode}，输出至 @{assert_result}",
+        "inputList": {
+            "path": {
+                "title": "文件或文件夹路径",
+                "tip": "待断言的本地绝对路径或相对路径"
+            },
+            "target_type": {
+                "title": "目标类型",
+                "tip": "文件或文件夹(any)、仅文件(file)、仅文件夹(folder)"
+            },
+            "expect_mode": {
+                "title": "断言模式",
+                "tip": "存在(exists)、不存在(not_exists)、非空(non_empty)、为空(empty)"
+            },
+            "message": {
+                "title": "失败提示信息",
+                "tip": "断言失败时抛出的自定义错误说明"
+            },
+            "raise_on_fail": {
+                "title": "失败时抛出异常",
+                "tip": "勾选则断言失败抛出 AssertionError"
+            }
+        },
+        "outputList": {
+            "assert_result": {
+                "title": "断言结果",
+                "tip": "包含 passed、path、exists、is_file、is_dir、message 的字典"
+            }
+        }
+    },
+    "Assertion.assert_element": {
+        "title": "元素断言",
+        "comment": "断言元素 @{selector||element} 满足 @{expect_mode}，输出至 @{assert_result}",
+        "inputList": {
+            "element": {
+                "title": "元素对象",
+                "tip": "已获取的元素对象或快照字典"
+            },
+            "browser_obj": {
+                "title": "浏览器对象",
+                "tip": "传入选择器时用于实时探测的浏览器对象"
+            },
+            "selector": {
+                "title": "元素选择器",
+                "tip": "CSS 选择器或 XPath 表达式"
+            },
+            "expect_mode": {
+                "title": "断言模式",
+                "tip": "支持存在、不存在、可见、隐藏、文本等于、文本包含、属性等于"
+            },
+            "expected_value": {
+                "title": "期望值",
+                "tip": "文本或属性断言时的期望内容"
+            },
+            "attr_name": {
+                "title": "属性名称",
+                "tip": "属性断言(attr_equals)时的目标属性名"
+            },
+            "timeout": {
+                "title": "等待超时（秒）",
+                "tip": "通过选择器探测时的最长轮询等待时间（秒）"
+            },
+            "message": {
+                "title": "失败提示信息",
+                "tip": "断言失败时抛出的自定义错误说明"
+            },
+            "raise_on_fail": {
+                "title": "失败时抛出异常",
+                "tip": "勾选则断言失败抛出 AssertionError"
+            }
+        },
+        "outputList": {
+            "assert_result": {
+                "title": "断言结果",
+                "tip": "包含 passed、expect_mode、snapshot、elapsed_seconds、message 的字典"
+            }
+        }
     }
 }

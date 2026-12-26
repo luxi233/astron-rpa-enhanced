@@ -177,3 +177,27 @@ atomic:
     icon: application
     path:
     - /atomicTree/process
+  Assertion.assert_condition:
+    title: 条件断言
+    comment: 断言两个值或表达式满足指定比较条件，不满足时抛出异常或返回结果
+    icon: if-condition
+    path:
+    - /atomicTree/code/if
+  Assertion.assert_empty:
+    title: 空值断言
+    comment: 断言变量或数据为空或非空（支持 None、字符串、列表、字典、集合）
+    icon: if-condition
+    path:
+    - /atomicTree/code/if
+  Assertion.assert_path:
+    title: 文件/文件夹断言
+    comment: 断言指定本地文件或文件夹存在、不存在、为空或非空
+    icon: if-condition
+    path:
+    - /atomicTree/code/if
+  Assertion.assert_element:
+    title: 元素断言
+    comment: 断言网页或界面元素的存在性、可见性、文本内容或属性值
+    icon: if-condition
+    path:
+    - /atomicTree/code/if

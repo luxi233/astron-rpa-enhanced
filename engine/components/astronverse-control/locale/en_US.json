@@ -367,5 +367,153 @@
                 "tip": "Output state"
             }
         }
+    },
+    "Assertion.assert_condition": {
+        "title": "Assert Condition",
+        "comment": "Assert @{left_value} @{operator} @{right_value}, output to @{assert_result}",
+        "inputList": {
+            "left_value": {
+                "title": "Left / Actual Value",
+                "tip": "Actual value to evaluate"
+            },
+            "operator": {
+                "title": "Operator",
+                "tip": "Comparison operator (eq, ne, gt, ge, lt, le, contains, regex, in, is_true, is_false, etc.)"
+            },
+            "right_value": {
+                "title": "Right / Expected Value",
+                "tip": "Expected value (optional for is_true / is_false)"
+            },
+            "case_sensitive": {
+                "title": "Case Sensitive",
+                "tip": "Whether string/regex matching is case-sensitive"
+            },
+            "message": {
+                "title": "Failure Message",
+                "tip": "Custom error message when assertion fails"
+            },
+            "raise_on_fail": {
+                "title": "Raise on Failure",
+                "tip": "Raise AssertionError on failure when true; return result dict when false"
+            }
+        },
+        "outputList": {
+            "assert_result": {
+                "title": "Assertion Result",
+                "tip": "Result dictionary with passed, operator, left_value, right_value, and message"
+            }
+        }
+    },
+    "Assertion.assert_empty": {
+        "title": "Assert Empty / Non-Empty",
+        "comment": "Assert @{value} matches @{expect_mode}, output to @{assert_result}",
+        "inputList": {
+            "value": {
+                "title": "Value",
+                "tip": "Variable or data to check"
+            },
+            "expect_mode": {
+                "title": "Expect Mode",
+                "tip": "not_empty or is_empty"
+            },
+            "strip_whitespace": {
+                "title": "Strip Whitespace",
+                "tip": "Treat whitespace-only strings as empty"
+            },
+            "message": {
+                "title": "Failure Message",
+                "tip": "Custom error message when assertion fails"
+            },
+            "raise_on_fail": {
+                "title": "Raise on Failure",
+                "tip": "Raise AssertionError on failure when true"
+            }
+        },
+        "outputList": {
+            "assert_result": {
+                "title": "Assertion Result",
+                "tip": "Result dictionary with passed, expect_mode, is_empty, and message"
+            }
+        }
+    },
+    "Assertion.assert_path": {
+        "title": "Assert File / Folder",
+        "comment": "Assert path @{path} (@{target_type}) satisfies @{expect_mode}, output to @{assert_result}",
+        "inputList": {
+            "path": {
+                "title": "Path",
+                "tip": "Local file or folder path"
+            },
+            "target_type": {
+                "title": "Target Type",
+                "tip": "any, file, or folder"
+            },
+            "expect_mode": {
+                "title": "Expect Mode",
+                "tip": "exists, not_exists, non_empty, or empty"
+            },
+            "message": {
+                "title": "Failure Message",
+                "tip": "Custom error message when assertion fails"
+            },
+            "raise_on_fail": {
+                "title": "Raise on Failure",
+                "tip": "Raise AssertionError on failure when true"
+            }
+        },
+        "outputList": {
+            "assert_result": {
+                "title": "Assertion Result",
+                "tip": "Result dictionary with passed, path, exists, is_file, is_dir, and message"
+            }
+        }
+    },
+    "Assertion.assert_element": {
+        "title": "Assert Element",
+        "comment": "Assert element @{selector||element} satisfies @{expect_mode}, output to @{assert_result}",
+        "inputList": {
+            "element": {
+                "title": "Element Object",
+                "tip": "Existing element object or snapshot dict"
+            },
+            "browser_obj": {
+                "title": "Browser Object",
+                "tip": "Browser object used when probing via selector"
+            },
+            "selector": {
+                "title": "Selector",
+                "tip": "CSS selector or XPath expression"
+            },
+            "expect_mode": {
+                "title": "Expect Mode",
+                "tip": "exists, not_exists, visible, hidden, text_equals, text_contains, or attr_equals"
+            },
+            "expected_value": {
+                "title": "Expected Value",
+                "tip": "Expected text or attribute value"
+            },
+            "attr_name": {
+                "title": "Attribute Name",
+                "tip": "Target attribute name for attr_equals"
+            },
+            "timeout": {
+                "title": "Timeout (seconds)",
+                "tip": "Max polling time in seconds when probing via selector"
+            },
+            "message": {
+                "title": "Failure Message",
+                "tip": "Custom error message when assertion fails"
+            },
+            "raise_on_fail": {
+                "title": "Raise on Failure",
+                "tip": "Raise AssertionError on failure when true"
+            }
+        },
+        "outputList": {
+            "assert_result": {
+                "title": "Assertion Result",
+                "tip": "Result dictionary with passed, expect_mode, snapshot, elapsed_seconds, and message"
+            }
+        }
     }
 }
