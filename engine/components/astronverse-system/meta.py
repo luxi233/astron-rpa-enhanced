@@ -12,6 +12,7 @@ from astronverse.system.compress import Compress
 from astronverse.system.file import File
 from astronverse.system.folder import Folder
 from astronverse.system.process import Process
+from astronverse.system.process_manager import ProcessManager
 from astronverse.system.system import System
 from astronverse.system.system_ops import SystemOps
 from astronverse.system.work_queue import WorkQueue
@@ -26,6 +27,7 @@ if __name__ == "__main__":
     atomicMg.register(File, group_key="File", version=version)
     atomicMg.register(Folder, group_key="Folder", version=version)
     atomicMg.register(Process, group_key="System", version=version)
+    atomicMg.register(ProcessManager, version=version)
     atomicMg.register(System, group_key="System", version=version)
     atomicMg.register(SystemOps, group_key="System", version=version)
     atomicMg.register(AppOps, group_key="System", version=version)

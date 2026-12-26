@@ -1588,5 +1588,93 @@
                 "tip": "Output screen_saver_state"
             }
         }
+    },
+    "ProcessManager.list_processes": {
+        "title": "List All Processes",
+        "comment": "List running OS processes (filter @{name_contains}), output to @{processes}",
+        "inputList": {
+            "name_contains": {
+                "title": "Name Filter",
+                "tip": "Optional case-insensitive substring filter"
+            },
+            "limit": {
+                "title": "Max Count",
+                "tip": "0 for unlimited"
+            }
+        },
+        "outputList": {
+            "processes": {
+                "title": "Processes",
+                "tip": "List of process dictionaries (pid, ppid, name, status, username, memory_mb, cmdline)"
+            }
+        }
+    },
+    "ProcessManager.kill_by_name": {
+        "title": "Kill Process by Name",
+        "comment": "Terminate processes matching @{process_name}, output to @{kill_result}",
+        "inputList": {
+            "process_name": {
+                "title": "Process Name",
+                "tip": "Target process name (e.g. chrome.exe, notepad, python3)"
+            },
+            "exact_match": {
+                "title": "Exact Match",
+                "tip": "Exact match (auto-handles .exe) when true; substring match when false"
+            },
+            "case_sensitive": {
+                "title": "Case Sensitive",
+                "tip": "Case-sensitive name matching"
+            },
+            "force": {
+                "title": "Force Kill",
+                "tip": "Force kill (SIGKILL / taskkill /F) when true"
+            },
+            "kill_children": {
+                "title": "Kill Children",
+                "tip": "Also terminate child processes recursively"
+            },
+            "include_self": {
+                "title": "Include Current Process",
+                "tip": "Disabled by default to avoid killing the RPA runner itself"
+            },
+            "timeout": {
+                "title": "Exit Timeout (seconds)",
+                "tip": "Maximum seconds to wait for exit"
+            }
+        },
+        "outputList": {
+            "kill_result": {
+                "title": "Kill Result",
+                "tip": "Dictionary with matched_pids, killed_pids, failed_pids, and killed_count"
+            }
+        }
+    },
+    "ProcessManager.kill_by_pid": {
+        "title": "Kill Process by PID",
+        "comment": "Terminate process with PID @{pid}, output to @{kill_result}",
+        "inputList": {
+            "pid": {
+                "title": "Process PID",
+                "tip": "Positive integer process ID"
+            },
+            "force": {
+                "title": "Force Kill",
+                "tip": "Force kill when true"
+            },
+            "kill_children": {
+                "title": "Kill Children",
+                "tip": "Also terminate child processes recursively"
+            },
+            "timeout": {
+                "title": "Exit Timeout (seconds)",
+                "tip": "Maximum seconds to wait for exit"
+            }
+        },
+        "outputList": {
+            "kill_result": {
+                "title": "Kill Result",
+                "tip": "Dictionary with pid, killed, and message"
+            }
+        }
     }
 }

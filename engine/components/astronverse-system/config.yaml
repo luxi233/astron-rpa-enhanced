@@ -253,3 +253,21 @@ atomic:
     icon: cmd-command
     path:
     - /atomicTree/os/os.system
+  ProcessManager.list_processes:
+    title: 获取所有的进程
+    comment: 获取当前操作系统所有运行中的进程列表（支持名称关键字过滤）
+    icon: get-process-pid
+    path:
+    - /atomicTree/os/os.system
+  ProcessManager.kill_by_name:
+    title: 根据名称杀进程
+    comment: 按进程名称结束所有匹配的进程（支持精确/模糊匹配与强杀）
+    icon: terminate-process
+    path:
+    - /atomicTree/os/os.system
+  ProcessManager.kill_by_pid:
+    title: 根据PID杀进程
+    comment: 按进程 PID 结束指定进程及其可选子进程树
+    icon: terminate-process
+    path:
+    - /atomicTree/os/os.system
