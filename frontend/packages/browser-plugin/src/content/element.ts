@@ -1068,10 +1068,10 @@ export function getElementByElementInfo(params: ElementInfo): HTMLElement[] | nu
         if (anchored && anchored.length > 0)
           return anchored
       }
-      else if (eles.length > 1 && anchor) {
-        // Disambiguate multiple relaxed hits (e.g. duplicate bare "删除" buttons) using static card/label anchor
+      else if (anchor) {
+        // Guard against both multi-hit ambiguity and single-hit sibling hijacking (e.g. wrapped card B vs unwrapped card A)
         const anchored = findElementByAnchor(anchor)
-        if (anchored && anchored.length === 1)
+        if (anchored && anchored.length === 1 && (eles.length > 1 || !eles.includes(anchored[0])))
           return anchored
         return eles
       }
