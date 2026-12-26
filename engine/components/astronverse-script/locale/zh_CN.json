@@ -66,5 +66,85 @@
                 "tip": "返回包含 result、stdout、variables 的字典"
             }
         }
+    },
+    "PythonModuleLoader.import_app_module": {
+        "title": "引入指定应用Python模块",
+        "comment": "引入应用 @{app_name} 中的 Python 模块 @{module_name}，输出至 @{module_result}",
+        "inputList": {
+            "app_name": {
+                "title": "应用名称或目录",
+                "tip": "目标 RPA 应用名称、应用 ID 或应用目录路径"
+            },
+            "module_name": {
+                "title": "Python 模块名",
+                "tip": "应用内的模块名（如 utils、pkg.helper 或 utils.py）"
+            },
+            "apps_root_dir": {
+                "title": "应用根目录",
+                "tip": "可选，存放应用文件夹的根目录路径（留空自动查找）"
+            },
+            "reload_if_loaded": {
+                "title": "已加载时重新载入",
+                "tip": "模块已存在于缓存时是否强制重新加载"
+            },
+            "call_function": {
+                "title": "立即调用函数名",
+                "tip": "可选，导入后立即调用模块内的指定函数并返回其结果"
+            },
+            "func_args": {
+                "title": "位置参数列表",
+                "tip": "可选，调用函数时传入的位置参数列表"
+            },
+            "func_kwargs": {
+                "title": "关键字参数字典",
+                "tip": "可选，调用函数时传入的关键字参数字典"
+            }
+        },
+        "outputList": {
+            "module_result": {
+                "title": "模块对象或函数结果",
+                "tip": "返回已导入的 Python 模块对象（若指定调用函数则返回其返回值）"
+            }
+        }
+    },
+    "PythonModuleLoader.import_path_module": {
+        "title": "引入指定路径Python模块",
+        "comment": "引入本地路径 @{file_path} 的 Python 模块，输出至 @{module_result}",
+        "inputList": {
+            "file_path": {
+                "title": "模块文件或包路径",
+                "tip": "本地 .py 文件路径或包含 __init__.py 的包目录路径"
+            },
+            "module_name": {
+                "title": "自定义模块名",
+                "tip": "可选，留空自动使用文件名或包目录名"
+            },
+            "add_to_sys_path": {
+                "title": "加入 sys.path",
+                "tip": "是否自动将父目录加入 sys.path 以支持同级导入"
+            },
+            "reload_if_loaded": {
+                "title": "已加载时重新载入",
+                "tip": "模块已存在于缓存时是否强制重新加载"
+            },
+            "call_function": {
+                "title": "立即调用函数名",
+                "tip": "可选，导入后立即调用模块内的指定函数并返回其结果"
+            },
+            "func_args": {
+                "title": "位置参数列表",
+                "tip": "可选，调用函数时传入的位置参数列表"
+            },
+            "func_kwargs": {
+                "title": "关键字参数字典",
+                "tip": "可选，调用函数时传入的关键字参数字典"
+            }
+        },
+        "outputList": {
+            "module_result": {
+                "title": "模块对象或函数结果",
+                "tip": "返回已导入的 Python 模块对象（若指定调用函数则返回其返回值）"
+            }
+        }
     }
 }

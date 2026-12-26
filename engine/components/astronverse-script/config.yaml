@@ -18,3 +18,17 @@ atomic:
     path:
     - /atomicTree/process
     - /atomicTree/script
+  PythonModuleLoader.import_app_module:
+    title: 引入指定应用Python模块
+    comment: 按应用名称定位并动态导入指定应用中的 Python 模块
+    icon: run-python-module
+    path:
+    - /atomicTree/process
+    - /atomicTree/script
+  PythonModuleLoader.import_path_module:
+    title: 引入指定路径Python模块
+    comment: 按本地文件或包目录路径动态导入 Python 模块
+    icon: run-python-module
+    path:
+    - /atomicTree/process
+    - /atomicTree/script

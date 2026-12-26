@@ -66,5 +66,85 @@
                 "tip": "Dictionary containing result, stdout, and updated variables"
             }
         }
+    },
+    "PythonModuleLoader.import_app_module": {
+        "title": "Import App Python Module",
+        "comment": "Import Python module @{module_name} from app @{app_name} into @{module_result}",
+        "inputList": {
+            "app_name": {
+                "title": "App Name or Dir",
+                "tip": "Target RPA app name, ID, or directory path"
+            },
+            "module_name": {
+                "title": "Module Name",
+                "tip": "Python module inside the app (e.g. utils, pkg.helper, or utils.py)"
+            },
+            "apps_root_dir": {
+                "title": "Apps Root Directory",
+                "tip": "Optional root folder containing RPA apps"
+            },
+            "reload_if_loaded": {
+                "title": "Reload If Loaded",
+                "tip": "Force reload when module is already cached"
+            },
+            "call_function": {
+                "title": "Call Function",
+                "tip": "Optional function name to invoke immediately after import"
+            },
+            "func_args": {
+                "title": "Positional Args",
+                "tip": "Optional list of positional arguments"
+            },
+            "func_kwargs": {
+                "title": "Keyword Args",
+                "tip": "Optional dictionary of keyword arguments"
+            }
+        },
+        "outputList": {
+            "module_result": {
+                "title": "Module or Call Result",
+                "tip": "Imported module object, or function return value if call_function is set"
+            }
+        }
+    },
+    "PythonModuleLoader.import_path_module": {
+        "title": "Import Path Python Module",
+        "comment": "Import Python module from path @{file_path} into @{module_result}",
+        "inputList": {
+            "file_path": {
+                "title": "File or Package Path",
+                "tip": "Local .py file or package directory containing __init__.py"
+            },
+            "module_name": {
+                "title": "Custom Module Name",
+                "tip": "Optional module alias (defaults to file stem or package name)"
+            },
+            "add_to_sys_path": {
+                "title": "Add to sys.path",
+                "tip": "Prepend parent directory to sys.path for sibling imports"
+            },
+            "reload_if_loaded": {
+                "title": "Reload If Loaded",
+                "tip": "Force reload when module is already cached"
+            },
+            "call_function": {
+                "title": "Call Function",
+                "tip": "Optional function name to invoke immediately after import"
+            },
+            "func_args": {
+                "title": "Positional Args",
+                "tip": "Optional list of positional arguments"
+            },
+            "func_kwargs": {
+                "title": "Keyword Args",
+                "tip": "Optional dictionary of keyword arguments"
+            }
+        },
+        "outputList": {
+            "module_result": {
+                "title": "Module or Call Result",
+                "tip": "Imported module object, or function return value if call_function is set"
+            }
+        }
     }
 }
