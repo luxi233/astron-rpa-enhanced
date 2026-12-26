@@ -35,3 +35,27 @@ atomic:
     icon: application
     path:
     - /atomicTree/dialog
+  ProgressBar.init_progress:
+    title: 初始化进度条
+    comment: 初始化非阻塞任务进度条并返回进度条对象
+    icon: application
+    path:
+    - /atomicTree/dialog
+  ProgressBar.update_progress:
+    title: 更新进度条进度
+    comment: 按递增步数、指定值或百分比更新任务进度条
+    icon: application
+    path:
+    - /atomicTree/dialog
+  ProgressBar.set_description:
+    title: 设置任务描述
+    comment: 更新进度条当前显示的阶段任务描述文案
+    icon: application
+    path:
+    - /atomicTree/dialog
+  ProgressBar.get_progress:
+    title: 获取当前进度
+    comment: 获取当前进度条的数值、百分比、描述与预计剩余耗时
+    icon: application
+    path:
+    - /atomicTree/dialog

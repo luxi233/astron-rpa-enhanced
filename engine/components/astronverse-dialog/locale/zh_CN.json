@@ -349,5 +349,116 @@
         "tip": "通知发送状态与详情字典"
       }
     }
+  },
+  "ProgressBar.init_progress": {
+    "title": "初始化进度条",
+    "comment": "初始化进度条 @{title}（总步数 @{total}）并保存至 @{progress_obj}",
+    "inputList": {
+      "title": {
+        "title": "进度条标题",
+        "tip": "进度条浮窗顶部标题，默认「任务进度」"
+      },
+      "total": {
+        "title": "总步数",
+        "tip": "任务总步数或最大值（需大于 0），默认 100"
+      },
+      "initial_value": {
+        "title": "初始进度",
+        "tip": "初始已完成步数，默认 0"
+      },
+      "description": {
+        "title": "初始任务描述",
+        "tip": "进度条下方显示的初始阶段说明"
+      },
+      "position": {
+        "title": "显示位置",
+        "tip": "进度条浮窗在屏幕上的停靠位置"
+      },
+      "auto_close": {
+        "title": "完成后自动关闭",
+        "tip": "进度达到 100% 时是否自动关闭进度浮窗"
+      },
+      "show_window": {
+        "title": "显示桌面浮窗",
+        "tip": "是否弹出非阻塞桌面进度窗口（无界面环境自动降级）"
+      }
+    },
+    "outputList": {
+      "progress_obj": {
+        "title": "进度条对象",
+        "tip": "可供后续更新、设置描述与获取进度复用的进度条句柄"
+      }
+    }
+  },
+  "ProgressBar.update_progress": {
+    "title": "更新进度条进度",
+    "comment": "按 @{mode} 模式更新进度条 @{value}",
+    "inputList": {
+      "progress_obj": {
+        "title": "进度条对象",
+        "tip": "可选，留空自动操作最近初始化的活动进度条"
+      },
+      "value": {
+        "title": "进度数值",
+        "tip": "递增步数、目标数值或百分比（0-100）"
+      },
+      "mode": {
+        "title": "更新模式",
+        "tip": "increment（递增步数）/ set（设为指定值）/ percent（按百分比设置）"
+      },
+      "description": {
+        "title": "同步更新描述",
+        "tip": "可选，留空保持当前描述不变"
+      },
+      "auto_close": {
+        "title": "完成后自动关闭",
+        "tip": "可选，覆盖初始化时的自动关闭设置"
+      }
+    },
+    "outputList": {
+      "progress_state": {
+        "title": "最新进度状态",
+        "tip": "包含 current、total、percent、description、elapsed_seconds、eta_seconds、completed、closed"
+      }
+    }
+  },
+  "ProgressBar.set_description": {
+    "title": "设置任务描述",
+    "comment": "将进度条任务描述设置为 @{description}",
+    "inputList": {
+      "description": {
+        "title": "任务描述",
+        "tip": "当前执行阶段的描述文本"
+      },
+      "progress_obj": {
+        "title": "进度条对象",
+        "tip": "可选，留空自动操作当前活动进度条"
+      },
+      "title": {
+        "title": "同步更新标题",
+        "tip": "可选，留空保持原窗口标题"
+      }
+    },
+    "outputList": {
+      "progress_state": {
+        "title": "最新进度状态"
+      }
+    }
+  },
+  "ProgressBar.get_progress": {
+    "title": "获取当前进度",
+    "comment": "获取当前进度条状态至 @{progress_state}",
+    "inputList": {
+      "progress_obj": {
+        "title": "进度条对象",
+        "tip": "可选，留空获取当前活动进度条状态"
+      }
+    },
+    "outputList": {
+      "progress_state": {
+        "title": "当前进度状态",
+        "tip": "包含当前进度值、总步数、百分比、描述、已耗时与 ETA"
+      }
+    }
   }
 }

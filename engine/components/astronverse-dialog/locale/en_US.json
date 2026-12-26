@@ -349,5 +349,97 @@
         "tip": "Dict with delivery status and metadata"
       }
     }
+  },
+  "ProgressBar.init_progress": {
+    "title": "Initialize Progress Bar",
+    "comment": "Initialize progress bar @{title} (total=@{total}) to @{progress_obj}",
+    "inputList": {
+      "title": {
+        "title": "Title"
+      },
+      "total": {
+        "title": "Total Steps"
+      },
+      "initial_value": {
+        "title": "Initial Value"
+      },
+      "description": {
+        "title": "Initial Description"
+      },
+      "position": {
+        "title": "Window Position"
+      },
+      "auto_close": {
+        "title": "Auto Close at 100%"
+      },
+      "show_window": {
+        "title": "Show Desktop Window"
+      }
+    },
+    "outputList": {
+      "progress_obj": {
+        "title": "Progress Bar Handle"
+      }
+    }
+  },
+  "ProgressBar.update_progress": {
+    "title": "Update Progress Bar",
+    "comment": "Update progress bar by @{value} (@{mode})",
+    "inputList": {
+      "progress_obj": {
+        "title": "Progress Bar Handle"
+      },
+      "value": {
+        "title": "Value"
+      },
+      "mode": {
+        "title": "Update Mode"
+      },
+      "description": {
+        "title": "Description"
+      },
+      "auto_close": {
+        "title": "Auto Close"
+      }
+    },
+    "outputList": {
+      "progress_state": {
+        "title": "Progress State"
+      }
+    }
+  },
+  "ProgressBar.set_description": {
+    "title": "Set Task Description",
+    "comment": "Set progress bar description to @{description}",
+    "inputList": {
+      "description": {
+        "title": "Task Description"
+      },
+      "progress_obj": {
+        "title": "Progress Bar Handle"
+      },
+      "title": {
+        "title": "Window Title"
+      }
+    },
+    "outputList": {
+      "progress_state": {
+        "title": "Progress State"
+      }
+    }
+  },
+  "ProgressBar.get_progress": {
+    "title": "Get Current Progress",
+    "comment": "Get current progress state to @{progress_state}",
+    "inputList": {
+      "progress_obj": {
+        "title": "Progress Bar Handle"
+      }
+    },
+    "outputList": {
+      "progress_state": {
+        "title": "Progress State"
+      }
+    }
   }
 }

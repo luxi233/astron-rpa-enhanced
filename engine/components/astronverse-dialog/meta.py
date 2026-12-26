@@ -8,6 +8,7 @@ from astronverse.actionlib.tree import treeMg
 from astronverse.baseline.config.config import load_config
 from astronverse.dialog.dialog import Dialog
 from astronverse.dialog.dialog_ops import DialogOps
+from astronverse.dialog.progress_bar import ProgressBar
 
 LANGS = ("zh_CN", "en_US")
 
@@ -16,6 +17,7 @@ if __name__ == "__main__":
     config.set_config_file("config.yaml")
     atomicMg.register(Dialog, version=version)
     atomicMg.register(DialogOps, version=version)
+    atomicMg.register(ProgressBar, version=version)
     atomicMg.meta()
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))
