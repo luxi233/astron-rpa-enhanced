@@ -11,6 +11,7 @@ from astronverse.dataprocess.dataconvert import DataConvertProcess
 from astronverse.dataprocess.dict import DictProcess
 from astronverse.dataprocess.list import ListProcess
 from astronverse.dataprocess.math import MathProcess
+from astronverse.dataprocess.math_ext import MathExt
 from astronverse.dataprocess.string import StringProcess
 from astronverse.dataprocess.time import TimeProcess
 
@@ -24,6 +25,7 @@ if __name__ == "__main__":
     atomicMg.register(ListProcess, version=version)
     atomicMg.register(DictProcess, version=version)
     atomicMg.register(MathProcess, version=version)
+    atomicMg.register(MathExt, version=version)
     atomicMg.register(DataConvertProcess, version=version)
     atomicMg.register(TimeProcess, version=version)
     atomicMg.meta()

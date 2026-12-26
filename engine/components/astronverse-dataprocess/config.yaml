@@ -195,3 +195,99 @@ atomic:
     icon: application
     path:
     - /atomicTree/data/data.Time
+  MathExt.floor_div:
+    title: 取整除
+    comment: 取整除（数学函数指令集）
+    icon: math-calculation
+    path:
+    - /atomicTree/data/data.Math
+  MathExt.random_choice:
+    title: 随机元素
+    comment: 随机元素（数学函数指令集）
+    icon: generate-random-number
+    path:
+    - /atomicTree/data/data.Math
+  MathExt.random_int:
+    title: 整数随机数
+    comment: 整数随机数（数学函数指令集）
+    icon: generate-random-number
+    path:
+    - /atomicTree/data/data.Math
+  MathExt.round_float:
+    title: 浮点舍入
+    comment: 浮点舍入（数学函数指令集）
+    icon: round-number
+    path:
+    - /atomicTree/data/data.Math
+  MathExt.trunc:
+    title: 取整
+    comment: 取整（数学函数指令集）
+    icon: round-number
+    path:
+    - /atomicTree/data/data.Math
+  MathExt.sqrt:
+    title: 平方根
+    comment: 平方根（数学函数指令集）
+    icon: math-calculation
+    path:
+    - /atomicTree/data/data.Math
+  MathExt.power:
+    title: y次方
+    comment: y次方（数学函数指令集）
+    icon: math-calculation
+    path:
+    - /atomicTree/data/data.Math
+  MathExt.log10:
+    title: log10对数
+    comment: log10对数（数学函数指令集）
+    icon: math-calculation
+    path:
+    - /atomicTree/data/data.Math
+  MathExt.log:
+    title: 对数
+    comment: 对数（数学函数指令集）
+    icon: math-calculation
+    path:
+    - /atomicTree/data/data.Math
+  MathExt.gcd:
+    title: 公约数
+    comment: 公约数（数学函数指令集）
+    icon: math-calculation
+    path:
+    - /atomicTree/data/data.Math
+  MathExt.modulo:
+    title: 取余
+    comment: 取余（数学函数指令集）
+    icon: math-calculation
+    path:
+    - /atomicTree/data/data.Math
+  MathExt.floor:
+    title: 小于取整
+    comment: 小于取整（数学函数指令集）
+    icon: round-number
+    path:
+    - /atomicTree/data/data.Math
+  MathExt.factorial:
+    title: 阶乘
+    comment: 阶乘（数学函数指令集）
+    icon: math-calculation
+    path:
+    - /atomicTree/data/data.Math
+  MathExt.abs_value:
+    title: 绝对值
+    comment: 绝对值（数学函数指令集）
+    icon: get-absolute-value
+    path:
+    - /atomicTree/data/data.Math
+  MathExt.exp:
+    title: e的x次方
+    comment: e的x次方（数学函数指令集）
+    icon: math-calculation
+    path:
+    - /atomicTree/data/data.Math
+  MathExt.ceil:
+    title: 大于取整
+    comment: 大于取整（数学函数指令集）
+    icon: round-number
+    path:
+    - /atomicTree/data/data.Math

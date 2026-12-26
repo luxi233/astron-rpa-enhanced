@@ -1096,5 +1096,321 @@
                 "tip": "Dict containing datetime components and calendar attributes"
             }
         }
+    },
+    "MathExt.floor_div": {
+        "title": "Floor Division",
+        "comment": "Compute floor division of @{dividend} by @{divisor} into @{quotient}",
+        "inputList": {
+            "dividend": {
+                "title": "Dividend",
+                "tip": "Dividend number"
+            },
+            "divisor": {
+                "title": "Divisor",
+                "tip": "Non-zero divisor"
+            }
+        },
+        "outputList": {
+            "quotient": {
+                "title": "Quotient",
+                "tip": "Floor division quotient"
+            }
+        }
+    },
+    "MathExt.random_choice": {
+        "title": "Random Choice",
+        "comment": "Randomly pick @{count} element(s) from @{sequence} into @{chosen}",
+        "inputList": {
+            "sequence": {
+                "title": "Sequence",
+                "tip": "List, tuple, string, or set"
+            },
+            "count": {
+                "title": "Count",
+                "tip": "Number of items to pick (default 1)"
+            },
+            "unique": {
+                "title": "Unique",
+                "tip": "Sample without replacement when true"
+            },
+            "seed": {
+                "title": "Seed",
+                "tip": "Optional RNG seed"
+            }
+        },
+        "outputList": {
+            "chosen": {
+                "title": "Chosen Element",
+                "tip": "Selected element or list"
+            }
+        }
+    },
+    "MathExt.random_int": {
+        "title": "Random Integer",
+        "comment": "Generate random integer(s) in [@{min_val}, @{max_val}] into @{random_value}",
+        "inputList": {
+            "min_val": {
+                "title": "Min Value",
+                "tip": "Inclusive lower bound"
+            },
+            "max_val": {
+                "title": "Max Value",
+                "tip": "Inclusive upper bound"
+            },
+            "count": {
+                "title": "Count",
+                "tip": "Number of integers to generate"
+            },
+            "unique": {
+                "title": "Unique",
+                "tip": "Generate unique integers when true"
+            },
+            "seed": {
+                "title": "Seed",
+                "tip": "Optional RNG seed"
+            }
+        },
+        "outputList": {
+            "random_value": {
+                "title": "Random Integer",
+                "tip": "Generated integer or list"
+            }
+        }
+    },
+    "MathExt.round_float": {
+        "title": "Round Float",
+        "comment": "Round @{number} to @{ndigits} decimal places using @{rounding_mode} into @{rounded}",
+        "inputList": {
+            "number": {
+                "title": "Number",
+                "tip": "Numeric value to round"
+            },
+            "ndigits": {
+                "title": "Decimal Places",
+                "tip": "Decimal places (0 returns int)"
+            },
+            "rounding_mode": {
+                "title": "Rounding Mode",
+                "tip": "half_up or half_even"
+            }
+        },
+        "outputList": {
+            "rounded": {
+                "title": "Rounded Value",
+                "tip": "Rounded int or float"
+            }
+        }
+    },
+    "MathExt.trunc": {
+        "title": "Truncate",
+        "comment": "Truncate @{number} toward zero into @{truncated}",
+        "inputList": {
+            "number": {
+                "title": "Number",
+                "tip": "Numeric value to truncate"
+            }
+        },
+        "outputList": {
+            "truncated": {
+                "title": "Truncated Integer",
+                "tip": "Integer truncated toward zero"
+            }
+        }
+    },
+    "MathExt.sqrt": {
+        "title": "Square Root",
+        "comment": "Compute square root of @{number} into @{sqrt_value}",
+        "inputList": {
+            "number": {
+                "title": "Number",
+                "tip": "Non-negative number"
+            }
+        },
+        "outputList": {
+            "sqrt_value": {
+                "title": "Square Root",
+                "tip": "Square root result"
+            }
+        }
+    },
+    "MathExt.power": {
+        "title": "Power",
+        "comment": "Compute @{base} raised to @{exponent} into @{power_value}",
+        "inputList": {
+            "base": {
+                "title": "Base (x)",
+                "tip": "Base value"
+            },
+            "exponent": {
+                "title": "Exponent (y)",
+                "tip": "Exponent value"
+            }
+        },
+        "outputList": {
+            "power_value": {
+                "title": "Power Result",
+                "tip": "Result of base ** exponent"
+            }
+        }
+    },
+    "MathExt.log10": {
+        "title": "Base-10 Logarithm",
+        "comment": "Compute base-10 logarithm of @{number} into @{log10_value}",
+        "inputList": {
+            "number": {
+                "title": "Number",
+                "tip": "Positive number > 0"
+            }
+        },
+        "outputList": {
+            "log10_value": {
+                "title": "Log10 Value",
+                "tip": "Base-10 logarithm result"
+            }
+        }
+    },
+    "MathExt.log": {
+        "title": "Logarithm",
+        "comment": "Compute logarithm of @{number} (base @{base}) into @{log_value}",
+        "inputList": {
+            "number": {
+                "title": "Number",
+                "tip": "Positive number > 0"
+            },
+            "base": {
+                "title": "Base",
+                "tip": "Optional base (leave empty for natural log)"
+            }
+        },
+        "outputList": {
+            "log_value": {
+                "title": "Logarithm Value",
+                "tip": "Logarithm result"
+            }
+        }
+    },
+    "MathExt.gcd": {
+        "title": "Greatest Common Divisor",
+        "comment": "Compute GCD of @{a} and @{b} into @{gcd_value}",
+        "inputList": {
+            "a": {
+                "title": "Integer A",
+                "tip": "First integer"
+            },
+            "b": {
+                "title": "Integer B",
+                "tip": "Second integer"
+            },
+            "extra_numbers": {
+                "title": "Extra Integers",
+                "tip": "Optional list of additional integers"
+            }
+        },
+        "outputList": {
+            "gcd_value": {
+                "title": "GCD Value",
+                "tip": "Greatest common divisor"
+            }
+        }
+    },
+    "MathExt.modulo": {
+        "title": "Modulo",
+        "comment": "Compute remainder of @{dividend} divided by @{divisor} into @{remainder}",
+        "inputList": {
+            "dividend": {
+                "title": "Dividend",
+                "tip": "Dividend number"
+            },
+            "divisor": {
+                "title": "Divisor",
+                "tip": "Non-zero divisor"
+            }
+        },
+        "outputList": {
+            "remainder": {
+                "title": "Remainder",
+                "tip": "Remainder result"
+            }
+        }
+    },
+    "MathExt.floor": {
+        "title": "Floor",
+        "comment": "Compute floor of @{number} into @{floor_value}",
+        "inputList": {
+            "number": {
+                "title": "Number",
+                "tip": "Numeric value"
+            }
+        },
+        "outputList": {
+            "floor_value": {
+                "title": "Floor Value",
+                "tip": "Largest integer <= number"
+            }
+        }
+    },
+    "MathExt.factorial": {
+        "title": "Factorial",
+        "comment": "Compute factorial of @{n} into @{factorial_value}",
+        "inputList": {
+            "n": {
+                "title": "Non-negative Integer n",
+                "tip": "Non-negative integer"
+            }
+        },
+        "outputList": {
+            "factorial_value": {
+                "title": "Factorial Value",
+                "tip": "Factorial result n!"
+            }
+        }
+    },
+    "MathExt.abs_value": {
+        "title": "Absolute Value",
+        "comment": "Compute absolute value of @{number} into @{abs_result}",
+        "inputList": {
+            "number": {
+                "title": "Number",
+                "tip": "Numeric value"
+            }
+        },
+        "outputList": {
+            "abs_result": {
+                "title": "Absolute Value",
+                "tip": "Absolute value result"
+            }
+        }
+    },
+    "MathExt.exp": {
+        "title": "Exponential (e^x)",
+        "comment": "Compute e raised to @{x} into @{exp_value}",
+        "inputList": {
+            "x": {
+                "title": "Exponent x",
+                "tip": "Exponent value"
+            }
+        },
+        "outputList": {
+            "exp_value": {
+                "title": "Exp Value",
+                "tip": "Result of exp(x)"
+            }
+        }
+    },
+    "MathExt.ceil": {
+        "title": "Ceiling",
+        "comment": "Compute ceiling of @{number} into @{ceil_value}",
+        "inputList": {
+            "number": {
+                "title": "Number",
+                "tip": "Numeric value"
+            }
+        },
+        "outputList": {
+            "ceil_value": {
+                "title": "Ceiling Value",
+                "tip": "Smallest integer >= number"
+            }
+        }
     }
 }

@@ -1096,5 +1096,321 @@
                 "tip": "包含各时间分量与日历属性的字典"
             }
         }
+    },
+    "MathExt.floor_div": {
+        "title": "取整除",
+        "comment": "计算 @{dividend} 除以 @{divisor} 的整除商，输出至 @{quotient}",
+        "inputList": {
+            "dividend": {
+                "title": "被除数",
+                "tip": "参与整除运算的被除数"
+            },
+            "divisor": {
+                "title": "除数",
+                "tip": "参与整除运算的除数（不能为 0）"
+            }
+        },
+        "outputList": {
+            "quotient": {
+                "title": "整除结果",
+                "tip": "整除运算得到的商"
+            }
+        }
+    },
+    "MathExt.random_choice": {
+        "title": "随机元素",
+        "comment": "从序列 @{sequence} 中随机抽取 @{count} 个元素，输出至 @{chosen}",
+        "inputList": {
+            "sequence": {
+                "title": "待选序列",
+                "tip": "列表、元组、字符串或集合"
+            },
+            "count": {
+                "title": "抽取数量",
+                "tip": "默认 1 返回单个元素，大于 1 返回列表"
+            },
+            "unique": {
+                "title": "不重复抽样",
+                "tip": "勾选则不放回抽样（数量不超过序列长度）"
+            },
+            "seed": {
+                "title": "随机种子",
+                "tip": "可选，指定种子以复现随机结果"
+            }
+        },
+        "outputList": {
+            "chosen": {
+                "title": "随机元素",
+                "tip": "抽取到的元素或元素列表"
+            }
+        }
+    },
+    "MathExt.random_int": {
+        "title": "整数随机数",
+        "comment": "在区间 [@{min_val}, @{max_val}] 内生成随机整数，输出至 @{random_value}",
+        "inputList": {
+            "min_val": {
+                "title": "最小值",
+                "tip": "随机整数闭区间下界"
+            },
+            "max_val": {
+                "title": "最大值",
+                "tip": "随机整数闭区间上界"
+            },
+            "count": {
+                "title": "生成数量",
+                "tip": "默认 1 返回单个整数，大于 1 返回列表"
+            },
+            "unique": {
+                "title": "不重复生成",
+                "tip": "勾选则生成互不相同的随机整数"
+            },
+            "seed": {
+                "title": "随机种子",
+                "tip": "可选，指定种子以复现随机结果"
+            }
+        },
+        "outputList": {
+            "random_value": {
+                "title": "随机整数",
+                "tip": "生成的随机整数或整数列表"
+            }
+        }
+    },
+    "MathExt.round_float": {
+        "title": "浮点舍入",
+        "comment": "按 @{rounding_mode} 规则将 @{number} 保留 @{ndigits} 位小数，输出至 @{rounded}",
+        "inputList": {
+            "number": {
+                "title": "数值",
+                "tip": "待舍入的数字或数字字符串"
+            },
+            "ndigits": {
+                "title": "保留小数位数",
+                "tip": "保留的小数位数，0 返回整数，负数按十/百位舍入"
+            },
+            "rounding_mode": {
+                "title": "舍入模式",
+                "tip": "四舍五入(half_up)或银行家舍入(half_even)"
+            }
+        },
+        "outputList": {
+            "rounded": {
+                "title": "舍入结果",
+                "tip": "舍入后的整数或浮点数"
+            }
+        }
+    },
+    "MathExt.trunc": {
+        "title": "取整",
+        "comment": "对 @{number} 向零取整，输出至 @{truncated}",
+        "inputList": {
+            "number": {
+                "title": "数值",
+                "tip": "待截断取整的数字"
+            }
+        },
+        "outputList": {
+            "truncated": {
+                "title": "取整结果",
+                "tip": "截断小数部分后的整数"
+            }
+        }
+    },
+    "MathExt.sqrt": {
+        "title": "平方根",
+        "comment": "计算 @{number} 的算术平方根，输出至 @{sqrt_value}",
+        "inputList": {
+            "number": {
+                "title": "数值",
+                "tip": "非负实数"
+            }
+        },
+        "outputList": {
+            "sqrt_value": {
+                "title": "平方根",
+                "tip": "算术平方根结果"
+            }
+        }
+    },
+    "MathExt.power": {
+        "title": "y次方",
+        "comment": "计算 @{base} 的 @{exponent} 次方，输出至 @{power_value}",
+        "inputList": {
+            "base": {
+                "title": "底数 x",
+                "tip": "幂运算底数"
+            },
+            "exponent": {
+                "title": "指数 y",
+                "tip": "幂运算指数"
+            }
+        },
+        "outputList": {
+            "power_value": {
+                "title": "幂结果",
+                "tip": "x 的 y 次方结果"
+            }
+        }
+    },
+    "MathExt.log10": {
+        "title": "log10对数",
+        "comment": "计算 @{number} 以 10 为底的对数，输出至 @{log10_value}",
+        "inputList": {
+            "number": {
+                "title": "真数",
+                "tip": "大于 0 的正实数"
+            }
+        },
+        "outputList": {
+            "log10_value": {
+                "title": "log10 结果",
+                "tip": "以 10 为底的对数值"
+            }
+        }
+    },
+    "MathExt.log": {
+        "title": "对数",
+        "comment": "计算 @{number} 的对数（底数 @{base}），输出至 @{log_value}",
+        "inputList": {
+            "number": {
+                "title": "真数",
+                "tip": "大于 0 的正实数"
+            },
+            "base": {
+                "title": "底数",
+                "tip": "可选，留空表示自然对数 ln"
+            }
+        },
+        "outputList": {
+            "log_value": {
+                "title": "对数结果",
+                "tip": "计算得到的对数值"
+            }
+        }
+    },
+    "MathExt.gcd": {
+        "title": "公约数",
+        "comment": "计算 @{a} 与 @{b} 的最大公约数，输出至 @{gcd_value}",
+        "inputList": {
+            "a": {
+                "title": "整数 A",
+                "tip": "第一个整数"
+            },
+            "b": {
+                "title": "整数 B",
+                "tip": "第二个整数"
+            },
+            "extra_numbers": {
+                "title": "附加整数列表",
+                "tip": "可选，参与求最大公约数的更多整数"
+            }
+        },
+        "outputList": {
+            "gcd_value": {
+                "title": "最大公约数",
+                "tip": "非负整数结果"
+            }
+        }
+    },
+    "MathExt.modulo": {
+        "title": "取余",
+        "comment": "计算 @{dividend} 除以 @{divisor} 的余数，输出至 @{remainder}",
+        "inputList": {
+            "dividend": {
+                "title": "被除数",
+                "tip": "参与取余运算的被除数"
+            },
+            "divisor": {
+                "title": "除数",
+                "tip": "参与取余运算的除数（不能为 0）"
+            }
+        },
+        "outputList": {
+            "remainder": {
+                "title": "余数",
+                "tip": "取余运算结果"
+            }
+        }
+    },
+    "MathExt.floor": {
+        "title": "小于取整",
+        "comment": "对 @{number} 向下取整，输出至 @{floor_value}",
+        "inputList": {
+            "number": {
+                "title": "数值",
+                "tip": "待向下取整的数字"
+            }
+        },
+        "outputList": {
+            "floor_value": {
+                "title": "向下取整结果",
+                "tip": "不大于该数的最大整数"
+            }
+        }
+    },
+    "MathExt.factorial": {
+        "title": "阶乘",
+        "comment": "计算 @{n} 的阶乘，输出至 @{factorial_value}",
+        "inputList": {
+            "n": {
+                "title": "非负整数 n",
+                "tip": "待求阶乘的非负整数"
+            }
+        },
+        "outputList": {
+            "factorial_value": {
+                "title": "阶乘结果",
+                "tip": "n! 整数结果"
+            }
+        }
+    },
+    "MathExt.abs_value": {
+        "title": "绝对值",
+        "comment": "计算 @{number} 的绝对值，输出至 @{abs_result}",
+        "inputList": {
+            "number": {
+                "title": "数值",
+                "tip": "待求绝对值的数字"
+            }
+        },
+        "outputList": {
+            "abs_result": {
+                "title": "绝对值",
+                "tip": "绝对值结果"
+            }
+        }
+    },
+    "MathExt.exp": {
+        "title": "e的x次方",
+        "comment": "计算自然常数 e 的 @{x} 次方，输出至 @{exp_value}",
+        "inputList": {
+            "x": {
+                "title": "指数 x",
+                "tip": "自然指数幂的指数值"
+            }
+        },
+        "outputList": {
+            "exp_value": {
+                "title": "e^x 结果",
+                "tip": "自然指数运算结果"
+            }
+        }
+    },
+    "MathExt.ceil": {
+        "title": "大于取整",
+        "comment": "对 @{number} 向上取整，输出至 @{ceil_value}",
+        "inputList": {
+            "number": {
+                "title": "数值",
+                "tip": "待向上取整的数字"
+            }
+        },
+        "outputList": {
+            "ceil_value": {
+                "title": "向上取整结果",
+                "tip": "不小于该数的最小整数"
+            }
+        }
     }
 }
