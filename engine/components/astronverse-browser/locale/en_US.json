@@ -2669,5 +2669,77 @@
                 "tip": "Dictionary with tag, text, value, html, visible, rect, and attributes"
             }
         }
+    },
+    "ChartDataExtractor.extract_line_bar_chart": {
+        "title": "Extract Chart Data (Line / Bar)",
+        "comment": "Extract line/bar chart data from @{selector} in @{browser_obj} to @{chart_data}",
+        "inputList": {
+            "browser_obj": {
+                "title": "Browser Object",
+                "tip": "Browser object or controlled browser session ID"
+            },
+            "selector": {
+                "title": "Chart Selector",
+                "tip": "CSS selector or XPath (leave empty to auto-detect first chart)"
+            },
+            "extract_mode": {
+                "title": "Extract Mode",
+                "tip": "auto, instance, or tooltip"
+            },
+            "tooltip_selector": {
+                "title": "Tooltip Selector",
+                "tip": "Optional custom CSS selector for tooltip element"
+            },
+            "sample_steps": {
+                "title": "Sample Steps",
+                "tip": "Horizontal hover steps for tooltip sweep (default 24)"
+            },
+            "frame_url_match": {
+                "title": "Frame URL Match",
+                "tip": "Optional URL substring when chart is inside a cross-origin iframe"
+            }
+        },
+        "outputList": {
+            "chart_data": {
+                "title": "Chart Data",
+                "tip": "Dictionary with engine, title, x_axis, series, rows, and tooltips"
+            }
+        }
+    },
+    "ChartDataExtractor.extract_pie_chart": {
+        "title": "Extract Chart Data (Pie)",
+        "comment": "Extract pie chart slices from @{selector} in @{browser_obj} to @{chart_data}",
+        "inputList": {
+            "browser_obj": {
+                "title": "Browser Object",
+                "tip": "Browser object or controlled browser session ID"
+            },
+            "selector": {
+                "title": "Chart Selector",
+                "tip": "CSS selector or XPath (leave empty to auto-detect first chart)"
+            },
+            "extract_mode": {
+                "title": "Extract Mode",
+                "tip": "auto, instance, or tooltip"
+            },
+            "tooltip_selector": {
+                "title": "Tooltip Selector",
+                "tip": "Optional custom CSS selector for tooltip element"
+            },
+            "angle_steps": {
+                "title": "Angle Steps",
+                "tip": "Radial hover steps for tooltip sweep (default 24)"
+            },
+            "frame_url_match": {
+                "title": "Frame URL Match",
+                "tip": "Optional URL substring when chart is inside a cross-origin iframe"
+            }
+        },
+        "outputList": {
+            "chart_data": {
+                "title": "Pie Chart Data",
+                "tip": "Dictionary with engine, title, total, slices, and tooltips"
+            }
+        }
     }
 }

@@ -13,6 +13,7 @@ from astronverse.browser.browser_element import BrowserElement
 from astronverse.browser.browser_script import BrowserScript
 from astronverse.browser.browser_software import BrowserSoftware
 from astronverse.browser.core.cdp_backend import ControlledBrowser
+from astronverse.browser.core.chart_extractor import ChartDataExtractor
 from astronverse.browser.core.cross_origin_xpath import CrossOriginXPath
 from astronverse.browser.core.smart_locator import SmartLocator
 from astronverse.browser.core.web_scraper import WebScraper
@@ -29,6 +30,7 @@ if __name__ == "__main__":
     atomicMg.register(BrowserScript, version=version)
     atomicMg.register(BrowserDialog, version=version)
     atomicMg.register(ControlledBrowser, version=version)
+    atomicMg.register(ChartDataExtractor, version=version)
     atomicMg.register(CrossOriginXPath, version=version)
     atomicMg.register(SmartLocator, version=version)
     atomicMg.register(WebScraper, version=version)

@@ -2669,5 +2669,77 @@
                 "tip": "包含 tag、text、value、html、visible、rect、attributes 的完整信息字典"
             }
         }
+    },
+    "ChartDataExtractor.extract_line_bar_chart": {
+        "title": "获取图表元素数据-折线图/柱状图",
+        "comment": "从浏览器对象 @{browser_obj} 的折线图/柱状图 @{selector} 提取数据至 @{chart_data}",
+        "inputList": {
+            "browser_obj": {
+                "title": "浏览器对象",
+                "tip": "浏览器对象或受控浏览器会话 ID"
+            },
+            "selector": {
+                "title": "图表元素选择器",
+                "tip": "CSS 选择器或 XPath，留空自动探测页面首个图表"
+            },
+            "extract_mode": {
+                "title": "提取模式",
+                "tip": "自动探测(auto)、仅实例(instance)或仅悬停扫描(tooltip)"
+            },
+            "tooltip_selector": {
+                "title": "Tooltip 选择器",
+                "tip": "可选，自定义悬停提示框的 CSS 选择器"
+            },
+            "sample_steps": {
+                "title": "横向采样步数",
+                "tip": "Tooltip 悬停扫描时的横向采样点数量，默认 24"
+            },
+            "frame_url_match": {
+                "title": "跨域 Frame URL 关键字",
+                "tip": "图表位于跨域 iframe 内时可填写 URL 关键字"
+            }
+        },
+        "outputList": {
+            "chart_data": {
+                "title": "图表数据",
+                "tip": "包含 engine、title、x_axis、series、rows、tooltips 的字典"
+            }
+        }
+    },
+    "ChartDataExtractor.extract_pie_chart": {
+        "title": "获取图表元素数据-饼状图",
+        "comment": "从浏览器对象 @{browser_obj} 的饼状图 @{selector} 提取扇区数据至 @{chart_data}",
+        "inputList": {
+            "browser_obj": {
+                "title": "浏览器对象",
+                "tip": "浏览器对象或受控浏览器会话 ID"
+            },
+            "selector": {
+                "title": "图表元素选择器",
+                "tip": "CSS 选择器或 XPath，留空自动探测页面首个图表"
+            },
+            "extract_mode": {
+                "title": "提取模式",
+                "tip": "自动探测(auto)、仅实例(instance)或仅悬停扫描(tooltip)"
+            },
+            "tooltip_selector": {
+                "title": "Tooltip 选择器",
+                "tip": "可选，自定义悬停提示框的 CSS 选择器"
+            },
+            "angle_steps": {
+                "title": "环形采样角度数",
+                "tip": "Tooltip 环形扫描时的采样点数，默认 24"
+            },
+            "frame_url_match": {
+                "title": "跨域 Frame URL 关键字",
+                "tip": "图表位于跨域 iframe 内时可填写 URL 关键字"
+            }
+        },
+        "outputList": {
+            "chart_data": {
+                "title": "饼状图数据",
+                "tip": "包含 engine、title、total、slices、tooltips 的字典"
+            }
+        }
     }
 }

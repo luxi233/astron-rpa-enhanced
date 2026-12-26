@@ -442,3 +442,15 @@ atomic:
     icon: get-element-text-web
     path:
     - /atomicTree/web
+  ChartDataExtractor.extract_line_bar_chart:
+    title: 获取图表元素数据-折线图/柱状图
+    comment: 提取网页折线图/柱状图数据（支持 ECharts/Highcharts/Chart.js 及 Tooltip 悬停扫描）
+    icon: data-scraping-web
+    path:
+    - /atomicTree/web
+  ChartDataExtractor.extract_pie_chart:
+    title: 获取图表元素数据-饼状图
+    comment: 提取网页饼状图各扇区名称、数值与占比（支持主流图表引擎及环形 Tooltip 扫描）
+    icon: data-scraping-web
+    path:
+    - /atomicTree/web
