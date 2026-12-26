@@ -83,3 +83,21 @@ atomic:
     icon: click-element-win
     path:
     - /atomicTree/desktop
+  WaitAnyWin.combine_elements:
+    title: 组合多元素(win)
+    comment: 将多个桌面 UI 元素组合为元素组，供等待任意一组元素(win)使用
+    icon: click-element-win
+    path:
+    - /atomicTree/desktop
+  WaitAnyWin.wait_any_element:
+    title: 等待任意一个元素出现(win)
+    comment: 轮询多个桌面 UI 元素，任意一个出现即返回匹配下标与元素信息
+    icon: click-element-win
+    path:
+    - /atomicTree/desktop
+  WaitAnyWin.wait_any_group:
+    title: 等待任意一组元素出现(win)
+    comment: 轮询多组桌面 UI 元素，任意一组满足条件即返回匹配组序号与组名
+    icon: click-element-win
+    path:
+    - /atomicTree/desktop

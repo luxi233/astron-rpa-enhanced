@@ -2893,5 +2893,113 @@
                 "tip": "包含 logged_out、removed_count、cleared_storage、deleted_file 的字典"
             }
         }
+    },
+    "WaitAnyWeb.combine_elements": {
+        "title": "组合多元素(web)",
+        "comment": "将多个网页元素组合为元素组 @{group_name}，输出至 @{element_group}",
+        "inputList": {
+            "elements": {
+                "title": "元素列表",
+                "tip": "网页元素选择器（CSS/XPath）或元素对象列表"
+            },
+            "element_1": {
+                "title": "元素 1",
+                "tip": "可选，快捷填入第 1 个网页元素"
+            },
+            "element_2": {
+                "title": "元素 2",
+                "tip": "可选，快捷填入第 2 个网页元素"
+            },
+            "element_3": {
+                "title": "元素 3",
+                "tip": "可选，快捷填入第 3 个网页元素"
+            },
+            "group_name": {
+                "title": "元素组名称",
+                "tip": "可选，用于区分不同元素组的标识名称"
+            },
+            "match_mode": {
+                "title": "组内匹配模式",
+                "tip": "组内全部出现(all)或组内任意出现(any)"
+            }
+        },
+        "outputList": {
+            "element_group": {
+                "title": "元素组对象",
+                "tip": "组合后的网页元素组字典"
+            }
+        }
+    },
+    "WaitAnyWeb.wait_any_element": {
+        "title": "等待任意一个元素出现(web)",
+        "comment": "在 @{browser_obj} 中等待列表 @{elements} 中任意一个网页元素出现，输出至 @{wait_result}",
+        "inputList": {
+            "browser_obj": {
+                "title": "浏览器对象",
+                "tip": "浏览器对象或受控浏览器会话 ID"
+            },
+            "elements": {
+                "title": "候选元素列表",
+                "tip": "待监听的网页元素选择器列表（CSS/XPath）"
+            },
+            "timeout": {
+                "title": "超时时间（秒）",
+                "tip": "最长等待时间，默认 10 秒"
+            },
+            "poll_interval": {
+                "title": "轮询间隔（秒）",
+                "tip": "每次检测间隔，默认 0.2 秒"
+            },
+            "require_visible": {
+                "title": "要求元素可见",
+                "tip": "勾选则仅在元素可见且非隐藏时视为出现"
+            },
+            "frame_url_match": {
+                "title": "跨域 Frame URL 关键字",
+                "tip": "可选，元素位于跨域 iframe 时填写"
+            }
+        },
+        "outputList": {
+            "wait_result": {
+                "title": "等待结果",
+                "tip": "包含 found、matched_index、matched_name、matched_selector、elapsed_seconds 的字典"
+            }
+        }
+    },
+    "WaitAnyWeb.wait_any_group": {
+        "title": "等待任意一组元素出现(web)",
+        "comment": "在 @{browser_obj} 中等待 @{groups} 中任意一组网页元素出现，输出至 @{wait_result}",
+        "inputList": {
+            "browser_obj": {
+                "title": "浏览器对象",
+                "tip": "浏览器对象或受控浏览器会话 ID"
+            },
+            "groups": {
+                "title": "候选元素组列表",
+                "tip": "由组合多元素(web)返回的元素组列表"
+            },
+            "timeout": {
+                "title": "超时时间（秒）",
+                "tip": "最长等待时间，默认 10 秒"
+            },
+            "poll_interval": {
+                "title": "轮询间隔（秒）",
+                "tip": "每次检测间隔，默认 0.2 秒"
+            },
+            "require_visible": {
+                "title": "要求元素可见",
+                "tip": "勾选则仅在元素可见且非隐藏时视为出现"
+            },
+            "frame_url_match": {
+                "title": "跨域 Frame URL 关键字",
+                "tip": "可选，元素位于跨域 iframe 时填写"
+            }
+        },
+        "outputList": {
+            "wait_result": {
+                "title": "等待结果",
+                "tip": "包含 found、matched_group_index、matched_group_name、matched_elements、elapsed_seconds 的字典"
+            }
+        }
     }
 }

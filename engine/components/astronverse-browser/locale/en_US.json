@@ -2893,5 +2893,113 @@
                 "tip": "Dictionary with logged_out, removed_count, cleared_storage, and deleted_file"
             }
         }
+    },
+    "WaitAnyWeb.combine_elements": {
+        "title": "Combine Web Elements",
+        "comment": "Combine multiple web elements into group @{group_name} as @{element_group}",
+        "inputList": {
+            "elements": {
+                "title": "Elements List",
+                "tip": "List of CSS/XPath selectors or element objects"
+            },
+            "element_1": {
+                "title": "Element 1",
+                "tip": "Optional quick slot for element 1"
+            },
+            "element_2": {
+                "title": "Element 2",
+                "tip": "Optional quick slot for element 2"
+            },
+            "element_3": {
+                "title": "Element 3",
+                "tip": "Optional quick slot for element 3"
+            },
+            "group_name": {
+                "title": "Group Name",
+                "tip": "Optional group identifier"
+            },
+            "match_mode": {
+                "title": "Match Mode",
+                "tip": "all or any"
+            }
+        },
+        "outputList": {
+            "element_group": {
+                "title": "Element Group",
+                "tip": "Combined web element group dictionary"
+            }
+        }
+    },
+    "WaitAnyWeb.wait_any_element": {
+        "title": "Wait Any Web Element",
+        "comment": "Wait for any web element in @{elements} in @{browser_obj} into @{wait_result}",
+        "inputList": {
+            "browser_obj": {
+                "title": "Browser Object",
+                "tip": "Browser object or controlled session ID"
+            },
+            "elements": {
+                "title": "Candidate Elements",
+                "tip": "List of CSS/XPath selectors"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "Maximum wait time in seconds"
+            },
+            "poll_interval": {
+                "title": "Poll Interval (s)",
+                "tip": "Polling interval in seconds"
+            },
+            "require_visible": {
+                "title": "Require Visible",
+                "tip": "Require matched element to be visible"
+            },
+            "frame_url_match": {
+                "title": "Frame URL Match",
+                "tip": "Optional cross-origin iframe URL substring"
+            }
+        },
+        "outputList": {
+            "wait_result": {
+                "title": "Wait Result",
+                "tip": "Dictionary with found, matched_index, matched_name, matched_selector, and elapsed_seconds"
+            }
+        }
+    },
+    "WaitAnyWeb.wait_any_group": {
+        "title": "Wait Any Web Element Group",
+        "comment": "Wait for any web element group in @{groups} in @{browser_obj} into @{wait_result}",
+        "inputList": {
+            "browser_obj": {
+                "title": "Browser Object",
+                "tip": "Browser object or controlled session ID"
+            },
+            "groups": {
+                "title": "Candidate Groups",
+                "tip": "List of groups created by Combine Web Elements"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "Maximum wait time in seconds"
+            },
+            "poll_interval": {
+                "title": "Poll Interval (s)",
+                "tip": "Polling interval in seconds"
+            },
+            "require_visible": {
+                "title": "Require Visible",
+                "tip": "Require matched elements to be visible"
+            },
+            "frame_url_match": {
+                "title": "Frame URL Match",
+                "tip": "Optional cross-origin iframe URL substring"
+            }
+        },
+        "outputList": {
+            "wait_result": {
+                "title": "Wait Result",
+                "tip": "Dictionary with found, matched_group_index, matched_group_name, matched_elements, and elapsed_seconds"
+            }
+        }
     }
 }

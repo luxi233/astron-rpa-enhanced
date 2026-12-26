@@ -1,368 +1,452 @@
 {
-  "WinEle.click_element": {
-    "title": "Click Element (Desktop)",
-    "comment": "Click the picked element @{pick} using mouse @{click_button} @{click_type}",
-    "inputList": {
-      "pick": {
-        "title": "Element Pick"
-      },
-      "click_button": {
-        "title": "Click Button"
-      },
-      "click_type": {
-        "title": "Click Type"
-      },
-      "wait_time": {
-        "title": "Wait for Element"
-      },
-      "horizontals_offset": {
-        "title": "Horizontal Offset"
-      },
-      "verticals_offset": {
-        "title": "Vertical Offset"
-      },
-      "keyboard_input": {
-        "title": "Keyboard Assist Input",
-        "tip": "Press certain keyboard keys while clicking"
-      }
-    }
-  },
-  "WinEle.screenshot_element": {
-    "title": "Screenshot Element (Desktop)",
-    "comment": "Take a screenshot of the picked element @{pick} and save to folder @{file_path}",
-    "inputList": {
-      "pick": {
-        "title": "Element Pick"
-      },
-      "file_path": {
-        "title": "File Save Path"
-      },
-      "file_name": {
-        "title": "File Name"
-      },
-      "exist_type": {
-        "title": "Handle Duplicate File Name"
-      }
-    }
-  },
-  "WinEle.hover_element": {
-    "title": "Hover Mouse Over Element (Desktop)",
-    "comment": "Hover mouse over the picked element @{pick}",
-    "inputList": {
-      "pick": {
-        "title": "Element Pick"
-      },
-      "wait_time": {
-        "title": "Wait for Element"
-      }
-    }
-  },
-  "WinEle.input_text_element": {
-    "title": "Fill Input Box (Desktop)",
-    "comment": "Fill content into input box element @{pick} using @{input_type}",
-    "inputList": {
-      "pick": {
-        "title": "Element Pick"
-      },
-      "input_type": {
-        "title": "Input Type"
-      },
-      "text": {
-        "title": "Input Content"
-      },
-      "credential_text": {
-        "title": "Select Credential"
-      },
-      "clear_first": {
-        "title": "Clear Input Box First"
-      },
-      "wait_time": {
-        "title": "Wait for Element"
-      }
-    }
-  },
-  "WinEle.get_element_text": {
-    "title": "Get Element Text (Desktop)",
-    "comment": "Extract text from element @{pick} and save to @{ele_text}",
-    "inputList": {
-      "pick": {
-        "title": "Element Pick"
-      },
-      "wait_time": {
-        "title": "Wait for Element"
-      }
+    "WinEle.click_element": {
+        "title": "Click Element (Desktop)",
+        "comment": "Click the picked element @{pick} using mouse @{click_button} @{click_type}",
+        "inputList": {
+            "pick": {
+                "title": "Element Pick"
+            },
+            "click_button": {
+                "title": "Click Button"
+            },
+            "click_type": {
+                "title": "Click Type"
+            },
+            "wait_time": {
+                "title": "Wait for Element"
+            },
+            "horizontals_offset": {
+                "title": "Horizontal Offset"
+            },
+            "verticals_offset": {
+                "title": "Vertical Offset"
+            },
+            "keyboard_input": {
+                "title": "Keyboard Assist Input",
+                "tip": "Press certain keyboard keys while clicking"
+            }
+        }
     },
-    "outputList": {
-      "ele_text": {
-        "title": "Element Text"
-      }
+    "WinEle.screenshot_element": {
+        "title": "Screenshot Element (Desktop)",
+        "comment": "Take a screenshot of the picked element @{pick} and save to folder @{file_path}",
+        "inputList": {
+            "pick": {
+                "title": "Element Pick"
+            },
+            "file_path": {
+                "title": "File Save Path"
+            },
+            "file_name": {
+                "title": "File Name"
+            },
+            "exist_type": {
+                "title": "Handle Duplicate File Name"
+            }
+        }
+    },
+    "WinEle.hover_element": {
+        "title": "Hover Mouse Over Element (Desktop)",
+        "comment": "Hover mouse over the picked element @{pick}",
+        "inputList": {
+            "pick": {
+                "title": "Element Pick"
+            },
+            "wait_time": {
+                "title": "Wait for Element"
+            }
+        }
+    },
+    "WinEle.input_text_element": {
+        "title": "Fill Input Box (Desktop)",
+        "comment": "Fill content into input box element @{pick} using @{input_type}",
+        "inputList": {
+            "pick": {
+                "title": "Element Pick"
+            },
+            "input_type": {
+                "title": "Input Type"
+            },
+            "text": {
+                "title": "Input Content"
+            },
+            "credential_text": {
+                "title": "Select Credential"
+            },
+            "clear_first": {
+                "title": "Clear Input Box First"
+            },
+            "wait_time": {
+                "title": "Wait for Element"
+            }
+        }
+    },
+    "WinEle.get_element_text": {
+        "title": "Get Element Text (Desktop)",
+        "comment": "Extract text from element @{pick} and save to @{ele_text}",
+        "inputList": {
+            "pick": {
+                "title": "Element Pick"
+            },
+            "wait_time": {
+                "title": "Wait for Element"
+            }
+        },
+        "outputList": {
+            "ele_text": {
+                "title": "Element Text"
+            }
+        }
+    },
+    "WinEle.similar": {
+        "title": "Get Similar Element List (Desktop)",
+        "comment": "Get elements similar to @{pick} and output the list to @{get_similar_ele}",
+        "inputList": {
+            "pick": {
+                "title": "Similar Element Pick",
+                "tip": "Pick two similar elements at different positions on the desktop"
+            },
+            "wait_time": {
+                "title": "Wait for Element (seconds)",
+                "tip": "Stop waiting after this time"
+            }
+        },
+        "outputList": {
+            "get_similar_ele": {
+                "title": "Element Info"
+            }
+        }
+    },
+    "options": {
+        "MouseClickButton": {
+            "left": "Left Button",
+            "right": "Right Button",
+            "middle": "Middle Button"
+        },
+        "MouseClickType": {
+            "click": "Single Click",
+            "double_click": "Double Click"
+        },
+        "MouseClickKeyboard": {
+            "none": "None",
+            "alt": "Alt Key",
+            "ctrl": "Ctrl Key",
+            "shift": "Shift Key",
+            "win": "Win Key"
+        },
+        "FileExistenceType": {
+            "overwrite": "Overwrite Existing File",
+            "rename": "Create File Copy",
+            "cancel": "Skip Save Operation"
+        },
+        "ElementInputType": {
+            "keyboard": "Keyboard Input",
+            "clipboard": "Clipboard Input",
+            "credential": "Credential Input"
+        },
+        "Bool": {
+            "True": "Yes",
+            "False": "No"
+        }
+    },
+    "WinEleOps.drag_element": {
+        "title": "Drag Element",
+        "comment": "Drag a desktop UI element to another element or by ``(offset_x, offset_y)``.",
+        "inputList": {
+            "source_element": {
+                "title": "Source Element",
+                "tip": "Parameter source_element"
+            },
+            "target_element": {
+                "title": "Target Element",
+                "tip": "Parameter target_element"
+            },
+            "offset_x": {
+                "title": "Offset X",
+                "tip": "Parameter offset_x"
+            },
+            "offset_y": {
+                "title": "Offset Y",
+                "tip": "Parameter offset_y"
+            },
+            "duration_seconds": {
+                "title": "Duration Seconds",
+                "tip": "Parameter duration_seconds"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result",
+                "tip": "Output result"
+            }
+        }
+    },
+    "WinEleOps.set_combobox": {
+        "title": "Set Combobox",
+        "comment": "Select an item in a desktop ComboBox by text or zero-based index.",
+        "inputList": {
+            "element": {
+                "title": "Element",
+                "tip": "Parameter element"
+            },
+            "option_text": {
+                "title": "Option Text",
+                "tip": "Parameter option_text"
+            },
+            "option_index": {
+                "title": "Option Index",
+                "tip": "Parameter option_index"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result",
+                "tip": "Output result"
+            }
+        }
+    },
+    "WinEleOps.set_checkbox": {
+        "title": "Set Checkbox",
+        "comment": "Set desktop CheckBox state: ``check``, ``uncheck``, or ``toggle``.",
+        "inputList": {
+            "element": {
+                "title": "Element",
+                "tip": "Parameter element"
+            },
+            "action": {
+                "title": "Action",
+                "tip": "Parameter action"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result",
+                "tip": "Output result"
+            }
+        }
+    },
+    "WinEleOps.set_element_value": {
+        "title": "Set Element Value",
+        "comment": "Set a desktop UI element's value directly (e.g. via UIA ``ValuePattern``).",
+        "inputList": {
+            "element": {
+                "title": "Element",
+                "tip": "Parameter element"
+            },
+            "value": {
+                "title": "Value",
+                "tip": "Parameter value"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result",
+                "tip": "Output result"
+            }
+        }
+    },
+    "WinEleOps.get_element_object": {
+        "title": "Get Element Object",
+        "comment": "Locate and return a desktop UI element object handle matching selector criteria.",
+        "inputList": {
+            "window_title": {
+                "title": "Window Title",
+                "tip": "Target desktop window title or keyword"
+            },
+            "name": {
+                "title": "Name",
+                "tip": "Parameter name"
+            },
+            "automation_id": {
+                "title": "Automation Id",
+                "tip": "Parameter automation_id"
+            },
+            "control_type": {
+                "title": "Control Type",
+                "tip": "Parameter control_type"
+            }
+        },
+        "outputList": {
+            "element": {
+                "title": "Element",
+                "tip": "Output element"
+            }
+        }
+    },
+    "WinEleOps.get_relative_element": {
+        "title": "Get Relative Element",
+        "comment": "Get a related desktop element (parent, children, first/last child, or sibling).",
+        "inputList": {
+            "element": {
+                "title": "Element",
+                "tip": "Parameter element"
+            },
+            "relation": {
+                "title": "Relation",
+                "tip": "Parameter relation"
+            },
+            "index": {
+                "title": "Index",
+                "tip": "Parameter index"
+            }
+        },
+        "outputList": {
+            "relative": {
+                "title": "Relative",
+                "tip": "Output relative"
+            }
+        }
+    },
+    "WinEleOps.get_element_info": {
+        "title": "Get Element Info",
+        "comment": "Inspect full UIA attributes of a desktop element (name, value, class, id, state, rect).",
+        "inputList": {
+            "element": {
+                "title": "Element",
+                "tip": "Parameter element"
+            },
+            "attribute": {
+                "title": "Attribute",
+                "tip": "Parameter attribute"
+            }
+        },
+        "outputList": {
+            "info": {
+                "title": "Info",
+                "tip": "Output info"
+            }
+        }
+    },
+    "WinEleOps.get_element_rect": {
+        "title": "Get Element Rect",
+        "comment": "Get bounding box and center coordinates of a desktop UI element.",
+        "inputList": {
+            "element": {
+                "title": "Element",
+                "tip": "Parameter element"
+            }
+        },
+        "outputList": {
+            "rect": {
+                "title": "Rect",
+                "tip": "Output rect"
+            }
+        }
+    },
+    "WinEleOps.get_combobox_options": {
+        "title": "Get Combobox Options",
+        "comment": "Read all available options and current selection of a desktop ComboBox.",
+        "inputList": {
+            "element": {
+                "title": "Element",
+                "tip": "Parameter element"
+            }
+        },
+        "outputList": {
+            "options_info": {
+                "title": "Options Info",
+                "tip": "Output options_info"
+            }
+        }
+    },
+    "WinEleOps.get_selected_text": {
+        "title": "Get Selected Text",
+        "comment": "Read currently highlighted text in the active desktop app while preserving clipboard contents.",
+        "inputList": {
+            "restore_clipboard": {
+                "title": "Restore Clipboard",
+                "tip": "Parameter restore_clipboard"
+            }
+        },
+        "outputList": {
+            "selected_text": {
+                "title": "Selected Text",
+                "tip": "Output selected_text"
+            }
+        }
+    },
+    "WaitAnyWin.combine_elements": {
+        "title": "Combine Desktop Elements",
+        "comment": "Combine multiple desktop elements into group @{group_name} as @{element_group}",
+        "inputList": {
+            "elements": {
+                "title": "Desktop Elements List",
+                "tip": "List of desktop element descriptors"
+            },
+            "element_1": {
+                "title": "Element 1",
+                "tip": "Optional quick slot for element 1"
+            },
+            "element_2": {
+                "title": "Element 2",
+                "tip": "Optional quick slot for element 2"
+            },
+            "element_3": {
+                "title": "Element 3",
+                "tip": "Optional quick slot for element 3"
+            },
+            "group_name": {
+                "title": "Group Name",
+                "tip": "Optional group identifier"
+            },
+            "match_mode": {
+                "title": "Match Mode",
+                "tip": "all or any"
+            }
+        },
+        "outputList": {
+            "element_group": {
+                "title": "Element Group",
+                "tip": "Combined desktop element group dictionary"
+            }
+        }
+    },
+    "WaitAnyWin.wait_any_element": {
+        "title": "Wait Any Desktop Element",
+        "comment": "Wait for any desktop element in @{elements} into @{wait_result}",
+        "inputList": {
+            "elements": {
+                "title": "Candidate Desktop Elements",
+                "tip": "List of desktop element descriptors"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "Maximum wait time in seconds"
+            },
+            "poll_interval": {
+                "title": "Poll Interval (s)",
+                "tip": "Polling interval in seconds"
+            }
+        },
+        "outputList": {
+            "wait_result": {
+                "title": "Wait Result",
+                "tip": "Dictionary with found, matched_index, matched_name, matched_element, and elapsed_seconds"
+            }
+        }
+    },
+    "WaitAnyWin.wait_any_group": {
+        "title": "Wait Any Desktop Element Group",
+        "comment": "Wait for any desktop element group in @{groups} into @{wait_result}",
+        "inputList": {
+            "groups": {
+                "title": "Candidate Desktop Groups",
+                "tip": "List of groups created by Combine Desktop Elements"
+            },
+            "timeout": {
+                "title": "Timeout (s)",
+                "tip": "Maximum wait time in seconds"
+            },
+            "poll_interval": {
+                "title": "Poll Interval (s)",
+                "tip": "Polling interval in seconds"
+            }
+        },
+        "outputList": {
+            "wait_result": {
+                "title": "Wait Result",
+                "tip": "Dictionary with found, matched_group_index, matched_group_name, matched_elements, and elapsed_seconds"
+            }
+        }
     }
-  },
-  "WinEle.similar": {
-    "title": "Get Similar Element List (Desktop)",
-    "comment": "Get elements similar to @{pick} and output the list to @{get_similar_ele}",
-    "inputList": {
-      "pick": {
-        "title": "Similar Element Pick",
-        "tip": "Pick two similar elements at different positions on the desktop"
-      },
-      "wait_time": {
-        "title": "Wait for Element (seconds)",
-        "tip": "Stop waiting after this time"
-      }
-    },
-    "outputList": {
-      "get_similar_ele": {
-        "title": "Element Info"
-      }
-    }
-  },
-  "options": {
-    "MouseClickButton": {
-      "left": "Left Button",
-      "right": "Right Button",
-      "middle": "Middle Button"
-    },
-    "MouseClickType": {
-      "click": "Single Click",
-      "double_click": "Double Click"
-    },
-    "MouseClickKeyboard": {
-      "none": "None",
-      "alt": "Alt Key",
-      "ctrl": "Ctrl Key",
-      "shift": "Shift Key",
-      "win": "Win Key"
-    },
-    "FileExistenceType": {
-      "overwrite": "Overwrite Existing File",
-      "rename": "Create File Copy",
-      "cancel": "Skip Save Operation"
-    },
-    "ElementInputType": {
-      "keyboard": "Keyboard Input",
-      "clipboard": "Clipboard Input",
-      "credential": "Credential Input"
-    },
-    "Bool": {
-      "True": "Yes",
-      "False": "No"
-    }
-  },
-  "WinEleOps.drag_element": {
-    "title": "Drag Element",
-    "comment": "Drag a desktop UI element to another element or by ``(offset_x, offset_y)``.",
-    "inputList": {
-      "source_element": {
-        "title": "Source Element",
-        "tip": "Parameter source_element"
-      },
-      "target_element": {
-        "title": "Target Element",
-        "tip": "Parameter target_element"
-      },
-      "offset_x": {
-        "title": "Offset X",
-        "tip": "Parameter offset_x"
-      },
-      "offset_y": {
-        "title": "Offset Y",
-        "tip": "Parameter offset_y"
-      },
-      "duration_seconds": {
-        "title": "Duration Seconds",
-        "tip": "Parameter duration_seconds"
-      }
-    },
-    "outputList": {
-      "result": {
-        "title": "Result",
-        "tip": "Output result"
-      }
-    }
-  },
-  "WinEleOps.set_combobox": {
-    "title": "Set Combobox",
-    "comment": "Select an item in a desktop ComboBox by text or zero-based index.",
-    "inputList": {
-      "element": {
-        "title": "Element",
-        "tip": "Parameter element"
-      },
-      "option_text": {
-        "title": "Option Text",
-        "tip": "Parameter option_text"
-      },
-      "option_index": {
-        "title": "Option Index",
-        "tip": "Parameter option_index"
-      }
-    },
-    "outputList": {
-      "result": {
-        "title": "Result",
-        "tip": "Output result"
-      }
-    }
-  },
-  "WinEleOps.set_checkbox": {
-    "title": "Set Checkbox",
-    "comment": "Set desktop CheckBox state: ``check``, ``uncheck``, or ``toggle``.",
-    "inputList": {
-      "element": {
-        "title": "Element",
-        "tip": "Parameter element"
-      },
-      "action": {
-        "title": "Action",
-        "tip": "Parameter action"
-      }
-    },
-    "outputList": {
-      "result": {
-        "title": "Result",
-        "tip": "Output result"
-      }
-    }
-  },
-  "WinEleOps.set_element_value": {
-    "title": "Set Element Value",
-    "comment": "Set a desktop UI element's value directly (e.g. via UIA ``ValuePattern``).",
-    "inputList": {
-      "element": {
-        "title": "Element",
-        "tip": "Parameter element"
-      },
-      "value": {
-        "title": "Value",
-        "tip": "Parameter value"
-      }
-    },
-    "outputList": {
-      "result": {
-        "title": "Result",
-        "tip": "Output result"
-      }
-    }
-  },
-  "WinEleOps.get_element_object": {
-    "title": "Get Element Object",
-    "comment": "Locate and return a desktop UI element object handle matching selector criteria.",
-    "inputList": {
-      "window_title": {
-        "title": "Window Title",
-        "tip": "Target desktop window title or keyword"
-      },
-      "name": {
-        "title": "Name",
-        "tip": "Parameter name"
-      },
-      "automation_id": {
-        "title": "Automation Id",
-        "tip": "Parameter automation_id"
-      },
-      "control_type": {
-        "title": "Control Type",
-        "tip": "Parameter control_type"
-      }
-    },
-    "outputList": {
-      "element": {
-        "title": "Element",
-        "tip": "Output element"
-      }
-    }
-  },
-  "WinEleOps.get_relative_element": {
-    "title": "Get Relative Element",
-    "comment": "Get a related desktop element (parent, children, first/last child, or sibling).",
-    "inputList": {
-      "element": {
-        "title": "Element",
-        "tip": "Parameter element"
-      },
-      "relation": {
-        "title": "Relation",
-        "tip": "Parameter relation"
-      },
-      "index": {
-        "title": "Index",
-        "tip": "Parameter index"
-      }
-    },
-    "outputList": {
-      "relative": {
-        "title": "Relative",
-        "tip": "Output relative"
-      }
-    }
-  },
-  "WinEleOps.get_element_info": {
-    "title": "Get Element Info",
-    "comment": "Inspect full UIA attributes of a desktop element (name, value, class, id, state, rect).",
-    "inputList": {
-      "element": {
-        "title": "Element",
-        "tip": "Parameter element"
-      },
-      "attribute": {
-        "title": "Attribute",
-        "tip": "Parameter attribute"
-      }
-    },
-    "outputList": {
-      "info": {
-        "title": "Info",
-        "tip": "Output info"
-      }
-    }
-  },
-  "WinEleOps.get_element_rect": {
-    "title": "Get Element Rect",
-    "comment": "Get bounding box and center coordinates of a desktop UI element.",
-    "inputList": {
-      "element": {
-        "title": "Element",
-        "tip": "Parameter element"
-      }
-    },
-    "outputList": {
-      "rect": {
-        "title": "Rect",
-        "tip": "Output rect"
-      }
-    }
-  },
-  "WinEleOps.get_combobox_options": {
-    "title": "Get Combobox Options",
-    "comment": "Read all available options and current selection of a desktop ComboBox.",
-    "inputList": {
-      "element": {
-        "title": "Element",
-        "tip": "Parameter element"
-      }
-    },
-    "outputList": {
-      "options_info": {
-        "title": "Options Info",
-        "tip": "Output options_info"
-      }
-    }
-  },
-  "WinEleOps.get_selected_text": {
-    "title": "Get Selected Text",
-    "comment": "Read currently highlighted text in the active desktop app while preserving clipboard contents.",
-    "inputList": {
-      "restore_clipboard": {
-        "title": "Restore Clipboard",
-        "tip": "Parameter restore_clipboard"
-      }
-    },
-    "outputList": {
-      "selected_text": {
-        "title": "Selected Text",
-        "tip": "Output selected_text"
-      }
-    }
-  }
 }
