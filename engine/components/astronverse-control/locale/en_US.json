@@ -515,5 +515,101 @@
                 "tip": "Result dictionary with passed, expect_mode, snapshot, elapsed_seconds, and message"
             }
         }
+    },
+    "DynamicInvoke.call_module": {
+        "title": "Dynamic Call Module",
+        "comment": "Dynamically load @{module_target} and call @{func_name}, output to @{call_result}",
+        "inputList": {
+            "module_target": {
+                "title": "Module Name or File Path",
+                "tip": "Dotted Python module name or local .py file path"
+            },
+            "func_name": {
+                "title": "Function / Method Name",
+                "tip": "Callable name or Class.method, default main"
+            },
+            "args": {
+                "title": "Positional Args",
+                "tip": "List or JSON array of positional arguments"
+            },
+            "kwargs": {
+                "title": "Keyword Args",
+                "tip": "Dict or JSON object of keyword arguments"
+            },
+            "reload_module": {
+                "title": "Force Reload",
+                "tip": "Reload module before invoking"
+            },
+            "search_dirs": {
+                "title": "Extra Search Dirs",
+                "tip": "Additional directories added to sys.path during import"
+            }
+        },
+        "outputList": {
+            "call_result": {
+                "title": "Call Result",
+                "tip": "Return value of the invoked callable"
+            }
+        }
+    },
+    "DynamicInvoke.call_subflow": {
+        "title": "Dynamic Call Subflow",
+        "comment": "Dynamically invoke subflow @{flow_name}, output to @{flow_result}",
+        "inputList": {
+            "flow_name": {
+                "title": "Subflow Name or Path",
+                "tip": "Registered subflow name, module name, or .py script path"
+            },
+            "inputs": {
+                "title": "Inputs",
+                "tip": "Input dictionary or JSON object passed to the subflow"
+            },
+            "flow_dir": {
+                "title": "Subflow Directory",
+                "tip": "Optional directory containing subflow scripts"
+            },
+            "entry_func": {
+                "title": "Entry Function",
+                "tip": "Entry function name, default main"
+            },
+            "reload_module": {
+                "title": "Force Reload",
+                "tip": "Reload subflow module before invoking"
+            }
+        },
+        "outputList": {
+            "flow_result": {
+                "title": "Subflow Result",
+                "tip": "Return value of the executed subflow"
+            }
+        }
+    },
+    "DynamicInvoke.call_custom_command": {
+        "title": "Dynamic Call Custom Command",
+        "comment": "Dynamically invoke custom command @{command_name}, output to @{command_result}",
+        "inputList": {
+            "command_name": {
+                "title": "Custom Command Name",
+                "tip": "Registered command name or module:Class.method"
+            },
+            "params": {
+                "title": "Parameters",
+                "tip": "Keyword arguments dict or JSON object"
+            },
+            "args": {
+                "title": "Positional Args",
+                "tip": "Optional list or JSON array of positional arguments"
+            },
+            "module_path": {
+                "title": "Module Path",
+                "tip": "Optional module name or .py path hosting the command"
+            }
+        },
+        "outputList": {
+            "command_result": {
+                "title": "Command Result",
+                "tip": "Return value of the custom command"
+            }
+        }
     }
 }

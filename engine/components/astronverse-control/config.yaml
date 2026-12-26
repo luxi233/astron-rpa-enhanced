@@ -201,3 +201,21 @@ atomic:
     icon: if-condition
     path:
     - /atomicTree/code/if
+  DynamicInvoke.call_module:
+    title: 动态调用模块
+    comment: 按模块名或文件路径动态加载 Python 模块并调用目标函数
+    icon: application
+    path:
+    - /atomicTree/process
+  DynamicInvoke.call_subflow:
+    title: 动态调用子流程
+    comment: 根据运行时的子流程名称或路径动态调度执行子流程
+    icon: application
+    path:
+    - /atomicTree/process
+  DynamicInvoke.call_custom_command:
+    title: 动态调用自定义指令
+    comment: 根据指令名称动态调用已注册或指定模块中的自定义指令
+    icon: application
+    path:
+    - /atomicTree/process

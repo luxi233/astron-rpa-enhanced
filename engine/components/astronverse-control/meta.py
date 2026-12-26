@@ -10,6 +10,7 @@ from astronverse.control.assertion import Assertion
 from astronverse.control.concurrency import Concurrency
 from astronverse.control.conditions import ConditionOps
 from astronverse.control.control import Code
+from astronverse.control.dynamic_invoke import DynamicInvoke
 
 LANGS = ("zh_CN", "en_US")
 
@@ -20,6 +21,7 @@ if __name__ == "__main__":
     atomicMg.register(Concurrency, version=version)
     atomicMg.register(ConditionOps, version=version)
     atomicMg.register(Assertion, version=version)
+    atomicMg.register(DynamicInvoke, version=version)
     atomicMg.meta()
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

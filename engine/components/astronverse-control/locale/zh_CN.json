@@ -515,5 +515,101 @@
                 "tip": "包含 passed、expect_mode、snapshot、elapsed_seconds、message 的字典"
             }
         }
+    },
+    "DynamicInvoke.call_module": {
+        "title": "动态调用模块",
+        "comment": "动态加载模块 @{module_target} 并调用 @{func_name}，输出至 @{call_result}",
+        "inputList": {
+            "module_target": {
+                "title": "模块名或文件路径",
+                "tip": "Python 模块名（如 math、pkg.mod）或本地 .py 文件路径"
+            },
+            "func_name": {
+                "title": "函数/方法名",
+                "tip": "要调用的函数名或 类.方法名，默认 main"
+            },
+            "args": {
+                "title": "位置参数列表",
+                "tip": "列表或 JSON 数组格式的位置参数"
+            },
+            "kwargs": {
+                "title": "关键字参数字典",
+                "tip": "字典或 JSON 对象格式的关键字参数"
+            },
+            "reload_module": {
+                "title": "强制重新加载",
+                "tip": "勾选则在调用前重新加载模块代码"
+            },
+            "search_dirs": {
+                "title": "额外搜索目录",
+                "tip": "导入模块时临时加入 sys.path 的目录列表"
+            }
+        },
+        "outputList": {
+            "call_result": {
+                "title": "返回值",
+                "tip": "目标函数的执行返回值"
+            }
+        }
+    },
+    "DynamicInvoke.call_subflow": {
+        "title": "动态调用子流程",
+        "comment": "动态执行子流程 @{flow_name}，输出至 @{flow_result}",
+        "inputList": {
+            "flow_name": {
+                "title": "子流程名称或路径",
+                "tip": "已注册子流程名、模块名或 .py 文件名/路径"
+            },
+            "inputs": {
+                "title": "输入参数",
+                "tip": "传递给子流程的参数字典或 JSON 字符串"
+            },
+            "flow_dir": {
+                "title": "子流程目录",
+                "tip": "可选，子流程脚本所在的目录路径"
+            },
+            "entry_func": {
+                "title": "入口函数名",
+                "tip": "子流程入口函数名，默认 main"
+            },
+            "reload_module": {
+                "title": "强制重新加载",
+                "tip": "勾选则在调用前重新加载子流程模块"
+            }
+        },
+        "outputList": {
+            "flow_result": {
+                "title": "子流程返回结果",
+                "tip": "子流程执行完成后的返回值"
+            }
+        }
+    },
+    "DynamicInvoke.call_custom_command": {
+        "title": "动态调用自定义指令",
+        "comment": "动态调用自定义指令 @{command_name}，输出至 @{command_result}",
+        "inputList": {
+            "command_name": {
+                "title": "自定义指令名称",
+                "tip": "已注册指令名，或 module:Class.method 格式"
+            },
+            "params": {
+                "title": "指令参数字典",
+                "tip": "关键字参数字典或 JSON 对象"
+            },
+            "args": {
+                "title": "位置参数列表",
+                "tip": "可选的位置参数列表或 JSON 数组"
+            },
+            "module_path": {
+                "title": "指令所属模块",
+                "tip": "可选，指定指令所在的模块名或 .py 路径"
+            }
+        },
+        "outputList": {
+            "command_result": {
+                "title": "指令返回结果",
+                "tip": "自定义指令的执行返回值"
+            }
+        }
     }
 }
