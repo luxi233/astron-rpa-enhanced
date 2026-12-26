@@ -1030,5 +1030,412 @@
                 "title": "关闭结果"
             }
         }
+    },
+    "Redis.connect": {
+        "title": "建立Redis连接",
+        "comment": "连接 Redis @{host}:@{port} (DB @{db}) 至 @{redis_conn}",
+        "inputList": {
+            "host": {
+                "title": "主机地址",
+                "tip": "Redis 服务器 IP 或域名，默认 127.0.0.1"
+            },
+            "port": {
+                "title": "端口号",
+                "tip": "默认 6379"
+            },
+            "db": {
+                "title": "数据库编号 (DB)",
+                "tip": "默认 0"
+            },
+            "password": {
+                "title": "密码",
+                "tip": "可选，未设置密码时留空"
+            },
+            "username": {
+                "title": "用户名 (ACL)",
+                "tip": "可选，Redis 6+ ACL 认证用户名"
+            },
+            "ssl": {
+                "title": "启用 SSL/TLS"
+            },
+            "socket_timeout": {
+                "title": "超时时间(秒)",
+                "tip": "默认 10 秒"
+            },
+            "decode_responses": {
+                "title": "自动解码为字符串",
+                "tip": "默认 True，直接返回字符串而非 bytes"
+            },
+            "test_connection": {
+                "title": "连接时执行 PING 校验"
+            }
+        },
+        "outputList": {
+            "redis_conn": {
+                "title": "Redis 连接对象"
+            }
+        }
+    },
+    "Redis.close": {
+        "title": "关闭redis连接",
+        "comment": "关闭 Redis 连接 @{redis_conn}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis 连接对象"
+            }
+        },
+        "outputList": {
+            "close_result": {
+                "title": "关闭结果"
+            }
+        }
+    },
+    "Redis.set_string": {
+        "title": "设置字符串的键值",
+        "comment": "在 Redis @{redis_conn} 中设置键 @{key}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis 连接对象"
+            },
+            "key": {
+                "title": "键名 (Key)"
+            },
+            "value": {
+                "title": "键值 (Value)"
+            },
+            "ex": {
+                "title": "过期时间(秒)",
+                "tip": "可选，0 表示永不过期"
+            },
+            "nx": {
+                "title": "仅键不存在时设置 (NX)"
+            },
+            "xx": {
+                "title": "仅键已存在时更新 (XX)"
+            }
+        },
+        "outputList": {
+            "set_result": {
+                "title": "设置结果"
+            }
+        }
+    },
+    "Redis.get_string": {
+        "title": "获取字符串指定键的值",
+        "comment": "获取 Redis 键 @{key} 的值至 @{value}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis 连接对象"
+            },
+            "key": {
+                "title": "键名 (Key)"
+            }
+        },
+        "outputList": {
+            "value": {
+                "title": "键值"
+            }
+        }
+    },
+    "Redis.list_rpush": {
+        "title": "将值插入到列表尾部",
+        "comment": "向 Redis 列表 @{key} 尾部追加 @{values}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis 连接对象"
+            },
+            "key": {
+                "title": "列表键名"
+            },
+            "values": {
+                "title": "待插入值",
+                "tip": "支持单个值或值列表"
+            }
+        },
+        "outputList": {
+            "list_length": {
+                "title": "插入后列表长度"
+            }
+        }
+    },
+    "Redis.list_lpush": {
+        "title": "将值插入到列表头部",
+        "comment": "向 Redis 列表 @{key} 头部插入 @{values}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis 连接对象"
+            },
+            "key": {
+                "title": "列表键名"
+            },
+            "values": {
+                "title": "待插入值",
+                "tip": "支持单个值或值列表"
+            }
+        },
+        "outputList": {
+            "list_length": {
+                "title": "插入后列表长度"
+            }
+        }
+    },
+    "Redis.list_rpop": {
+        "title": "移除列表的最后一个元素",
+        "comment": "移除 Redis 列表 @{key} 尾部元素至 @{removed_value}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis 连接对象"
+            },
+            "key": {
+                "title": "列表键名"
+            }
+        },
+        "outputList": {
+            "removed_value": {
+                "title": "被移除的元素"
+            }
+        }
+    },
+    "Redis.list_lpop": {
+        "title": "移除列表的第一个元素",
+        "comment": "移除 Redis 列表 @{key} 头部元素至 @{removed_value}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis 连接对象"
+            },
+            "key": {
+                "title": "列表键名"
+            }
+        },
+        "outputList": {
+            "removed_value": {
+                "title": "被移除的元素"
+            }
+        }
+    },
+    "Redis.list_range": {
+        "title": "获取列表指定范围内的元素",
+        "comment": "获取 Redis 列表 @{key}[@{start}:@{end}] 至 @{items}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis 连接对象"
+            },
+            "key": {
+                "title": "列表键名"
+            },
+            "start": {
+                "title": "起始索引",
+                "tip": "默认 0"
+            },
+            "end": {
+                "title": "结束索引",
+                "tip": "默认 -1（表示最后一个元素）"
+            }
+        },
+        "outputList": {
+            "items": {
+                "title": "元素列表"
+            }
+        }
+    },
+    "Redis.list_len": {
+        "title": "获取列表长度",
+        "comment": "获取 Redis 列表 @{key} 的长度至 @{list_length}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis 连接对象"
+            },
+            "key": {
+                "title": "列表键名"
+            }
+        },
+        "outputList": {
+            "list_length": {
+                "title": "列表长度"
+            }
+        }
+    },
+    "Redis.list_index": {
+        "title": "获取列表的值",
+        "comment": "获取 Redis 列表 @{key} 的值至 @{value}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis 连接对象"
+            },
+            "key": {
+                "title": "列表键名"
+            },
+            "index": {
+                "title": "元素索引",
+                "tip": "可选，填写时返回指定索引元素（支持负索引），留空返回整个列表"
+            }
+        },
+        "outputList": {
+            "value": {
+                "title": "获取结果"
+            }
+        }
+    },
+    "Redis.hash_keys": {
+        "title": "获取哈希表所有的字段",
+        "comment": "获取 Redis 哈希表 @{key} 的全部字段名至 @{fields}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis 连接对象"
+            },
+            "key": {
+                "title": "哈希表键名"
+            }
+        },
+        "outputList": {
+            "fields": {
+                "title": "字段名列表"
+            }
+        }
+    },
+    "Redis.hash_get_all": {
+        "title": "获取哈希表所有的字段和值",
+        "comment": "获取 Redis 哈希表 @{key} 的全部键值至 @{hash_data}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis 连接对象"
+            },
+            "key": {
+                "title": "哈希表键名"
+            }
+        },
+        "outputList": {
+            "hash_data": {
+                "title": "哈希表字典"
+            }
+        }
+    },
+    "Redis.hash_get": {
+        "title": "获取哈希表字段的值",
+        "comment": "获取 Redis 哈希表 @{key}.@{field} 的值至 @{value}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis 连接对象"
+            },
+            "key": {
+                "title": "哈希表键名"
+            },
+            "field": {
+                "title": "字段名"
+            }
+        },
+        "outputList": {
+            "value": {
+                "title": "字段值"
+            }
+        }
+    },
+    "Redis.hash_set": {
+        "title": "设置哈希表的键值",
+        "comment": "设置 Redis 哈希表 @{key} 的字段值",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis 连接对象"
+            },
+            "key": {
+                "title": "哈希表键名"
+            },
+            "field": {
+                "title": "字段名",
+                "tip": "设置单个字段时填写"
+            },
+            "value": {
+                "title": "字段值",
+                "tip": "设置单个字段时填写"
+            },
+            "mapping": {
+                "title": "批量字段字典",
+                "tip": "可选，传入字典时批量写入多个字段"
+            }
+        },
+        "outputList": {
+            "added_count": {
+                "title": "新增字段数"
+            }
+        }
+    },
+    "Redis.expire": {
+        "title": "设置键值过期时间",
+        "comment": "设置 Redis 键 @{key} 在 @{seconds} 秒后过期",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis 连接对象"
+            },
+            "key": {
+                "title": "键名 (Key)"
+            },
+            "seconds": {
+                "title": "过期时间(秒)"
+            }
+        },
+        "outputList": {
+            "expire_result": {
+                "title": "设置结果"
+            }
+        }
+    },
+    "Redis.set_members": {
+        "title": "获取集合成员",
+        "comment": "获取 Redis 集合 @{key} 的全部成员至 @{members}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis 连接对象"
+            },
+            "key": {
+                "title": "集合键名"
+            }
+        },
+        "outputList": {
+            "members": {
+                "title": "集合成员列表"
+            }
+        }
+    },
+    "Redis.set_add": {
+        "title": "添加集合成员",
+        "comment": "向 Redis 集合 @{key} 添加成员 @{values}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis 连接对象"
+            },
+            "key": {
+                "title": "集合键名"
+            },
+            "values": {
+                "title": "待添加成员",
+                "tip": "支持单个值或值列表"
+            }
+        },
+        "outputList": {
+            "added_count": {
+                "title": "新增成员数"
+            }
+        }
+    },
+    "Redis.set_remove": {
+        "title": "移除集合成员",
+        "comment": "从 Redis 集合 @{key} 移除成员 @{values}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis 连接对象"
+            },
+            "key": {
+                "title": "集合键名"
+            },
+            "values": {
+                "title": "待移除成员",
+                "tip": "支持单个值或值列表"
+            }
+        },
+        "outputList": {
+            "removed_count": {
+                "title": "移除成员数"
+            }
+        }
     }
 }

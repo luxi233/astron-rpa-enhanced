@@ -10,6 +10,7 @@ from astronverse.database.database import Database
 from astronverse.database.mysql_ext import MySQL
 from astronverse.database.oracle import Oracle
 from astronverse.database.postgresql import PostgreSQL
+from astronverse.database.redis_ext import Redis
 from astronverse.database.sqlite3_ext import SQLite3
 
 LANGS = ("zh_CN", "en_US")
@@ -21,6 +22,7 @@ if __name__ == "__main__":
     atomicMg.register(MySQL, version=version)
     atomicMg.register(Oracle, version=version)
     atomicMg.register(PostgreSQL, version=version)
+    atomicMg.register(Redis, version=version)
     atomicMg.register(SQLite3, version=version)
     atomicMg.meta()
 

@@ -199,3 +199,117 @@ atomic:
     icon: connect-table
     path:
     - /atomicTree/data/data.MySQL
+  Redis.connect:
+    title: 建立Redis连接
+    comment: 连接 Redis 服务器并返回连接对象
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.Redis
+  Redis.close:
+    title: 关闭redis连接
+    comment: 关闭 Redis 连接并释放资源
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.Redis
+  Redis.set_string:
+    title: 设置字符串的键值
+    comment: 在 Redis 中设置字符串键值对（支持可选过期秒数）
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.Redis
+  Redis.get_string:
+    title: 获取字符串指定键的值
+    comment: 从 Redis 获取字符串指定键的值
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.Redis
+  Redis.list_rpush:
+    title: 将值插入到列表尾部
+    comment: 将一个或多个值追加到 Redis 列表尾部（RPUSH）
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.Redis
+  Redis.list_lpush:
+    title: 将值插入到列表头部
+    comment: 将一个或多个值插入到 Redis 列表头部（LPUSH）
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.Redis
+  Redis.list_rpop:
+    title: 移除列表的最后一个元素
+    comment: 移除并返回 Redis 列表的最后一个元素（RPOP）
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.Redis
+  Redis.list_lpop:
+    title: 移除列表的第一个元素
+    comment: 移除并返回 Redis 列表的第一个元素（LPOP）
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.Redis
+  Redis.list_range:
+    title: 获取列表指定范围内的元素
+    comment: 获取 Redis 列表指定区间内的元素（LRANGE）
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.Redis
+  Redis.list_len:
+    title: 获取列表长度
+    comment: 获取 Redis 列表的元素数量（LLEN）
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.Redis
+  Redis.list_index:
+    title: 获取列表的值
+    comment: 按索引获取 Redis 列表元素，未传索引时返回全部元素
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.Redis
+  Redis.hash_keys:
+    title: 获取哈希表所有的字段
+    comment: 获取 Redis 哈希表中的全部字段名（HKEYS）
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.Redis
+  Redis.hash_get_all:
+    title: 获取哈希表所有的字段和值
+    comment: 获取 Redis 哈希表中的全部字段及对应值（HGETALL）
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.Redis
+  Redis.hash_get:
+    title: 获取哈希表字段的值
+    comment: 获取 Redis 哈希表指定字段的值（HGET）
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.Redis
+  Redis.hash_set:
+    title: 设置哈希表的键值
+    comment: 设置 Redis 哈希表的单个字段或批量字段字典（HSET）
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.Redis
+  Redis.expire:
+    title: 设置键值过期时间
+    comment: 为 Redis 指定键设置过期时间（秒）
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.Redis
+  Redis.set_members:
+    title: 获取集合成员
+    comment: 获取 Redis 集合中的全部成员（SMEMBERS）
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.Redis
+  Redis.set_add:
+    title: 添加集合成员
+    comment: 向 Redis 集合中添加一个或多个成员（SADD）
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.Redis
+  Redis.set_remove:
+    title: 移除集合成员
+    comment: 从 Redis 集合中移除一个或多个成员（SREM）
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.Redis

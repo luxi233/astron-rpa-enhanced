@@ -919,5 +919,394 @@
                 "title": "Close Result"
             }
         }
+    },
+    "Redis.connect": {
+        "title": "Connect Redis",
+        "comment": "Connect to Redis @{host}:@{port} (DB @{db})",
+        "inputList": {
+            "host": {
+                "title": "Host"
+            },
+            "port": {
+                "title": "Port"
+            },
+            "db": {
+                "title": "Database Index"
+            },
+            "password": {
+                "title": "Password"
+            },
+            "username": {
+                "title": "Username (ACL)"
+            },
+            "ssl": {
+                "title": "Use SSL/TLS"
+            },
+            "socket_timeout": {
+                "title": "Socket Timeout (s)"
+            },
+            "decode_responses": {
+                "title": "Decode Responses"
+            },
+            "test_connection": {
+                "title": "Verify with PING"
+            }
+        },
+        "outputList": {
+            "redis_conn": {
+                "title": "Redis Connection"
+            }
+        }
+    },
+    "Redis.close": {
+        "title": "Close Redis Connection",
+        "comment": "Close Redis connection @{redis_conn}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis Connection"
+            }
+        },
+        "outputList": {
+            "close_result": {
+                "title": "Close Result"
+            }
+        }
+    },
+    "Redis.set_string": {
+        "title": "Set Redis String",
+        "comment": "Set string key @{key} in Redis",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis Connection"
+            },
+            "key": {
+                "title": "Key"
+            },
+            "value": {
+                "title": "Value"
+            },
+            "ex": {
+                "title": "Expire (s)"
+            },
+            "nx": {
+                "title": "Only If Not Exists (NX)"
+            },
+            "xx": {
+                "title": "Only If Exists (XX)"
+            }
+        },
+        "outputList": {
+            "set_result": {
+                "title": "Set Result"
+            }
+        }
+    },
+    "Redis.get_string": {
+        "title": "Get Redis String",
+        "comment": "Get string value for key @{key}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis Connection"
+            },
+            "key": {
+                "title": "Key"
+            }
+        },
+        "outputList": {
+            "value": {
+                "title": "Value"
+            }
+        }
+    },
+    "Redis.list_rpush": {
+        "title": "Redis List Right Push",
+        "comment": "Append @{values} to tail of Redis list @{key}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis Connection"
+            },
+            "key": {
+                "title": "List Key"
+            },
+            "values": {
+                "title": "Values"
+            }
+        },
+        "outputList": {
+            "list_length": {
+                "title": "List Length"
+            }
+        }
+    },
+    "Redis.list_lpush": {
+        "title": "Redis List Left Push",
+        "comment": "Prepend @{values} to head of Redis list @{key}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis Connection"
+            },
+            "key": {
+                "title": "List Key"
+            },
+            "values": {
+                "title": "Values"
+            }
+        },
+        "outputList": {
+            "list_length": {
+                "title": "List Length"
+            }
+        }
+    },
+    "Redis.list_rpop": {
+        "title": "Redis List Right Pop",
+        "comment": "Remove and return last item from Redis list @{key}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis Connection"
+            },
+            "key": {
+                "title": "List Key"
+            }
+        },
+        "outputList": {
+            "removed_value": {
+                "title": "Removed Value"
+            }
+        }
+    },
+    "Redis.list_lpop": {
+        "title": "Redis List Left Pop",
+        "comment": "Remove and return first item from Redis list @{key}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis Connection"
+            },
+            "key": {
+                "title": "List Key"
+            }
+        },
+        "outputList": {
+            "removed_value": {
+                "title": "Removed Value"
+            }
+        }
+    },
+    "Redis.list_range": {
+        "title": "Redis List Range",
+        "comment": "Get elements @{start}..@{end} from Redis list @{key}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis Connection"
+            },
+            "key": {
+                "title": "List Key"
+            },
+            "start": {
+                "title": "Start Index"
+            },
+            "end": {
+                "title": "End Index"
+            }
+        },
+        "outputList": {
+            "items": {
+                "title": "Items"
+            }
+        }
+    },
+    "Redis.list_len": {
+        "title": "Redis List Length",
+        "comment": "Get length of Redis list @{key}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis Connection"
+            },
+            "key": {
+                "title": "List Key"
+            }
+        },
+        "outputList": {
+            "list_length": {
+                "title": "List Length"
+            }
+        }
+    },
+    "Redis.list_index": {
+        "title": "Get Redis List Value",
+        "comment": "Get element or full list from Redis list @{key}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis Connection"
+            },
+            "key": {
+                "title": "List Key"
+            },
+            "index": {
+                "title": "Index"
+            }
+        },
+        "outputList": {
+            "value": {
+                "title": "Value"
+            }
+        }
+    },
+    "Redis.hash_keys": {
+        "title": "Redis Hash Keys",
+        "comment": "Get all field names from Redis hash @{key}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis Connection"
+            },
+            "key": {
+                "title": "Hash Key"
+            }
+        },
+        "outputList": {
+            "fields": {
+                "title": "Fields"
+            }
+        }
+    },
+    "Redis.hash_get_all": {
+        "title": "Redis Hash Get All",
+        "comment": "Get all fields and values from Redis hash @{key}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis Connection"
+            },
+            "key": {
+                "title": "Hash Key"
+            }
+        },
+        "outputList": {
+            "hash_data": {
+                "title": "Hash Dict"
+            }
+        }
+    },
+    "Redis.hash_get": {
+        "title": "Redis Hash Get Field",
+        "comment": "Get field @{field} from Redis hash @{key}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis Connection"
+            },
+            "key": {
+                "title": "Hash Key"
+            },
+            "field": {
+                "title": "Field"
+            }
+        },
+        "outputList": {
+            "value": {
+                "title": "Value"
+            }
+        }
+    },
+    "Redis.hash_set": {
+        "title": "Redis Hash Set",
+        "comment": "Set field or mapping in Redis hash @{key}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis Connection"
+            },
+            "key": {
+                "title": "Hash Key"
+            },
+            "field": {
+                "title": "Field"
+            },
+            "value": {
+                "title": "Value"
+            },
+            "mapping": {
+                "title": "Mapping Dict"
+            }
+        },
+        "outputList": {
+            "added_count": {
+                "title": "Added Fields Count"
+            }
+        }
+    },
+    "Redis.expire": {
+        "title": "Set Redis Key Expiration",
+        "comment": "Set TTL of @{seconds}s on Redis key @{key}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis Connection"
+            },
+            "key": {
+                "title": "Key"
+            },
+            "seconds": {
+                "title": "Seconds"
+            }
+        },
+        "outputList": {
+            "expire_result": {
+                "title": "Expire Result"
+            }
+        }
+    },
+    "Redis.set_members": {
+        "title": "Redis Set Members",
+        "comment": "Get all members of Redis set @{key}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis Connection"
+            },
+            "key": {
+                "title": "Set Key"
+            }
+        },
+        "outputList": {
+            "members": {
+                "title": "Members"
+            }
+        }
+    },
+    "Redis.set_add": {
+        "title": "Redis Set Add",
+        "comment": "Add @{values} to Redis set @{key}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis Connection"
+            },
+            "key": {
+                "title": "Set Key"
+            },
+            "values": {
+                "title": "Values"
+            }
+        },
+        "outputList": {
+            "added_count": {
+                "title": "Added Count"
+            }
+        }
+    },
+    "Redis.set_remove": {
+        "title": "Redis Set Remove",
+        "comment": "Remove @{values} from Redis set @{key}",
+        "inputList": {
+            "redis_conn": {
+                "title": "Redis Connection"
+            },
+            "key": {
+                "title": "Set Key"
+            },
+            "values": {
+                "title": "Values"
+            }
+        },
+        "outputList": {
+            "removed_count": {
+                "title": "Removed Count"
+            }
+        }
     }
 }
