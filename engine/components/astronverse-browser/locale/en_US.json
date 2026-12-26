@@ -3237,5 +3237,105 @@
                 "tip": "Dictionary with closed_count and closed_items"
             }
         }
+    },
+    "WebExt.get_session_storage": {
+        "title": "Get Session Storage",
+        "comment": "Get sessionStorage item or all entries"
+    },
+    "WebExt.get_local_storage": {
+        "title": "Get Local Storage",
+        "comment": "Get localStorage item or all entries"
+    },
+    "WebExt.get_text_nodes": {
+        "title": "Get Text Nodes",
+        "comment": "Extract pure DOM text nodes from element"
+    },
+    "WebExt.set_universal_dropdown": {
+        "title": "Set Universal Dropdown",
+        "comment": "Set native or custom UI dropdown option"
+    },
+    "WebExt.reset_html_zoom": {
+        "title": "Reset HTML Zoom",
+        "comment": "Reset HTML/body zoom and scale to 100%"
+    },
+    "WebExt.highlight_element_border": {
+        "title": "Highlight Element Border",
+        "comment": "Add or clear highlight border on element"
+    },
+    "WebExt.build_browser_launch_options": {
+        "title": "Build Browser Launch Options",
+        "comment": "Build standardized browser launch args and prefs"
+    },
+    "WebExt.close_other_tabs": {
+        "title": "Close Other Tabs",
+        "comment": "Close all other browser tabs except current"
+    },
+    "WebExt.get_active_web_page": {
+        "title": "Get Active Web Page",
+        "comment": "Attach to currently active browser tab"
+    },
+    "WebExt.import_common_js_lib": {
+        "title": "Import Common JS Library",
+        "comment": "Inject popular JS library into current page"
+    },
+    "WebExt.import_js_lib": {
+        "title": "Import JS Library",
+        "comment": "Inject JS library via URL, local file, or inline code"
+    },
+    "WebExt.get_element_font_color": {
+        "title": "Get Element Font Color",
+        "comment": "Get computed font color (RGB & HEX)"
+    },
+    "WebExt.get_element_bg_color": {
+        "title": "Get Element Background Color",
+        "comment": "Get computed background color (RGB & HEX)"
+    },
+    "WebExt.get_element_bg_image": {
+        "title": "Get Element Background Image",
+        "comment": "Extract CSS background-image URLs"
+    },
+    "WebExt.capture_element_long_screenshot": {
+        "title": "Capture Element Long Screenshot",
+        "comment": "Capture full-height element screenshot to PNG"
+    },
+    "WebExt.remove_element": {
+        "title": "Remove Element",
+        "comment": "Remove matched element(s) from DOM"
+    },
+    "WebExt.show_element": {
+        "title": "Show Element",
+        "comment": "Restore visibility of hidden element"
+    },
+    "WebExt.hide_element": {
+        "title": "Hide Element",
+        "comment": "Hide target element"
+    },
+    "WebExt.scroll_element_into_view": {
+        "title": "Scroll Element Into View",
+        "comment": "Scroll target element into viewport"
+    },
+    "WebExt.set_smart_date_picker": {
+        "title": "Set Smart Date Picker",
+        "comment": "Set date on native or framework date picker"
+    },
+    "WebExt.get_web_object_type": {
+        "title": "Get Web Object Type",
+        "comment": "Inspect web object class, engine, URL, and title"
+    },
+    "WebExt.force_close_web_page": {
+        "title": "Force Close Web Page",
+        "comment": "Bypass beforeunload and force-close web page"
+    },
+    "WebExt.get_available_browsers": {
+        "title": "Get Available Browsers",
+        "comment": "Detect locally installed browsers and paths"
+    },
+    "WebExt.activate_shadow_root_global": {
+        "title": "Activate Shadow Root Globally",
+        "comment": "Force open shadow roots and install deep query helper"
+    },
+    "WebExt.wakeup_virtual_list": {
+        "title": "Wakeup Virtual List",
+        "comment": "Scroll virtualized list and harvest all unique items"
     }
 }

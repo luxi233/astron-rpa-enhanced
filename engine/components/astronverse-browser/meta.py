@@ -21,6 +21,7 @@ from astronverse.browser.core.pagination_ext import PaginationExt
 from astronverse.browser.core.smart_locator import SmartLocator
 from astronverse.browser.core.smart_popup_guard import SmartPopupGuard
 from astronverse.browser.core.wait_any_web import WaitAnyWeb
+from astronverse.browser.core.web_ext import WebExt
 from astronverse.browser.core.web_scraper import WebScraper
 
 LANGS = ("zh_CN", "en_US")
@@ -43,6 +44,7 @@ if __name__ == "__main__":
     atomicMg.register(SmartLocator, version=version)
     atomicMg.register(SmartPopupGuard, version=version)
     atomicMg.register(WaitAnyWeb, version=version)
+    atomicMg.register(WebExt, version=version)
     atomicMg.register(WebScraper, version=version)
     atomicMg.meta("meta.json")
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

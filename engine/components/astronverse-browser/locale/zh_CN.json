@@ -3237,5 +3237,105 @@
                 "tip": "包含 closed_count 与 closed_items 的字典"
             }
         }
+    },
+    "WebExt.get_session_storage": {
+        "title": "获取会话存储",
+        "comment": "获取网页 window.sessionStorage 指定键或全部键值对"
+    },
+    "WebExt.get_local_storage": {
+        "title": "获取本地存储",
+        "comment": "获取网页 window.localStorage 指定键或全部键值对"
+    },
+    "WebExt.get_text_nodes": {
+        "title": "获取文本节点内容",
+        "comment": "获取目标元素下的纯文本节点内容"
+    },
+    "WebExt.set_universal_dropdown": {
+        "title": "通用设置下拉框",
+        "comment": "兼容原生 select 与自定义下拉框组件的通用选项设置"
+    },
+    "WebExt.reset_html_zoom": {
+        "title": "取消HTML缩放",
+        "comment": "取消 HTML 页面缩放并重置为 100%"
+    },
+    "WebExt.highlight_element_border": {
+        "title": "元素增加边框",
+        "comment": "为目标元素添加高亮边框（支持恢复原样）"
+    },
+    "WebExt.build_browser_launch_options": {
+        "title": "浏览器启动配置",
+        "comment": "生成标准化浏览器启动参数与偏好配置字典"
+    },
+    "WebExt.close_other_tabs": {
+        "title": "关闭其他网页",
+        "comment": "关闭同一浏览器中除当前网页之外的其他标签页"
+    },
+    "WebExt.get_active_web_page": {
+        "title": "获取当前激活的网页对象",
+        "comment": "获取或附着当前激活的浏览器网页对象"
+    },
+    "WebExt.import_common_js_lib": {
+        "title": "导入常用JS库",
+        "comment": "向当前网页注入常用 JS 库（jQuery/Lodash/Day.js 等）"
+    },
+    "WebExt.import_js_lib": {
+        "title": "导入JS库",
+        "comment": "通过 URL、本地文件或内联代码向当前网页注入 JS 库"
+    },
+    "WebExt.get_element_font_color": {
+        "title": "获取元素字体颜色",
+        "comment": "获取目标元素字体颜色（RGB 与 HEX）"
+    },
+    "WebExt.get_element_bg_color": {
+        "title": "获取元素背景颜色",
+        "comment": "获取目标元素背景颜色（支持透明时回溯祖先）"
+    },
+    "WebExt.get_element_bg_image": {
+        "title": "获取元素背景图片",
+        "comment": "获取目标元素 CSS 背景图片 URL"
+    },
+    "WebExt.capture_element_long_screenshot": {
+        "title": "元素长截图",
+        "comment": "对目标元素执行完整区域长截图并保存为 PNG"
+    },
+    "WebExt.remove_element": {
+        "title": "删除元素",
+        "comment": "从 DOM 树中删除目标元素"
+    },
+    "WebExt.show_element": {
+        "title": "显示元素",
+        "comment": "显示被隐藏的目标元素"
+    },
+    "WebExt.hide_element": {
+        "title": "隐藏元素",
+        "comment": "隐藏目标元素（支持是否保留占位）"
+    },
+    "WebExt.scroll_element_into_view": {
+        "title": "滚动元素至可视区域",
+        "comment": "将目标元素滚动至浏览器可视区域内"
+    },
+    "WebExt.set_smart_date_picker": {
+        "title": "智能日期选择器",
+        "comment": "兼容原生与只读前端框架日期选择器的智能日期填入"
+    },
+    "WebExt.get_web_object_type": {
+        "title": "获取网页对象类型",
+        "comment": "获取网页对象的类型、内核、URL 与标题信息"
+    },
+    "WebExt.force_close_web_page": {
+        "title": "强制关闭网页",
+        "comment": "清除 onbeforeunload 拦截并强制关闭网页"
+    },
+    "WebExt.get_available_browsers": {
+        "title": "获取可用浏览器信息",
+        "comment": "检测本机已安装的可用浏览器路径与版本"
+    },
+    "WebExt.activate_shadow_root_global": {
+        "title": "全局激活shadow-root",
+        "comment": "全局开放 shadow-root 并注入深度穿透查询器"
+    },
+    "WebExt.wakeup_virtual_list": {
+        "title": "虚拟列表全唤醒",
+        "comment": "分段滚动虚拟列表容器并采集去重后的全部渲染项"
     }
 }
