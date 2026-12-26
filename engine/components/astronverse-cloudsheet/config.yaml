@@ -229,3 +229,269 @@ atomic:
     icon: "connect-to-multi-sheet"
     path:
       - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_init_sheet:
+    title: "Google表格初始化(Web)"
+    comment: "与已打开的 Google Sheets 页面建立免 OAuth 网页交互连接"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_check_connection:
+    title: "检查Google表格连接(Web)"
+    comment: "检查已初始化的 Google 表格网页连接是否有效"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_list_sheets:
+    title: "获取Google表格Sheet列表(Web)"
+    comment: "获取 Google 表格所有 Sheet 页名称列表"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_select_cell:
+    title: "选中Google表格单元格(Web)"
+    comment: "选中 Google 表格指定单元格（如 A1）"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_select_range:
+    title: "选中Google表格区域(Web)"
+    comment: "选中 Google 表格指定区域（如 A1:D10）"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_get_row_col_count:
+    title: "读取Google表格总行列数(Web)"
+    comment: "读取 Google 表格已使用的总行数与总列数"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_read_range:
+    title: "读取Google表格区域(Web)"
+    comment: "读取 Google 表格指定区域或整个已使用区域的二维数据"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_read_cell:
+    title: "读取Google表格单元格(Web)"
+    comment: "读取 Google 表格指定单元格的内容"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_write_range:
+    title: "写入Google表格区域(Web)"
+    comment: "向 Google 表格指定区域批量写入一维或二维数据"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_write_cell:
+    title: "写入Google表格单元格(Web)"
+    comment: "向 Google 表格指定单元格写入内容"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_switch_sheet:
+    title: "切换Google表格Sheet页(Web)"
+    comment: "切换并激活指定名称的 Google 表格 Sheet 页"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_add_sheet:
+    title: "添加Google表格Sheet页(Web)"
+    comment: "在 Google 表格中添加新的 Sheet 页（可选指定名称）"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_rename_sheet:
+    title: "重命名Google表格Sheet页(Web)"
+    comment: "重命名 Google 表格指定或当前激活的 Sheet 页"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_delete_sheet:
+    title: "删除Google表格Sheet页(Web)"
+    comment: "删除指定名称的 Google 表格 Sheet 页"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_clear_range:
+    title: "清空Google表格区域(Web)"
+    comment: "清空 Google 表格指定区域的内容或格式"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_insert_row_col:
+    title: "插入Google表格行/列(Web)"
+    comment: "在 Google 表格指定位置插入行或列"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_delete_row_col:
+    title: "删除Google表格行/列(Web)"
+    comment: "删除 Google 表格指定位置的行或列"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_append_data:
+    title: "追加数据到Google表格(Web)"
+    comment: "向 Google 表格末尾第一个可用空行追加一行或多行数据"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_read_row:
+    title: "按行读取Google表格(Web)"
+    comment: "读取 Google 表格指定行的一维数据列表"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_read_column:
+    title: "按列读取Google表格(Web)"
+    comment: "读取 Google 表格指定列的一维数据列表"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_write_row:
+    title: "按行写入Google表格(Web)"
+    comment: "向 Google 表格指定行按行写入一维数据列表"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_write_column:
+    title: "按列写入Google表格(Web)"
+    comment: "向 Google 表格指定列按列写入一维数据列表"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_get_first_free_row_col:
+    title: "获取Google表格首个空行空列(Web)"
+    comment: "获取 Google 表格工作表第一个可用行号和第一个可用列号"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_get_first_free_row:
+    title: "获取Google表格首个空行(Web)"
+    comment: "获取 Google 表格工作表或指定列的第一个可用空行行号"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_copy_range:
+    title: "拷贝Google表格区域(Web)"
+    comment: "拷贝 Google 表格指定区域数据到内置剪切板缓存"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_paste_range:
+    title: "粘贴Google表格区域(Web)"
+    comment: "将最近拷贝的数据粘贴到 Google 表格指定目标起始单元格"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_find_cells:
+    title: "查找Google表格单元格(Web)"
+    comment: "按包含/精确/正则查找 Google 表格单元格并返回匹配位置列表"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_replace_text:
+    title: "查找并替换Google表格文本(Web)"
+    comment: "在 Google 表格指定区域或全表中批量查找并替换文本"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_filter_rows:
+    title: "按条件筛选Google表格行(Web)"
+    comment: "按指定列条件筛选 Google 表格匹配的行号与行数据"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_delete_rows_by_condition:
+    title: "按条件删除Google表格行(Web)"
+    comment: "按指定列条件批量倒序删除 Google 表格匹配行"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_export_csv:
+    title: "导出Google表格为CSV(Web)"
+    comment: "将 Google 表格指定区域或整个工作表导出为本地 CSV 文件"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_import_csv:
+    title: "导入CSV到Google表格(Web)"
+    comment: "将本地 CSV 文件批量覆盖写入或追加到 Google 表格"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_set_cell_style:
+    title: "设置Google表格单元格样式(Web)"
+    comment: "设置 Google 表格指定区域单元格的背景色与字体颜色（支持 #RRGGBB）"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_merge_cells:
+    title: "合并Google表格单元格(Web)"
+    comment: "合并 Google 表格指定单元格区域（如 A1:C2）"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_unmerge_cells:
+    title: "取消合并Google表格单元格(Web)"
+    comment: "取消合并 Google 表格指定单元格区域（如 A1:C2）"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_hide_row_col:
+    title: "隐藏Google表格行/列(Web)"
+    comment: "隐藏 Google 表格指定的行或列"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_show_row_col:
+    title: "取消隐藏Google表格行/列(Web)"
+    comment: "取消隐藏（显示）Google 表格指定的行或列"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  GoogleOnlineSheet.web_set_row_col_size:
+    title: "设置Google表格行高/列宽(Web)"
+    comment: "设置 Google 表格指定行高或列宽"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
