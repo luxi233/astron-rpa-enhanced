@@ -1,4 +1,24 @@
 atomic:
+  CloudSheet.google_get_credentials:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/cloudsheet
+  CloudSheet.google_get_client:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/cloudsheet
+  CloudSheet.google_get_used_dimensions:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/cloudsheet
+  CloudSheet.google_add_sheet:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/cloudsheet
+  CloudSheet.google_delete_sheet:
+    icon: connect-to-multi-sheet
+    path:
+    - /atomicTreeExtend/office_collab/cloudsheet
   CloudSheet.google_read_range:
     icon: connect-to-multi-sheet
     path:

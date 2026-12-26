@@ -1,4 +1,172 @@
 {
+  "CloudSheet.google_get_credentials": {
+    "title": "Get Google Sheets Credentials",
+    "comment": "Obtain Google Sheets API credentials via OAuth refresh token, Service Account JSON, or direct access token",
+    "inputList": {
+      "auth_mode": {
+        "title": "Auth Mode",
+        "tip": "Choose oauth_refresh, service_account, or access_token"
+      },
+      "credentials_json_or_path": {
+        "title": "Credentials JSON or Path",
+        "tip": "Optional path to credentials JSON file or raw JSON string"
+      },
+      "client_id": {
+        "title": "OAuth Client ID",
+        "tip": "OAuth client ID for oauth_refresh mode"
+      },
+      "client_secret": {
+        "title": "OAuth Client Secret",
+        "tip": "OAuth client secret for oauth_refresh mode"
+      },
+      "refresh_token": {
+        "title": "OAuth Refresh Token",
+        "tip": "OAuth refresh token for oauth_refresh mode"
+      },
+      "access_token": {
+        "title": "Access Token",
+        "tip": "Direct Bearer access token for access_token mode"
+      },
+      "scopes": {
+        "title": "Scopes",
+        "tip": "Comma-separated OAuth scopes (defaults to Google Sheets read/write)"
+      },
+      "token_url": {
+        "title": "Token URL",
+        "tip": "Optional custom OAuth token endpoint URL"
+      }
+    },
+    "outputList": {
+      "credentials": {
+        "title": "Credentials",
+        "tip": "Credentials dictionary containing access_token, token_type, expires_at, etc."
+      }
+    }
+  },
+  "CloudSheet.google_get_client": {
+    "title": "Get Google Sheets Client",
+    "comment": "Create a reusable Google Sheets API client handle from credentials or an access token",
+    "inputList": {
+      "credentials_or_token": {
+        "title": "Credentials or Token",
+        "tip": "Credentials dict from Get Google Sheets Credentials or a Bearer access token"
+      },
+      "spreadsheet_id_or_url": {
+        "title": "Spreadsheet ID or URL",
+        "tip": "Optional default Google Spreadsheet ID or full URL bound to the client"
+      },
+      "verify": {
+        "title": "Verify Connection",
+        "tip": "Fetch spreadsheet metadata to verify token and permissions"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      }
+    },
+    "outputList": {
+      "client": {
+        "title": "Google Sheets Client",
+        "tip": "Reusable client object accepted by all Google Sheets API commands"
+      }
+    }
+  },
+  "CloudSheet.google_get_used_dimensions": {
+    "title": "Get Google Sheets Used Dimensions",
+    "comment": "Count used rows, used columns, and non-empty cells in a Google Sheets worksheet",
+    "inputList": {
+      "access_token": {
+        "title": "Client / Credentials / Token",
+        "tip": "Google Sheets client dict, credentials dict, or Bearer access token"
+      },
+      "spreadsheet_id_or_url": {
+        "title": "Spreadsheet ID or URL",
+        "tip": "Google Spreadsheet ID or full URL (optional if bound to client)"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Optional worksheet title (defaults to the first sheet)"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      }
+    },
+    "outputList": {
+      "dimensions": {
+        "title": "Dimensions",
+        "tip": "Dictionary with sheet_name, used_rows, used_cols, and non_empty_cells"
+      }
+    }
+  },
+  "CloudSheet.google_add_sheet": {
+    "title": "Add Google Sheets Tab",
+    "comment": "Add a new worksheet tab to a Google Spreadsheet",
+    "inputList": {
+      "access_token": {
+        "title": "Client / Credentials / Token",
+        "tip": "Google Sheets client dict, credentials dict, or Bearer access token"
+      },
+      "spreadsheet_id_or_url": {
+        "title": "Spreadsheet ID or URL",
+        "tip": "Google Spreadsheet ID or full URL (optional if bound to client)"
+      },
+      "title": {
+        "title": "New Sheet Title",
+        "tip": "Title of the new worksheet tab"
+      },
+      "row_count": {
+        "title": "Row Count",
+        "tip": "Optional initial row count (default 1000)"
+      },
+      "column_count": {
+        "title": "Column Count",
+        "tip": "Optional initial column count (default 26)"
+      },
+      "index": {
+        "title": "Tab Index",
+        "tip": "Optional 0-based position (-1 appends to the end)"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      }
+    },
+    "outputList": {
+      "sheet": {
+        "title": "Added Sheet",
+        "tip": "Dictionary with sheet_id, title, index, row_count, column_count"
+      }
+    }
+  },
+  "CloudSheet.google_delete_sheet": {
+    "title": "Delete Google Sheets Tab",
+    "comment": "Delete a worksheet tab by title or numeric sheetId from a Google Spreadsheet",
+    "inputList": {
+      "access_token": {
+        "title": "Client / Credentials / Token",
+        "tip": "Google Sheets client dict, credentials dict, or Bearer access token"
+      },
+      "spreadsheet_id_or_url": {
+        "title": "Spreadsheet ID or URL",
+        "tip": "Google Spreadsheet ID or full URL (optional if bound to client)"
+      },
+      "sheet_name_or_id": {
+        "title": "Sheet Name or ID",
+        "tip": "Worksheet title or numeric sheetId to delete"
+      },
+      "base_url": {
+        "title": "Base URL",
+        "tip": "Optional custom API base URL"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Dictionary with deleted, sheet_id, title, and spreadsheet_id"
+      }
+    }
+  },
   "CloudSheet.google_append_rows": {
     "title": "Append Rows to Google Sheets",
     "comment": "Append Rows to Google Sheets",

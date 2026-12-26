@@ -1,4 +1,172 @@
 {
+  "CloudSheet.google_get_credentials": {
+    "title": "获取 Google 表格凭证",
+    "comment": "通过 OAuth 刷新令牌、服务账号 JSON 或直接访问令牌获取 Google Sheets API 凭证",
+    "inputList": {
+      "auth_mode": {
+        "title": "认证方式",
+        "tip": "选择 oauth_refresh、service_account 或 access_token"
+      },
+      "credentials_json_or_path": {
+        "title": "凭证 JSON 路径或文本",
+        "tip": "可选：服务账号或 OAuth 客户端凭证 JSON 文件路径或 JSON 字符串"
+      },
+      "client_id": {
+        "title": "OAuth Client ID",
+        "tip": "OAuth 应用 Client ID（oauth_refresh 模式）"
+      },
+      "client_secret": {
+        "title": "OAuth Client Secret",
+        "tip": "OAuth 应用 Client Secret（oauth_refresh 模式）"
+      },
+      "refresh_token": {
+        "title": "OAuth Refresh Token",
+        "tip": "OAuth 刷新令牌（oauth_refresh 模式）"
+      },
+      "access_token": {
+        "title": "访问令牌 (Access Token)",
+        "tip": "直接传入的 Bearer 访问令牌（access_token 模式）"
+      },
+      "scopes": {
+        "title": "授权范围 (Scopes)",
+        "tip": "逗号分隔的 OAuth Scope 列表，默认 Google Sheets 读写权限"
+      },
+      "token_url": {
+        "title": "令牌端点 URL",
+        "tip": "可选：自定义 OAuth Token 端点地址"
+      }
+    },
+    "outputList": {
+      "credentials": {
+        "title": "凭证对象",
+        "tip": "包含 access_token、token_type、expires_at 等字段的凭证字典"
+      }
+    }
+  },
+  "CloudSheet.google_get_client": {
+    "title": "获取 Google 表格登录对象",
+    "comment": "基于凭证或访问令牌创建可复用的 Google 表格 API 客户端对象",
+    "inputList": {
+      "credentials_or_token": {
+        "title": "凭证对象或访问令牌",
+        "tip": "传入「获取 Google 表格凭证」返回的凭证对象或 Bearer 访问令牌"
+      },
+      "spreadsheet_id_or_url": {
+        "title": "表格 ID 或链接",
+        "tip": "可选：绑定默认操作的 Google 表格 ID 或完整链接"
+      },
+      "verify": {
+        "title": "校验连接并读取元数据",
+        "tip": "开启后将请求表格元数据以校验令牌和权限"
+      },
+      "base_url": {
+        "title": "自定义 API 基地址",
+        "tip": "可选：私有化或代理环境的 API 基地址"
+      }
+    },
+    "outputList": {
+      "client": {
+        "title": "Google 表格登录对象",
+        "tip": "可传入后续所有 Google 表格 API 指令复用的客户端对象"
+      }
+    }
+  },
+  "CloudSheet.google_get_used_dimensions": {
+    "title": "获取 Google 表格已使用行列数",
+    "comment": "统计指定工作表已使用的最大行数、最大列数与非空单元格数量",
+    "inputList": {
+      "access_token": {
+        "title": "登录对象/凭证/访问令牌",
+        "tip": "传入 Google 表格登录对象、凭证对象或 Bearer 访问令牌"
+      },
+      "spreadsheet_id_or_url": {
+        "title": "表格 ID 或链接",
+        "tip": "输入 Google 表格 ID 或完整链接（登录对象已绑定时可留空）"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "可选：留空则自动统计第一个 Sheet 页"
+      },
+      "base_url": {
+        "title": "自定义 API 基地址",
+        "tip": "可选：私有化或代理环境的 API 基地址"
+      }
+    },
+    "outputList": {
+      "dimensions": {
+        "title": "行列统计",
+        "tip": "包含 sheet_name、used_rows、used_cols、non_empty_cells 的统计字典"
+      }
+    }
+  },
+  "CloudSheet.google_add_sheet": {
+    "title": "添加 Google 表格 Sheet 页",
+    "comment": "在 Google 表格中新建一个工作表页",
+    "inputList": {
+      "access_token": {
+        "title": "登录对象/凭证/访问令牌",
+        "tip": "传入 Google 表格登录对象、凭证对象或 Bearer 访问令牌"
+      },
+      "spreadsheet_id_or_url": {
+        "title": "表格 ID 或链接",
+        "tip": "输入 Google 表格 ID 或完整链接（登录对象已绑定时可留空）"
+      },
+      "title": {
+        "title": "新 Sheet 页名称",
+        "tip": "待新建的工作表名称"
+      },
+      "row_count": {
+        "title": "初始行数",
+        "tip": "可选：默认 1000"
+      },
+      "column_count": {
+        "title": "初始列数",
+        "tip": "可选：默认 26"
+      },
+      "index": {
+        "title": "插入位置索引",
+        "tip": "可选：从 0 开始，默认 -1 表示追加到末尾"
+      },
+      "base_url": {
+        "title": "自定义 API 基地址",
+        "tip": "可选：私有化或代理环境的 API 基地址"
+      }
+    },
+    "outputList": {
+      "sheet": {
+        "title": "新建工作表信息",
+        "tip": "包含 sheet_id、title、index、row_count、column_count 的字典"
+      }
+    }
+  },
+  "CloudSheet.google_delete_sheet": {
+    "title": "删除 Google 表格 Sheet 页",
+    "comment": "按工作表名称或数字 sheetId 删除 Google 表格中的指定 Sheet 页",
+    "inputList": {
+      "access_token": {
+        "title": "登录对象/凭证/访问令牌",
+        "tip": "传入 Google 表格登录对象、凭证对象或 Bearer 访问令牌"
+      },
+      "spreadsheet_id_or_url": {
+        "title": "表格 ID 或链接",
+        "tip": "输入 Google 表格 ID 或完整链接（登录对象已绑定时可留空）"
+      },
+      "sheet_name_or_id": {
+        "title": "工作表名称或 Sheet ID",
+        "tip": "输入待删除的工作表名称或数字 sheetId"
+      },
+      "base_url": {
+        "title": "自定义 API 基地址",
+        "tip": "可选：私有化或代理环境的 API 基地址"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "包含 deleted、sheet_id、title、spreadsheet_id 的结果字典"
+      }
+    }
+  },
   "CloudSheet.google_append_rows": {
     "title": "追加 Google 表格行",
     "comment": "追加 Google 表格行",
