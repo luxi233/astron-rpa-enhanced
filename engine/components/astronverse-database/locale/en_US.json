@@ -105,106 +105,365 @@
         "title": "Create Oracle Pool",
         "comment": "Create an Oracle connection pool for @{host}:@{port}",
         "inputList": {
-            "host": { "title": "Host" },
-            "port": { "title": "Port" },
-            "user": { "title": "Username" },
-            "password": { "title": "Password" },
-            "service_name": { "title": "Service Name" },
-            "sid": { "title": "SID" },
-            "dsn": { "title": "Full DSN" },
-            "min_size": { "title": "Min Connections" },
-            "max_size": { "title": "Max Connections" },
-            "increment": { "title": "Increment" },
-            "thick_lib_dir": { "title": "Instant Client Dir" },
-            "timeout": { "title": "Idle Timeout (s)" }
+            "host": {
+                "title": "Host"
+            },
+            "port": {
+                "title": "Port"
+            },
+            "user": {
+                "title": "Username"
+            },
+            "password": {
+                "title": "Password"
+            },
+            "service_name": {
+                "title": "Service Name"
+            },
+            "sid": {
+                "title": "SID"
+            },
+            "dsn": {
+                "title": "Full DSN"
+            },
+            "min_size": {
+                "title": "Min Connections"
+            },
+            "max_size": {
+                "title": "Max Connections"
+            },
+            "increment": {
+                "title": "Increment"
+            },
+            "thick_lib_dir": {
+                "title": "Instant Client Dir"
+            },
+            "timeout": {
+                "title": "Idle Timeout (s)"
+            }
         },
         "outputList": {
-            "oracle_pool": { "title": "Oracle Pool Handle" }
+            "oracle_pool": {
+                "title": "Oracle Pool Handle"
+            }
         }
     },
     "Oracle.execute_sql": {
         "title": "Execute Oracle SQL",
         "comment": "Execute SQL statement on Oracle pool @{oracle_pool}",
         "inputList": {
-            "oracle_pool": { "title": "Oracle Pool Handle" },
-            "sql": { "title": "SQL Statement" },
-            "params": { "title": "Bind Parameters" },
-            "return_dict": { "title": "Return Dict Rows" },
-            "fetch_size": { "title": "Max Fetch Rows" },
-            "auto_commit": { "title": "Auto Commit" }
+            "oracle_pool": {
+                "title": "Oracle Pool Handle"
+            },
+            "sql": {
+                "title": "SQL Statement"
+            },
+            "params": {
+                "title": "Bind Parameters"
+            },
+            "return_dict": {
+                "title": "Return Dict Rows"
+            },
+            "fetch_size": {
+                "title": "Max Fetch Rows"
+            },
+            "auto_commit": {
+                "title": "Auto Commit"
+            }
         },
         "outputList": {
-            "result": { "title": "Execution Result" }
+            "result": {
+                "title": "Execution Result"
+            }
         }
     },
     "Oracle.batch_insert": {
         "title": "Oracle Batch Insert",
         "comment": "Batch insert rows into Oracle table @{table_name}",
         "inputList": {
-            "oracle_pool": { "title": "Oracle Pool Handle" },
-            "table_name": { "title": "Target Table" },
-            "rows": { "title": "Rows" },
-            "columns": { "title": "Columns" },
-            "batch_size": { "title": "Batch Size" },
-            "auto_commit": { "title": "Auto Commit" }
+            "oracle_pool": {
+                "title": "Oracle Pool Handle"
+            },
+            "table_name": {
+                "title": "Target Table"
+            },
+            "rows": {
+                "title": "Rows"
+            },
+            "columns": {
+                "title": "Columns"
+            },
+            "batch_size": {
+                "title": "Batch Size"
+            },
+            "auto_commit": {
+                "title": "Auto Commit"
+            }
         },
         "outputList": {
-            "insert_result": { "title": "Batch Insert Result" }
+            "insert_result": {
+                "title": "Batch Insert Result"
+            }
         }
     },
     "Oracle.upsert": {
         "title": "Oracle Upsert (MERGE INTO)",
         "comment": "Batch upsert rows into Oracle table @{table_name} by @{key_columns}",
         "inputList": {
-            "oracle_pool": { "title": "Oracle Pool Handle" },
-            "table_name": { "title": "Target Table" },
-            "rows": { "title": "Rows" },
-            "key_columns": { "title": "Key Columns" },
-            "columns": { "title": "Columns" },
-            "update_columns": { "title": "Update Columns" },
-            "batch_size": { "title": "Batch Size" },
-            "auto_commit": { "title": "Auto Commit" }
+            "oracle_pool": {
+                "title": "Oracle Pool Handle"
+            },
+            "table_name": {
+                "title": "Target Table"
+            },
+            "rows": {
+                "title": "Rows"
+            },
+            "key_columns": {
+                "title": "Key Columns"
+            },
+            "columns": {
+                "title": "Columns"
+            },
+            "update_columns": {
+                "title": "Update Columns"
+            },
+            "batch_size": {
+                "title": "Batch Size"
+            },
+            "auto_commit": {
+                "title": "Auto Commit"
+            }
         },
         "outputList": {
-            "upsert_result": { "title": "Upsert Result" }
+            "upsert_result": {
+                "title": "Upsert Result"
+            }
         }
     },
     "Oracle.execute_transaction": {
         "title": "Execute Oracle Transaction",
         "comment": "Run multiple SQL statements atomically on Oracle pool @{oracle_pool}",
         "inputList": {
-            "oracle_pool": { "title": "Oracle Pool Handle" },
-            "statements": { "title": "SQL Statements" },
-            "return_dict": { "title": "Return Dict Rows" }
+            "oracle_pool": {
+                "title": "Oracle Pool Handle"
+            },
+            "statements": {
+                "title": "SQL Statements"
+            },
+            "return_dict": {
+                "title": "Return Dict Rows"
+            }
         },
         "outputList": {
-            "tx_result": { "title": "Transaction Result" }
+            "tx_result": {
+                "title": "Transaction Result"
+            }
         }
     },
     "Oracle.close_pool": {
         "title": "Close Oracle Pool",
         "comment": "Close Oracle connection pool @{oracle_pool}",
         "inputList": {
-            "oracle_pool": { "title": "Oracle Pool Handle" },
-            "force": { "title": "Force Close" }
+            "oracle_pool": {
+                "title": "Oracle Pool Handle"
+            },
+            "force": {
+                "title": "Force Close"
+            }
         },
         "outputList": {
-            "close_result": { "title": "Close Result" }
+            "close_result": {
+                "title": "Close Result"
+            }
         }
     },
     "Oracle.call_procedure": {
         "title": "Call Oracle Stored Procedure",
         "comment": "Call Oracle stored procedure @{proc_name}",
         "inputList": {
-            "oracle_pool": { "title": "Oracle Pool Handle" },
-            "proc_name": { "title": "Procedure Name" },
-            "in_params": { "title": "Input Parameters" },
-            "out_param_types": { "title": "Output Parameter Types" },
-            "return_dict": { "title": "Return Dict Rows for Cursors" },
-            "auto_commit": { "title": "Auto Commit" }
+            "oracle_pool": {
+                "title": "Oracle Pool Handle"
+            },
+            "proc_name": {
+                "title": "Procedure Name"
+            },
+            "in_params": {
+                "title": "Input Parameters"
+            },
+            "out_param_types": {
+                "title": "Output Parameter Types"
+            },
+            "return_dict": {
+                "title": "Return Dict Rows for Cursors"
+            },
+            "auto_commit": {
+                "title": "Auto Commit"
+            }
         },
         "outputList": {
-            "proc_result": { "title": "Procedure Result" }
+            "proc_result": {
+                "title": "Procedure Result"
+            }
+        }
+    },
+    "PostgreSQL.connect": {
+        "title": "Connect PostgreSQL",
+        "comment": "Connect to PostgreSQL @{host}:@{port}/@{database}",
+        "inputList": {
+            "host": {
+                "title": "Host"
+            },
+            "port": {
+                "title": "Port"
+            },
+            "database": {
+                "title": "Database"
+            },
+            "user": {
+                "title": "Username"
+            },
+            "password": {
+                "title": "Password"
+            },
+            "schema": {
+                "title": "Default Schema"
+            },
+            "sslmode": {
+                "title": "SSL Mode"
+            },
+            "connect_timeout": {
+                "title": "Connect Timeout (s)"
+            }
+        },
+        "outputList": {
+            "pg_conn": {
+                "title": "PostgreSQL Connection"
+            }
+        }
+    },
+    "PostgreSQL.execute_sql": {
+        "title": "Execute PostgreSQL SQL",
+        "comment": "Execute SQL statement on PostgreSQL @{pg_conn}",
+        "inputList": {
+            "pg_conn": {
+                "title": "PostgreSQL Connection"
+            },
+            "sql": {
+                "title": "SQL Statement"
+            },
+            "params": {
+                "title": "Bind Parameters"
+            },
+            "auto_commit": {
+                "title": "Auto Commit"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Execution Result"
+            }
+        }
+    },
+    "PostgreSQL.insert_record": {
+        "title": "Insert PostgreSQL Record",
+        "comment": "Insert a single record into PostgreSQL table @{table_name}",
+        "inputList": {
+            "pg_conn": {
+                "title": "PostgreSQL Connection"
+            },
+            "table_name": {
+                "title": "Target Table"
+            },
+            "record": {
+                "title": "Record Dict"
+            },
+            "returning_columns": {
+                "title": "RETURNING Columns"
+            },
+            "on_conflict_do_nothing": {
+                "title": "ON CONFLICT DO NOTHING"
+            },
+            "auto_commit": {
+                "title": "Auto Commit"
+            }
+        },
+        "outputList": {
+            "insert_result": {
+                "title": "Insert Result"
+            }
+        }
+    },
+    "PostgreSQL.batch_insert": {
+        "title": "Batch Insert PostgreSQL Records",
+        "comment": "Batch insert rows into PostgreSQL table @{table_name}",
+        "inputList": {
+            "pg_conn": {
+                "title": "PostgreSQL Connection"
+            },
+            "table_name": {
+                "title": "Target Table"
+            },
+            "rows": {
+                "title": "Rows"
+            },
+            "columns": {
+                "title": "Columns"
+            },
+            "batch_size": {
+                "title": "Batch Size"
+            },
+            "on_conflict_do_nothing": {
+                "title": "ON CONFLICT DO NOTHING"
+            },
+            "auto_commit": {
+                "title": "Auto Commit"
+            }
+        },
+        "outputList": {
+            "batch_result": {
+                "title": "Batch Insert Result"
+            }
+        }
+    },
+    "PostgreSQL.query_sql": {
+        "title": "Query PostgreSQL SQL",
+        "comment": "Run SELECT query on PostgreSQL @{pg_conn}",
+        "inputList": {
+            "pg_conn": {
+                "title": "PostgreSQL Connection"
+            },
+            "sql": {
+                "title": "SELECT Query"
+            },
+            "params": {
+                "title": "Bind Parameters"
+            },
+            "return_dict": {
+                "title": "Return Dict Rows"
+            },
+            "fetch_size": {
+                "title": "Max Fetch Rows"
+            }
+        },
+        "outputList": {
+            "query_result": {
+                "title": "Query Result"
+            }
+        }
+    },
+    "PostgreSQL.close": {
+        "title": "Close PostgreSQL Connection",
+        "comment": "Close PostgreSQL connection @{pg_conn}",
+        "inputList": {
+            "pg_conn": {
+                "title": "PostgreSQL Connection"
+            }
+        },
+        "outputList": {
+            "close_result": {
+                "title": "Close Result"
+            }
         }
     }
 }

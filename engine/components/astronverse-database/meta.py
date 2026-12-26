@@ -8,6 +8,7 @@ from astronverse.actionlib.tree import treeMg
 from astronverse.baseline.config.config import load_config
 from astronverse.database.database import Database
 from astronverse.database.oracle import Oracle
+from astronverse.database.postgresql import PostgreSQL
 
 LANGS = ("zh_CN", "en_US")
 
@@ -16,6 +17,7 @@ if __name__ == "__main__":
     config.set_config_file("config.yaml")
     atomicMg.register(Database, version=version)
     atomicMg.register(Oracle, version=version)
+    atomicMg.register(PostgreSQL, version=version)
     atomicMg.meta()
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

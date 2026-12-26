@@ -61,3 +61,39 @@ atomic:
     icon: connect-table
     path:
     - /atomicTree/data/data.Oracle
+  PostgreSQL.connect:
+    title: 建立连接
+    comment: 建立 PostgreSQL 数据库连接并返回连接对象
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.PostgreSQL
+  PostgreSQL.execute_sql:
+    title: 执行sql语句
+    comment: 在 PostgreSQL 中执行写入或 DDL SQL 语句
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.PostgreSQL
+  PostgreSQL.insert_record:
+    title: 添加数据记录
+    comment: 向 PostgreSQL 指定表添加单条数据记录（支持 RETURNING）
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.PostgreSQL
+  PostgreSQL.batch_insert:
+    title: 批量添加记录
+    comment: 向 PostgreSQL 指定表分批批量添加多条记录
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.PostgreSQL
+  PostgreSQL.query_sql:
+    title: 执行sql查询
+    comment: 执行 PostgreSQL SELECT 查询并返回结果集
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.PostgreSQL
+  PostgreSQL.close:
+    title: 关闭数据库
+    comment: 关闭 PostgreSQL 数据库连接并释放资源
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.PostgreSQL
