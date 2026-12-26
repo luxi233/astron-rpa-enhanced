@@ -3001,5 +3001,133 @@
                 "tip": "Dictionary with found, matched_group_index, matched_group_name, matched_elements, and elapsed_seconds"
             }
         }
+    },
+    "LazyLoadWeb.get_similar_elements_lazy": {
+        "title": "Get Similar Elements - Lazy Load (Web)",
+        "comment": "Scroll and collect lazy-loaded similar elements matching @{selector} in @{browser_obj} into @{lazy_elements}",
+        "inputList": {
+            "selector": {
+                "title": "Element Selector",
+                "tip": "CSS selector (or XPath) for similar elements"
+            },
+            "browser_obj": {
+                "title": "Browser Object",
+                "tip": "Browser object or controlled browser session ID"
+            },
+            "wait_timeout": {
+                "title": "Wait New Elements Timeout (s)",
+                "tip": "Seconds to wait for async lazy load when no new items appear"
+            },
+            "batch_size": {
+                "title": "Batch Size Per Scroll",
+                "tip": "Max new items per scroll batch (-1 for all available)"
+            },
+            "max_items": {
+                "title": "Max Total Items",
+                "tip": "0 for unlimited; stop once reached"
+            },
+            "max_scrolls": {
+                "title": "Max Scroll Rounds",
+                "tip": "Safety cap on scroll iterations (default 50)"
+            },
+            "scroll_container": {
+                "title": "Scroll Container Selector",
+                "tip": "Optional CSS/XPath of inner scroll container (empty for window)"
+            },
+            "scroll_step": {
+                "title": "Scroll Step (px)",
+                "tip": "Pixels per scroll step (0 scrolls last visible item into view)"
+            },
+            "scroll_interval": {
+                "title": "Scroll Interval (s)",
+                "tip": "Pause after each scroll in seconds"
+            },
+            "extract_field": {
+                "title": "Extract Field",
+                "tip": "info, text, href, html, or attr"
+            },
+            "attr_name": {
+                "title": "Attribute Name",
+                "tip": "HTML attribute name when extract_field is attr"
+            },
+            "dedup_key": {
+                "title": "Deduplication Key",
+                "tip": "signature, text, href, or none"
+            },
+            "frame_url_match": {
+                "title": "Frame URL Match",
+                "tip": "Optional cross-origin iframe URL substring"
+            }
+        },
+        "outputList": {
+            "lazy_elements": {
+                "title": "Lazy Elements List",
+                "tip": "Deduplicated list of collected elements"
+            }
+        }
+    },
+    "LazyLoadWeb.get_similar_elements_lazy_xpath": {
+        "title": "Get Similar Elements - Lazy Load XPath (Web)",
+        "comment": "Scroll and collect lazy-loaded similar elements matching XPath @{xpath} in @{browser_obj} into @{lazy_elements}",
+        "inputList": {
+            "xpath": {
+                "title": "Element XPath",
+                "tip": "XPath expression matching similar elements"
+            },
+            "browser_obj": {
+                "title": "Browser Object",
+                "tip": "Browser object or controlled browser session ID"
+            },
+            "wait_timeout": {
+                "title": "Wait New Elements Timeout (s)",
+                "tip": "Seconds to wait for async lazy load when no new items appear"
+            },
+            "batch_size": {
+                "title": "Batch Size Per Scroll",
+                "tip": "Max new items per scroll batch (-1 for all available)"
+            },
+            "max_items": {
+                "title": "Max Total Items",
+                "tip": "0 for unlimited; stop once reached"
+            },
+            "max_scrolls": {
+                "title": "Max Scroll Rounds",
+                "tip": "Safety cap on scroll iterations (default 50)"
+            },
+            "scroll_container": {
+                "title": "Scroll Container Selector",
+                "tip": "Optional CSS/XPath of inner scroll container (empty for window)"
+            },
+            "scroll_step": {
+                "title": "Scroll Step (px)",
+                "tip": "Pixels per scroll step (0 scrolls last visible item into view)"
+            },
+            "scroll_interval": {
+                "title": "Scroll Interval (s)",
+                "tip": "Pause after each scroll in seconds"
+            },
+            "extract_field": {
+                "title": "Extract Field",
+                "tip": "info, text, href, html, or attr"
+            },
+            "attr_name": {
+                "title": "Attribute Name",
+                "tip": "HTML attribute name when extract_field is attr"
+            },
+            "dedup_key": {
+                "title": "Deduplication Key",
+                "tip": "signature, text, href, or none"
+            },
+            "frame_url_match": {
+                "title": "Frame URL Match",
+                "tip": "Optional cross-origin iframe URL substring"
+            }
+        },
+        "outputList": {
+            "lazy_elements": {
+                "title": "Lazy Elements List",
+                "tip": "Deduplicated list of collected elements"
+            }
+        }
     }
 }

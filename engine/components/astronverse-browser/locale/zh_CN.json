@@ -3001,5 +3001,133 @@
                 "tip": "包含 found、matched_group_index、matched_group_name、matched_elements、elapsed_seconds 的字典"
             }
         }
+    },
+    "LazyLoadWeb.get_similar_elements_lazy": {
+        "title": "获取相似元素列表-懒加载(web)",
+        "comment": "在 @{browser_obj} 中边滚动边获取与 @{selector} 匹配的懒加载相似元素列表，输出至 @{lazy_elements}",
+        "inputList": {
+            "selector": {
+                "title": "元素选择器",
+                "tip": "相似元素的 CSS 选择器（也兼容 XPath）"
+            },
+            "browser_obj": {
+                "title": "浏览器对象",
+                "tip": "浏览器对象或受控浏览器会话 ID"
+            },
+            "wait_timeout": {
+                "title": "等待新元素超时（秒）",
+                "tip": "滚动后无新元素时最长等待异步加载秒数，默认 3 秒"
+            },
+            "batch_size": {
+                "title": "每次获取数量",
+                "tip": "每轮滚动最多采集的新增元素数，-1 表示有多少获取多少"
+            },
+            "max_items": {
+                "title": "最大采集总数",
+                "tip": "0 表示不限制，正数表示达到目标条数后停止"
+            },
+            "max_scrolls": {
+                "title": "最大滚动次数",
+                "tip": "防止无限滚动的安全上限，默认 50 次"
+            },
+            "scroll_container": {
+                "title": "局部滚动容器选择器",
+                "tip": "可选，内部滚动容器的 CSS/XPath 选择器，留空滚动整页"
+            },
+            "scroll_step": {
+                "title": "单次滚动像素",
+                "tip": "每次向下滚动的像素距离，默认 600；填 0 则滚动至当前末项"
+            },
+            "scroll_interval": {
+                "title": "滚动间隔（秒）",
+                "tip": "每次滚动后的等待渲染秒数，默认 0.4 秒"
+            },
+            "extract_field": {
+                "title": "提取内容类型",
+                "tip": "完整元素信息(info)、文本(text)、链接(href)、源码(html)或指定属性(attr)"
+            },
+            "attr_name": {
+                "title": "属性名称",
+                "tip": "提取类型为 attr 时指定要读取的 HTML 属性名"
+            },
+            "dedup_key": {
+                "title": "去重策略",
+                "tip": "signature(默认组合签名)、text、href 或 none(不去重)"
+            },
+            "frame_url_match": {
+                "title": "跨域 Frame URL 关键字",
+                "tip": "可选，目标列表位于跨域 iframe 时填写"
+            }
+        },
+        "outputList": {
+            "lazy_elements": {
+                "title": "懒加载元素列表",
+                "tip": "去重后的相似元素信息或文本列表"
+            }
+        }
+    },
+    "LazyLoadWeb.get_similar_elements_lazy_xpath": {
+        "title": "获取相似元素列表-懒加载-xpath(web)",
+        "comment": "在 @{browser_obj} 中按 XPath @{xpath} 边滚动边获取懒加载相似元素列表，输出至 @{lazy_elements}",
+        "inputList": {
+            "xpath": {
+                "title": "元素 XPath",
+                "tip": "匹配相似元素组的 XPath 表达式"
+            },
+            "browser_obj": {
+                "title": "浏览器对象",
+                "tip": "浏览器对象或受控浏览器会话 ID"
+            },
+            "wait_timeout": {
+                "title": "等待新元素超时（秒）",
+                "tip": "滚动后无新元素时最长等待异步加载秒数，默认 3 秒"
+            },
+            "batch_size": {
+                "title": "每次获取数量",
+                "tip": "每轮滚动最多采集的新增元素数，-1 表示有多少获取多少"
+            },
+            "max_items": {
+                "title": "最大采集总数",
+                "tip": "0 表示不限制，正数表示达到目标条数后停止"
+            },
+            "max_scrolls": {
+                "title": "最大滚动次数",
+                "tip": "防止无限滚动的安全上限，默认 50 次"
+            },
+            "scroll_container": {
+                "title": "局部滚动容器选择器",
+                "tip": "可选，内部滚动容器的 CSS/XPath 选择器，留空滚动整页"
+            },
+            "scroll_step": {
+                "title": "单次滚动像素",
+                "tip": "每次向下滚动的像素距离，默认 600；填 0 则滚动至当前末项"
+            },
+            "scroll_interval": {
+                "title": "滚动间隔（秒）",
+                "tip": "每次滚动后的等待渲染秒数，默认 0.4 秒"
+            },
+            "extract_field": {
+                "title": "提取内容类型",
+                "tip": "完整元素信息(info)、文本(text)、链接(href)、源码(html)或指定属性(attr)"
+            },
+            "attr_name": {
+                "title": "属性名称",
+                "tip": "提取类型为 attr 时指定要读取的 HTML 属性名"
+            },
+            "dedup_key": {
+                "title": "去重策略",
+                "tip": "signature(默认组合签名)、text、href 或 none(不去重)"
+            },
+            "frame_url_match": {
+                "title": "跨域 Frame URL 关键字",
+                "tip": "可选，目标列表位于跨域 iframe 时填写"
+            }
+        },
+        "outputList": {
+            "lazy_elements": {
+                "title": "懒加载元素列表",
+                "tip": "去重后的相似元素信息或文本列表"
+            }
+        }
     }
 }

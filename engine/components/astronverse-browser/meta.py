@@ -16,6 +16,7 @@ from astronverse.browser.core.cdp_backend import ControlledBrowser
 from astronverse.browser.core.chart_extractor import ChartDataExtractor
 from astronverse.browser.core.cookie_auth import CookieAuth
 from astronverse.browser.core.cross_origin_xpath import CrossOriginXPath
+from astronverse.browser.core.lazy_load_web import LazyLoadWeb
 from astronverse.browser.core.pagination_ext import PaginationExt
 from astronverse.browser.core.smart_locator import SmartLocator
 from astronverse.browser.core.wait_any_web import WaitAnyWeb
@@ -36,6 +37,7 @@ if __name__ == "__main__":
     atomicMg.register(ChartDataExtractor, version=version)
     atomicMg.register(CookieAuth, version=version)
     atomicMg.register(CrossOriginXPath, version=version)
+    atomicMg.register(LazyLoadWeb, version=version)
     atomicMg.register(PaginationExt, version=version)
     atomicMg.register(SmartLocator, version=version)
     atomicMg.register(WaitAnyWeb, version=version)

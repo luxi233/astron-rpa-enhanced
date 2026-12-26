@@ -496,3 +496,15 @@ atomic:
     icon: wait-element-web
     path:
     - /atomicTree/web
+  LazyLoadWeb.get_similar_elements_lazy:
+    title: 获取相似元素列表-懒加载(web)
+    comment: 边滚动边采集动态懒加载的相似网页元素列表并自动去重
+    icon: get-similar-elements-web
+    path:
+    - /atomicTree/web
+  LazyLoadWeb.get_similar_elements_lazy_xpath:
+    title: 获取相似元素列表-懒加载-xpath(web)
+    comment: 按 XPath 边滚动边采集动态懒加载的相似网页元素列表并自动去重
+    icon: get-similar-elements-web
+    path:
+    - /atomicTree/web
