@@ -751,5 +751,313 @@
                 "tip": "Dictionary with model, brand, Android version, SDK version, and screen resolution"
             }
         }
+    },
+    "MobileDevice.install_apk": {
+        "title": "Install APK (Mobile)",
+        "comment": "Install APK @{apk_path} onto device @{serial} and save result to @{install_result}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial",
+                "tip": "Target Android device serial"
+            },
+            "apk_path": {
+                "title": "APK File Path",
+                "tip": "Select or enter the local .apk package path"
+            },
+            "replace": {
+                "title": "Replace Existing App",
+                "tip": "Enable to pass -r and keep existing application data"
+            },
+            "grant_permissions": {
+                "title": "Grant Runtime Permissions",
+                "tip": "Enable to pass -g and grant all runtime permissions automatically"
+            },
+            "allow_downgrade": {
+                "title": "Allow Downgrade",
+                "tip": "Enable to pass -d and allow version code downgrade"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary"
+            }
+        },
+        "outputList": {
+            "install_result": {
+                "title": "Install Result",
+                "tip": "Dictionary with status, APK path, and ADB output message"
+            }
+        }
+    },
+    "MobileDevice.delete_folder": {
+        "title": "Delete Folder (Mobile)",
+        "comment": "Delete folder @{remote_path} on device @{serial}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial",
+                "tip": "Target Android device serial"
+            },
+            "remote_path": {
+                "title": "Remote Folder Path",
+                "tip": "Directory path on device to remove (e.g. /sdcard/Download/temp)"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary"
+            }
+        },
+        "outputList": {
+            "delete_result": {
+                "title": "Delete Result",
+                "tip": "Dictionary with status and deleted remote path"
+            }
+        }
+    },
+    "MobileDevice.create_folder": {
+        "title": "Create Folder (Mobile)",
+        "comment": "Create folder @{remote_path} on device @{serial}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial",
+                "tip": "Target Android device serial"
+            },
+            "remote_path": {
+                "title": "Remote Target Path",
+                "tip": "Full directory path or parent directory path on device (e.g. /sdcard/Download)"
+            },
+            "folder_name": {
+                "title": "Folder Name",
+                "tip": "Optional subfolder name under remote_path; leave empty to create remote_path directly"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary"
+            }
+        },
+        "outputList": {
+            "create_result": {
+                "title": "Create Result",
+                "tip": "Dictionary with status and created remote path"
+            }
+        }
+    },
+    "MobileDevice.delete_file": {
+        "title": "Delete File (Mobile)",
+        "comment": "Delete file @{remote_path} on device @{serial}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial",
+                "tip": "Target Android device serial"
+            },
+            "remote_path": {
+                "title": "Remote File Path",
+                "tip": "File path on device to remove (e.g. /sdcard/Download/test.txt)"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary"
+            }
+        },
+        "outputList": {
+            "delete_result": {
+                "title": "Delete Result",
+                "tip": "Dictionary with status and deleted remote path"
+            }
+        }
+    },
+    "MobileDevice.rename_folder": {
+        "title": "Rename Folder (Mobile)",
+        "comment": "Rename folder @{remote_path} on device @{serial} to @{new_name}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial",
+                "tip": "Target Android device serial"
+            },
+            "remote_path": {
+                "title": "Source Folder Path",
+                "tip": "Existing folder path on the device"
+            },
+            "new_name": {
+                "title": "New Folder Name or Path",
+                "tip": "New folder name in the same parent or absolute path starting with /"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary"
+            }
+        },
+        "outputList": {
+            "rename_result": {
+                "title": "Rename Result",
+                "tip": "Dictionary with status, old_path, and new_path"
+            }
+        }
+    },
+    "MobileDevice.rename_file": {
+        "title": "Rename File (Mobile)",
+        "comment": "Rename file @{remote_path} on device @{serial} to @{new_name}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial",
+                "tip": "Target Android device serial"
+            },
+            "remote_path": {
+                "title": "Source File Path",
+                "tip": "Existing file path on the device"
+            },
+            "new_name": {
+                "title": "New File Name or Path",
+                "tip": "New file name in the same directory or absolute path starting with /"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary"
+            }
+        },
+        "outputList": {
+            "rename_result": {
+                "title": "Rename Result",
+                "tip": "Dictionary with status, old_path, and new_path"
+            }
+        }
+    },
+    "MobileDevice.folder_exists": {
+        "title": "Folder Exists (Mobile)",
+        "comment": "Check if folder @{remote_path} exists on device @{serial} and save to @{exists}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial",
+                "tip": "Target Android device serial"
+            },
+            "remote_path": {
+                "title": "Remote Folder Path",
+                "tip": "Folder path on the device to check"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary"
+            }
+        },
+        "outputList": {
+            "exists": {
+                "title": "Exists",
+                "tip": "Boolean indicating whether the folder exists"
+            }
+        }
+    },
+    "MobileDevice.file_exists": {
+        "title": "File Exists (Mobile)",
+        "comment": "Check if file @{remote_path} exists on device @{serial} and save to @{exists}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial",
+                "tip": "Target Android device serial"
+            },
+            "remote_path": {
+                "title": "Remote File Path",
+                "tip": "File path on the device to check"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary"
+            }
+        },
+        "outputList": {
+            "exists": {
+                "title": "Exists",
+                "tip": "Boolean indicating whether the file exists"
+            }
+        }
+    },
+    "MobileDevice.list_folders": {
+        "title": "List Folders (Mobile)",
+        "comment": "List folders under @{remote_path} on device @{serial} and save to @{folders}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial",
+                "tip": "Target Android device serial"
+            },
+            "remote_path": {
+                "title": "Remote Directory Path",
+                "tip": "Directory path on device to list (e.g. /sdcard/Download)"
+            },
+            "recursive": {
+                "title": "Include Subfolders",
+                "tip": "Enable to recursively list nested subfolders"
+            },
+            "full_path": {
+                "title": "Return Full Path",
+                "tip": "Enable for absolute paths; disable for relative names"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary"
+            }
+        },
+        "outputList": {
+            "folders": {
+                "title": "Folder List",
+                "tip": "Sorted list of folder paths or names"
+            }
+        }
+    },
+    "MobileDevice.list_files": {
+        "title": "List Files (Mobile)",
+        "comment": "List files under @{remote_path} on device @{serial} and save to @{files}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial",
+                "tip": "Target Android device serial"
+            },
+            "remote_path": {
+                "title": "Remote Directory Path",
+                "tip": "Directory path on device to list (e.g. /sdcard/DCIM/Camera)"
+            },
+            "pattern": {
+                "title": "Filename Pattern",
+                "tip": "Optional glob pattern (e.g. *.jpg, *.pdf); leave empty for all files"
+            },
+            "recursive": {
+                "title": "Include Subdirectories",
+                "tip": "Enable to recursively list files in subdirectories"
+            },
+            "full_path": {
+                "title": "Return Full Path",
+                "tip": "Enable for absolute paths; disable for relative names"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary"
+            }
+        },
+        "outputList": {
+            "files": {
+                "title": "File List",
+                "tip": "Sorted list of file paths or names"
+            }
+        }
+    },
+    "MobileDevice.refresh_media_file": {
+        "title": "Refresh Media File (Mobile)",
+        "comment": "Trigger Android MediaScanner for @{remote_path} on device @{serial}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial",
+                "tip": "Target Android device serial"
+            },
+            "remote_path": {
+                "title": "Remote File Path",
+                "tip": "Device file path to scan into gallery/media store (e.g. /sdcard/DCIM/Camera/pic.jpg)"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary"
+            }
+        },
+        "outputList": {
+            "refresh_result": {
+                "title": "Refresh Result",
+                "tip": "Dictionary with status, remote_path, file URI, and broadcast output"
+            }
+        }
     }
 }

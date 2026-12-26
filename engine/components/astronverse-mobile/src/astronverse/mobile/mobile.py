@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import fnmatch
+import posixpath
 import re
+import shlex
 import subprocess
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -36,6 +39,10 @@ _IMAGE_FILE_FORM = AtomicFormTypeMeta(
 _ANY_FILE_FORM = AtomicFormTypeMeta(
     type=AtomicFormType.INPUT_VARIABLE_PYTHON_FILE.value,
     params={"file_type": "file"},
+)
+_APK_FILE_FORM = AtomicFormTypeMeta(
+    type=AtomicFormType.INPUT_VARIABLE_PYTHON_FILE.value,
+    params={"file_type": "file", "filters": [".apk"]},
 )
 
 _ORIENTATION_OPTIONS = [
@@ -1127,3 +1134,397 @@ class MobileDevice:
         m = re.search(r"(\d+)x(\d+)", wm.stdout)
         info["screen_size"] = [int(m.group(1)), int(m.group(2))] if m else None
         return info
+
+    @staticmethod
+    @atomicMg.atomic(
+        "MobileDevice",
+        inputList=[
+            atomicMg.param("serial", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("apk_path", types="Str", formType=_APK_FILE_FORM),
+            atomicMg.param("replace", types="Bool", required=False, formType=_SWITCH_FORM),
+            atomicMg.param(
+                "grant_permissions",
+                types="Bool",
+                required=False,
+                formType=_SWITCH_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "allow_downgrade",
+                types="Bool",
+                required=False,
+                formType=_SWITCH_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "adb_path",
+                types="Str",
+                required=False,
+                formType=_ADB_PATH_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[atomicMg.param("install_result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def install_apk(
+        serial: str,
+        apk_path: str,
+        replace: bool = True,
+        grant_permissions: bool = True,
+        allow_downgrade: bool = False,
+        adb_path: str = "adb",
+    ) -> dict[str, Any]:
+        """Install a local Android APK package onto the device via ``adb install``."""
+        src = Path(apk_path).expanduser().resolve()
+        if not src.exists():
+            raise FileNotFoundError(f"APK file not found: {src}")
+        args = ["install"]
+        if replace:
+            args.append("-r")
+        if grant_permissions:
+            args.append("-g")
+        if allow_downgrade:
+            args.append("-d")
+        args.append(str(src))
+        proc = _run_adb(args, adb_path=adb_path, serial=serial, timeout=180)
+        combined = f"{proc.stdout or ''}\n{proc.stderr or ''}".strip()
+        ok = "success" in combined.lower()
+        return {"ok": ok, "apk_path": str(src), "message": combined}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "MobileDevice",
+        inputList=[
+            atomicMg.param("serial", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("remote_path", types="Str", formType=_INPUT_FORM),
+            atomicMg.param(
+                "adb_path",
+                types="Str",
+                required=False,
+                formType=_ADB_PATH_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[atomicMg.param("delete_result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def delete_folder(serial: str, remote_path: str, adb_path: str = "adb") -> dict[str, Any]:
+        """Delete a folder recursively on the Android device via ``rm -rf``."""
+        target = str(remote_path or "").strip()
+        if not target or target == "/":
+            raise ValueError("remote_path must be a non-empty non-root directory path.")
+        _run_adb(["shell", f"rm -rf {shlex.quote(target)}"], adb_path=adb_path, serial=serial)
+        return {"ok": True, "remote_path": target}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "MobileDevice",
+        inputList=[
+            atomicMg.param("serial", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("remote_path", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("folder_name", types="Str", required=False, formType=_INPUT_FORM),
+            atomicMg.param(
+                "adb_path",
+                types="Str",
+                required=False,
+                formType=_ADB_PATH_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[atomicMg.param("create_result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def create_folder(
+        serial: str,
+        remote_path: str,
+        folder_name: str = "",
+        adb_path: str = "adb",
+    ) -> dict[str, Any]:
+        """Create a folder (and parent directories if needed) on the Android device."""
+        base = str(remote_path or "").strip()
+        sub = str(folder_name or "").strip().strip("/")
+        target = posixpath.join(base.rstrip("/") or "/", sub) if sub else base
+        if not target:
+            raise ValueError("remote_path must not be empty.")
+        _run_adb(["shell", f"mkdir -p {shlex.quote(target)}"], adb_path=adb_path, serial=serial)
+        return {"ok": True, "remote_path": target}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "MobileDevice",
+        inputList=[
+            atomicMg.param("serial", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("remote_path", types="Str", formType=_INPUT_FORM),
+            atomicMg.param(
+                "adb_path",
+                types="Str",
+                required=False,
+                formType=_ADB_PATH_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[atomicMg.param("delete_result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def delete_file(serial: str, remote_path: str, adb_path: str = "adb") -> dict[str, Any]:
+        """Delete a file on the Android device via ``rm -f``."""
+        target = str(remote_path or "").strip()
+        if not target or target == "/":
+            raise ValueError("remote_path must be a non-empty file path.")
+        _run_adb(["shell", f"rm -f {shlex.quote(target)}"], adb_path=adb_path, serial=serial)
+        return {"ok": True, "remote_path": target}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "MobileDevice",
+        inputList=[
+            atomicMg.param("serial", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("remote_path", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("new_name", types="Str", formType=_INPUT_FORM),
+            atomicMg.param(
+                "adb_path",
+                types="Str",
+                required=False,
+                formType=_ADB_PATH_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[atomicMg.param("rename_result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def rename_folder(
+        serial: str,
+        remote_path: str,
+        new_name: str,
+        adb_path: str = "adb",
+    ) -> dict[str, Any]:
+        """Rename or move a folder on the Android device via ``mv``."""
+        src = str(remote_path or "").strip().rstrip("/")
+        name = str(new_name or "").strip()
+        if not src or not name:
+            raise ValueError("remote_path and new_name must not be empty.")
+        dst = name if name.startswith("/") else posixpath.join(posixpath.dirname(src) or "/", name.strip("/"))
+        _run_adb(["shell", f"mv {shlex.quote(src)} {shlex.quote(dst)}"], adb_path=adb_path, serial=serial)
+        return {"ok": True, "old_path": src, "new_path": dst}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "MobileDevice",
+        inputList=[
+            atomicMg.param("serial", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("remote_path", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("new_name", types="Str", formType=_INPUT_FORM),
+            atomicMg.param(
+                "adb_path",
+                types="Str",
+                required=False,
+                formType=_ADB_PATH_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[atomicMg.param("rename_result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def rename_file(
+        serial: str,
+        remote_path: str,
+        new_name: str,
+        adb_path: str = "adb",
+    ) -> dict[str, Any]:
+        """Rename or move a file on the Android device via ``mv``."""
+        src = str(remote_path or "").strip()
+        name = str(new_name or "").strip()
+        if not src or not name:
+            raise ValueError("remote_path and new_name must not be empty.")
+        dst = name if name.startswith("/") else posixpath.join(posixpath.dirname(src) or "/", name.strip("/"))
+        _run_adb(["shell", f"mv {shlex.quote(src)} {shlex.quote(dst)}"], adb_path=adb_path, serial=serial)
+        return {"ok": True, "old_path": src, "new_path": dst}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "MobileDevice",
+        inputList=[
+            atomicMg.param("serial", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("remote_path", types="Str", formType=_INPUT_FORM),
+            atomicMg.param(
+                "adb_path",
+                types="Str",
+                required=False,
+                formType=_ADB_PATH_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[atomicMg.param("exists", types="Bool", formType=_RESULT_FORM)],
+    )
+    def folder_exists(serial: str, remote_path: str, adb_path: str = "adb") -> bool:
+        """Check whether a folder exists on the Android device."""
+        target = str(remote_path or "").strip()
+        if not target:
+            return False
+        proc = _run_adb(
+            ["shell", f"[ -d {shlex.quote(target)} ] && echo 1 || echo 0"],
+            adb_path=adb_path,
+            serial=serial,
+        )
+        return proc.stdout.strip().endswith("1")
+
+    @staticmethod
+    @atomicMg.atomic(
+        "MobileDevice",
+        inputList=[
+            atomicMg.param("serial", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("remote_path", types="Str", formType=_INPUT_FORM),
+            atomicMg.param(
+                "adb_path",
+                types="Str",
+                required=False,
+                formType=_ADB_PATH_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[atomicMg.param("exists", types="Bool", formType=_RESULT_FORM)],
+    )
+    def file_exists(serial: str, remote_path: str, adb_path: str = "adb") -> bool:
+        """Check whether a regular file exists on the Android device."""
+        target = str(remote_path or "").strip()
+        if not target:
+            return False
+        proc = _run_adb(
+            ["shell", f"[ -f {shlex.quote(target)} ] && echo 1 || echo 0"],
+            adb_path=adb_path,
+            serial=serial,
+        )
+        return proc.stdout.strip().endswith("1")
+
+    @staticmethod
+    @atomicMg.atomic(
+        "MobileDevice",
+        inputList=[
+            atomicMg.param("serial", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("remote_path", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("recursive", types="Bool", required=False, formType=_SWITCH_FORM),
+            atomicMg.param(
+                "full_path",
+                types="Bool",
+                required=False,
+                formType=_SWITCH_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "adb_path",
+                types="Str",
+                required=False,
+                formType=_ADB_PATH_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[atomicMg.param("folders", types="List", formType=_RESULT_FORM)],
+    )
+    def list_folders(
+        serial: str,
+        remote_path: str,
+        recursive: bool = False,
+        full_path: bool = True,
+        adb_path: str = "adb",
+    ) -> list[str]:
+        """List subdirectories under ``remote_path`` on the Android device."""
+        base = str(remote_path or "").strip().rstrip("/") or "/"
+        depth_flag = "" if recursive else " -maxdepth 1"
+        proc = _run_adb(
+            ["shell", f"find {shlex.quote(base)} -mindepth 1{depth_flag} -type d"],
+            adb_path=adb_path,
+            serial=serial,
+        )
+        items: list[str] = []
+        for raw in proc.stdout.splitlines():
+            entry = raw.strip()
+            if not entry or entry == base:
+                continue
+            if full_path:
+                items.append(entry)
+            else:
+                items.append(posixpath.relpath(entry, base) if recursive else posixpath.basename(entry))
+        return sorted(items)
+
+    @staticmethod
+    @atomicMg.atomic(
+        "MobileDevice",
+        inputList=[
+            atomicMg.param("serial", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("remote_path", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("pattern", types="Str", required=False, formType=_INPUT_FORM),
+            atomicMg.param("recursive", types="Bool", required=False, formType=_SWITCH_FORM),
+            atomicMg.param(
+                "full_path",
+                types="Bool",
+                required=False,
+                formType=_SWITCH_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "adb_path",
+                types="Str",
+                required=False,
+                formType=_ADB_PATH_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[atomicMg.param("files", types="List", formType=_RESULT_FORM)],
+    )
+    def list_files(
+        serial: str,
+        remote_path: str,
+        pattern: str = "",
+        recursive: bool = False,
+        full_path: bool = True,
+        adb_path: str = "adb",
+    ) -> list[str]:
+        """List files under ``remote_path`` on the Android device with optional glob filtering."""
+        base = str(remote_path or "").strip().rstrip("/") or "/"
+        depth_flag = "" if recursive else " -maxdepth 1"
+        proc = _run_adb(
+            ["shell", f"find {shlex.quote(base)} -mindepth 1{depth_flag} -type f"],
+            adb_path=adb_path,
+            serial=serial,
+        )
+        pat = str(pattern or "").strip()
+        items: list[str] = []
+        for raw in proc.stdout.splitlines():
+            entry = raw.strip()
+            if not entry:
+                continue
+            if pat and not fnmatch.fnmatch(posixpath.basename(entry), pat):
+                continue
+            if full_path:
+                items.append(entry)
+            else:
+                items.append(posixpath.relpath(entry, base) if recursive else posixpath.basename(entry))
+        return sorted(items)
+
+    @staticmethod
+    @atomicMg.atomic(
+        "MobileDevice",
+        inputList=[
+            atomicMg.param("serial", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("remote_path", types="Str", formType=_INPUT_FORM),
+            atomicMg.param(
+                "adb_path",
+                types="Str",
+                required=False,
+                formType=_ADB_PATH_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[atomicMg.param("refresh_result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def refresh_media_file(serial: str, remote_path: str, adb_path: str = "adb") -> dict[str, Any]:
+        """Trigger Android MediaScanner so a newly pushed or modified file appears in gallery/file managers."""
+        target = str(remote_path or "").strip()
+        if not target:
+            raise ValueError("remote_path must not be empty.")
+        normalized = target if target.startswith("/") else f"/{target}"
+        uri = f"file://{normalized}"
+        proc = _run_adb(
+            [
+                "shell",
+                f"am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d {shlex.quote(uri)}",
+            ],
+            adb_path=adb_path,
+            serial=serial,
+        )
+        return {"ok": True, "remote_path": normalized, "uri": uri, "message": proc.stdout.strip()}

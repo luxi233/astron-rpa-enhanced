@@ -119,3 +119,47 @@ atomic:
     icon: avatar-telecom
     path:
     - /atomicTreeExtend/industry/mobile
+  MobileDevice.install_apk:
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
+  MobileDevice.delete_folder:
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
+  MobileDevice.create_folder:
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
+  MobileDevice.delete_file:
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
+  MobileDevice.rename_folder:
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
+  MobileDevice.rename_file:
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
+  MobileDevice.folder_exists:
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
+  MobileDevice.file_exists:
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
+  MobileDevice.list_folders:
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
+  MobileDevice.list_files:
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
+  MobileDevice.refresh_media_file:
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile

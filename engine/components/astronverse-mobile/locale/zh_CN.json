@@ -751,5 +751,313 @@
                 "tip": "包含设备型号、品牌、Android 版本、SDK 版本与屏幕分辨率的字典"
             }
         }
+    },
+    "MobileDevice.install_apk": {
+        "title": "安装APK(手机)",
+        "comment": "向设备 @{serial} 安装 APK 文件 @{apk_path}，结果保存至 @{install_result}",
+        "inputList": {
+            "serial": {
+                "title": "手机设备序列号",
+                "tip": "输入或引用目标 Android 设备的序列号"
+            },
+            "apk_path": {
+                "title": "APK 文件路径",
+                "tip": "选择或输入待安装的本地 .apk 安装包路径"
+            },
+            "replace": {
+                "title": "覆盖安装",
+                "tip": "开启时使用 -r 参数保留应用数据并覆盖安装"
+            },
+            "grant_permissions": {
+                "title": "自动授予运行时权限",
+                "tip": "开启时使用 -g 参数在安装时自动授予所有运行时权限"
+            },
+            "allow_downgrade": {
+                "title": "允许降级安装",
+                "tip": "开启时使用 -d 参数允许安装旧版本 APK"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径"
+            }
+        },
+        "outputList": {
+            "install_result": {
+                "title": "安装结果",
+                "tip": "包含安装状态、APK 路径与 ADB 返回信息的字典"
+            }
+        }
+    },
+    "MobileDevice.delete_folder": {
+        "title": "删除文件夹(手机)",
+        "comment": "删除设备 @{serial} 上的文件夹 @{remote_path}",
+        "inputList": {
+            "serial": {
+                "title": "手机设备序列号",
+                "tip": "输入或引用目标 Android 设备的序列号"
+            },
+            "remote_path": {
+                "title": "手机文件夹路径",
+                "tip": "输入待删除的手机端文件夹路径（如 /sdcard/Download/temp）"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径"
+            }
+        },
+        "outputList": {
+            "delete_result": {
+                "title": "删除结果",
+                "tip": "包含执行状态与已删除路径的字典"
+            }
+        }
+    },
+    "MobileDevice.create_folder": {
+        "title": "创建文件夹(手机)",
+        "comment": "在设备 @{serial} 上创建文件夹 @{remote_path}",
+        "inputList": {
+            "serial": {
+                "title": "手机设备序列号",
+                "tip": "输入或引用目标 Android 设备的序列号"
+            },
+            "remote_path": {
+                "title": "手机目标路径",
+                "tip": "输入待创建的完整路径或父目录路径（如 /sdcard/Download）"
+            },
+            "folder_name": {
+                "title": "新建文件夹名称",
+                "tip": "可选：若填写则在目标路径下创建该子文件夹；留空则直接创建目标路径"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径"
+            }
+        },
+        "outputList": {
+            "create_result": {
+                "title": "创建结果",
+                "tip": "包含执行状态与创建后的完整路径的字典"
+            }
+        }
+    },
+    "MobileDevice.delete_file": {
+        "title": "删除文件(手机)",
+        "comment": "删除设备 @{serial} 上的文件 @{remote_path}",
+        "inputList": {
+            "serial": {
+                "title": "手机设备序列号",
+                "tip": "输入或引用目标 Android 设备的序列号"
+            },
+            "remote_path": {
+                "title": "手机文件路径",
+                "tip": "输入待删除的手机端文件路径（如 /sdcard/Download/test.txt）"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径"
+            }
+        },
+        "outputList": {
+            "delete_result": {
+                "title": "删除结果",
+                "tip": "包含执行状态与已删除文件路径的字典"
+            }
+        }
+    },
+    "MobileDevice.rename_folder": {
+        "title": "文件夹重命名(手机)",
+        "comment": "将设备 @{serial} 上的文件夹 @{remote_path} 重命名为 @{new_name}",
+        "inputList": {
+            "serial": {
+                "title": "手机设备序列号",
+                "tip": "输入或引用目标 Android 设备的序列号"
+            },
+            "remote_path": {
+                "title": "原文件夹路径",
+                "tip": "输入手机端原文件夹完整路径"
+            },
+            "new_name": {
+                "title": "新文件夹名称或路径",
+                "tip": "输入新文件夹名（同级重命名）或以 / 开头的完整新路径"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径"
+            }
+        },
+        "outputList": {
+            "rename_result": {
+                "title": "重命名结果",
+                "tip": "包含执行状态、原路径与新路径的字典"
+            }
+        }
+    },
+    "MobileDevice.rename_file": {
+        "title": "文件重命名(手机)",
+        "comment": "将设备 @{serial} 上的文件 @{remote_path} 重命名为 @{new_name}",
+        "inputList": {
+            "serial": {
+                "title": "手机设备序列号",
+                "tip": "输入或引用目标 Android 设备的序列号"
+            },
+            "remote_path": {
+                "title": "原文件路径",
+                "tip": "输入手机端原文件完整路径"
+            },
+            "new_name": {
+                "title": "新文件名称或路径",
+                "tip": "输入新文件名（同级重命名）或以 / 开头的完整新路径"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径"
+            }
+        },
+        "outputList": {
+            "rename_result": {
+                "title": "重命名结果",
+                "tip": "包含执行状态、原路径与新路径的字典"
+            }
+        }
+    },
+    "MobileDevice.folder_exists": {
+        "title": "文件夹是否存在(手机)",
+        "comment": "判断设备 @{serial} 上是否存在文件夹 @{remote_path}，结果保存至 @{exists}",
+        "inputList": {
+            "serial": {
+                "title": "手机设备序列号",
+                "tip": "输入或引用目标 Android 设备的序列号"
+            },
+            "remote_path": {
+                "title": "手机文件夹路径",
+                "tip": "输入待检测的手机端文件夹路径"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径"
+            }
+        },
+        "outputList": {
+            "exists": {
+                "title": "是否存在",
+                "tip": "布尔值，True 表示文件夹存在"
+            }
+        }
+    },
+    "MobileDevice.file_exists": {
+        "title": "文件是否存在(手机)",
+        "comment": "判断设备 @{serial} 上是否存在文件 @{remote_path}，结果保存至 @{exists}",
+        "inputList": {
+            "serial": {
+                "title": "手机设备序列号",
+                "tip": "输入或引用目标 Android 设备的序列号"
+            },
+            "remote_path": {
+                "title": "手机文件路径",
+                "tip": "输入待检测的手机端文件路径"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径"
+            }
+        },
+        "outputList": {
+            "exists": {
+                "title": "是否存在",
+                "tip": "布尔值，True 表示文件存在"
+            }
+        }
+    },
+    "MobileDevice.list_folders": {
+        "title": "获取文件夹列表(手机)",
+        "comment": "获取设备 @{serial} 路径 @{remote_path} 下的文件夹列表并保存至 @{folders}",
+        "inputList": {
+            "serial": {
+                "title": "手机设备序列号",
+                "tip": "输入或引用目标 Android 设备的序列号"
+            },
+            "remote_path": {
+                "title": "手机目录路径",
+                "tip": "输入待遍历的手机端目录路径（如 /sdcard/Download）"
+            },
+            "recursive": {
+                "title": "包含子文件夹",
+                "tip": "开启时递归遍历所有层级子文件夹"
+            },
+            "full_path": {
+                "title": "返回完整路径",
+                "tip": "开启返回绝对路径，关闭仅返回相对名称"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径"
+            }
+        },
+        "outputList": {
+            "folders": {
+                "title": "文件夹列表",
+                "tip": "排序后的文件夹路径或名称列表"
+            }
+        }
+    },
+    "MobileDevice.list_files": {
+        "title": "获取文件列表(手机)",
+        "comment": "获取设备 @{serial} 路径 @{remote_path} 下的文件列表并保存至 @{files}",
+        "inputList": {
+            "serial": {
+                "title": "手机设备序列号",
+                "tip": "输入或引用目标 Android 设备的序列号"
+            },
+            "remote_path": {
+                "title": "手机目录路径",
+                "tip": "输入待遍历的手机端目录路径（如 /sdcard/DCIM/Camera）"
+            },
+            "pattern": {
+                "title": "文件名通配符",
+                "tip": "可选：按通配符过滤文件名（如 *.jpg、*.pdf），留空返回全部文件"
+            },
+            "recursive": {
+                "title": "包含子目录文件",
+                "tip": "开启时递归遍历所有子目录中的文件"
+            },
+            "full_path": {
+                "title": "返回完整路径",
+                "tip": "开启返回绝对路径，关闭仅返回相对名称"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径"
+            }
+        },
+        "outputList": {
+            "files": {
+                "title": "文件列表",
+                "tip": "排序后的文件路径或名称列表"
+            }
+        }
+    },
+    "MobileDevice.refresh_media_file": {
+        "title": "刷新文件(手机)",
+        "comment": "通知设备 @{serial} 媒体库扫描刷新 @{remote_path}",
+        "inputList": {
+            "serial": {
+                "title": "手机设备序列号",
+                "tip": "输入或引用目标 Android 设备的序列号"
+            },
+            "remote_path": {
+                "title": "手机文件路径",
+                "tip": "输入需刷新至系统相册/媒体库的文件路径（如 /sdcard/DCIM/Camera/pic.jpg）"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径"
+            }
+        },
+        "outputList": {
+            "refresh_result": {
+                "title": "刷新结果",
+                "tip": "包含执行状态、刷新路径、file URI 与广播返回信息的字典"
+            }
+        }
     }
 }
