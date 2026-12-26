@@ -161,6 +161,99 @@ class TestSelfHealing(unittest.TestCase):
         self.assertIsNone(mgr.locator(ele, enable_self_healing=False))
         self.assertIsNone(mgr.last_healing_report)
 
+    def test_extract_uia_anchor_and_dpi_dynamic_count_recovery(self):
+        from astronverse.locator.core.self_healing import extract_uia_anchor, uia_anchor_fallback
+
+        class FakeCtrl:
+            def __init__(self, tag, name, rect, children=None):
+                self.ControlTypeName = tag
+                self.Name = name
+                self.BoundingRectangle = rect
+                self._children = children or []
+                for idx, ch in enumerate(self._children):
+                    ch._next = self._children[idx + 1] if idx + 1 < len(self._children) else None
+                self._next = None
+
+            def GetFirstChildControl(self):
+                return self._children[0] if self._children else None
+
+            def GetNextSiblingControl(self):
+                return self._next
+
+        # Captured at 100% DPI (dx=100, dy=0, button "提交 (3)"), replayed at 150% DPI (dx=150, button "提交 (4)")
+        lbl = FakeCtrl("TextControl", "订单操作：", Rect(20, 40, 110, 70))
+        btn_cancel = FakeCtrl("ButtonControl", "取消", Rect(170, 40, 230, 70))
+        btn_submit = FakeCtrl("ButtonControl", "提交 (4)", Rect(170, 40, 250, 70))
+        root = FakeCtrl("WindowControl", "主窗体", Rect(0, 0, 800, 600), [lbl, btn_cancel, btn_submit])
+
+        ele = {
+            "type": PickerDomain.UIA.value,
+            "dpi_scale": 1.5,
+            "anchor": {
+                "text": "订单操作",
+                "relation": "left",
+                "target_tag": "ButtonControl",
+                "target_name": "提交 (3)",
+                "offset_x": 100,
+                "offset_y": 0,
+            },
+        }
+        parsed = extract_uia_anchor(ele)
+        self.assertIsNotNone(parsed)
+        self.assertEqual(parsed.dx, 100)
+        self.assertEqual(parsed.target_name, "提交 (3)")
+
+        healed = uia_anchor_fallback(ele, root_control=root, dpi_scale=1.5)
+        self.assertIsNotNone(healed)
+        self.assertIs(healed.control(), btn_submit)
+
+    def test_anchor_offset_fallback_disambiguates_duplicate_ocr_anchors(self):
+        from astronverse.locator.core.self_healing import anchor_offset_fallback
+
+        def fake_ocr(_img):
+            return [
+                {"text": "备注", "box": (40, 100, 90, 124), "score": 0.99},
+                {"text": "备注", "box": (40, 320, 90, 344), "score": 0.99},
+            ]
+
+        # With historical rect near the second "备注", should pick the second one cleanly
+        ele_with_hist = {
+            "rect": {"left": 140, "top": 318, "right": 300, "bottom": 346},
+            "anchor": {"text": "备注", "dx": 100, "dy": 0},
+        }
+        res = anchor_offset_fallback(ele_with_hist, ocr_engine=fake_ocr, screen_grabber=lambda: "dummy")
+        self.assertIsNotNone(res)
+        self.assertEqual(res.rect().top, 320)
+
+        # Without historical rect and two identical anchors, must refuse blind click
+        ele_ambiguous = {"anchor": {"text": "备注", "dx": 100, "dy": 0}}
+        self.assertIsNone(anchor_offset_fallback(ele_ambiguous, ocr_engine=fake_ocr, screen_grabber=lambda: "dummy"))
+
+    def test_activate_cef_tree_wakes_nested_render_hosts(self):
+        from astronverse.locator.utils.cef_accessibility import activate_cef_tree, reset_activation_cache
+
+        reset_activation_cache()
+        sent = []
+
+        def fake_sender(hwnd, msg, wparam, lparam, timeout):
+            sent.append(hwnd)
+            return True
+
+        def fake_enum(root_hwnd):
+            return [
+                (1002, "Static"),
+                (1003, "Chrome_RenderWidgetHostHWND"),
+                (1004, "CefBrowserWindow"),
+            ]
+
+        count = activate_cef_tree(1001, _sender=fake_sender, _enum_children=fake_enum)
+        self.assertEqual(count, 3)
+        self.assertEqual(sent, [1001, 1003, 1004])
+        # Second call hits cache without re-sending WM_GETOBJECT
+        count2 = activate_cef_tree(1001, _sender=fake_sender, _enum_children=fake_enum)
+        self.assertEqual(count2, 3)
+        self.assertEqual(len(sent), 3)
+
 
 if __name__ == "__main__":
     unittest.main()

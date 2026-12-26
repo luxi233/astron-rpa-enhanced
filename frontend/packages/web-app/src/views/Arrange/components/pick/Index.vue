@@ -16,7 +16,7 @@ import { NiceModal } from '@rpa/components'
 import { Image, message } from 'ant-design-vue'
 import { useTranslation } from 'i18next-vue'
 import { throttle } from 'lodash-es'
-import { h, ref, toRaw, watch } from 'vue'
+import { computed, h, ref, toRaw, watch } from 'vue'
 
 import { isBase64Image, trimBase64Header } from '@/utils/common'
 
@@ -41,7 +41,7 @@ import CustomTable from './CustomTable.vue'
 import DirectoryTable from './DirectoryTable.vue'
 import PickForm from './PickForm.vue'
 import { repairElementByDiff } from './diffRepair'
-import { optimizeNodeSource } from './selectorHealth'
+import { evaluateSelectorHealth, optimizeNodeSource } from './selectorHealth'
 import { generalizeSimilarElements } from './similarElement'
 
 defineProps({
@@ -93,6 +93,24 @@ const ANCHOR_RELATION_LABELS: Record<string, string> = {
   'table-header': '表格列头',
   'left': '左侧标签',
   'top': '上方标签',
+}
+
+const selectorHealth = computed(() =>
+  evaluateSelectorHealth(
+    nodeSourceData.value,
+    Boolean(anchorInfo.value && anchorEnabled.value && String(anchorInfo.value.text || '').trim()),
+  ),
+)
+
+function handleAddManualAnchor() {
+  const lastNode = nodeSourceData.value[nodeSourceData.value.length - 1]
+  const targetTag = lastNode?.tag || lastNode?.value || ''
+  anchorInfo.value = {
+    text: '',
+    relation: 'left',
+    ...(detailElementData.value.type === 'web' ? { targetTag } : { target_tag: targetTag }),
+  }
+  anchorEnabled.value = true
 }
 
 /**
@@ -170,6 +188,12 @@ function getLatestCurrentElementData(isSave: boolean) {
       ...detailElementData.value, // 元素数据
       img,
       path: elementPathData,
+    }
+    if (anchorInfo.value && anchorEnabled.value && String(anchorInfo.value.text || '').trim()) {
+      elementData.anchor = { ...toRaw(anchorInfo.value), text: String(anchorInfo.value.text).trim() }
+    }
+    else {
+      delete elementData.anchor
     }
     if (elementData.picker_type === 'SIMILAR') {
       // uia 相似度元素，保存时变更 字段
@@ -574,23 +598,44 @@ watch(
         <CloseCircleOutlined v-else class="mr-1" />
         <span>{{ validationState.text }}</span>
       </div>
-      <div v-if="anchorInfo" class="anchor-bar mt-2">
+      <div class="anchor-bar mt-2">
         <div class="anchor-bar__left">
-          <AimOutlined class="mr-1" style="color: #4E68F6" />
-          <span class="anchor-bar__title">锚点定位</span>
-          <a-tag color="blue" class="ml-1 font-size-12">
-            {{ ANCHOR_RELATION_LABELS[anchorInfo.relation] || anchorInfo.relation }}
-          </a-tag>
-          <a-input
-            v-model:value="anchorInfo.text"
-            size="small"
-            :disabled="!anchorEnabled"
-            placeholder="静态锚点文本"
-            class="anchor-bar__input font-size-12"
-            :maxlength="40"
-          />
+          <a-tooltip :title="selectorHealth.suggestion">
+            <a-tag
+              :color="selectorHealth.grade === 'excellent' ? 'green' : selectorHealth.grade === 'good' ? 'blue' : 'orange'"
+              class="font-size-12 mr-2"
+            >
+              稳定性 {{ selectorHealth.score }}分 · {{ selectorHealth.label }}
+            </a-tag>
+          </a-tooltip>
+          <template v-if="anchorInfo">
+            <AimOutlined class="mr-1" style="color: #4E68F6" />
+            <span class="anchor-bar__title">锚点</span>
+            <a-select
+              v-model:value="anchorInfo.relation"
+              size="small"
+              :disabled="!anchorEnabled"
+              class="ml-1 font-size-12"
+              style="width: 96px"
+            >
+              <a-select-option v-for="(lbl, key) in ANCHOR_RELATION_LABELS" :key="key" :value="key" class="font-size-12">
+                {{ lbl }}
+              </a-select-option>
+            </a-select>
+            <a-input
+              v-model:value="anchorInfo.text"
+              size="small"
+              :disabled="!anchorEnabled"
+              placeholder="静态锚点文本"
+              class="anchor-bar__input font-size-12"
+              :maxlength="40"
+            />
+          </template>
+          <a-button v-else size="small" type="link" class="font-size-12 px-1" @click="handleAddManualAnchor">
+            + 手动添加静态锚点
+          </a-button>
         </div>
-        <a-switch v-model:checked="anchorEnabled" size="small" checked-children="开" un-checked-children="关" />
+        <a-switch v-if="anchorInfo" v-model:checked="anchorEnabled" size="small" checked-children="开" un-checked-children="关" />
       </div>
       <div class="pickWrapper-table border-t border-b border-border mt-3">
         <div class="table-wapper">

@@ -214,7 +214,7 @@ def relax_web_element(element: dict) -> Optional[dict]:
 
 
 def extract_uia_anchor(element: dict) -> Optional[UIAAnchorInfo]:
-    """从元素 JSON 中提取桌面端静态锚点配置"""
+    """从元素 JSON 中提取桌面端静态锚点配置（兼容 dx/dy 与 offset_x/offset_y）"""
     raw = element.get("anchor")
     if not isinstance(raw, dict):
         fallback_meta = element.get("fallback_meta")
@@ -224,18 +224,22 @@ def extract_uia_anchor(element: dict) -> Optional[UIAAnchorInfo]:
     text = str(raw.get("text") or "").strip()
     if not text:
         return None
+    dx_val = raw.get("dx") if raw.get("dx") is not None else raw.get("offset_x", 0)
+    dy_val = raw.get("dy") if raw.get("dy") is not None else raw.get("offset_y", 0)
     return UIAAnchorInfo(
         text=text,
         relation=str(raw.get("relation") or "left"),
         target_tag=str(raw.get("target_tag") or ""),
-        offset_x=int(raw.get("offset_x") or 0),
-        offset_y=int(raw.get("offset_y") or 0),
+        dx=int(dx_val or 0),
+        dy=int(dy_val or 0),
+        target_name=str(raw.get("target_name") or "").strip(),
     )
 
 
 def uia_anchor_fallback(
     element: dict,
     root_control: Any = None,
+    dpi_scale: float = 1.0,
 ) -> Optional[UIAAnchorFallbackLocator]:
     """当 UIA 路径与松弛匹配均失败时，按邻近静态标签锚点重新查找目标控件"""
     if root_control is None:
@@ -244,7 +248,7 @@ def uia_anchor_fallback(
     if anchor_info is None:
         return None
     try:
-        ctrl = find_uia_by_anchor(root_control, anchor_info)
+        ctrl = find_uia_by_anchor(root_control, anchor_info, dpi_scale=dpi_scale)
         if ctrl is None:
             return None
         r = getattr(ctrl, "BoundingRectangle", None)
@@ -431,19 +435,34 @@ def anchor_offset_fallback(
             return None
 
         detections = ocr_engine(screen_img) or []
-        best_box = None
-        best_sim = 0.0
+        candidates: list[tuple[float, tuple[int, int, int, int]]] = []
         for det in detections:
             det_text = str(det.get("text") or "").strip()
             box = det.get("box")
             if not det_text or not box or len(box) != 4:
                 continue
             sim = _text_similarity(anchor_text, det_text)
-            if sim > best_sim:
-                best_sim = sim
-                best_box = box
+            if sim >= min_similarity:
+                candidates.append((sim, (int(box[0]), int(box[1]), int(box[2]), int(box[3]))))
 
-        if best_box is not None and best_sim >= min_similarity:
+        if not candidates:
+            return None
+
+        best_sim = max(c[0] for c in candidates)
+        top_candidates = [c for c in candidates if abs(c[0] - best_sim) < 0.02]
+        if len(top_candidates) > 1:
+            if hist_rect is not None:
+                # 多处重名 OCR 锚点时，按与历史坐标的欧氏距离消歧
+                hx, hy = hist_rect[0], hist_rect[1]
+                top_candidates.sort(key=lambda c: ((c[1][0] + dx_px - hx) ** 2 + (c[1][1] + dy_px - hy) ** 2) ** 0.5)
+                best_sim, best_box = top_candidates[0]
+            else:
+                # 无历史坐标且全屏存在多个相同锚点时拒绝盲点
+                return None
+        else:
+            best_sim, best_box = top_candidates[0]
+
+        if best_box is not None:
             left = int(best_box[0]) + dx_px
             top = int(best_box[1]) + dy_px
             rect = Rect(left, top, left + max(8, target_w), top + max(8, target_h))
@@ -697,9 +716,11 @@ class SelfHealingEngine:
                 except Exception as exc:
                     logger.debug(f"[Self-Healing] {strategy_name} retry error: {exc}")
 
+        effective_dpi = float(kwargs.get("dpi_scale") or element.get("dpi_scale") or 1.0)
+
         # Tier 2: 桌面端 UIA 静态标签锚点恢复
         if locator_type in (PickerDomain.UIA.value, PickerDomain.MSAA.value) and root_control is not None:
-            anchor_result = uia_anchor_fallback(element, root_control=root_control)
+            anchor_result = uia_anchor_fallback(element, root_control=root_control, dpi_scale=effective_dpi)
             if anchor_result is not None:
                 logger.warning(f"[Self-Healing] {anchor_result.healing_report.detail}")
                 return anchor_result, anchor_result.healing_report
@@ -722,6 +743,7 @@ class SelfHealingEngine:
                 element,
                 ocr_engine=effective_ocr,
                 screen_grabber=screen_grabber,
+                dpi_scale=effective_dpi,
             )
             if offset_result is not None:
                 logger.warning(f"[Self-Healing] {offset_result.healing_report.detail}")

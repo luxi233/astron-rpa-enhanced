@@ -131,3 +131,68 @@ export function optimizeNodeSource(nodeSource: any[]): OptimizeResult {
     enabledStable,
   }
 }
+
+export interface SelectorHealthSummary {
+  score: number
+  grade: 'excellent' | 'good' | 'risky'
+  label: string
+  stableCount: number
+  dynamicCount: number
+  indexCount: number
+  suggestion: string
+}
+
+/**
+ * 实时评估可视化选择器健康度（0-100 分），用于元素编辑器顶部状态徽章。
+ */
+export function evaluateSelectorHealth(nodeSource: any[], hasAnchor = false): SelectorHealthSummary {
+  let stableCount = 0
+  let dynamicCount = 0
+  let indexCount = 0
+  let checkedAttrTotal = 0
+
+  if (Array.isArray(nodeSource)) {
+    for (const node of nodeSource) {
+      if (!node || !node.checked || !Array.isArray(node.attrs))
+        continue
+      for (const attr of node.attrs) {
+        if (!attr || !attr.checked)
+          continue
+        checkedAttrTotal++
+        const val = extractRawAttrValue(attr)
+        const level = getAttrStabilityLevel(attr.name, val)
+        if (level === 'stable')
+          stableCount++
+        else if (level === 'dynamic')
+          dynamicCount++
+        if (String(attr.name || '').toLowerCase() === 'index')
+          indexCount++
+      }
+    }
+  }
+
+  let score = 60
+  score += Math.min(30, stableCount * 15)
+  if (hasAnchor)
+    score += 12
+  score -= dynamicCount * 22
+  score -= indexCount * 8
+  if (checkedAttrTotal === 0)
+    score = Math.min(score, 45)
+  score = Math.max(10, Math.min(100, Math.round(score)))
+
+  const grade: SelectorHealthSummary['grade'] = score >= 80 ? 'excellent' : score >= 60 ? 'good' : 'risky'
+  const label = grade === 'excellent' ? '优' : grade === 'good' ? '良' : '易失效'
+  const reasons: string[] = []
+  if (dynamicCount > 0)
+    reasons.push(`含 ${dynamicCount} 项动态哈希/瞬态属性`)
+  if (indexCount > 0)
+    reasons.push(`含 ${indexCount} 项位置索引 index`)
+  if (stableCount === 0 && !hasAnchor)
+    reasons.push('缺少高稳定语义属性或静态锚点')
+  const suggestion = reasons.length > 0
+    ? `${reasons.join('，')}，建议点击「优化」或启用锚点`
+    : '已具备稳定语义特征，跨版本抗漂移能力较强'
+
+  return { score, grade, label, stableCount, dynamicCount, indexCount, suggestion }
+}

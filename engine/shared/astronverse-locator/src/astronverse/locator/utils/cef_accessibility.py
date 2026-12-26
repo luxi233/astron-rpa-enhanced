@@ -81,6 +81,61 @@ def activate_cef_accessibility(
     return ok
 
 
+def _enum_child_windows_win32(parent_hwnd: int) -> list[tuple[int, str]]:
+    """Windows 下枚举指定父窗口内的所有子窗口句柄及类名"""
+    if sys.platform != "win32":
+        return []
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        children: list[tuple[int, str]] = []
+        buf = ctypes.create_unicode_buffer(256)
+
+        @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+        def _cb(child_hwnd, _lparam):
+            ctypes.windll.user32.GetClassNameW(child_hwnd, buf, 256)
+            children.append((int(child_hwnd), buf.value))
+            return True
+
+        ctypes.windll.user32.EnumChildWindows(int(parent_hwnd), _cb, 0)
+        return children
+    except Exception:
+        return []
+
+
+def activate_cef_tree(
+    root_hwnd: int,
+    timeout_ms: int = 500,
+    force: bool = False,
+    _sender: Optional[Callable[[int, int, int, int, int], bool]] = None,
+    _enum_children: Optional[Callable[[int], list[tuple[int, str]]]] = None,
+) -> int:
+    """
+    唤醒顶层窗口及其内部所有 Chromium / CEF 子渲染宿主（如 Chrome_RenderWidgetHostHWND）。
+    返回成功唤醒的句柄数量。
+    """
+    if not root_hwnd or root_hwnd <= 0:
+        return 0
+
+    woken = 0
+    if activate_cef_accessibility(root_hwnd, timeout_ms=timeout_ms, force=force, _sender=_sender):
+        woken += 1
+
+    enumerator = _enum_children if _enum_children is not None else _enum_child_windows_win32
+    try:
+        children = enumerator(root_hwnd) or []
+    except Exception:
+        children = []
+
+    for child_hwnd, cls_name in children:
+        if child_hwnd and is_chromium_render_class(cls_name):
+            if activate_cef_accessibility(child_hwnd, timeout_ms=timeout_ms, force=force, _sender=_sender):
+                woken += 1
+
+    return woken
+
+
 def reset_activation_cache() -> None:
     """清空已激活窗口句柄缓存（用于测试或窗口重建）"""
     with _lock:
