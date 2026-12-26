@@ -7,6 +7,7 @@ from astronverse.actionlib.locale import apply_locale, load_locale
 from astronverse.actionlib.tree import treeMg
 from astronverse.baseline.config.config import load_config
 from astronverse.database.database import Database
+from astronverse.database.mysql_ext import MySQL
 from astronverse.database.oracle import Oracle
 from astronverse.database.postgresql import PostgreSQL
 from astronverse.database.sqlite3_ext import SQLite3
@@ -17,6 +18,7 @@ if __name__ == "__main__":
     version = load_config("pyproject.toml")["project"]["version"]
     config.set_config_file("config.yaml")
     atomicMg.register(Database, version=version)
+    atomicMg.register(MySQL, version=version)
     atomicMg.register(Oracle, version=version)
     atomicMg.register(PostgreSQL, version=version)
     atomicMg.register(SQLite3, version=version)

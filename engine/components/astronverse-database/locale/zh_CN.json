@@ -714,5 +714,256 @@
                 "title": "导出结果"
             }
         }
+    },
+    "MySQL.connect": {
+        "title": "连接数据库",
+        "comment": "连接 MySQL @{host}:@{port}/@{database} 至 @{mysql_conn}",
+        "inputList": {
+            "host": {
+                "title": "主机地址",
+                "tip": "MySQL 服务器 IP 或域名"
+            },
+            "port": {
+                "title": "端口号",
+                "tip": "默认 3306"
+            },
+            "user": {
+                "title": "用户名",
+                "tip": "MySQL 登录用户名"
+            },
+            "password": {
+                "title": "密码",
+                "tip": "MySQL 登录密码"
+            },
+            "database": {
+                "title": "数据库名",
+                "tip": "目标数据库名称"
+            },
+            "charset": {
+                "title": "字符集",
+                "tip": "默认 utf8mb4"
+            },
+            "connect_timeout": {
+                "title": "连接超时(秒)",
+                "tip": "默认 15 秒"
+            },
+            "autocommit": {
+                "title": "连接级自动提交",
+                "tip": "默认 False，由写操作指令控制事务提交"
+            }
+        },
+        "outputList": {
+            "mysql_conn": {
+                "title": "MySQL 连接对象"
+            }
+        }
+    },
+    "MySQL.close": {
+        "title": "关闭数据库连接",
+        "comment": "关闭 MySQL 连接 @{mysql_conn}",
+        "inputList": {
+            "mysql_conn": {
+                "title": "MySQL 连接对象"
+            }
+        },
+        "outputList": {
+            "close_result": {
+                "title": "关闭结果"
+            }
+        }
+    },
+    "MySQL.query_data": {
+        "title": "查询数据",
+        "comment": "从 MySQL 查询数据并保存至 @{query_result}",
+        "inputList": {
+            "mysql_conn": {
+                "title": "MySQL 连接对象"
+            },
+            "table_name": {
+                "title": "数据表名",
+                "tip": "支持 db.table 格式；填写自定义 SQL 时可留空"
+            },
+            "columns": {
+                "title": "查询列名",
+                "tip": "可选，留空查询全部列（*）"
+            },
+            "where": {
+                "title": "WHERE 条件",
+                "tip": "支持条件字典（如 {\"status\": 1}）或原生条件表达式（如 age >= %s）"
+            },
+            "params": {
+                "title": "条件绑定参数",
+                "tip": "可选，原生 WHERE 或自定义 SQL 使用 %s 占位符时传入"
+            },
+            "order_by": {
+                "title": "排序规则 (ORDER BY)",
+                "tip": "可选，如 id DESC"
+            },
+            "limit": {
+                "title": "返回条数上限 (LIMIT)",
+                "tip": "0 表示不限制"
+            },
+            "offset": {
+                "title": "跳过条数 (OFFSET)"
+            },
+            "sql": {
+                "title": "自定义查询 SQL",
+                "tip": "可选，填写时优先于按表查询"
+            },
+            "return_dict": {
+                "title": "以字典列表返回"
+            },
+            "fetch_size": {
+                "title": "最大提取行数",
+                "tip": "0 表示全部返回"
+            }
+        },
+        "outputList": {
+            "query_result": {
+                "title": "查询结果",
+                "tip": "包含 columns、rows 与 rowcount"
+            }
+        }
+    },
+    "MySQL.insert_data": {
+        "title": "插入数据",
+        "comment": "向 MySQL 表 @{table_name} 插入数据",
+        "inputList": {
+            "mysql_conn": {
+                "title": "MySQL 连接对象"
+            },
+            "table_name": {
+                "title": "目标数据表名"
+            },
+            "data": {
+                "title": "待插入数据",
+                "tip": "支持单条字典、字典列表或二维列表"
+            },
+            "columns": {
+                "title": "目标列名列表",
+                "tip": "二维列表时必填，字典或字典列表时自动推断"
+            },
+            "ignore_duplicates": {
+                "title": "冲突时忽略 (INSERT IGNORE)"
+            },
+            "batch_size": {
+                "title": "单批行数",
+                "tip": "默认 1000"
+            },
+            "auto_commit": {
+                "title": "自动提交"
+            }
+        },
+        "outputList": {
+            "insert_result": {
+                "title": "插入结果"
+            }
+        }
+    },
+    "MySQL.update_data": {
+        "title": "更新数据",
+        "comment": "更新 MySQL 表 @{table_name} 的数据",
+        "inputList": {
+            "mysql_conn": {
+                "title": "MySQL 连接对象"
+            },
+            "table_name": {
+                "title": "目标数据表名"
+            },
+            "data": {
+                "title": "待更新字段",
+                "tip": "键为列名、值为新内容的字典"
+            },
+            "where": {
+                "title": "WHERE 条件",
+                "tip": "支持条件字典（如 {\"id\": 1}）或原生条件表达式"
+            },
+            "params": {
+                "title": "条件绑定参数"
+            },
+            "allow_update_all": {
+                "title": "允许无条件全表更新",
+                "tip": "默认 False，防止误更新整张表"
+            },
+            "auto_commit": {
+                "title": "自动提交"
+            }
+        },
+        "outputList": {
+            "update_result": {
+                "title": "更新结果"
+            }
+        }
+    },
+    "MySQL.delete_data": {
+        "title": "删除数据",
+        "comment": "删除 MySQL 表 @{table_name} 中符合条件的记录",
+        "inputList": {
+            "mysql_conn": {
+                "title": "MySQL 连接对象"
+            },
+            "table_name": {
+                "title": "目标数据表名"
+            },
+            "where": {
+                "title": "WHERE 条件",
+                "tip": "支持条件字典（如 {\"id\": 1}）或原生条件表达式"
+            },
+            "params": {
+                "title": "条件绑定参数"
+            },
+            "allow_delete_all": {
+                "title": "允许无条件清空全表",
+                "tip": "默认 False，防止误删整张表"
+            },
+            "auto_commit": {
+                "title": "自动提交"
+            }
+        },
+        "outputList": {
+            "delete_result": {
+                "title": "删除结果"
+            }
+        }
+    },
+    "MySQL.upsert_data": {
+        "title": "更新插入数据",
+        "comment": "向 MySQL 表 @{table_name} 执行 ON DUPLICATE KEY UPDATE 更新插入",
+        "inputList": {
+            "mysql_conn": {
+                "title": "MySQL 连接对象"
+            },
+            "table_name": {
+                "title": "目标数据表名"
+            },
+            "data": {
+                "title": "待更新/插入数据",
+                "tip": "支持单条字典、字典列表或二维列表"
+            },
+            "columns": {
+                "title": "目标列名列表",
+                "tip": "二维列表时必填，字典或字典列表时自动推断"
+            },
+            "key_columns": {
+                "title": "主键/唯一键列",
+                "tip": "可选，留空 update_columns 时将自动排除这些键列"
+            },
+            "update_columns": {
+                "title": "冲突时更新列名列表",
+                "tip": "可选，留空默认更新除 key_columns 外的全部列"
+            },
+            "batch_size": {
+                "title": "单批行数",
+                "tip": "默认 500"
+            },
+            "auto_commit": {
+                "title": "自动提交"
+            }
+        },
+        "outputList": {
+            "upsert_result": {
+                "title": "更新插入结果"
+            }
+        }
     }
 }

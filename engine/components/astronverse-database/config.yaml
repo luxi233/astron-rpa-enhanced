@@ -133,3 +133,45 @@ atomic:
     icon: connect-table
     path:
     - /atomicTree/data/data.SQLite3
+  MySQL.connect:
+    title: 连接数据库
+    comment: 连接 MySQL 数据库并返回连接对象
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.MySQL
+  MySQL.close:
+    title: 关闭数据库连接
+    comment: 关闭 MySQL 数据库连接并释放资源
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.MySQL
+  MySQL.query_data:
+    title: 查询数据
+    comment: 查询 MySQL 数据表或执行自定义 SELECT SQL
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.MySQL
+  MySQL.insert_data:
+    title: 插入数据
+    comment: 向 MySQL 数据表插入单条或批量数据
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.MySQL
+  MySQL.update_data:
+    title: 更新数据
+    comment: 更新 MySQL 数据表中符合条件的记录
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.MySQL
+  MySQL.delete_data:
+    title: 删除数据
+    comment: 删除 MySQL 数据表中符合条件的记录
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.MySQL
+  MySQL.upsert_data:
+    title: 更新插入数据
+    comment: 使用 ON DUPLICATE KEY UPDATE 向 MySQL 表更新或插入数据
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.MySQL

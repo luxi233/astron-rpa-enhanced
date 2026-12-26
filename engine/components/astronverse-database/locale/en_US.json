@@ -636,5 +636,226 @@
                 "title": "Export Result"
             }
         }
+    },
+    "MySQL.connect": {
+        "title": "Connect MySQL Database",
+        "comment": "Connect to MySQL @{host}:@{port}/@{database}",
+        "inputList": {
+            "host": {
+                "title": "Host"
+            },
+            "port": {
+                "title": "Port"
+            },
+            "user": {
+                "title": "Username"
+            },
+            "password": {
+                "title": "Password"
+            },
+            "database": {
+                "title": "Database"
+            },
+            "charset": {
+                "title": "Charset"
+            },
+            "connect_timeout": {
+                "title": "Connect Timeout (s)"
+            },
+            "autocommit": {
+                "title": "Autocommit"
+            }
+        },
+        "outputList": {
+            "mysql_conn": {
+                "title": "MySQL Connection"
+            }
+        }
+    },
+    "MySQL.close": {
+        "title": "Close MySQL Connection",
+        "comment": "Close MySQL connection @{mysql_conn}",
+        "inputList": {
+            "mysql_conn": {
+                "title": "MySQL Connection"
+            }
+        },
+        "outputList": {
+            "close_result": {
+                "title": "Close Result"
+            }
+        }
+    },
+    "MySQL.query_data": {
+        "title": "Query MySQL Data",
+        "comment": "Query data from MySQL and save to @{query_result}",
+        "inputList": {
+            "mysql_conn": {
+                "title": "MySQL Connection"
+            },
+            "table_name": {
+                "title": "Table Name"
+            },
+            "columns": {
+                "title": "Columns"
+            },
+            "where": {
+                "title": "WHERE Clause"
+            },
+            "params": {
+                "title": "Bind Parameters"
+            },
+            "order_by": {
+                "title": "ORDER BY"
+            },
+            "limit": {
+                "title": "LIMIT"
+            },
+            "offset": {
+                "title": "OFFSET"
+            },
+            "sql": {
+                "title": "Custom SELECT SQL"
+            },
+            "return_dict": {
+                "title": "Return Dict Rows"
+            },
+            "fetch_size": {
+                "title": "Max Fetch Rows"
+            }
+        },
+        "outputList": {
+            "query_result": {
+                "title": "Query Result"
+            }
+        }
+    },
+    "MySQL.insert_data": {
+        "title": "Insert MySQL Data",
+        "comment": "Insert rows into MySQL table @{table_name}",
+        "inputList": {
+            "mysql_conn": {
+                "title": "MySQL Connection"
+            },
+            "table_name": {
+                "title": "Table Name"
+            },
+            "data": {
+                "title": "Data"
+            },
+            "columns": {
+                "title": "Columns"
+            },
+            "ignore_duplicates": {
+                "title": "INSERT IGNORE"
+            },
+            "batch_size": {
+                "title": "Batch Size"
+            },
+            "auto_commit": {
+                "title": "Auto Commit"
+            }
+        },
+        "outputList": {
+            "insert_result": {
+                "title": "Insert Result"
+            }
+        }
+    },
+    "MySQL.update_data": {
+        "title": "Update MySQL Data",
+        "comment": "Update rows in MySQL table @{table_name}",
+        "inputList": {
+            "mysql_conn": {
+                "title": "MySQL Connection"
+            },
+            "table_name": {
+                "title": "Table Name"
+            },
+            "data": {
+                "title": "Fields to Update"
+            },
+            "where": {
+                "title": "WHERE Clause"
+            },
+            "params": {
+                "title": "Bind Parameters"
+            },
+            "allow_update_all": {
+                "title": "Allow Full-Table Update"
+            },
+            "auto_commit": {
+                "title": "Auto Commit"
+            }
+        },
+        "outputList": {
+            "update_result": {
+                "title": "Update Result"
+            }
+        }
+    },
+    "MySQL.delete_data": {
+        "title": "Delete MySQL Data",
+        "comment": "Delete rows from MySQL table @{table_name}",
+        "inputList": {
+            "mysql_conn": {
+                "title": "MySQL Connection"
+            },
+            "table_name": {
+                "title": "Table Name"
+            },
+            "where": {
+                "title": "WHERE Clause"
+            },
+            "params": {
+                "title": "Bind Parameters"
+            },
+            "allow_delete_all": {
+                "title": "Allow Full-Table Delete"
+            },
+            "auto_commit": {
+                "title": "Auto Commit"
+            }
+        },
+        "outputList": {
+            "delete_result": {
+                "title": "Delete Result"
+            }
+        }
+    },
+    "MySQL.upsert_data": {
+        "title": "Upsert MySQL Data",
+        "comment": "Upsert rows into MySQL table @{table_name} via ON DUPLICATE KEY UPDATE",
+        "inputList": {
+            "mysql_conn": {
+                "title": "MySQL Connection"
+            },
+            "table_name": {
+                "title": "Table Name"
+            },
+            "data": {
+                "title": "Data"
+            },
+            "columns": {
+                "title": "Columns"
+            },
+            "key_columns": {
+                "title": "Key Columns"
+            },
+            "update_columns": {
+                "title": "Update Columns"
+            },
+            "batch_size": {
+                "title": "Batch Size"
+            },
+            "auto_commit": {
+                "title": "Auto Commit"
+            }
+        },
+        "outputList": {
+            "upsert_result": {
+                "title": "Upsert Result"
+            }
+        }
     }
 }
