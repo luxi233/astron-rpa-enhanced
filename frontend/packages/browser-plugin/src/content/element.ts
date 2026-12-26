@@ -994,16 +994,45 @@ export function relaxedDirectoryFind(elementDirectory: ElementDirectory[]): HTML
     }
   }
 
-  if (!relaxedAny || !hasSemanticAnchor)
+  if (!hasSemanticAnchor)
     return null
 
-  try {
-    const found = directoryFindElement(cloned, false)
-    return found && found.length > 0 ? found : null
+  if (relaxedAny) {
+    try {
+      const found = directoryFindElement(cloned, false)
+      if (found && found.length > 0)
+        return found
+    }
+    catch {
+      // fall through to scoped descendant lookup
+    }
   }
-  catch {
-    return null
+
+  // Scoped descendant fallback: //stableAncestor[...]//leaf[...] (survives wrapper <div> insertion inside a stable container)
+  const checkedDirs = cloned.filter(d => d.checked)
+  if (checkedDirs.length >= 2) {
+    const leaf = checkedDirs[checkedDirs.length - 1]
+    const ancestor = [...checkedDirs.slice(0, -1)].reverse().find(d =>
+      d.attrs.some(a => a.checked && scoreAttribute(a.name, String(a.value)) >= 60),
+    )
+    if (ancestor) {
+      try {
+        const ancXpath = Utils.generateXPath([ancestor], false)
+        const leafXpath = Utils.generateXPath([leaf], false)
+        if (ancXpath && leafXpath) {
+          const scopedXpath = `${ancXpath}${leafXpath.startsWith('//') ? leafXpath : `//${leafXpath.replace(/^\/+/, '')}`}`
+          const scopedFound = getElementsByXpath(scopedXpath, false)
+          if (scopedFound && scopedFound.length > 0)
+            return scopedFound
+        }
+      }
+      catch {
+        // ignore invalid xpath
+      }
+    }
   }
+
+  return null
 }
 
 function matchesTableRowAnchor(el: HTMLElement, anchor: AnchorInfo | undefined): boolean {
@@ -1059,7 +1088,7 @@ export function getElementByElementInfo(params: ElementInfo): HTMLElement[] | nu
     return eles
   }
 
-  // Tier 2: Relaxed semantic self-healing (drops shifted class/index, keeps stable semantic attrs)
+  // Tier 2: Relaxed semantic self-healing (drops shifted class/index & allows scoped descendant // under stable ancestor)
   if (!onlyPosition && pathDirs && pathDirs.length > 0) {
     eles = relaxedDirectoryFind(pathDirs)
     if (eles && eles.length > 0) {
@@ -1069,10 +1098,15 @@ export function getElementByElementInfo(params: ElementInfo): HTMLElement[] | nu
           return anchored
       }
       else if (anchor) {
-        // Guard against both multi-hit ambiguity and single-hit sibling hijacking (e.g. wrapped card B vs unwrapped card A)
+        // Guard against both multi-hit ambiguity and single-hit sibling hijacking, using intersection for non-unique anchors
         const anchored = findElementByAnchor(anchor)
         if (anchored && anchored.length === 1 && (eles.length > 1 || !eles.includes(anchored[0])))
           return anchored
+        if (eles.length > 1 && anchored && anchored.length > 0) {
+          const intersect = eles.filter(e => anchored.includes(e))
+          if (intersect.length > 0)
+            return intersect
+        }
         return eles
       }
       else {
