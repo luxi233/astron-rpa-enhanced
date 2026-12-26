@@ -138,5 +138,105 @@
         "tip": "包含是否有效、类型及校验位信息的字典"
       }
     }
+  },
+  "FinanceOps.recognize_einvoice": {
+    "title": "电子发票识别",
+    "comment": "自动识别电子发票 @{file_path} 并将结构化结果保存至 @{invoice}",
+    "inputList": {
+      "file_path": {
+        "title": "发票文件路径",
+        "tip": "支持 .pdf / .ofd / .xml / .png / .jpg 等格式电子发票"
+      },
+      "raw_text": {
+        "title": "发票纯文本",
+        "tip": "可选：直接传入已提取的发票文本进行结构化解析"
+      }
+    },
+    "outputList": {
+      "invoice": {
+        "title": "识别结果",
+        "tip": "包含发票类型、号码、购销方及价税明细的结构化字典"
+      }
+    }
+  },
+  "FinanceOps.recognize_einvoice_general": {
+    "title": "电子发票(普通发票)",
+    "comment": "识别普通电子发票 @{file_path} 并保存至 @{invoice}",
+    "inputList": {
+      "file_path": {
+        "title": "普通发票文件路径",
+        "tip": "支持 .pdf / .ofd / .xml / .png / .jpg 格式普通电子发票"
+      },
+      "raw_text": {
+        "title": "发票纯文本",
+        "tip": "可选：直接传入普通发票纯文本进行结构化解析"
+      }
+    },
+    "outputList": {
+      "invoice": {
+        "title": "普通发票信息",
+        "tip": "包含发票号码、代码、校验码、购销方及价税合计的字典"
+      }
+    }
+  },
+  "FinanceOps.recognize_einvoice_special": {
+    "title": "电子发票(增值税专用发票)",
+    "comment": "识别增值税专用电子发票 @{file_path} 并保存至 @{invoice}",
+    "inputList": {
+      "file_path": {
+        "title": "专用发票文件路径",
+        "tip": "支持 .pdf / .ofd / .xml / .png / .jpg 格式增值税专用电子发票"
+      },
+      "raw_text": {
+        "title": "发票纯文本",
+        "tip": "可选：直接传入专用发票纯文本进行结构化解析"
+      }
+    },
+    "outputList": {
+      "invoice": {
+        "title": "专用发票信息",
+        "tip": "包含发票号码、购销方税号与开户行、税率、税额及明细的字典"
+      }
+    }
+  },
+  "FinanceOps.recognize_railway_eticket": {
+    "title": "铁路电子客票",
+    "comment": "识别铁路电子客票 @{file_path} 并保存至 @{ticket}",
+    "inputList": {
+      "file_path": {
+        "title": "电子客票文件路径",
+        "tip": "支持 .pdf / .ofd / .xml / .png / .jpg 格式铁路电子客票"
+      },
+      "raw_text": {
+        "title": "客票纯文本",
+        "tip": "可选：直接传入铁路电子客票纯文本进行结构化解析"
+      }
+    },
+    "outputList": {
+      "ticket": {
+        "title": "客票识别结果",
+        "tip": "包含电子客票号、车次、起止站、席别、旅客信息及进项税额的字典"
+      }
+    }
+  },
+  "FinanceOps.recognize_customs_declaration": {
+    "title": "报关单识别",
+    "comment": "识别海关报关单 @{file_path} 并保存至 @{declaration}",
+    "inputList": {
+      "file_path": {
+        "title": "报关单文件路径",
+        "tip": "支持 .pdf / .png / .jpg / .xml 格式海关进出口货物报关单"
+      },
+      "raw_text": {
+        "title": "报关单纯文本",
+        "tip": "可选：直接传入报关单纯文本进行结构化解析"
+      }
+    },
+    "outputList": {
+      "declaration": {
+        "title": "报关单信息",
+        "tip": "包含海关编号、提运单号、境内收发货人、成交方式、毛净重及商品明细的字典"
+      }
+    }
   }
 }

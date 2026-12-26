@@ -138,5 +138,105 @@
         "tip": "Dictionary with valid flag, kind, and expected check character"
       }
     }
+  },
+  "FinanceOps.recognize_einvoice": {
+    "title": "Recognize E-Invoice",
+    "comment": "Auto-detect and recognize e-invoice @{file_path} into @{invoice}",
+    "inputList": {
+      "file_path": {
+        "title": "Invoice File Path",
+        "tip": "Supports .pdf, .ofd, .xml, .png, and .jpg e-invoices"
+      },
+      "raw_text": {
+        "title": "Raw Text",
+        "tip": "Optional plain text extracted from an e-invoice"
+      }
+    },
+    "outputList": {
+      "invoice": {
+        "title": "Invoice Result",
+        "tip": "Structured dictionary with invoice type, parties, amounts, and items"
+      }
+    }
+  },
+  "FinanceOps.recognize_einvoice_general": {
+    "title": "E-Invoice (General Invoice)",
+    "comment": "Recognize general e-invoice @{file_path} into @{invoice}",
+    "inputList": {
+      "file_path": {
+        "title": "General Invoice File Path",
+        "tip": "Supports .pdf, .ofd, .xml, .png, and .jpg general e-invoices"
+      },
+      "raw_text": {
+        "title": "Raw Text",
+        "tip": "Optional plain text extracted from a general e-invoice"
+      }
+    },
+    "outputList": {
+      "invoice": {
+        "title": "General Invoice",
+        "tip": "Structured dictionary with invoice number, check code, parties, and amounts"
+      }
+    }
+  },
+  "FinanceOps.recognize_einvoice_special": {
+    "title": "E-Invoice (VAT Special Invoice)",
+    "comment": "Recognize VAT special e-invoice @{file_path} into @{invoice}",
+    "inputList": {
+      "file_path": {
+        "title": "VAT Special Invoice File Path",
+        "tip": "Supports .pdf, .ofd, .xml, .png, and .jpg VAT special e-invoices"
+      },
+      "raw_text": {
+        "title": "Raw Text",
+        "tip": "Optional plain text extracted from a VAT special e-invoice"
+      }
+    },
+    "outputList": {
+      "invoice": {
+        "title": "VAT Special Invoice",
+        "tip": "Structured dictionary with tax IDs, bank accounts, tax breakdown, and items"
+      }
+    }
+  },
+  "FinanceOps.recognize_railway_eticket": {
+    "title": "Railway E-Ticket",
+    "comment": "Recognize railway e-ticket @{file_path} into @{ticket}",
+    "inputList": {
+      "file_path": {
+        "title": "Railway E-Ticket File Path",
+        "tip": "Supports .pdf, .ofd, .xml, .png, and .jpg China Railway e-tickets"
+      },
+      "raw_text": {
+        "title": "Raw Text",
+        "tip": "Optional plain text extracted from a railway e-ticket"
+      }
+    },
+    "outputList": {
+      "ticket": {
+        "title": "Railway E-Ticket Result",
+        "tip": "Structured dictionary with train number, stations, passenger, fare, and 9% VAT"
+      }
+    }
+  },
+  "FinanceOps.recognize_customs_declaration": {
+    "title": "Customs Declaration Recognition",
+    "comment": "Recognize customs declaration @{file_path} into @{declaration}",
+    "inputList": {
+      "file_path": {
+        "title": "Customs Declaration File Path",
+        "tip": "Supports .pdf, .png, .jpg, and .xml China Customs declarations"
+      },
+      "raw_text": {
+        "title": "Raw Text",
+        "tip": "Optional plain text extracted from a customs declaration"
+      }
+    },
+    "outputList": {
+      "declaration": {
+        "title": "Customs Declaration",
+        "tip": "Structured dictionary with customs number, bill of lading, weights, and HS items"
+      }
+    }
   }
 }

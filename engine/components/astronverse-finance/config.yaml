@@ -27,3 +27,33 @@ atomic:
     icon: avatar-finance
     path:
     - /atomicTreeExtend/industry/finance
+  FinanceOps.recognize_einvoice:
+    title: 电子发票识别
+    comment: 自动识别各类电子发票（专票、普票、铁路电子客票、报关单）并提取结构化字段
+    icon: avatar-finance
+    path:
+    - /atomicTreeExtend/industry/finance
+  FinanceOps.recognize_einvoice_general:
+    title: 电子发票(普通发票)
+    comment: 识别电子普通发票（XML/OFD/PDF/图片）并提取购销方、价税合计与明细字段
+    icon: avatar-finance
+    path:
+    - /atomicTreeExtend/industry/finance
+  FinanceOps.recognize_einvoice_special:
+    title: 电子发票(增值税专用发票)
+    comment: 识别电子增值税专用发票（XML/OFD/PDF/图片）并提取税号、开户行及价税明细
+    icon: avatar-finance
+    path:
+    - /atomicTreeExtend/industry/finance
+  FinanceOps.recognize_railway_eticket:
+    title: 铁路电子客票
+    comment: 识别铁路电子客票并提取车次、起止站、席别、旅客、票价及 9% 进项税额
+    icon: avatar-finance
+    path:
+    - /atomicTreeExtend/industry/finance
+  FinanceOps.recognize_customs_declaration:
+    title: 报关单识别
+    comment: 识别海关进出口货物报关单并提取海关编号、提运单号、成交方式及商品明细
+    icon: avatar-finance
+    path:
+    - /atomicTreeExtend/industry/finance
