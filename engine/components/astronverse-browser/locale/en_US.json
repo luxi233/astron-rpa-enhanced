@@ -3129,5 +3129,105 @@
                 "tip": "Deduplicated list of collected elements"
             }
         }
+    },
+    "SmartPopupGuard.start_popup_guard": {
+        "title": "Start Smart Popup Guard (Web)",
+        "comment": "Start smart popup detection and auto-dismissal in @{browser_obj} into @{guard_status}",
+        "inputList": {
+            "browser_obj": {
+                "title": "Browser Object",
+                "tip": "Browser object or controlled browser session ID"
+            },
+            "extra_close_selectors": {
+                "title": "Extra Close Selectors",
+                "tip": "Optional custom CSS selectors for close buttons"
+            },
+            "ignore_selectors": {
+                "title": "Ignore Selectors",
+                "tip": "Optional whitelist selectors to never auto-close"
+            },
+            "poll_interval_ms": {
+                "title": "Poll Interval (ms)",
+                "tip": "Fallback scan interval in milliseconds (default 500)"
+            },
+            "fallback_hide_overlay": {
+                "title": "Hide Overlay Fallback",
+                "tip": "Hide modal overlay if no close button is found"
+            },
+            "intercept_native_dialogs": {
+                "title": "Intercept Native Dialogs",
+                "tip": "Intercept window.alert/confirm to prevent blocking"
+            },
+            "unlock_body_scroll": {
+                "title": "Unlock Body Scroll",
+                "tip": "Restore body overflow after dismissing popups"
+            },
+            "frame_url_match": {
+                "title": "Frame URL Match",
+                "tip": "Optional cross-origin iframe URL substring"
+            }
+        },
+        "outputList": {
+            "guard_status": {
+                "title": "Guard Status",
+                "tip": "Dictionary with active, closed_count, and poll_interval_ms"
+            }
+        }
+    },
+    "SmartPopupGuard.stop_popup_guard": {
+        "title": "Remove Smart Popup Guard (Web)",
+        "comment": "Stop and remove smart popup guard in @{browser_obj} into @{stop_result}",
+        "inputList": {
+            "browser_obj": {
+                "title": "Browser Object",
+                "tip": "Browser object or controlled browser session ID"
+            },
+            "frame_url_match": {
+                "title": "Frame URL Match",
+                "tip": "Optional cross-origin iframe URL substring"
+            }
+        },
+        "outputList": {
+            "stop_result": {
+                "title": "Stop Result",
+                "tip": "Dictionary with stopped, was_active, closed_count, and logs"
+            }
+        }
+    },
+    "SmartPopupGuard.dismiss_popups_now": {
+        "title": "Dismiss Popups Now (Web)",
+        "comment": "Scan and dismiss visible popups in @{browser_obj} into @{dismiss_result}",
+        "inputList": {
+            "browser_obj": {
+                "title": "Browser Object",
+                "tip": "Browser object or controlled browser session ID"
+            },
+            "extra_close_selectors": {
+                "title": "Extra Close Selectors",
+                "tip": "Optional custom CSS selectors for close buttons"
+            },
+            "ignore_selectors": {
+                "title": "Ignore Selectors",
+                "tip": "Optional whitelist selectors to never auto-close"
+            },
+            "fallback_hide_overlay": {
+                "title": "Hide Overlay Fallback",
+                "tip": "Hide modal overlay if no close button is found"
+            },
+            "unlock_body_scroll": {
+                "title": "Unlock Body Scroll",
+                "tip": "Restore body overflow after dismissing popups"
+            },
+            "frame_url_match": {
+                "title": "Frame URL Match",
+                "tip": "Optional cross-origin iframe URL substring"
+            }
+        },
+        "outputList": {
+            "dismiss_result": {
+                "title": "Dismiss Result",
+                "tip": "Dictionary with closed_count and closed_items"
+            }
+        }
     }
 }

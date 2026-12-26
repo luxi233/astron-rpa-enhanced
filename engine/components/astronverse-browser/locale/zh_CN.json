@@ -3129,5 +3129,105 @@
                 "tip": "去重后的相似元素信息或文本列表"
             }
         }
+    },
+    "SmartPopupGuard.start_popup_guard": {
+        "title": "开始智能侦测弹窗(web)",
+        "comment": "在 @{browser_obj} 中启动智能弹窗侦测并自动关闭弹窗，输出状态至 @{guard_status}",
+        "inputList": {
+            "browser_obj": {
+                "title": "浏览器对象",
+                "tip": "浏览器对象或受控浏览器会话 ID"
+            },
+            "extra_close_selectors": {
+                "title": "自定义关闭按钮选择器",
+                "tip": "可选，补充站点专属的关闭按钮 CSS 选择器列表"
+            },
+            "ignore_selectors": {
+                "title": "白名单排除选择器",
+                "tip": "可选，不希望被自动关闭的业务弹窗选择器列表"
+            },
+            "poll_interval_ms": {
+                "title": "兜底扫描间隔（毫秒）",
+                "tip": "定时兜底扫描间隔，默认 500 毫秒"
+            },
+            "fallback_hide_overlay": {
+                "title": "无关闭按钮时隐藏遮罩",
+                "tip": "找不到关闭按钮时是否直接隐藏弹窗层"
+            },
+            "intercept_native_dialogs": {
+                "title": "拦截原生 alert/confirm",
+                "tip": "是否拦截浏览器原生 alert/confirm 避免阻塞"
+            },
+            "unlock_body_scroll": {
+                "title": "自动解锁页面滚动",
+                "tip": "关闭弹窗后自动恢复被锁死的 body overflow 滚动条"
+            },
+            "frame_url_match": {
+                "title": "跨域 Frame URL 关键字",
+                "tip": "可选，目标位于跨域 iframe 时填写"
+            }
+        },
+        "outputList": {
+            "guard_status": {
+                "title": "侦测状态",
+                "tip": "包含 active、closed_count、poll_interval_ms 的状态字典"
+            }
+        }
+    },
+    "SmartPopupGuard.stop_popup_guard": {
+        "title": "移除智能侦测弹窗(web)",
+        "comment": "停止并移除 @{browser_obj} 中的智能弹窗侦测，输出统计至 @{stop_result}",
+        "inputList": {
+            "browser_obj": {
+                "title": "浏览器对象",
+                "tip": "浏览器对象或受控浏览器会话 ID"
+            },
+            "frame_url_match": {
+                "title": "跨域 Frame URL 关键字",
+                "tip": "可选，目标位于跨域 iframe 时填写"
+            }
+        },
+        "outputList": {
+            "stop_result": {
+                "title": "停止结果",
+                "tip": "包含 stopped、was_active、closed_count、logs 的字典"
+            }
+        }
+    },
+    "SmartPopupGuard.dismiss_popups_now": {
+        "title": "立即关闭当前弹窗(web)",
+        "comment": "立即扫描并关闭 @{browser_obj} 当前页面可见弹窗，输出至 @{dismiss_result}",
+        "inputList": {
+            "browser_obj": {
+                "title": "浏览器对象",
+                "tip": "浏览器对象或受控浏览器会话 ID"
+            },
+            "extra_close_selectors": {
+                "title": "自定义关闭按钮选择器",
+                "tip": "可选，补充关闭按钮 CSS 选择器列表"
+            },
+            "ignore_selectors": {
+                "title": "白名单排除选择器",
+                "tip": "可选，白名单弹窗选择器列表"
+            },
+            "fallback_hide_overlay": {
+                "title": "无关闭按钮时隐藏遮罩",
+                "tip": "找不到关闭按钮时是否直接隐藏弹窗层"
+            },
+            "unlock_body_scroll": {
+                "title": "自动解锁页面滚动",
+                "tip": "关闭弹窗后恢复 body 滚动条"
+            },
+            "frame_url_match": {
+                "title": "跨域 Frame URL 关键字",
+                "tip": "可选，目标位于跨域 iframe 时填写"
+            }
+        },
+        "outputList": {
+            "dismiss_result": {
+                "title": "关闭结果",
+                "tip": "包含 closed_count 与 closed_items 的字典"
+            }
+        }
     }
 }

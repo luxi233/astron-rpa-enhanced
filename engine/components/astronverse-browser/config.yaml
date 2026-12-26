@@ -508,3 +508,21 @@ atomic:
     icon: get-similar-elements-web
     path:
     - /atomicTree/web
+  SmartPopupGuard.start_popup_guard:
+    title: 开始智能侦测弹窗(web)
+    comment: 在网页注入 DOM MutationObserver 与定时守卫，自动识别并关闭各类广告/公告/提示弹窗
+    icon: click-element-web
+    path:
+    - /atomicTree/web/web.dialog
+  SmartPopupGuard.stop_popup_guard:
+    title: 移除智能侦测弹窗(web)
+    comment: 停止并移除当前网页中正在运行的智能弹窗侦测守卫
+    icon: click-element-web
+    path:
+    - /atomicTree/web/web.dialog
+  SmartPopupGuard.dismiss_popups_now:
+    title: 立即关闭当前弹窗(web)
+    comment: 单次扫描当前网页并立即关闭所有检测到的可见弹窗
+    icon: click-element-web
+    path:
+    - /atomicTree/web/web.dialog

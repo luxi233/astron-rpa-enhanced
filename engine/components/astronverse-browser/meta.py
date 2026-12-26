@@ -19,6 +19,7 @@ from astronverse.browser.core.cross_origin_xpath import CrossOriginXPath
 from astronverse.browser.core.lazy_load_web import LazyLoadWeb
 from astronverse.browser.core.pagination_ext import PaginationExt
 from astronverse.browser.core.smart_locator import SmartLocator
+from astronverse.browser.core.smart_popup_guard import SmartPopupGuard
 from astronverse.browser.core.wait_any_web import WaitAnyWeb
 from astronverse.browser.core.web_scraper import WebScraper
 
@@ -40,6 +41,7 @@ if __name__ == "__main__":
     atomicMg.register(LazyLoadWeb, version=version)
     atomicMg.register(PaginationExt, version=version)
     atomicMg.register(SmartLocator, version=version)
+    atomicMg.register(SmartPopupGuard, version=version)
     atomicMg.register(WaitAnyWeb, version=version)
     atomicMg.register(WebScraper, version=version)
     atomicMg.meta("meta.json")
