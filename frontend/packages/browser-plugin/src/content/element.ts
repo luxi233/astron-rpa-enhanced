@@ -2,6 +2,7 @@ import { FRAME_ELEMENT_TAGS, MAX_TEXT_INCLUDE_LENGTH, MAX_TEXT_LENGTH, SVG_NODET
 import { Utils } from '../common/utils'
 
 import { findElementByAnchor } from './anchorLocator'
+import { deepElementFromPoint } from './ariaRoleLocator'
 import { fuzzyFindElement } from './fuzzyLocator'
 import { highLight, highLightRects } from './highlight'
 import { extractStableAttrs, isDynamicToken, isStableUniqueId, isUniqueAttrInRoot, pickBestClass, scoreAttribute } from './selectorScoring'
@@ -854,6 +855,9 @@ export function findElementByPoint(target: Point, deep = false, docu: Document |
   if (deep && docu instanceof Document) {
     ele = getClosestElementByPoint(target)
   }
+  if (ele && ele.shadowRoot) {
+    ele = deepElementFromPoint(target.x, target.y, docu) || ele
+  }
   if (!ele)
     return null
   return ele
@@ -1005,7 +1009,12 @@ export function getElementByElementInfo(params: ElementInfo): HTMLElement[] | nu
     const shadowEles = getElementBySelector(cssSelector, onlyPosition)
     if (shadowEles && shadowEles.length > 0)
       return shadowEles
-    return anchor ? findElementByAnchor(anchor) : null
+    if (!onlyPosition && anchor) {
+      const anchorEles = findElementByAnchor(anchor)
+      if (anchorEles && anchorEles.length > 0)
+        return anchorEles
+    }
+    return !onlyPosition ? fuzzyFindElement(params) : null
   }
 
   // Tier 1: Primary exact lookup

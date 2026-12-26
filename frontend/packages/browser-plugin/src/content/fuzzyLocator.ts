@@ -5,6 +5,7 @@
  * returning a match only when the top candidate clears both score and ambiguity-margin thresholds.
  */
 
+import { computeAccessibleName, computeImplicitRole, findByRoleAndName, queryAllDeep } from './ariaRoleLocator'
 import { isDynamicToken } from './selectorScoring'
 
 export interface TargetFingerprint {
@@ -174,12 +175,23 @@ export function scoreCandidateElement(el: HTMLElement, fp: TargetFingerprint): n
     }
   }
 
-  // 4. Role & type consistency
-  if (fp.role && (el.getAttribute('role') || '').toLowerCase() === fp.role.toLowerCase()) {
-    score += 10
+  // 4. Role (explicit or HTML-AAM implicit) & type consistency
+  const candRole = computeImplicitRole(el)
+  if (fp.role && candRole === fp.role.toLowerCase()) {
+    score += 12
   }
   if (fp.type && (el.getAttribute('type') || '').toLowerCase() === fp.type.toLowerCase()) {
     score += 10
+  }
+
+  // 4b. Computed accessible name boost (covers aria-labelledby / <label for> / alt)
+  const expectedAccName = normalizeText(fp.ariaLabel || fp.text || fp.placeholder)
+  if (expectedAccName) {
+    const candAccName = normalizeText(computeAccessibleName(el))
+    if (candAccName && candAccName === expectedAccName)
+      score += 14
+    else if (candAccName && (candAccName.includes(expectedAccName) || expectedAccName.includes(candAccName)))
+      score += 7
   }
 
   // 5. Parent tag match
@@ -206,8 +218,9 @@ export function scoreCandidateElement(el: HTMLElement, fp: TargetFingerprint): n
 }
 
 /**
- * Attempts weighted fuzzy recovery of a target element.
+ * Attempts weighted fuzzy recovery of a target element across Light DOM and open Shadow DOM.
  * Returns [bestElement] only when top score >= minScore and clearly beats the runner-up.
+ * Falls back to semantic (ARIA role, accessible name) lookup if tag-scoped matching fails.
  */
 export function fuzzyFindElement(
   params: ElementInfo,
@@ -222,7 +235,7 @@ export function fuzzyFindElement(
   const selector = fp.tag === '*' ? '*' : fp.tag
   let candidates: HTMLElement[]
   try {
-    candidates = Array.from(root.querySelectorAll(selector)) as HTMLElement[]
+    candidates = queryAllDeep(selector, root)
   }
   catch {
     return null
@@ -246,10 +259,17 @@ export function fuzzyFindElement(
     }
   }
 
-  if (!bestEl || bestScore < minScore)
-    return null
-  if (secondScore >= 0 && bestScore - secondScore < minMargin)
-    return null
+  if (bestEl && bestScore >= minScore && (secondScore < 0 || bestScore - secondScore >= minMargin))
+    return [bestEl]
 
-  return [bestEl]
+  // Cross-tag semantic fallback: e.g. <div role="button"> refactored to <button>
+  const semanticRole = fp.role || (fp.tag === 'button' ? 'button' : fp.tag === 'a' ? 'link' : fp.tag === 'input' ? 'textbox' : '')
+  const semanticName = fp.ariaLabel || fp.text || fp.placeholder || ''
+  if (semanticRole && semanticName) {
+    const roleMatches = findByRoleAndName(semanticRole, semanticName, root)
+    if (roleMatches && roleMatches.length === 1)
+      return roleMatches
+  }
+
+  return null
 }

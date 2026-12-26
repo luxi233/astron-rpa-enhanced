@@ -4,17 +4,21 @@
 当主定位器（Web / UIA / MSAA）因前端发版、动态哈希类名、节点索引偏移或局部重绘而定位失败时，
 按以下优先级自动尝试无侵入式自愈：
 1. 结构化语义松弛（Relaxed Structured Match）：剔除易变属性（index、动态 class、HwndWrapper 哈希），保留高稳定性语义属性重试。
-2. 视觉模板兜底（Multi-Scale CV Template Fallback）：复用拾取时已持久化的 element["img"]["self"] 截图，进行多尺度模板匹配恢复坐标。
+2. UIA 静态标签锚点恢复（UIA Anchor Fallback）：桌面端利用邻近静态文本标签（左/上关系）重新定位目标控件。
+3. 局部 ROI OCR 文本兜底（OCR Text Fallback）：在历史坐标邻域内进行 OCR 文本模糊匹配，应对 Canvas / 自绘控件 / DPI 缩放。
+4. 视觉模板兜底（Multi-Scale CV Template Fallback）：复用拾取时已持久化的 element["img"]["self"] 截图，进行多尺度模板匹配恢复坐标。
 """
 
 import base64
 import copy
+import difflib
 import re
 from dataclasses import dataclass, field
 from typing import Any, Callable, Optional
 
 from astronverse.baseline.logger.logger import logger
 from astronverse.locator import ILocator, PickerDomain, Rect
+from astronverse.locator.core.uia_anchor import UIAAnchorInfo, find_uia_by_anchor, normalize_label_text
 
 # 稳定语义属性集合（Web）
 WEB_STABLE_ATTRS = frozenset(
@@ -57,7 +61,7 @@ class HealingReport:
     """运行期自愈命中报告"""
 
     healed: bool
-    strategy: str  # "primary" | "relaxed_uia" | "relaxed_web" | "cv_template"
+    strategy: str  # "primary" | "relaxed_uia" | "relaxed_web" | "uia_anchor" | "ocr_text" | "cv_template"
     confidence: float = 1.0
     detail: str = ""
     repaired_element: Optional[dict] = field(default=None, repr=False)
@@ -65,6 +69,35 @@ class HealingReport:
 
 class CVFallbackLocator(ILocator):
     """基于视觉模板匹配恢复的定位器包装类"""
+
+    def __init__(self, rect: Rect, report: HealingReport):
+        self.__rect = rect
+        self.healing_report = report
+
+    def rect(self) -> Optional[Rect]:
+        return self.__rect
+
+    def control(self) -> Any:
+        return None
+
+
+class UIAAnchorFallbackLocator(ILocator):
+    """基于 UIA 静态标签锚点恢复的定位器包装类（同时保留控件句柄与矩形）"""
+
+    def __init__(self, ctrl: Any, rect: Optional[Rect], report: HealingReport):
+        self.__ctrl = ctrl
+        self.__rect = rect
+        self.healing_report = report
+
+    def rect(self) -> Optional[Rect]:
+        return self.__rect
+
+    def control(self) -> Any:
+        return self.__ctrl
+
+
+class OCRFallbackLocator(ILocator):
+    """基于局部 ROI OCR 文本匹配恢复的定位器包装类"""
 
     def __init__(self, rect: Rect, report: HealingReport):
         self.__rect = rect
@@ -91,7 +124,7 @@ def relax_uia_element(element: dict) -> Optional[dict]:
     """
     构造 UIA 元素的语义松弛副本：
     - 去除每层节点的 index（兄弟节点增删最容易导致 index 偏移）
-    - 去除带有动态句柄/哈希特征的 cls_name
+    - 去除带有动态句柄/哈希特征的 cls / cls_name
     - 仅当至少保留一个稳定语义锚点（name / automation_id）且确实发生了松弛时才返回副本
     """
     path = element.get("path")
@@ -178,6 +211,206 @@ def relax_web_element(element: dict) -> Optional[dict]:
     if not relaxed_any or not has_semantic_anchor:
         return None
     return relaxed
+
+
+def extract_uia_anchor(element: dict) -> Optional[UIAAnchorInfo]:
+    """从元素 JSON 中提取桌面端静态锚点配置"""
+    raw = element.get("anchor")
+    if not isinstance(raw, dict):
+        fallback_meta = element.get("fallback_meta")
+        raw = fallback_meta.get("anchor") if isinstance(fallback_meta, dict) else None
+    if not isinstance(raw, dict):
+        return None
+    text = str(raw.get("text") or "").strip()
+    if not text:
+        return None
+    return UIAAnchorInfo(
+        text=text,
+        relation=str(raw.get("relation") or "left"),
+        target_tag=str(raw.get("target_tag") or ""),
+        offset_x=int(raw.get("offset_x") or 0),
+        offset_y=int(raw.get("offset_y") or 0),
+    )
+
+
+def uia_anchor_fallback(
+    element: dict,
+    root_control: Any = None,
+) -> Optional[UIAAnchorFallbackLocator]:
+    """当 UIA 路径与松弛匹配均失败时，按邻近静态标签锚点重新查找目标控件"""
+    if root_control is None:
+        return None
+    anchor_info = extract_uia_anchor(element)
+    if anchor_info is None:
+        return None
+    try:
+        ctrl = find_uia_by_anchor(root_control, anchor_info)
+        if ctrl is None:
+            return None
+        r = getattr(ctrl, "BoundingRectangle", None)
+        rect = Rect(int(r.left), int(r.top), int(r.right), int(r.bottom)) if r is not None else None
+        report = HealingReport(
+            healed=True,
+            strategy="uia_anchor",
+            confidence=0.88,
+            detail=f"Recovered via UIA static label anchor ('{anchor_info.text}', relation={anchor_info.relation})",
+        )
+        return UIAAnchorFallbackLocator(ctrl=ctrl, rect=rect, report=report)
+    except Exception as exc:
+        logger.debug(f"[Self-Healing] UIA anchor fallback failed: {exc}")
+        return None
+
+
+def extract_expected_text(element: dict) -> Optional[str]:
+    """从元素结构中提取可用于 OCR 文本兜底的目标文本"""
+    # 1. 显式 fallback_meta.ocr_text
+    fallback_meta = element.get("fallback_meta")
+    if isinstance(fallback_meta, dict):
+        t = str(fallback_meta.get("ocr_text") or "").strip()
+        if t:
+            return t
+
+    # 2. 桌面端 UIA path 叶子节点的 name
+    path = element.get("path")
+    if isinstance(path, list) and path:
+        leaf = path[-1]
+        if isinstance(leaf, dict):
+            name_val = str(leaf.get("name") or "").strip()
+            if name_val and not is_dynamic_value(name_val) and len(name_val) <= 60:
+                return name_val
+
+    # 3. Web 端 path.text 或 pathDirs 叶子节点的 text / aria-label
+    if isinstance(path, dict):
+        for k in ("text", "name"):
+            v = str(path.get(k) or "").strip()
+            if v and v.lower() != "unknown" and not is_dynamic_value(v) and len(v) <= 60:
+                return v
+        dirs = path.get("pathDirs")
+        if isinstance(dirs, list) and dirs:
+            leaf = dirs[-1]
+            if isinstance(leaf, dict) and isinstance(leaf.get("attrs"), list):
+                for attr in leaf["attrs"]:
+                    if isinstance(attr, dict) and str(attr.get("name") or "").lower() in ("text", "innertext", "aria-label"):
+                        v = str(attr.get("value") or "").strip()
+                        if v and not is_dynamic_value(v) and len(v) <= 60:
+                            return v
+
+    return None
+
+
+def _extract_historical_rect(element: dict) -> Optional[tuple[int, int, int, int]]:
+    """提取历史记录的 bounding box，用于缩小 OCR ROI 搜索区域"""
+    candidates = [
+        element.get("rect"),
+        element.get("path", {}).get("rect") if isinstance(element.get("path"), dict) else None,
+        element.get("fallback_meta", {}).get("rect") if isinstance(element.get("fallback_meta"), dict) else None,
+    ]
+    for r in candidates:
+        if isinstance(r, dict) and all(k in r for k in ("left", "top", "right", "bottom")):
+            left, top, right, bottom = int(r["left"]), int(r["top"]), int(r["right"]), int(r["bottom"])
+            if right > left and bottom > top:
+                return (left, top, right, bottom)
+        if isinstance(r, dict) and all(k in r for k in ("x", "y", "width", "height")):
+            x, y, w, h = int(r["x"]), int(r["y"]), int(r["width"]), int(r["height"])
+            if w > 0 and h > 0:
+                return (x, y, x + w, y + h)
+    return None
+
+
+def _text_similarity(a: str, b: str) -> float:
+    na = normalize_label_text(a)
+    nb = normalize_label_text(b)
+    if not na or not nb:
+        return 0.0
+    if na == nb:
+        return 1.0
+    if na in nb or nb in na:
+        return max(0.85, min(len(na), len(nb)) / max(len(na), len(nb)))
+    return difflib.SequenceMatcher(None, na, nb).ratio()
+
+
+def ocr_text_fallback(
+    element: dict,
+    ocr_engine: Optional[Callable[[Any], list[dict]]] = None,
+    screen_grabber: Optional[Callable[[], Any]] = None,
+    min_similarity: float = 0.78,
+    roi_margin: int = 240,
+) -> Optional[OCRFallbackLocator]:
+    """
+    局部 ROI OCR 文本兜底：
+    - `ocr_engine(image)` 需返回 `[{"text": str, "box": (left, top, right, bottom), "score": float}, ...]`
+    - 若存在历史 rect，优先在扩展 `roi_margin` 的局部区域内运行 OCR 并换算回全局坐标
+    - 通过归一化文本相似度筛选唯一高置信度命中，避免误点
+    """
+    expected_text = extract_expected_text(element)
+    if not expected_text or ocr_engine is None:
+        return None
+
+    try:
+        if screen_grabber is not None:
+            screen_img = screen_grabber()
+        else:
+            from PIL import ImageGrab
+            import numpy as np
+
+            screen_img = np.array(ImageGrab.grab(all_screens=True))
+
+        if screen_img is None:
+            return None
+
+        offset_x, offset_y = 0, 0
+        search_img = screen_img
+        hist_rect = _extract_historical_rect(element)
+        if hist_rect is not None and hasattr(screen_img, "shape") and len(screen_img.shape) >= 2:
+            sh, sw = screen_img.shape[:2]
+            rx1 = max(0, hist_rect[0] - roi_margin)
+            ry1 = max(0, hist_rect[1] - roi_margin)
+            rx2 = min(sw, hist_rect[2] + roi_margin)
+            ry2 = min(sh, hist_rect[3] + roi_margin)
+            if rx2 > rx1 and ry2 > ry1:
+                search_img = screen_img[ry1:ry2, rx1:rx2]
+                offset_x, offset_y = rx1, ry1
+
+        detections = ocr_engine(search_img) or []
+        best_match = None
+        best_sim = 0.0
+        second_sim = 0.0
+
+        for det in detections:
+            det_text = str(det.get("text") or "").strip()
+            box = det.get("box")
+            if not det_text or not box or len(box) != 4:
+                continue
+            sim = _text_similarity(expected_text, det_text)
+            if sim > best_sim:
+                second_sim = best_sim
+                best_sim = sim
+                best_match = (det_text, box)
+            elif sim > second_sim:
+                second_sim = sim
+
+        if best_match is not None and best_sim >= min_similarity:
+            # 防止多个完全相同的文本造成歧义误点
+            if second_sim >= 0.99 and best_sim >= 0.99 and abs(best_sim - second_sim) < 0.01:
+                return None
+            det_text, box = best_match
+            rect = Rect(
+                int(box[0]) + offset_x,
+                int(box[1]) + offset_y,
+                int(box[2]) + offset_x,
+                int(box[3]) + offset_y,
+            )
+            report = HealingReport(
+                healed=True,
+                strategy="ocr_text",
+                confidence=round(best_sim, 4),
+                detail=f"Recovered via local OCR text match ('{det_text}' ~= '{expected_text}', sim={best_sim:.3f})",
+            )
+            return OCRFallbackLocator(rect=rect, report=report)
+    except Exception as exc:
+        logger.debug(f"[Self-Healing] OCR text fallback failed: {exc}")
+
+    return None
 
 
 def extract_template_b64(element: dict) -> Optional[str]:
@@ -294,6 +527,9 @@ class SelfHealingEngine:
         callbacks: list[Callable],
         cv_confidence: float = 0.82,
         screen_grabber: Optional[Callable[[], Any]] = None,
+        root_control: Any = None,
+        ocr_engine: Optional[Callable[[Any], list[dict]]] = None,
+        ocr_min_similarity: float = 0.78,
         **kwargs,
     ) -> tuple[Any, Optional[HealingReport]]:
         # Tier 1: 结构化语义松弛重试
@@ -330,7 +566,26 @@ class SelfHealingEngine:
                 except Exception as exc:
                     logger.debug(f"[Self-Healing] {strategy_name} retry error: {exc}")
 
-        # Tier 2: 多尺度 CV 视觉模板兜底
+        # Tier 2: 桌面端 UIA 静态标签锚点恢复
+        if locator_type in (PickerDomain.UIA.value, PickerDomain.MSAA.value) and root_control is not None:
+            anchor_result = uia_anchor_fallback(element, root_control=root_control)
+            if anchor_result is not None:
+                logger.warning(f"[Self-Healing] {anchor_result.healing_report.detail}")
+                return anchor_result, anchor_result.healing_report
+
+        # Tier 3: 局部 ROI OCR 文本兜底
+        if ocr_engine is not None:
+            ocr_result = ocr_text_fallback(
+                element,
+                ocr_engine=ocr_engine,
+                screen_grabber=screen_grabber,
+                min_similarity=ocr_min_similarity,
+            )
+            if ocr_result is not None:
+                logger.warning(f"[Self-Healing] {ocr_result.healing_report.detail}")
+                return ocr_result, ocr_result.healing_report
+
+        # Tier 4: 多尺度 CV 视觉模板兜底
         cv_result = cv_template_fallback(
             element,
             confidence_threshold=cv_confidence,

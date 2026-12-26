@@ -42,6 +42,7 @@ import DirectoryTable from './DirectoryTable.vue'
 import PickForm from './PickForm.vue'
 import { repairElementByDiff } from './diffRepair'
 import { optimizeNodeSource } from './selectorHealth'
+import { generalizeSimilarElements } from './similarElement'
 
 defineProps({
   isContinue: {
@@ -83,6 +84,7 @@ const validationState = ref<{ status: 'idle' | 'unique' | 'multiple' | 'failed',
 const anchorEnabled = ref(true)
 const anchorInfo = ref<Record<string, any> | null>(null)
 const repairBaselineNodes = ref<any[] | null>(null)
+const similarBaselineNodes = ref<any[] | null>(null)
 
 const ANCHOR_RELATION_LABELS: Record<string, string> = {
   'label-for': 'Label 关联',
@@ -288,8 +290,26 @@ function handleOptimizeSelector() {
  */
 const handleRepairElement = throttle(
   () => {
+    similarBaselineNodes.value = null
     repairBaselineNodes.value = JSON.parse(JSON.stringify(toRaw(nodeSourceData.value)))
     singleLoading.value = 'repair'
+    const type = pickerType.value === 'SIMILAR' ? 'ELEMENT' : pickerType.value
+    usePick.repick(type, false, '', () => {
+      singleLoading.value = ''
+    })
+  },
+  1500,
+  { leading: true, trailing: false },
+)
+
+/**
+ * 相似元素双样本自动泛化：记录第 1 项路径，拾取列表/表格中的第 2 项后自动泛化重复层级的索引与条目属性
+ */
+const handleGeneralizeSimilar = throttle(
+  () => {
+    repairBaselineNodes.value = null
+    similarBaselineNodes.value = JSON.parse(JSON.stringify(toRaw(nodeSourceData.value)))
+    singleLoading.value = 'generalize'
     const type = pickerType.value === 'SIMILAR' ? 'ELEMENT' : pickerType.value
     usePick.repick(type, false, '', () => {
       singleLoading.value = ''
@@ -387,6 +407,17 @@ watch(
         nodeSourceData.value = diffRes.repairedNodes
         repairBaselineNodes.value = null
         message.success(`元素修复完成：自动剔除 ${diffRes.removedVolatileCount} 项漂移属性，保留 ${diffRes.keptStableCount} 项稳定交集`)
+      }
+      else if (similarBaselineNodes.value && similarBaselineNodes.value.length > 0) {
+        const simRes = generalizeSimilarElements(similarBaselineNodes.value, formattedNodes)
+        nodeSourceData.value = simRes.generalizedNodes
+        similarBaselineNodes.value = null
+        if (simRes.isValidSimilar) {
+          message.success(`相似元素泛化完成：已放松 ${simRes.generalizedLevels.length} 个重复层级的 ${simRes.relaxedAttrCount} 项条目属性`)
+        }
+        else {
+          message.warning(simRes.reason || '未检测到可泛化的相似层级')
+        }
       }
       else {
         nodeSourceData.value = formattedNodes
@@ -513,6 +544,15 @@ watch(
               @click="handleOptimizeSelector"
             >
               优化
+            </a-button>
+            <a-button
+              size="small"
+              :loading="singleLoading === 'generalize' && usePick.isPicking"
+              :disabled="usePick.isPicking || usePick.isChecking"
+              class="font-size-12 inline-flex-center"
+              @click="handleGeneralizeSimilar"
+            >
+              泛化
             </a-button>
           </div>
           <div v-if="similarCount" class="mt-1">
