@@ -14,7 +14,14 @@ from astronverse.actionlib import (
 )
 from astronverse.actionlib.atomic import atomicMg
 from astronverse.actionlib.utils import FileExistenceType, handle_existence
-from astronverse.encrypt import Base64CodeType, EncryptCaseType, MD5bitsType, SHAType
+from astronverse.encrypt import (
+    Base64CodeType,
+    EncryptCaseType,
+    MD5bitsType,
+    OTPAlgorithm,
+    OTPType,
+    SHAType,
+)
 from astronverse.encrypt.core import EncryptCore
 
 
@@ -201,3 +208,63 @@ class Encrypt:  # pylint: disable=too-few-public-methods
             new_file_path,
         )
         return decoded_string
+
+    # --------------OTP动态验证码-----------------
+    @staticmethod
+    @atomicMg.atomic(
+        "Encrypt",
+        inputList=[
+            atomicMg.param(
+                "secret",
+                types="Str",
+                formType=AtomicFormTypeMeta(type=AtomicFormType.DEFAULTPASSWORD.value),
+            ),
+            atomicMg.param(
+                "interval",
+                types="Int",
+                required=False,
+                level=AtomicLevel.ADVANCED,
+                dynamics=[
+                    DynamicsItem(
+                        key="$this.interval.show",
+                        expression=(f"return $this.otp_type.value == '{OTPType.TOTP.value}'"),
+                    )
+                ],
+            ),
+            atomicMg.param(
+                "counter",
+                types="Int",
+                required=False,
+                level=AtomicLevel.ADVANCED,
+                dynamics=[
+                    DynamicsItem(
+                        key="$this.counter.show",
+                        expression=(f"return $this.otp_type.value == '{OTPType.HOTP.value}'"),
+                    )
+                ],
+            ),
+            atomicMg.param("digits", types="Int", required=False, level=AtomicLevel.ADVANCED),
+            atomicMg.param("algorithm", required=False, level=AtomicLevel.ADVANCED),
+            atomicMg.param("timestamp", types="Int", required=False, level=AtomicLevel.ADVANCED),
+        ],
+        outputList=[atomicMg.param("otp_code", types="Str")],
+    )
+    def generate_otp(
+        secret: str,
+        otp_type: OTPType = OTPType.TOTP,
+        digits: int = 6,
+        interval: int = 30,
+        counter: int = 0,
+        algorithm: OTPAlgorithm = OTPAlgorithm.SHA1,
+        timestamp: int = 0,
+    ) -> str:
+        """生成一次性动态验证码（支持 TOTP / HOTP 及 otpauth:// URI）。"""
+        return EncryptCore.generate_otp(
+            secret=secret,
+            otp_type=otp_type,
+            digits=digits,
+            interval=interval,
+            counter=counter,
+            algorithm=algorithm,
+            timestamp=timestamp,
+        )

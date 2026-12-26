@@ -23,3 +23,7 @@ atomic:
     icon: base64-decode
     path:
     - /atomicTree/os/encrypt
+  Encrypt.generate_otp:
+    icon: symmetric-encrypt
+    path:
+    - /atomicTree/os/encrypt

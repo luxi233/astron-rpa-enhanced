@@ -120,6 +120,45 @@
       }
     }
   },
+  "Encrypt.generate_otp": {
+    "title": "生成OTP",
+    "comment": "根据密钥生成一次性动态验证码（TOTP / HOTP）",
+    "inputList": {
+      "secret": {
+        "title": "OTP密钥或otpauth链接",
+        "tip": "支持 Base32 密钥字符串（自动忽略空格与连字符）或完整的 otpauth:// 二维码链接"
+      },
+      "otp_type": {
+        "title": "OTP类型",
+        "tip": "基于时间（TOTP，RFC 6238）或基于计数器（HOTP，RFC 4226）"
+      },
+      "digits": {
+        "title": "验证码位数",
+        "tip": "默认 6 位（支持 4~10 位）"
+      },
+      "interval": {
+        "title": "时间步长(秒)",
+        "tip": "TOTP 刷新周期，默认 30 秒"
+      },
+      "counter": {
+        "title": "计数器值",
+        "tip": "HOTP 递增计数器值（非负整数）"
+      },
+      "algorithm": {
+        "title": "摘要算法",
+        "tip": "HMAC 哈希算法，默认 SHA1（兼容 Google/Microsoft Authenticator）"
+      },
+      "timestamp": {
+        "title": "指定时间戳(秒)",
+        "tip": "可选：0 表示使用当前系统时间，正整数用于按指定 Unix 时间戳计算 TOTP"
+      }
+    },
+    "outputList": {
+      "otp_code": {
+        "title": "OTP动态验证码"
+      }
+    }
+  },
   "options": {
     "MD5bitsType": {
       "32": "32位",
@@ -148,6 +187,15 @@
       "overwrite": "覆盖原有文件",
       "rename": "创建文件副本",
       "cancel": "跳过保存操作"
+    },
+    "OTPType": {
+      "totp": "基于时间 (TOTP)",
+      "hotp": "基于计数器 (HOTP)"
+    },
+    "OTPAlgorithm": {
+      "sha1": "SHA1",
+      "sha256": "SHA256",
+      "sha512": "SHA512"
     }
   }
 }

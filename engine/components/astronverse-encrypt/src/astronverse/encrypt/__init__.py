@@ -9,6 +9,8 @@ __all__ = [
     "Base64CodeType",
     "EncryptCaseType",
     "MD5bitsType",
+    "OTPAlgorithm",
+    "OTPType",
     "SHAType",
 ]
 
@@ -50,3 +52,18 @@ class Base64CodeType(Enum):
 
     STRING = "string"
     PICTURE = "picture"
+
+
+class OTPType(Enum):
+    """OTP 一次性密码类型（RFC 6238 TOTP / RFC 4226 HOTP）。"""
+
+    TOTP = "totp"
+    HOTP = "hotp"
+
+
+class OTPAlgorithm(Enum):
+    """OTP HMAC 摘要算法。"""
+
+    SHA1 = "sha1"
+    SHA256 = "sha256"
+    SHA512 = "sha512"

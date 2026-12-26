@@ -5,13 +5,20 @@
 
 import base64
 import hashlib
+import hmac
+import re
+import struct
+import time
 from collections.abc import Callable
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 from astronverse.encrypt import (
     Base64CodeType,
     EncryptCaseType,
     MD5bitsType,
+    OTPAlgorithm,
+    OTPType,
     SHAType,
 )
 from Cryptodome.Cipher import AES
@@ -158,3 +165,83 @@ class EncryptCore:  # pylint: disable=too-few-public-methods
         if file_path:
             Path(file_path).write_bytes(base64.b64decode(string_data.replace("data:image/png;base64,", "")))
         return file_path
+
+    # ---- OTP (RFC 6238 TOTP / RFC 4226 HOTP) ----
+    @staticmethod
+    def generate_otp(
+        secret: str,
+        otp_type: OTPType | str = OTPType.TOTP,
+        digits: int = 6,
+        interval: int = 30,
+        counter: int = 0,
+        algorithm: OTPAlgorithm | str = OTPAlgorithm.SHA1,
+        timestamp: int | float = 0,
+    ) -> str:
+        """生成 RFC 6238 (TOTP) 或 RFC 4226 (HOTP) 一次性动态验证码。
+
+        同时支持原始 Base32 密钥（自动忽略空格与连字符并补齐 padding）以及完整的
+        ``otpauth://totp/...`` / ``otpauth://hotp/...`` URI。
+        """
+        raw_secret = str(secret or "").strip()
+        if not raw_secret:
+            raise ValueError("OTP 密钥不能为空!")
+
+        mode_str = otp_type.value if isinstance(otp_type, OTPType) else str(otp_type or "totp").strip().lower()
+        alg_str = algorithm.value if isinstance(algorithm, OTPAlgorithm) else str(algorithm or "sha1").strip().lower()
+        eff_digits = int(digits or 6)
+        eff_interval = int(interval or 30)
+        eff_counter = int(counter or 0)
+
+        if raw_secret.lower().startswith("otpauth://"):
+            parsed = urlparse(raw_secret)
+            uri_mode = (parsed.netloc or "").strip().lower()
+            if uri_mode in ("totp", "hotp"):
+                mode_str = uri_mode
+            qs = parse_qs(parsed.query)
+            if "secret" in qs and qs["secret"]:
+                raw_secret = qs["secret"][0].strip()
+            else:
+                raise ValueError("otpauth URI 中缺少 secret 参数!")
+            if "digits" in qs and qs["digits"]:
+                eff_digits = int(qs["digits"][0])
+            if "period" in qs and qs["period"]:
+                eff_interval = int(qs["period"][0])
+            if "counter" in qs and qs["counter"]:
+                eff_counter = int(qs["counter"][0])
+            if "algorithm" in qs and qs["algorithm"]:
+                alg_str = qs["algorithm"][0].strip().lower()
+
+        if eff_digits < 4 or eff_digits > 10:
+            raise ValueError(f"OTP 位数必须在 4~10 之间，当前为 {eff_digits}")
+
+        digest_map = {
+            "sha1": hashlib.sha1,
+            "sha256": hashlib.sha256,
+            "sha512": hashlib.sha512,
+        }
+        digest_fn = digest_map.get(alg_str)
+        if digest_fn is None:
+            raise ValueError(f"不支持的 OTP 摘要算法: {alg_str}")
+
+        cleaned = re.sub(r"[\s\-]+", "", raw_secret).upper()
+        pad_len = (-len(cleaned)) % 8
+        key_bytes = base64.b32decode(cleaned + ("=" * pad_len), casefold=True)
+
+        if mode_str == "hotp":
+            if eff_counter < 0:
+                raise ValueError("HOTP 计数器必须为非负整数")
+            moving_factor = eff_counter
+        elif mode_str == "totp":
+            if eff_interval <= 0:
+                raise ValueError("TOTP 时间步长必须大于 0")
+            now_ts = float(timestamp) if timestamp and float(timestamp) > 0 else time.time()
+            moving_factor = int(now_ts // eff_interval)
+        else:
+            raise ValueError(f"不支持的 OTP 类型: {mode_str}")
+
+        msg = struct.pack(">Q", moving_factor)
+        mac = hmac.new(key_bytes, msg, digest_fn).digest()
+        offset = mac[-1] & 0x0F
+        binary = struct.unpack(">I", mac[offset : offset + 4])[0] & 0x7FFFFFFF
+        code = binary % (10**eff_digits)
+        return str(code).zfill(eff_digits)

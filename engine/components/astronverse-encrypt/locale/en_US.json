@@ -120,6 +120,45 @@
       }
     }
   },
+  "Encrypt.generate_otp": {
+    "title": "Generate OTP",
+    "comment": "Generate a one-time password (TOTP / HOTP) from a shared secret",
+    "inputList": {
+      "secret": {
+        "title": "OTP Secret or otpauth URI",
+        "tip": "Base32 secret string (spaces/hyphens ignored) or full otpauth:// URI"
+      },
+      "otp_type": {
+        "title": "OTP Type",
+        "tip": "Time-based (TOTP, RFC 6238) or counter-based (HOTP, RFC 4226)"
+      },
+      "digits": {
+        "title": "Digits",
+        "tip": "Number of OTP digits (default 6, supports 4-10)"
+      },
+      "interval": {
+        "title": "Interval (s)",
+        "tip": "TOTP time step in seconds (default 30)"
+      },
+      "counter": {
+        "title": "Counter",
+        "tip": "Non-negative counter value for HOTP"
+      },
+      "algorithm": {
+        "title": "Hash Algorithm",
+        "tip": "HMAC hash algorithm (default SHA1)"
+      },
+      "timestamp": {
+        "title": "Timestamp (s)",
+        "tip": "Optional: 0 uses current system time; positive integer computes TOTP at that Unix timestamp"
+      }
+    },
+    "outputList": {
+      "otp_code": {
+        "title": "OTP Code"
+      }
+    }
+  },
   "options": {
     "MD5bitsType": {
       "32": "32-bit",
@@ -148,6 +187,15 @@
       "overwrite": "Overwrite Existing File",
       "rename": "Create File Copy",
       "cancel": "Skip Save Operation"
+    },
+    "OTPType": {
+      "totp": "Time-Based (TOTP)",
+      "hotp": "Counter-Based (HOTP)"
+    },
+    "OTPAlgorithm": {
+      "sha1": "SHA1",
+      "sha256": "SHA256",
+      "sha512": "SHA512"
     }
   }
 }
