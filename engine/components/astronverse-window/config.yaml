@@ -82,3 +82,33 @@ atomic:
     icon: check-window-exists
     path:
     - /atomicTree/desktop/desktop.window
+  WindowOps.smart_date_picker_win:
+    title: 智能日期选择(win)
+    comment: 自动解析目标日期并写入或选择 Windows 桌面端日期控件
+    icon: check-window-exists
+    path:
+    - /atomicTree/desktop/desktop.window
+  WindowOps.show_win_element:
+    title: 显示指定元素(win)
+    comment: 激活所属窗口并将指定桌面 UI 元素滚动至可视区域
+    icon: check-window-exists
+    path:
+    - /atomicTree/desktop/desktop.window
+  WindowOps.get_win_element_all_attributes:
+    title: 获取元素全部属性(win)
+    comment: 获取桌面 UI 元素的全部标准 UIA 属性与支持的交互模式
+    icon: check-window-exists
+    path:
+    - /atomicTree/desktop/desktop.window
+  WindowOps.batch_extract_win_data:
+    title: 批量数据抓取(win)
+    comment: 从 Windows 表格/列表/树形控件中按列规则批量抓取结构化数据
+    icon: check-window-exists
+    path:
+    - /atomicTree/desktop/desktop.window
+  WindowOps.get_win_element_all_texts:
+    title: 获取元素所有文本(win)
+    comment: 递归遍历指定桌面元素及其全部子控件，提取所有文本列表与拼接结果
+    icon: check-window-exists
+    path:
+    - /atomicTree/desktop/desktop.window

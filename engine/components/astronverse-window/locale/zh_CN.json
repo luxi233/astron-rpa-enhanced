@@ -360,5 +360,181 @@
         "tip": "窗口或元素的详细属性信息字典"
       }
     }
+  },
+  "WindowOps.smart_date_picker_win": {
+    "title": "智能日期选择(win)",
+    "comment": "自动解析目标日期并写入或选择 Windows 桌面端日期控件",
+    "inputList": {
+      "target_date": {
+        "title": "目标日期",
+        "tip": "支持 YYYY-MM-DD、YYYY/MM/DD、YYYY年MM月DD日 等格式"
+      },
+      "window_title": {
+        "title": "窗口标题",
+        "tip": "可选：目标桌面窗口标题或关键字"
+      },
+      "element": {
+        "title": "日期控件元素",
+        "tip": "可选：桌面日期控件对象、字典或 AutomationId"
+      },
+      "date_format": {
+        "title": "输出日期格式",
+        "tip": "写入控件时的 strftime 格式，默认 %Y-%m-%d"
+      },
+      "strategy": {
+        "title": "选择策略",
+        "tip": "auto（自动）、value_pattern（UIA 赋值）、keyboard（键盘输入）或 calendar_click（日历点击）"
+      },
+      "dry_run": {
+        "title": "演练模式",
+        "tip": "仅解析并返回操作计划，不执行真实界面操作"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "包含 ok、formatted_date、year、month、day、strategy 的结果字典"
+      }
+    }
+  },
+  "WindowOps.show_win_element": {
+    "title": "显示指定元素(win)",
+    "comment": "激活所属窗口并将指定桌面 UI 元素滚动至可视区域",
+    "inputList": {
+      "element": {
+        "title": "目标元素",
+        "tip": "桌面 UI 元素对象或字典"
+      },
+      "window_title": {
+        "title": "窗口标题",
+        "tip": "可选：目标元素所属窗口标题"
+      },
+      "element_query": {
+        "title": "元素查询条件",
+        "tip": "可选：元素名称或关键字"
+      },
+      "scroll_into_view": {
+        "title": "滚动至可视区域",
+        "tip": "是否调用 ScrollIntoView 将元素滚入可见区域"
+      },
+      "activate_window": {
+        "title": "激活所属窗口",
+        "tip": "是否先置前并聚焦元素所属窗口"
+      },
+      "highlight_seconds": {
+        "title": "高亮持续时间(秒)",
+        "tip": "可选：大于 0 时记录高亮提示时长"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "包含 ok、shown、scrolled、activated、rect 的结果字典"
+      }
+    }
+  },
+  "WindowOps.get_win_element_all_attributes": {
+    "title": "获取元素全部属性(win)",
+    "comment": "获取桌面 UI 元素的全部标准 UIA 属性与支持的交互模式",
+    "inputList": {
+      "element": {
+        "title": "目标元素",
+        "tip": "桌面 UI 元素对象或字典"
+      },
+      "window_title": {
+        "title": "窗口标题",
+        "tip": "可选：目标元素所属窗口标题"
+      },
+      "element_query": {
+        "title": "元素查询条件",
+        "tip": "可选：元素名称或关键字"
+      },
+      "include_patterns": {
+        "title": "包含支持的 UIA 模式",
+        "tip": "是否同时探测并返回元素支持的 UIA Pattern 列表"
+      }
+    },
+    "outputList": {
+      "attributes": {
+        "title": "元素属性字典",
+        "tip": "包含 name、control_type、automation_id、class_name、value、bounding_rectangle 等全部属性"
+      }
+    }
+  },
+  "WindowOps.batch_extract_win_data": {
+    "title": "批量数据抓取(win)",
+    "comment": "从 Windows 表格/列表/树形控件中按列规则批量抓取结构化数据",
+    "inputList": {
+      "window_title": {
+        "title": "窗口标题",
+        "tip": "目标桌面窗口标题或关键字"
+      },
+      "container_query": {
+        "title": "容器控件查询",
+        "tip": "可选：表格/列表/树形容器的名称或 AutomationId"
+      },
+      "columns": {
+        "title": "列提取规则",
+        "tip": "可选：列名列表或列映射字典列表（留空则自动抓取每行全部单元格）"
+      },
+      "max_rows": {
+        "title": "最大抓取行数",
+        "tip": "限制最多抓取的记录条数，默认 500"
+      },
+      "skip_empty": {
+        "title": "跳过空行",
+        "tip": "是否自动过滤全空行"
+      },
+      "deduplicate": {
+        "title": "按行去重",
+        "tip": "是否去除完全重复的数据行"
+      }
+    },
+    "outputList": {
+      "data": {
+        "title": "抓取结果",
+        "tip": "包含 headers、rows、row_count、col_count 的结构化结果字典"
+      }
+    }
+  },
+  "WindowOps.get_win_element_all_texts": {
+    "title": "获取元素所有文本(win)",
+    "comment": "递归遍历指定桌面元素及其全部子控件，提取所有文本列表与拼接结果",
+    "inputList": {
+      "element": {
+        "title": "目标元素",
+        "tip": "桌面 UI 元素对象或字典树"
+      },
+      "window_title": {
+        "title": "窗口标题",
+        "tip": "可选：目标元素所属窗口标题"
+      },
+      "element_query": {
+        "title": "元素查询条件",
+        "tip": "可选：元素名称或关键字"
+      },
+      "separator": {
+        "title": "文本拼接分隔符",
+        "tip": "用于生成 joined_text 的分隔符，默认换行符"
+      },
+      "max_depth": {
+        "title": "最大遍历深度",
+        "tip": "递归遍历子控件的最大层级，默认 12"
+      },
+      "skip_empty": {
+        "title": "忽略空白文本",
+        "tip": "是否自动过滤空字符串"
+      },
+      "deduplicate": {
+        "title": "文本去重",
+        "tip": "是否按出现顺序去除重复文本"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "文本结果",
+        "tip": "包含 texts（文本列表）、joined_text（拼接文本）与 count 的结果字典"
+      }
+    }
   }
 }

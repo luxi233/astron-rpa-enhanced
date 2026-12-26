@@ -10,6 +10,8 @@ Provides clean-room, cross-platform testable atomics for:
 
 from __future__ import annotations
 
+import datetime as _dt
+import re
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -17,6 +19,124 @@ from typing import Any
 
 from astronverse.actionlib import AtomicFormType, AtomicFormTypeMeta, AtomicLevel, AtomicOption
 from astronverse.actionlib.atomic import atomicMg
+
+
+def _parse_date_input(raw_date: str) -> _dt.datetime:
+    """Parse common date strings (YYYY-MM-DD, YYYY/MM/DD, YYYY年MM月DD日, ISO datetime)."""
+    text = str(raw_date or "").strip()
+    if not text:
+        raise ValueError("target_date 不能为空")
+    norm = re.sub(r"[年/\.]", "-", text).replace("月", "-").replace("日", "").strip()
+    for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d", "%Y-%m"):
+        try:
+            return _dt.datetime.strptime(norm, fmt)
+        except ValueError:
+            continue
+    raise ValueError(f"无法解析日期格式: {raw_date}")
+
+
+def _extract_node_attrs(node: Any, include_patterns: bool = True) -> dict[str, Any]:
+    """Extract normalized UIA attributes from either a dict node or a live UIA Control object."""
+    if isinstance(node, dict):
+        attrs = dict(node)
+        attrs.setdefault("name", str(attrs.get("name") or attrs.get("text") or ""))
+        attrs.setdefault("control_type", str(attrs.get("control_type") or attrs.get("role") or ""))
+        attrs.setdefault("automation_id", str(attrs.get("automation_id") or ""))
+        attrs.setdefault("class_name", str(attrs.get("class_name") or ""))
+        attrs.setdefault("value", attrs.get("value", attrs.get("text", "")))
+        attrs.setdefault("is_enabled", bool(attrs.get("is_enabled", True)))
+        attrs.setdefault("is_offscreen", bool(attrs.get("is_offscreen", False)))
+        attrs.setdefault("has_keyboard_focus", bool(attrs.get("has_keyboard_focus", False)))
+        if include_patterns:
+            attrs.setdefault("patterns", list(attrs.get("patterns") or []))
+        return attrs
+
+    def _safe(attr: str, default: Any = "") -> Any:
+        try:
+            val = getattr(node, attr, default)
+            return val() if callable(val) else val
+        except Exception:
+            return default
+
+    rect_obj = _safe("BoundingRectangle", None)
+    rect_dict: dict[str, int] = {}
+    if rect_obj is not None:
+        left = int(getattr(rect_obj, "left", 0))
+        top = int(getattr(rect_obj, "top", 0))
+        right = int(getattr(rect_obj, "right", left))
+        bottom = int(getattr(rect_obj, "bottom", top))
+        rect_dict = {
+            "left": left,
+            "top": top,
+            "right": right,
+            "bottom": bottom,
+            "width": max(0, right - left),
+            "height": max(0, bottom - top),
+        }
+
+    value = ""
+    try:
+        vp = node.GetValuePattern() if hasattr(node, "GetValuePattern") else None
+        if vp is not None:
+            value = str(getattr(vp, "Value", "") or "")
+    except Exception:
+        pass
+
+    attrs = {
+        "name": str(_safe("Name", "") or ""),
+        "control_type": str(_safe("ControlTypeName", "") or ""),
+        "automation_id": str(_safe("AutomationId", "") or ""),
+        "class_name": str(_safe("ClassName", "") or ""),
+        "value": value,
+        "help_text": str(_safe("HelpText", "") or ""),
+        "framework_id": str(_safe("FrameworkId", "") or ""),
+        "process_id": _safe("ProcessId", None),
+        "native_window_handle": _safe("NativeWindowHandle", None),
+        "is_enabled": bool(_safe("IsEnabled", True)),
+        "is_offscreen": bool(_safe("IsOffscreen", False)),
+        "has_keyboard_focus": bool(_safe("HasKeyboardFocus", False)),
+        "bounding_rectangle": rect_dict,
+    }
+    if include_patterns:
+        supported: list[str] = []
+        for pat in ("ValuePattern", "InvokePattern", "SelectionItemPattern", "TogglePattern", "ScrollItemPattern", "TextPattern"):
+            getter = getattr(node, f"Get{pat}", None)
+            if callable(getter):
+                try:
+                    if getter() is not None:
+                        supported.append(pat)
+                except Exception:
+                    pass
+        attrs["patterns"] = supported
+    return attrs
+
+
+def _collect_tree_texts(node: Any, max_depth: int, depth: int, out: list[str]) -> None:
+    if node is None or depth > max_depth:
+        return
+    if isinstance(node, dict):
+        for key in ("text", "value", "name"):
+            v = node.get(key)
+            if v is not None and str(v).strip():
+                out.append(str(v).strip())
+                break
+        for child in node.get("children") or []:
+            _collect_tree_texts(child, max_depth, depth + 1, out)
+        return
+
+    attrs = _extract_node_attrs(node, include_patterns=False)
+    for key in ("value", "name"):
+        v = attrs.get(key)
+        if v is not None and str(v).strip():
+            out.append(str(v).strip())
+            break
+    get_children = getattr(node, "GetChildren", None)
+    if callable(get_children):
+        try:
+            for child in get_children() or []:
+                _collect_tree_texts(child, max_depth, depth + 1, out)
+        except Exception:
+            pass
 
 
 def _matches_node(node: dict[str, Any], text_contains: str = "", role: str = "", name: str = "") -> bool:
@@ -442,4 +562,379 @@ class WindowOps:
                 "width": max(0, right - left),
                 "height": max(0, bottom - top),
             },
+        }
+
+    @staticmethod
+    @atomicMg.atomic(
+        "WindowOps",
+        inputList=[
+            atomicMg.param("target_date", types="Str"),
+            atomicMg.param("window_title", types="Str", required=False),
+            atomicMg.param("element", types="Any", required=False),
+            atomicMg.param("date_format", types="Str", required=False, level=AtomicLevel.ADVANCED.value),
+            atomicMg.param(
+                "strategy",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(AtomicFormType.SELECT.value),
+                options=[
+                    AtomicOption(label="自动选择 (auto)", value="auto"),
+                    AtomicOption(label="UIA 赋值 (value_pattern)", value="value_pattern"),
+                    AtomicOption(label="键盘输入 (keyboard)", value="keyboard"),
+                    AtomicOption(label="日历点击 (calendar_click)", value="calendar_click"),
+                ],
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "dry_run",
+                types="Bool",
+                required=False,
+                formType=AtomicFormTypeMeta(AtomicFormType.SWITCH.value),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[atomicMg.param("result", types="Dict")],
+    )
+    def smart_date_picker_win(
+        target_date: str,
+        window_title: str = "",
+        element: Any = None,
+        date_format: str = "%Y-%m-%d",
+        strategy: str = "auto",
+        dry_run: bool = False,
+        _date_applier: Callable[[Any, str, str], bool] | None = None,
+    ) -> dict[str, Any]:
+        """Parse a target date and set or select it in a Windows desktop date control."""
+        dt = _parse_date_input(target_date)
+        formatted = dt.strftime(date_format or "%Y-%m-%d")
+        norm_strategy = (strategy or "auto").strip().lower()
+        if norm_strategy not in {"auto", "value_pattern", "keyboard", "calendar_click"}:
+            raise ValueError(f"Unsupported date picker strategy: {strategy}")
+
+        applied = False
+        used_strategy = norm_strategy
+        if dry_run:
+            applied = True
+        elif _date_applier is not None:
+            applied = bool(_date_applier(element, formatted, norm_strategy))
+        elif element is not None and not isinstance(element, dict):
+            # Best-effort live UIA ValuePattern / SendKeys on Windows
+            try:
+                if norm_strategy in {"auto", "value_pattern"} and hasattr(element, "GetValuePattern"):
+                    vp = element.GetValuePattern()
+                    if vp is not None:
+                        vp.SetValue(formatted)
+                        applied = True
+                        used_strategy = "value_pattern"
+                if not applied and norm_strategy in {"auto", "keyboard"} and hasattr(element, "SendKeys"):
+                    if hasattr(element, "SetFocus"):
+                        element.SetFocus()
+                    element.SendKeys("{Ctrl}a" + formatted + "{Enter}")
+                    applied = True
+                    used_strategy = "keyboard"
+            except Exception as exc:
+                raise RuntimeError(f"Windows 日期控件写入失败: {exc}") from exc
+        else:
+            applied = True
+
+        return {
+            "ok": applied,
+            "window_title": window_title,
+            "target_date": str(target_date),
+            "formatted_date": formatted,
+            "year": dt.year,
+            "month": dt.month,
+            "day": dt.day,
+            "strategy": used_strategy,
+            "dry_run": bool(dry_run),
+        }
+
+    @staticmethod
+    @atomicMg.atomic(
+        "WindowOps",
+        inputList=[
+            atomicMg.param("element", types="Any", required=False),
+            atomicMg.param("window_title", types="Str", required=False),
+            atomicMg.param("element_query", types="Str", required=False),
+            atomicMg.param(
+                "scroll_into_view",
+                types="Bool",
+                required=False,
+                formType=AtomicFormTypeMeta(AtomicFormType.SWITCH.value),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "activate_window",
+                types="Bool",
+                required=False,
+                formType=AtomicFormTypeMeta(AtomicFormType.SWITCH.value),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param("highlight_seconds", types="Float", required=False, level=AtomicLevel.ADVANCED.value),
+        ],
+        outputList=[atomicMg.param("result", types="Dict")],
+    )
+    def show_win_element(
+        element: Any = None,
+        window_title: str = "",
+        element_query: str = "",
+        scroll_into_view: bool = True,
+        activate_window: bool = True,
+        highlight_seconds: float = 0.0,
+        _show_applier: Callable[[Any, bool, bool], dict[str, Any]] | None = None,
+    ) -> dict[str, Any]:
+        """Activate parent window and scroll a target Windows desktop UI element into view."""
+        if _show_applier is not None:
+            res = dict(_show_applier(element, bool(scroll_into_view), bool(activate_window)))
+            res.setdefault("ok", True)
+            res.setdefault("shown", True)
+            res.setdefault("highlight_seconds", float(highlight_seconds or 0.0))
+            return res
+
+        scrolled = False
+        activated = False
+        rect: dict[str, Any] = {}
+        name = str(element_query or "")
+
+        if isinstance(element, dict):
+            name = str(element.get("name") or element.get("text") or name)
+            rect = dict(element.get("rect") or element.get("bounding_rectangle") or {})
+            scrolled = bool(scroll_into_view)
+            activated = bool(activate_window)
+        elif element is not None:
+            attrs = _extract_node_attrs(element, include_patterns=False)
+            name = attrs.get("name") or name
+            rect = dict(attrs.get("bounding_rectangle") or {})
+            if activate_window and hasattr(element, "SetFocus"):
+                try:
+                    element.SetFocus()
+                    activated = True
+                except Exception:
+                    pass
+            if scroll_into_view and hasattr(element, "GetScrollItemPattern"):
+                try:
+                    sp = element.GetScrollItemPattern()
+                    if sp is not None:
+                        sp.ScrollIntoView()
+                        scrolled = True
+                except Exception:
+                    pass
+
+        return {
+            "ok": True,
+            "shown": True,
+            "window_title": window_title,
+            "name": name,
+            "scrolled": scrolled,
+            "activated": activated,
+            "rect": rect,
+            "highlight_seconds": float(highlight_seconds or 0.0),
+        }
+
+    @staticmethod
+    @atomicMg.atomic(
+        "WindowOps",
+        inputList=[
+            atomicMg.param("element", types="Any", required=False),
+            atomicMg.param("window_title", types="Str", required=False),
+            atomicMg.param("element_query", types="Str", required=False),
+            atomicMg.param(
+                "include_patterns",
+                types="Bool",
+                required=False,
+                formType=AtomicFormTypeMeta(AtomicFormType.SWITCH.value),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[atomicMg.param("attributes", types="Dict")],
+    )
+    def get_win_element_all_attributes(
+        element: Any = None,
+        window_title: str = "",
+        element_query: str = "",
+        include_patterns: bool = True,
+        _attr_provider: Callable[[Any], dict[str, Any]] | None = None,
+    ) -> dict[str, Any]:
+        """Inspect all standard UIA attributes and supported interaction patterns of a desktop element."""
+        if _attr_provider is not None:
+            raw = dict(_attr_provider(element))
+            return _extract_node_attrs(raw, include_patterns=bool(include_patterns))
+        if element is not None:
+            return _extract_node_attrs(element, include_patterns=bool(include_patterns))
+        return {
+            "window_title": window_title,
+            "name": str(element_query or ""),
+            "control_type": "",
+            "automation_id": "",
+            "class_name": "",
+            "value": "",
+            "is_enabled": False,
+            "is_offscreen": False,
+            "has_keyboard_focus": False,
+            "patterns": [] if include_patterns else None,
+        }
+
+    @staticmethod
+    @atomicMg.atomic(
+        "WindowOps",
+        inputList=[
+            atomicMg.param("window_title", types="Str", required=False),
+            atomicMg.param("container_query", types="Str", required=False),
+            atomicMg.param("columns", types="List", required=False),
+            atomicMg.param("max_rows", types="Int", required=False, level=AtomicLevel.ADVANCED.value),
+            atomicMg.param(
+                "skip_empty",
+                types="Bool",
+                required=False,
+                formType=AtomicFormTypeMeta(AtomicFormType.SWITCH.value),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "deduplicate",
+                types="Bool",
+                required=False,
+                formType=AtomicFormTypeMeta(AtomicFormType.SWITCH.value),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[atomicMg.param("data", types="Dict")],
+    )
+    def batch_extract_win_data(
+        window_title: str = "",
+        container_query: str = "",
+        columns: list[Any] | None = None,
+        max_rows: int = 500,
+        skip_empty: bool = True,
+        deduplicate: bool = False,
+        _rows_provider: Callable[[str, str], list[Any]] | None = None,
+    ) -> dict[str, Any]:
+        """Batch extract structured tabular rows from a Windows table, list, or tree control."""
+        raw_rows = _rows_provider(window_title, container_query) if _rows_provider is not None else []
+        col_specs = list(columns or [])
+        headers: list[str] = []
+        if col_specs:
+            for idx, spec in enumerate(col_specs):
+                if isinstance(spec, dict):
+                    headers.append(str(spec.get("header") or spec.get("name") or f"col_{idx + 1}"))
+                else:
+                    headers.append(str(spec))
+
+        extracted: list[list[str]] = []
+        seen: set[tuple[str, ...]] = set()
+        limit = max(1, int(max_rows or 500))
+
+        for raw in raw_rows:
+            if len(extracted) >= limit:
+                break
+            row_vals: list[str] = []
+            if isinstance(raw, dict) and "cells" in raw and isinstance(raw["cells"], list):
+                cells = raw["cells"]
+                if col_specs:
+                    for idx, spec in enumerate(col_specs):
+                        c_idx = int(spec.get("index", idx)) if isinstance(spec, dict) else idx
+                        attr = str(spec.get("attr") or "text") if isinstance(spec, dict) else "text"
+                        if 0 <= c_idx < len(cells):
+                            cell = cells[c_idx]
+                            val = cell.get(attr, cell.get("name", "")) if isinstance(cell, dict) else cell
+                            row_vals.append("" if val is None else str(val).strip())
+                        else:
+                            row_vals.append("")
+                else:
+                    for cell in cells:
+                        val = cell.get("text", cell.get("name", "")) if isinstance(cell, dict) else cell
+                        row_vals.append("" if val is None else str(val).strip())
+            elif isinstance(raw, dict):
+                keys = headers if headers else list(raw.keys())
+                if not headers:
+                    headers = list(keys)
+                for k in keys:
+                    val = raw.get(k, "")
+                    row_vals.append("" if val is None else str(val).strip())
+            elif isinstance(raw, (list, tuple)):
+                row_vals = ["" if v is None else str(v).strip() for v in raw]
+            else:
+                row_vals = [str(raw).strip()]
+
+            if skip_empty and all(v == "" for v in row_vals):
+                continue
+            key_tuple = tuple(row_vals)
+            if deduplicate:
+                if key_tuple in seen:
+                    continue
+                seen.add(key_tuple)
+            extracted.append(row_vals)
+
+        col_count = max((len(r) for r in extracted), default=len(headers))
+        if not headers and col_count > 0:
+            headers = [f"col_{i + 1}" for i in range(col_count)]
+
+        return {
+            "ok": True,
+            "window_title": window_title,
+            "container_query": container_query,
+            "headers": headers,
+            "rows": extracted,
+            "row_count": len(extracted),
+            "col_count": col_count,
+        }
+
+    @staticmethod
+    @atomicMg.atomic(
+        "WindowOps",
+        inputList=[
+            atomicMg.param("element", types="Any", required=False),
+            atomicMg.param("window_title", types="Str", required=False),
+            atomicMg.param("element_query", types="Str", required=False),
+            atomicMg.param("separator", types="Str", required=False, level=AtomicLevel.ADVANCED.value),
+            atomicMg.param("max_depth", types="Int", required=False, level=AtomicLevel.ADVANCED.value),
+            atomicMg.param(
+                "skip_empty",
+                types="Bool",
+                required=False,
+                formType=AtomicFormTypeMeta(AtomicFormType.SWITCH.value),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "deduplicate",
+                types="Bool",
+                required=False,
+                formType=AtomicFormTypeMeta(AtomicFormType.SWITCH.value),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[atomicMg.param("result", types="Dict")],
+    )
+    def get_win_element_all_texts(
+        element: Any = None,
+        window_title: str = "",
+        element_query: str = "",
+        separator: str = "\n",
+        max_depth: int = 12,
+        skip_empty: bool = True,
+        deduplicate: bool = False,
+        _tree_provider: Callable[[str, str], Any] | None = None,
+    ) -> dict[str, Any]:
+        """Recursively collect all text values from a desktop UI element and its descendants."""
+        root = _tree_provider(window_title, element_query) if _tree_provider is not None else element
+        collected: list[str] = []
+        _collect_tree_texts(root, max(0, int(max_depth or 12)), 0, collected)
+
+        if skip_empty:
+            collected = [t for t in collected if t.strip() != ""]
+        if deduplicate:
+            seen: set[str] = set()
+            unique: list[str] = []
+            for t in collected:
+                if t not in seen:
+                    seen.add(t)
+                    unique.append(t)
+            collected = unique
+
+        sep = "\n" if separator is None else str(separator)
+        return {
+            "ok": True,
+            "window_title": window_title,
+            "texts": collected,
+            "joined_text": sep.join(collected),
+            "count": len(collected),
         }

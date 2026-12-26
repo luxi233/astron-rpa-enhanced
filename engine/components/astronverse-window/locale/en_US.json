@@ -360,5 +360,181 @@
         "tip": "Output info"
       }
     }
+  },
+  "WindowOps.smart_date_picker_win": {
+    "title": "Smart Date Picker (Win)",
+    "comment": "Parse a target date and set or select it in a Windows desktop date control.",
+    "inputList": {
+      "target_date": {
+        "title": "Target Date",
+        "tip": "Date string such as YYYY-MM-DD, YYYY/MM/DD, or YYYY年MM月DD日"
+      },
+      "window_title": {
+        "title": "Window Title",
+        "tip": "Optional desktop window title or keyword"
+      },
+      "element": {
+        "title": "Date Control Element",
+        "tip": "Optional UIA element handle, dict, or AutomationId"
+      },
+      "date_format": {
+        "title": "Date Format",
+        "tip": "strftime format applied when writing the date (default %Y-%m-%d)"
+      },
+      "strategy": {
+        "title": "Strategy",
+        "tip": "auto, value_pattern, keyboard, or calendar_click"
+      },
+      "dry_run": {
+        "title": "Dry Run",
+        "tip": "Parse and return the execution plan without mutating the UI"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Result dictionary with ok, formatted_date, year, month, day, and strategy"
+      }
+    }
+  },
+  "WindowOps.show_win_element": {
+    "title": "Show Win Element",
+    "comment": "Activate the parent window and scroll the target desktop UI element into view.",
+    "inputList": {
+      "element": {
+        "title": "Element",
+        "tip": "Target desktop UI element object or dict"
+      },
+      "window_title": {
+        "title": "Window Title",
+        "tip": "Optional parent window title"
+      },
+      "element_query": {
+        "title": "Element Query",
+        "tip": "Optional element name or query"
+      },
+      "scroll_into_view": {
+        "title": "Scroll Into View",
+        "tip": "Invoke ScrollIntoView to bring the element into the visible viewport"
+      },
+      "activate_window": {
+        "title": "Activate Window",
+        "tip": "Bring the parent window to the foreground first"
+      },
+      "highlight_seconds": {
+        "title": "Highlight Seconds",
+        "tip": "Optional duration in seconds to highlight the element"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Result dictionary with ok, shown, scrolled, activated, and rect"
+      }
+    }
+  },
+  "WindowOps.get_win_element_all_attributes": {
+    "title": "Get Win Element All Attributes",
+    "comment": "Inspect all standard UIA attributes and supported patterns of a desktop UI element.",
+    "inputList": {
+      "element": {
+        "title": "Element",
+        "tip": "Target desktop UI element object or dict"
+      },
+      "window_title": {
+        "title": "Window Title",
+        "tip": "Optional parent window title"
+      },
+      "element_query": {
+        "title": "Element Query",
+        "tip": "Optional element name or query"
+      },
+      "include_patterns": {
+        "title": "Include UIA Patterns",
+        "tip": "Include supported UIA interaction patterns"
+      }
+    },
+    "outputList": {
+      "attributes": {
+        "title": "Attributes",
+        "tip": "Dictionary of UIA element attributes"
+      }
+    }
+  },
+  "WindowOps.batch_extract_win_data": {
+    "title": "Batch Extract Win Data",
+    "comment": "Batch extract structured rows from a Windows desktop table, list, or tree control.",
+    "inputList": {
+      "window_title": {
+        "title": "Window Title",
+        "tip": "Target desktop window title or keyword"
+      },
+      "container_query": {
+        "title": "Container Query",
+        "tip": "Optional table/list/tree container name or AutomationId"
+      },
+      "columns": {
+        "title": "Columns",
+        "tip": "Optional column headers or extraction rules"
+      },
+      "max_rows": {
+        "title": "Max Rows",
+        "tip": "Maximum number of rows to extract (default 500)"
+      },
+      "skip_empty": {
+        "title": "Skip Empty Rows",
+        "tip": "Exclude rows whose cells are all empty"
+      },
+      "deduplicate": {
+        "title": "Deduplicate Rows",
+        "tip": "Remove exact duplicate rows"
+      }
+    },
+    "outputList": {
+      "data": {
+        "title": "Extracted Data",
+        "tip": "Dictionary with headers, rows, row_count, and col_count"
+      }
+    }
+  },
+  "WindowOps.get_win_element_all_texts": {
+    "title": "Get Win Element All Texts",
+    "comment": "Recursively collect all text values from a desktop UI element and its descendants.",
+    "inputList": {
+      "element": {
+        "title": "Element",
+        "tip": "Target desktop UI element object or dict tree"
+      },
+      "window_title": {
+        "title": "Window Title",
+        "tip": "Optional parent window title"
+      },
+      "element_query": {
+        "title": "Element Query",
+        "tip": "Optional element name or query"
+      },
+      "separator": {
+        "title": "Separator",
+        "tip": "Separator used to build joined_text (default newline)"
+      },
+      "max_depth": {
+        "title": "Max Depth",
+        "tip": "Maximum recursive traversal depth (default 12)"
+      },
+      "skip_empty": {
+        "title": "Skip Empty",
+        "tip": "Exclude empty text entries"
+      },
+      "deduplicate": {
+        "title": "Deduplicate",
+        "tip": "Deduplicate extracted text entries preserving order"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Text Result",
+        "tip": "Dictionary with texts, joined_text, and count"
+      }
+    }
   }
 }
