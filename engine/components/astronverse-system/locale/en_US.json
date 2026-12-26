@@ -1676,5 +1676,146 @@
                 "tip": "Dictionary with pid, killed, and message"
             }
         }
+    },
+    "ComputerExt.set_screen_scale": {
+        "title": "Set Screen Scale",
+        "comment": "Set primary display scale to @{scale_percent}% into @{scale_result}",
+        "inputList": {
+            "scale_percent": {
+                "title": "Scale (%)",
+                "tip": "Allowed values: 100, 125, 150, 175, 200, 225, 250, 300"
+            },
+            "display_index": {
+                "title": "Display Index",
+                "tip": "0 for primary display"
+            }
+        },
+        "outputList": {
+            "scale_result": {
+                "title": "Scale Result",
+                "tip": "Dictionary with success, scale_percent, and dpi"
+            }
+        }
+    },
+    "ComputerExt.get_local_ip": {
+        "title": "Get Local IP Address",
+        "comment": "Get local machine IP address into @{ip_info}",
+        "inputList": {
+            "include_all": {
+                "title": "Include All IPs",
+                "tip": "Include all interface addresses when true"
+            }
+        },
+        "outputList": {
+            "ip_info": {
+                "title": "IP Info",
+                "tip": "Dictionary with ip, hostname, and all_ips"
+            }
+        }
+    },
+    "ComputerExt.show_desktop": {
+        "title": "Show Desktop",
+        "comment": "Minimize all windows and show desktop into @{result}",
+        "inputList": {},
+        "outputList": {
+            "result": {
+                "title": "Result",
+                "tip": "Dictionary with shown and platform"
+            }
+        }
+    },
+    "ComputerExt.play_sound": {
+        "title": "Play Sound",
+        "comment": "Play audio file @{audio_path} or system beep into @{play_result}",
+        "inputList": {
+            "audio_path": {
+                "title": "Audio File Path",
+                "tip": "Optional local audio file path; leave empty for system beep"
+            },
+            "frequency": {
+                "title": "Frequency (Hz)",
+                "tip": "Beep frequency in Hz (default 800)"
+            },
+            "duration_ms": {
+                "title": "Duration (ms)",
+                "tip": "Beep duration in ms (default 300)"
+            },
+            "async_play": {
+                "title": "Async Play",
+                "tip": "Play asynchronously without blocking"
+            }
+        },
+        "outputList": {
+            "play_result": {
+                "title": "Play Result",
+                "tip": "Dictionary with played and mode"
+            }
+        }
+    },
+    "ComputerExt.empty_recycle_bin": {
+        "title": "Empty Recycle Bin",
+        "comment": "Empty system recycle bin / trash into @{empty_result}",
+        "inputList": {
+            "no_confirmation": {
+                "title": "No Confirmation",
+                "tip": "Suppress confirmation prompt on Windows"
+            },
+            "no_sound": {
+                "title": "No Sound",
+                "tip": "Suppress sound on Windows"
+            }
+        },
+        "outputList": {
+            "empty_result": {
+                "title": "Empty Result",
+                "tip": "Dictionary with emptied status"
+            }
+        }
+    },
+    "ComputerExt.get_screen_resolution": {
+        "title": "Get Screen Resolution",
+        "comment": "Get primary screen resolution and scale into @{resolution}",
+        "inputList": {},
+        "outputList": {
+            "resolution": {
+                "title": "Resolution",
+                "tip": "Dictionary with width, height, and scale_percent"
+            }
+        }
+    },
+    "ComputerExt.set_screen_resolution": {
+        "title": "Set Screen Resolution",
+        "comment": "Set primary screen resolution to @{width}x@{height} into @{resolution_result}",
+        "inputList": {
+            "width": {
+                "title": "Width (px)",
+                "tip": "Target width in pixels (>= 640)"
+            },
+            "height": {
+                "title": "Height (px)",
+                "tip": "Target height in pixels (>= 480)"
+            },
+            "refresh_rate": {
+                "title": "Refresh Rate (Hz)",
+                "tip": "Optional refresh rate (0 keeps current)"
+            }
+        },
+        "outputList": {
+            "resolution_result": {
+                "title": "Resolution Result",
+                "tip": "Dictionary with success, width, height, and refresh_rate"
+            }
+        }
+    },
+    "ComputerExt.get_computer_info": {
+        "title": "Get Computer Info",
+        "comment": "Get local hardware, OS, and network info into @{computer_info}",
+        "inputList": {},
+        "outputList": {
+            "computer_info": {
+                "title": "Computer Info",
+                "tip": "Dictionary with hostname, user, OS, CPU, RAM, disk, IP, and MAC"
+            }
+        }
     }
 }

@@ -271,3 +271,51 @@ atomic:
     icon: terminate-process
     path:
     - /atomicTree/os/os.system
+  ComputerExt.set_screen_scale:
+    title: 设置屏幕缩放
+    comment: 设置屏幕缩放（计算机扩展）
+    icon: cmd-command
+    path:
+    - /atomicTree/os/os.system
+  ComputerExt.get_local_ip:
+    title: 获取本地计算机的IP地址
+    comment: 获取本地计算机的IP地址（计算机扩展）
+    icon: cmd-command
+    path:
+    - /atomicTree/os/os.system
+  ComputerExt.show_desktop:
+    title: 显示桌面
+    comment: 显示桌面（计算机扩展）
+    icon: cmd-command
+    path:
+    - /atomicTree/os/os.system
+  ComputerExt.play_sound:
+    title: 播放声音
+    comment: 播放声音（计算机扩展）
+    icon: cmd-command
+    path:
+    - /atomicTree/os/os.system
+  ComputerExt.empty_recycle_bin:
+    title: 清空回收站
+    comment: 清空回收站（计算机扩展）
+    icon: cmd-command
+    path:
+    - /atomicTree/os/os.system
+  ComputerExt.get_screen_resolution:
+    title: 获取屏幕分辨率
+    comment: 获取屏幕分辨率（计算机扩展）
+    icon: cmd-command
+    path:
+    - /atomicTree/os/os.system
+  ComputerExt.set_screen_resolution:
+    title: 设置屏幕分辨率
+    comment: 设置屏幕分辨率（计算机扩展）
+    icon: cmd-command
+    path:
+    - /atomicTree/os/os.system
+  ComputerExt.get_computer_info:
+    title: 获取计算机信息
+    comment: 获取计算机信息（计算机扩展）
+    icon: cmd-command
+    path:
+    - /atomicTree/os/os.system

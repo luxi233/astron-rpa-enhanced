@@ -9,6 +9,7 @@ from astronverse.baseline.config.config import load_config
 from astronverse.system.app_ops import AppOps
 from astronverse.system.clipboard import Clipboard
 from astronverse.system.compress import Compress
+from astronverse.system.computer_ext import ComputerExt
 from astronverse.system.file import File
 from astronverse.system.folder import Folder
 from astronverse.system.process import Process
@@ -24,6 +25,7 @@ if __name__ == "__main__":
     config.set_config_file("config.yaml")
     atomicMg.register(Clipboard, group_key="System", version=version)
     atomicMg.register(Compress, group_key="System", version=version)
+    atomicMg.register(ComputerExt, version=version)
     atomicMg.register(File, group_key="File", version=version)
     atomicMg.register(Folder, group_key="Folder", version=version)
     atomicMg.register(Process, group_key="System", version=version)

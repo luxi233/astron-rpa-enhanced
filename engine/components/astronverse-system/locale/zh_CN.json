@@ -1676,5 +1676,146 @@
                 "tip": "包含 pid、killed、message 的字典"
             }
         }
+    },
+    "ComputerExt.set_screen_scale": {
+        "title": "设置屏幕缩放",
+        "comment": "将主显示器缩放比例设置为 @{scale_percent}%，输出至 @{scale_result}",
+        "inputList": {
+            "scale_percent": {
+                "title": "缩放比例(%)",
+                "tip": "支持 100/125/150/175/200/225/250/300"
+            },
+            "display_index": {
+                "title": "显示器序号",
+                "tip": "默认 0 表示主显示器"
+            }
+        },
+        "outputList": {
+            "scale_result": {
+                "title": "设置结果",
+                "tip": "包含 success、scale_percent、dpi 的字典"
+            }
+        }
+    },
+    "ComputerExt.get_local_ip": {
+        "title": "获取本地计算机的IP地址",
+        "comment": "获取本机局域网 IP 地址，输出至 @{ip_info}",
+        "inputList": {
+            "include_all": {
+                "title": "返回全部网卡地址",
+                "tip": "勾选后同时返回所有本机网卡地址列表"
+            }
+        },
+        "outputList": {
+            "ip_info": {
+                "title": "IP 信息",
+                "tip": "包含 ip、hostname、all_ips 的字典"
+            }
+        }
+    },
+    "ComputerExt.show_desktop": {
+        "title": "显示桌面",
+        "comment": "最小化所有窗口并切换到系统桌面，输出至 @{result}",
+        "inputList": {},
+        "outputList": {
+            "result": {
+                "title": "执行结果",
+                "tip": "包含 shown 与 platform 的字典"
+            }
+        }
+    },
+    "ComputerExt.play_sound": {
+        "title": "播放声音",
+        "comment": "播放音频文件 @{audio_path} 或系统提示音，输出至 @{play_result}",
+        "inputList": {
+            "audio_path": {
+                "title": "音频文件路径",
+                "tip": "可选，留空时播放系统提示音；填写时支持 WAV/MP3 等本地音频"
+            },
+            "frequency": {
+                "title": "提示音频率(Hz)",
+                "tip": "系统提示音模式下的蜂鸣频率，默认 800"
+            },
+            "duration_ms": {
+                "title": "提示音时长(ms)",
+                "tip": "系统提示音模式下的持续毫秒数，默认 300"
+            },
+            "async_play": {
+                "title": "异步播放",
+                "tip": "勾选后后台播放不阻塞后续流程"
+            }
+        },
+        "outputList": {
+            "play_result": {
+                "title": "播放结果",
+                "tip": "包含 played 与 mode 的字典"
+            }
+        }
+    },
+    "ComputerExt.empty_recycle_bin": {
+        "title": "清空回收站",
+        "comment": "清空系统回收站/废纸篓，输出至 @{empty_result}",
+        "inputList": {
+            "no_confirmation": {
+                "title": "免弹窗确认",
+                "tip": "Windows 下静默清空不弹出确认框"
+            },
+            "no_sound": {
+                "title": "静音清空",
+                "tip": "Windows 下清空时不播放提示音"
+            }
+        },
+        "outputList": {
+            "empty_result": {
+                "title": "清空结果",
+                "tip": "包含 emptied 与平台执行信息的字典"
+            }
+        }
+    },
+    "ComputerExt.get_screen_resolution": {
+        "title": "获取屏幕分辨率",
+        "comment": "获取主显示器分辨率与缩放比例，输出至 @{resolution}",
+        "inputList": {},
+        "outputList": {
+            "resolution": {
+                "title": "分辨率信息",
+                "tip": "包含 width、height、scale_percent 的字典"
+            }
+        }
+    },
+    "ComputerExt.set_screen_resolution": {
+        "title": "设置屏幕分辨率",
+        "comment": "将主显示器分辨率设置为 @{width}x@{height}，输出至 @{resolution_result}",
+        "inputList": {
+            "width": {
+                "title": "宽度(px)",
+                "tip": "目标屏幕宽度像素（至少 640）"
+            },
+            "height": {
+                "title": "高度(px)",
+                "tip": "目标屏幕高度像素（至少 480）"
+            },
+            "refresh_rate": {
+                "title": "刷新率(Hz)",
+                "tip": "可选，0 表示保持当前刷新率"
+            }
+        },
+        "outputList": {
+            "resolution_result": {
+                "title": "设置结果",
+                "tip": "包含 success、width、height、refresh_rate 的字典"
+            }
+        }
+    },
+    "ComputerExt.get_computer_info": {
+        "title": "获取计算机信息",
+        "comment": "获取本机软硬件与网络信息，输出至 @{computer_info}",
+        "inputList": {},
+        "outputList": {
+            "computer_info": {
+                "title": "计算机信息",
+                "tip": "包含主机名、用户名、系统、CPU、内存、磁盘、IP 与 MAC 的字典"
+            }
+        }
     }
 }
