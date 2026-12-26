@@ -7,6 +7,7 @@ from astronverse.actionlib.locale import apply_locale, load_locale
 from astronverse.actionlib.tree import treeMg
 from astronverse.baseline.config.config import load_config
 from astronverse.cloudsheet.cloud_sheet import CloudSheet
+from astronverse.cloudsheet.excel_online_sheet import ExcelOnlineSheet
 from astronverse.cloudsheet.google_online_sheet import GoogleOnlineSheet
 from astronverse.cloudsheet.tencent_online_sheet import TencentOnlineSheet
 
@@ -16,6 +17,7 @@ if __name__ == "__main__":
     version = load_config("pyproject.toml")["project"]["version"]
     config.set_config_file("config.yaml")
     atomicMg.register(CloudSheet, version=version)
+    atomicMg.register(ExcelOnlineSheet, version=version)
     atomicMg.register(GoogleOnlineSheet, version=version)
     atomicMg.register(TencentOnlineSheet, version=version)
     atomicMg.meta()

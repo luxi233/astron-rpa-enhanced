@@ -45,6 +45,10 @@ const Debugger = {
     target: chrome.debugger.Debuggee | chrome.debugger.DebuggerSession
     contextId: number | null
   }>>,
+  frameSessionUrlMap: {} as Record<string, {
+    target: chrome.debugger.DebuggerSession
+    url: string
+  }>,
   networkEnabled: false,
   networkFilters: [] as NetworkRequestFilter[],
   networkCallbacks: [] as NetworkRequestCallback[],
@@ -109,6 +113,7 @@ const Debugger = {
       Debugger.attached = false
       Debugger.networkEnabled = false
       Debugger.frameContextIdMap = {}
+      Debugger.frameSessionUrlMap = {}
       Debugger.pendingRequests.clear()
       Debugger.networkFilterdRequests = []
       Debugger.unregisterDebuggerListeners()
@@ -160,13 +165,51 @@ const Debugger = {
     }
   },
   /**
-   * Execute async code directly in the top frame's Main World (bypasses page CSP and awaits Promises).
+   * Execute async code directly in the Main World of the top frame or a cross-origin iframe matching frameUrlMatch
+   * (bypasses page CSP and awaits Promises).
    */
-  evaluateMainWorld: async (tabId: number, code: string) => {
+  evaluateMainWorld: async (tabId: number, code: string, frameUrlMatch?: string) => {
     const wrapped = `(async function() { ${code} })()`
     await Debugger.attachDebugger(tabId)
     await Debugger.enableRuntime(tabId)
-    const res = await chrome.debugger.sendCommand({ tabId }, 'Runtime.evaluate', {
+
+    let evalTarget: chrome.debugger.Debuggee | chrome.debugger.DebuggerSession = { tabId }
+    if (frameUrlMatch) {
+      const needle = frameUrlMatch.toLowerCase()
+      const findMatchingSession = () => {
+        for (const entry of Object.values(Debugger.frameSessionUrlMap)) {
+          if (entry.target.tabId === tabId && (entry.url || '').toLowerCase().includes(needle)) {
+            return entry.target
+          }
+        }
+        return null
+      }
+
+      let matched = findMatchingSession()
+      if (!matched) {
+        await Debugger.setupAutoAttach(tabId)
+        const deadline = Date.now() + 800
+        while (!matched && Date.now() < deadline) {
+          await new Promise(resolve => setTimeout(resolve, 80))
+          matched = findMatchingSession()
+        }
+      }
+      if (matched) {
+        evalTarget = matched
+      }
+      else {
+        const topUrlRes = await chrome.debugger.sendCommand({ tabId }, 'Runtime.evaluate', {
+          expression: 'window.location.href',
+          returnByValue: true,
+        }) as any
+        const topUrl = String(topUrlRes?.result?.value || '').toLowerCase()
+        if (!topUrl.includes(needle)) {
+          throw new Error(`Target frame matching "${frameUrlMatch}" not found in tab ${tabId}`)
+        }
+      }
+    }
+
+    const res = await chrome.debugger.sendCommand(evalTarget, 'Runtime.evaluate', {
       expression: wrapped,
       awaitPromise: true,
       returnByValue: true,
@@ -310,9 +353,10 @@ const Debugger = {
       if (res.exceptionDetails) {
         throw new Error(`Error evaluating code in target: ${res.result.description}`)
       }
-      if (res.result) {
-        const { frameId } = res.result.value
+      if (res.result && res.result.value) {
+        const { frameId, url } = res.result.value
         Debugger.frameContextIdMap[frameId] = [{ sameOrigin: false, target: session, contextId: null }]
+        Debugger.frameSessionUrlMap[params.sessionId] = { target: session, url: String(url || '') }
       }
     }
     catch (error) {
@@ -422,6 +466,7 @@ const Debugger = {
       Debugger.attached = false
       Debugger.networkEnabled = false
       Debugger.frameContextIdMap = {}
+      Debugger.frameSessionUrlMap = {}
       Debugger.pendingRequests.clear()
       Debugger.networkFilterdRequests = []
       Debugger.unregisterDebuggerListeners()

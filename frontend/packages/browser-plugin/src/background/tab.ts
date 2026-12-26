@@ -188,9 +188,9 @@ export const Tabs = {
         }).catch((error) => { reject(error) })
       }
       else {
-        const { code, world } = params.data
+        const { code, world, frameUrlMatch } = params.data
         if (world === 'MAIN') {
-          Debugger.evaluateMainWorld(tabId, code).then((result) => {
+          Debugger.evaluateMainWorld(tabId, code, frameUrlMatch).then((result) => {
             resolve(result)
           }, (error) => {
             reject(error)
