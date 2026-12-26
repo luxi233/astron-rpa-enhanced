@@ -1,13 +1,17 @@
 """MySQL 扩展操作指令集（自动兼容 pymysql / mysql-connector-python / mysqlclient）。
 
-包含 7 条原子指令：
-1. MySQL.connect      — 连接数据库
-2. MySQL.close        — 关闭数据库连接
-3. MySQL.query_data   — 查询数据
-4. MySQL.insert_data  — 插入数据
-5. MySQL.update_data  — 更新数据
-6. MySQL.delete_data  — 删除数据
-7. MySQL.upsert_data  — 更新插入数据
+包含 11 条原子指令：
+1.  MySQL.connect           — 连接数据库
+2.  MySQL.close             — 关闭数据库连接
+3.  MySQL.open_transaction  — 开启事务
+4.  MySQL.commit            — 提交
+5.  MySQL.rollback          — 回滚
+6.  MySQL.close_transaction — 关闭事务对象
+7.  MySQL.query_data        — 查询数据
+8.  MySQL.insert_data       — 插入数据（支持单条与批量）
+9.  MySQL.update_data       — 更新数据
+10. MySQL.delete_data       — 删除数据
+11. MySQL.upsert_data       — 更新插入数据（支持单条与批量）
 """
 
 from __future__ import annotations
@@ -23,6 +27,12 @@ from astronverse.actionlib.atomic import atomicMg
 _IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 _QUALIFIED_IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)?$")
 _ORDER_CLAUSE_RE = re.compile(r"^\s*([A-Za-z_][A-Za-z0-9_]*)(?:\s+(ASC|DESC))?\s*$", re.IGNORECASE)
+_ISOLATION_LEVELS = {
+    "READ UNCOMMITTED",
+    "READ COMMITTED",
+    "REPEATABLE READ",
+    "SERIALIZABLE",
+}
 
 
 def _validate_mysql_ident(name: str, *, allow_qualified: bool = False, label: str = "标识符") -> str:
@@ -212,14 +222,61 @@ class MySQLConnectionHandle:
         self.closed = True
 
 
+class MySQLTransactionHandle:
+    """MySQL 显式事务句柄（透传给 CRUD 指令时自动抑制单步 auto_commit）。"""
+
+    def __init__(self, conn_handle: Any, isolation_level: str = ""):
+        self.conn_handle = conn_handle
+        self.isolation_level = isolation_level
+        self.active = True
+        self.closed = False
+
+    def get_conn(self) -> Any:
+        if self.closed:
+            raise RuntimeError("MySQL 事务对象已关闭，请重新调用「开启事务」")
+        if isinstance(self.conn_handle, MySQLConnectionHandle):
+            return self.conn_handle.get_conn()
+        return self.conn_handle
+
+    def commit(self) -> None:
+        conn = self.get_conn()
+        conn.commit()
+        self.active = False
+
+    def rollback(self) -> None:
+        conn = self.get_conn()
+        conn.rollback()
+        self.active = False
+
+    def close(self, rollback_if_active: bool = True) -> bool:
+        if self.closed:
+            return False
+        rolled_back = False
+        if self.active and rollback_if_active:
+            try:
+                self.get_conn().rollback()
+                rolled_back = True
+            except Exception:
+                pass
+        self.active = False
+        self.closed = True
+        return rolled_back
+
+
 def _unwrap_conn(mysql_conn: Any) -> Any:
     if mysql_conn is None:
-        raise ValueError("mysql_conn 不能为空，请先调用「连接数据库」")
-    if isinstance(mysql_conn, MySQLConnectionHandle):
+        raise ValueError("mysql_conn 不能为空，请先调用「连接数据库」或「开启事务」")
+    if isinstance(mysql_conn, (MySQLConnectionHandle, MySQLTransactionHandle)):
         return mysql_conn.get_conn()
     if hasattr(mysql_conn, "cursor"):
         return mysql_conn
-    raise TypeError("mysql_conn 必须是「连接数据库」返回的 MySQL 连接对象")
+    raise TypeError("mysql_conn 必须是「连接数据库」或「开启事务」返回的对象")
+
+
+def _should_auto_commit(mysql_conn: Any, auto_commit: bool) -> bool:
+    if isinstance(mysql_conn, MySQLTransactionHandle):
+        return False
+    return bool(auto_commit)
 
 
 class MySQL:
@@ -309,6 +366,106 @@ class MySQL:
         elif hasattr(mysql_conn, "close"):
             mysql_conn.close()
         return {"closed": True}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "MySQL",
+        inputList=[
+            atomicMg.param("mysql_conn", types="Any"),
+            atomicMg.param(
+                "isolation_level",
+                types="Str",
+                formType=AtomicFormTypeMeta(
+                    AtomicFormType.SELECT.value,
+                    params={
+                        "filters": [
+                            {"label": "默认隔离级别", "value": ""},
+                            {"label": "READ COMMITTED", "value": "READ COMMITTED"},
+                            {"label": "REPEATABLE READ", "value": "REPEATABLE READ"},
+                            {"label": "SERIALIZABLE", "value": "SERIALIZABLE"},
+                            {"label": "READ UNCOMMITTED", "value": "READ UNCOMMITTED"},
+                        ]
+                    },
+                ),
+                required=False,
+            ),
+        ],
+        outputList=[atomicMg.param("tx_obj", types="Any")],
+    )
+    def open_transaction(
+        mysql_conn: Any,
+        isolation_level: str = "",
+    ) -> MySQLTransactionHandle:
+        """在 MySQL 连接上开启显式事务并返回事务对象（传入后续读写指令将自动抑制单步提交）。"""
+        conn = _unwrap_conn(mysql_conn)
+        iso = str(isolation_level or "").strip().upper()
+        if iso and iso not in _ISOLATION_LEVELS:
+            raise ValueError(f"不支持的事务隔离级别: {isolation_level!r}")
+
+        cursor = conn.cursor()
+        try:
+            if iso:
+                cursor.execute(f"SET TRANSACTION ISOLATION LEVEL {iso}")
+            cursor.execute("START TRANSACTION")
+        finally:
+            cursor.close()
+
+        return MySQLTransactionHandle(conn_handle=mysql_conn, isolation_level=iso)
+
+    @staticmethod
+    @atomicMg.atomic(
+        "MySQL",
+        inputList=[
+            atomicMg.param("tx_obj", types="Any"),
+        ],
+        outputList=[atomicMg.param("commit_result", types="Dict")],
+    )
+    def commit(tx_obj: Any) -> dict[str, Any]:
+        """提交当前 MySQL 事务或连接上的未提交变更。"""
+        if isinstance(tx_obj, MySQLTransactionHandle):
+            tx_obj.commit()
+        else:
+            conn = _unwrap_conn(tx_obj)
+            conn.commit()
+        return {"committed": True}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "MySQL",
+        inputList=[
+            atomicMg.param("tx_obj", types="Any"),
+        ],
+        outputList=[atomicMg.param("rollback_result", types="Dict")],
+    )
+    def rollback(tx_obj: Any) -> dict[str, Any]:
+        """回滚当前 MySQL 事务或连接上的未提交变更。"""
+        if isinstance(tx_obj, MySQLTransactionHandle):
+            tx_obj.rollback()
+        else:
+            conn = _unwrap_conn(tx_obj)
+            conn.rollback()
+        return {"rolled_back": True}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "MySQL",
+        inputList=[
+            atomicMg.param("tx_obj", types="Any"),
+            atomicMg.param("rollback_uncommitted", types="Bool", required=False),
+        ],
+        outputList=[atomicMg.param("close_result", types="Dict")],
+    )
+    def close_transaction(
+        tx_obj: Any,
+        rollback_uncommitted: bool = True,
+    ) -> dict[str, Any]:
+        """关闭 MySQL 事务对象（不关闭底层连接；如有未提交变更默认自动回滚）。"""
+        if tx_obj is None:
+            return {"closed": True, "rolled_back": False}
+        if isinstance(tx_obj, MySQLTransactionHandle):
+            rolled_back = tx_obj.close(rollback_if_active=bool(rollback_uncommitted))
+            return {"closed": True, "rolled_back": rolled_back}
+        raise TypeError("tx_obj 必须是「开启事务」返回的 MySQL 事务对象")
 
     @staticmethod
     @atomicMg.atomic(
@@ -444,6 +601,7 @@ class MySQL:
         lastrowid = None
 
         conn = _unwrap_conn(mysql_conn)
+        do_commit = _should_auto_commit(mysql_conn, auto_commit)
         cursor = conn.cursor()
         try:
             for start in range(0, len(tuple_rows), chunk_size):
@@ -456,13 +614,14 @@ class MySQL:
                 affected_total += int(rc) if isinstance(rc, int) and rc >= 0 else len(chunk)
                 lastrowid = getattr(cursor, "lastrowid", lastrowid)
                 batches += 1
-            if auto_commit:
+            if do_commit:
                 conn.commit()
         except Exception:
-            try:
-                conn.rollback()
-            except Exception:
-                pass
+            if do_commit:
+                try:
+                    conn.rollback()
+                except Exception:
+                    pass
             raise
         finally:
             cursor.close()
@@ -525,22 +684,24 @@ class MySQL:
 
         all_params = tuple(set_values + where_params)
         conn = _unwrap_conn(mysql_conn)
+        do_commit = _should_auto_commit(mysql_conn, auto_commit)
         cursor = conn.cursor()
         try:
             cursor.execute(sql, all_params)
             updated_rows = int(getattr(cursor, "rowcount", 0) or 0)
-            if auto_commit:
+            if do_commit:
                 conn.commit()
             return {
                 "table": table_name,
                 "updated_rows": updated_rows,
-                "committed": bool(auto_commit),
+                "committed": do_commit,
             }
         except Exception:
-            try:
-                conn.rollback()
-            except Exception:
-                pass
+            if do_commit:
+                try:
+                    conn.rollback()
+                except Exception:
+                    pass
             raise
         finally:
             cursor.close()
@@ -577,6 +738,7 @@ class MySQL:
             sql += f" WHERE {where_sql}"
 
         conn = _unwrap_conn(mysql_conn)
+        do_commit = _should_auto_commit(mysql_conn, auto_commit)
         cursor = conn.cursor()
         try:
             if where_params:
@@ -584,18 +746,19 @@ class MySQL:
             else:
                 cursor.execute(sql)
             deleted_rows = int(getattr(cursor, "rowcount", 0) or 0)
-            if auto_commit:
+            if do_commit:
                 conn.commit()
             return {
                 "table": table_name,
                 "deleted_rows": deleted_rows,
-                "committed": bool(auto_commit),
+                "committed": do_commit,
             }
         except Exception:
-            try:
-                conn.rollback()
-            except Exception:
-                pass
+            if do_commit:
+                try:
+                    conn.rollback()
+                except Exception:
+                    pass
             raise
         finally:
             cursor.close()
@@ -666,6 +829,7 @@ class MySQL:
         affected_total = 0
 
         conn = _unwrap_conn(mysql_conn)
+        do_commit = _should_auto_commit(mysql_conn, auto_commit)
         cursor = conn.cursor()
         try:
             for start in range(0, len(tuple_rows), chunk_size):
@@ -677,13 +841,14 @@ class MySQL:
                 rc = getattr(cursor, "rowcount", None)
                 affected_total += int(rc) if isinstance(rc, int) and rc >= 0 else len(chunk)
                 batches += 1
-            if auto_commit:
+            if do_commit:
                 conn.commit()
         except Exception:
-            try:
-                conn.rollback()
-            except Exception:
-                pass
+            if do_commit:
+                try:
+                    conn.rollback()
+                except Exception:
+                    pass
             raise
         finally:
             cursor.close()

@@ -857,5 +857,67 @@
                 "title": "Upsert Result"
             }
         }
+    },
+    "MySQL.open_transaction": {
+        "title": "Open MySQL Transaction",
+        "comment": "Start an explicit transaction on @{mysql_conn}",
+        "inputList": {
+            "mysql_conn": {
+                "title": "MySQL Connection"
+            },
+            "isolation_level": {
+                "title": "Isolation Level"
+            }
+        },
+        "outputList": {
+            "tx_obj": {
+                "title": "MySQL Transaction Handle"
+            }
+        }
+    },
+    "MySQL.commit": {
+        "title": "Commit MySQL Transaction",
+        "comment": "Commit active MySQL transaction @{tx_obj}",
+        "inputList": {
+            "tx_obj": {
+                "title": "MySQL Transaction or Connection"
+            }
+        },
+        "outputList": {
+            "commit_result": {
+                "title": "Commit Result"
+            }
+        }
+    },
+    "MySQL.rollback": {
+        "title": "Rollback MySQL Transaction",
+        "comment": "Rollback active MySQL transaction @{tx_obj}",
+        "inputList": {
+            "tx_obj": {
+                "title": "MySQL Transaction or Connection"
+            }
+        },
+        "outputList": {
+            "rollback_result": {
+                "title": "Rollback Result"
+            }
+        }
+    },
+    "MySQL.close_transaction": {
+        "title": "Close MySQL Transaction",
+        "comment": "Close MySQL transaction handle @{tx_obj}",
+        "inputList": {
+            "tx_obj": {
+                "title": "MySQL Transaction Handle"
+            },
+            "rollback_uncommitted": {
+                "title": "Auto-Rollback Uncommitted Changes"
+            }
+        },
+        "outputList": {
+            "close_result": {
+                "title": "Close Result"
+            }
+        }
     }
 }

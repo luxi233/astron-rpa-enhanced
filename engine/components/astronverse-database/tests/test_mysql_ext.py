@@ -22,6 +22,7 @@ except Exception:
 
     class _AtomicFormType:
         DEFAULTPASSWORD = _EnumItem("DEFAULTPASSWORD")
+        SELECT = _EnumItem("SELECT")
         INPUT_PYTHON_TEXTAREAMODAL_VARIABLE = _EnumItem("INPUT_PYTHON_TEXTAREAMODAL_VARIABLE")
 
     class _AtomicFormTypeMeta:
@@ -48,7 +49,7 @@ except Exception:
     sys.modules["astronverse.actionlib"] = _al
     sys.modules["astronverse.actionlib.atomic"] = _atomic_mod
 
-from astronverse.database.mysql_ext import MySQL, MySQLConnectionHandle
+from astronverse.database.mysql_ext import MySQL, MySQLConnectionHandle, MySQLTransactionHandle
 
 
 class _FakeCursor:
@@ -135,7 +136,6 @@ class TestMySQLExt(unittest.TestCase):
         fake_conn = _FakeMySQLConnection()
         handle = MySQLConnectionHandle(fake_conn, "pymysql", "127.0.0.1", 3306, "demo", "root")
 
-        # 1. Insert batch + INSERT IGNORE
         ins = MySQL.insert_data(
             handle,
             table_name="demo.users",
@@ -147,7 +147,6 @@ class TestMySQLExt(unittest.TestCase):
         self.assertEqual(ins["batches"], 1)
         self.assertIn("INSERT IGNORE INTO `demo`.`users` (`id`, `name`, `score`) VALUES (%s, %s, %s)", fake_conn.executed[-1][0])
 
-        # 2. Query structured with dict where + order + limit/offset
         q = MySQL.query_data(
             handle,
             table_name="users",
@@ -163,7 +162,6 @@ class TestMySQLExt(unittest.TestCase):
         self.assertIn("SELECT `id`, `name`, `score` FROM `users` WHERE `name` = %s ORDER BY `score` DESC LIMIT 5 OFFSET 1", fake_conn.executed[-1][0])
         self.assertEqual(fake_conn.executed[-1][1], ("Alice",))
 
-        # 3. Update with safety guard & dict where
         with self.assertRaises(ValueError):
             MySQL.update_data(handle, table_name="users", data={"score": 100})
         upd = MySQL.update_data(
@@ -176,7 +174,6 @@ class TestMySQLExt(unittest.TestCase):
         self.assertEqual(fake_conn.executed[-1][0], "UPDATE `users` SET `score` = %s WHERE `id` = %s")
         self.assertEqual(fake_conn.executed[-1][1], (99, 1))
 
-        # 4. Delete with safety guard & string where
         with self.assertRaises(ValueError):
             MySQL.delete_data(handle, table_name="users")
         dele = MySQL.delete_data(
@@ -189,7 +186,6 @@ class TestMySQLExt(unittest.TestCase):
         self.assertEqual(fake_conn.executed[-1][0], "DELETE FROM `users` WHERE id = %s")
         self.assertEqual(fake_conn.executed[-1][1], (2,))
 
-        # 5. Upsert (ON DUPLICATE KEY UPDATE)
         ups = MySQL.upsert_data(
             handle,
             table_name="users",
@@ -203,6 +199,41 @@ class TestMySQLExt(unittest.TestCase):
             fake_conn.executed[-1][0],
         )
         self.assertEqual(fake_conn.commits, 4)
+
+    def test_transaction_lifecycle(self):
+        fake_conn = _FakeMySQLConnection()
+        handle = MySQLConnectionHandle(fake_conn, "pymysql", "127.0.0.1", 3306, "demo", "root")
+
+        tx = MySQL.open_transaction(handle, isolation_level="READ COMMITTED")
+        self.assertIsInstance(tx, MySQLTransactionHandle)
+        self.assertEqual(fake_conn.executed[0][0], "SET TRANSACTION ISOLATION LEVEL READ COMMITTED")
+        self.assertEqual(fake_conn.executed[1][0], "START TRANSACTION")
+
+        MySQL.insert_data(tx, table_name="users", data={"id": 10, "name": "Dan", "score": 80})
+        upd = MySQL.update_data(tx, table_name="users", data={"score": 85}, where={"id": 10})
+        self.assertFalse(upd["committed"])
+        self.assertEqual(fake_conn.commits, 0)
+
+        c_res = MySQL.commit(tx)
+        self.assertTrue(c_res["committed"])
+        self.assertEqual(fake_conn.commits, 1)
+        self.assertFalse(tx.active)
+
+        tx2 = MySQL.open_transaction(handle)
+        MySQL.delete_data(tx2, table_name="users", where={"id": 10})
+        self.assertEqual(fake_conn.commits, 1)
+        close_res = MySQL.close_transaction(tx2)
+        self.assertTrue(close_res["closed"])
+        self.assertTrue(close_res["rolled_back"])
+        self.assertEqual(fake_conn.rollbacks, 1)
+        self.assertFalse(fake_conn.closed)
+
+        tx3 = MySQL.open_transaction(handle)
+        rb = MySQL.rollback(tx3)
+        self.assertTrue(rb["rolled_back"])
+        self.assertEqual(fake_conn.rollbacks, 2)
+        with self.assertRaises(RuntimeError):
+            tx2.get_conn()
 
 
 if __name__ == "__main__":

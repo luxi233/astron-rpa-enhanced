@@ -175,3 +175,27 @@ atomic:
     icon: connect-table
     path:
     - /atomicTree/data/data.MySQL
+  MySQL.open_transaction:
+    title: 开启事务
+    comment: 在 MySQL 连接上开启显式事务并返回事务对象
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.MySQL
+  MySQL.commit:
+    title: 提交
+    comment: 提交当前 MySQL 事务的未提交变更
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.MySQL
+  MySQL.rollback:
+    title: 回滚
+    comment: 回滚当前 MySQL 事务的未提交变更
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.MySQL
+  MySQL.close_transaction:
+    title: 关闭事务对象
+    comment: 关闭 MySQL 事务对象并释放事务上下文
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.MySQL

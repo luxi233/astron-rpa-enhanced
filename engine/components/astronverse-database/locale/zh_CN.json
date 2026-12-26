@@ -965,5 +965,70 @@
                 "title": "更新插入结果"
             }
         }
+    },
+    "MySQL.open_transaction": {
+        "title": "开启事务",
+        "comment": "在 MySQL 连接 @{mysql_conn} 上开启事务至 @{tx_obj}",
+        "inputList": {
+            "mysql_conn": {
+                "title": "MySQL 连接对象"
+            },
+            "isolation_level": {
+                "title": "事务隔离级别",
+                "tip": "可选，留空使用数据库默认级别（支持 READ COMMITTED / REPEATABLE READ / SERIALIZABLE / READ UNCOMMITTED）"
+            }
+        },
+        "outputList": {
+            "tx_obj": {
+                "title": "MySQL 事务对象",
+                "tip": "传入后续插入/更新/删除/查询指令即可在同一事务中执行"
+            }
+        }
+    },
+    "MySQL.commit": {
+        "title": "提交",
+        "comment": "提交 MySQL 事务 @{tx_obj}",
+        "inputList": {
+            "tx_obj": {
+                "title": "MySQL 事务或连接对象"
+            }
+        },
+        "outputList": {
+            "commit_result": {
+                "title": "提交结果"
+            }
+        }
+    },
+    "MySQL.rollback": {
+        "title": "回滚",
+        "comment": "回滚 MySQL 事务 @{tx_obj}",
+        "inputList": {
+            "tx_obj": {
+                "title": "MySQL 事务或连接对象"
+            }
+        },
+        "outputList": {
+            "rollback_result": {
+                "title": "回滚结果"
+            }
+        }
+    },
+    "MySQL.close_transaction": {
+        "title": "关闭事务对象",
+        "comment": "关闭 MySQL 事务对象 @{tx_obj}",
+        "inputList": {
+            "tx_obj": {
+                "title": "MySQL 事务对象"
+            },
+            "rollback_uncommitted": {
+                "title": "存在未提交变更时自动回滚",
+                "tip": "默认 True，避免残留未提交事务与锁"
+            }
+        },
+        "outputList": {
+            "close_result": {
+                "title": "关闭结果"
+            }
+        }
     }
 }
