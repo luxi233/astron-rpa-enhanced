@@ -17,6 +17,17 @@
 </head>
 <body>
   <h1>Astron-RPA 拾取器真实浏览器对抗靶场</h1>
+  <div id="bench-toolbar" style="position:sticky;top:0;z-index:99;background:#fff;border:1px solid #d9d9d9;border-radius:6px;padding:8px 12px;margin-bottom:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;">
+    <strong>黑盒对比记分板：</strong>
+    <span id="bench-score" style="color:#1677ff;font-weight:600;">已命中 0/12</span>
+    <span id="bench-mode" style="color:#666;">模式: Baseline</span>
+    <button type="button" onclick="location.href=location.pathname">Baseline</button>
+    <button type="button" onclick="location.href=location.pathname+'?mode=M1'">M1 哈希刷新</button>
+    <button type="button" onclick="location.href=location.pathname+'?mode=M2'">M2 兄弟插入</button>
+    <button type="button" onclick="location.href=location.pathname+'?mode=M3'">M3 外套容器</button>
+    <button type="button" onclick="location.href=location.pathname+'?mode=M4'">M4 全量混沌</button>
+    <span id="bench-hits" style="color:#389e0d;font-size:12px;"></span>
+  </div>
 
   <!-- Category A: Dynamic CSS-in-JS / Random IDs -->
   <section id="cat-dynamic">
@@ -182,6 +193,42 @@
         }
       }
     };
+
+    // URL-driven auto-mutation & live black-box click/focus scoreboard (for testing any RPA tool)
+    (function initBlackboxScoreboard() {
+      const modeMap = {
+        M1: ['refresh_hashes'],
+        M2: ['sibling_noise'],
+        M3: ['refresh_hashes', 'wrap_divs'],
+        M4: ['refresh_hashes', 'sibling_noise', 'wrap_divs', 'refactor_tag'],
+      };
+      const params = new URLSearchParams(location.search);
+      const mode = (params.get('mode') || '').toUpperCase();
+      if (modeMap[mode]) {
+        modeMap[mode].forEach(m => window.__mutateDOM(m));
+        const modeEl = document.getElementById('bench-mode');
+        if (modeEl) modeEl.textContent = '模式: ' + mode;
+      }
+
+      const hits = new Set();
+      function recordHit(target) {
+        const el = target && target.closest ? target.closest('[data-bench-id]') : null;
+        if (!el) return;
+        const bid = el.getAttribute('data-bench-id');
+        if (!bid) return;
+        hits.add(bid);
+        el.style.outline = '2px solid #52c41a';
+        const scoreEl = document.getElementById('bench-score');
+        const hitsEl = document.getElementById('bench-hits');
+        if (scoreEl) scoreEl.textContent = '已命中 ' + hits.size + '/12';
+        if (hitsEl) hitsEl.textContent = Array.from(hits).sort().join(', ');
+      }
+      document.addEventListener('click', (e) => recordHit(e.target), true);
+      document.addEventListener('focusin', (e) => recordHit(e.target), true);
+      if (window.__shadowTarget) {
+        window.__shadowTarget.addEventListener('click', () => recordHit(window.__shadowTarget));
+      }
+    })();
   </script>
 </body>
 </html>

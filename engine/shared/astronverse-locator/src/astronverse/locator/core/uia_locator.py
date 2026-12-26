@@ -6,6 +6,7 @@ from typing import Any, Optional, Union
 import pyautogui
 from astronverse.baseline.logger.logger import logger
 from astronverse.locator import ILocator, PickerType, Rect
+from astronverse.locator.utils.cef_accessibility import activate_cef_accessibility, is_chromium_render_class
 from astronverse.locator.utils.dpi import clamp_rect_to_virtual_screen, enable_per_monitor_dpi_awareness
 from astronverse.locator.utils.window import (
     find_window_by_enum_list,
@@ -332,7 +333,11 @@ class UIAFactory:
         for idx, root_handle in enumerate(root_handles):
             try:
                 logger.debug(f"正在尝试第 {idx + 1} 个句柄: {root_handle}")
+                if is_chromium_render_class(first_cls):
+                    activate_cef_accessibility(root_handle)
                 root_ctrl = ControlFromHandle(handle=root_handle)
+                if is_chromium_render_class(getattr(root_ctrl, "ClassName", None)):
+                    activate_cef_accessibility(root_handle)
                 top_window(handle=root_handle, ctrl=root_ctrl)  # 置顶窗口
 
                 # 4. 如果业务类型 WINDOW, 就直接结束
