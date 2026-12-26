@@ -201,7 +201,7 @@ async function runScenario(cdp, bundleJs, scenarioName, mutations) {
 
   const report = await cdp.eval(`(async () => {
     const P = window.__AstronPicker;
-    const ids = ['A1', 'A2', 'A3', 'B1', 'B2', 'B3', 'B4', 'C1', 'C2', 'D1', 'E1', 'F1', 'G1', 'H1', 'I1'];
+    const ids = ['A1', 'A2', 'A3', 'B1', 'B2', 'B3', 'B4', 'C1', 'C2', 'D1', 'E1', 'F1', 'G1', 'H1', 'I1', 'J1'];
 
     function findBenchTarget(bid) {
       if (bid === 'D1') return window.__shadowTarget;
@@ -320,10 +320,21 @@ async function runScenario(cdp, bundleJs, scenarioName, mutations) {
     const actionable = await P.ensureActionable(f1, 600);
     const afterTop = Math.round(f1.getBoundingClientRect().top);
 
+    // 5. Test Sticky-Header Occlusion on A1 (scroll A1 directly behind sticky #bench-toolbar)
+    const a1 = findBenchTarget('A1');
+    const a1AbsTop = a1.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo(0, Math.max(0, a1AbsTop - 10));
+    await new Promise(r => setTimeout(r, 80));
+    const occRect = a1.getBoundingClientRect();
+    const hitBefore = document.elementFromPoint(occRect.left + occRect.width / 2, occRect.top + occRect.height / 2);
+    const occludedBefore = !!hitBefore && hitBefore !== a1 && !a1.contains(hitBefore);
+    const actionableAfter = await P.ensureActionable(a1, 600);
+
     return {
       scenario: ${JSON.stringify(scenarioName)},
       results,
       actionability: { beforeTop, afterTop, actionable, scrolledIntoView: afterTop >= 0 && afterTop <= window.innerHeight },
+      stickyOcclusion: { occludedBefore, actionableAfter },
     };
   })()`)
 
@@ -363,6 +374,7 @@ async function main() {
       console.log(`\n[${name}]`)
       console.log(`  Astron-RPA (Upgraded): ${aPass}/${count} | Playwright-Style: ${pPass}/${count} | Legacy Naive: ${nPass}/${count}`)
       console.log(`  Actionability Guard (F1 off-screen): beforeTop=${rep.actionability.beforeTop}px -> afterTop=${rep.actionability.afterTop}px, actionable=${rep.actionability.actionable}`)
+      console.log(`  Sticky-Header Guard (A1 occluded)  : occludedBefore=${rep.stickyOcclusion.occludedBefore} -> actionableAfter=${rep.stickyOcclusion.actionableAfter}`)
 
       for (const r of rep.results) {
         if (!r.astron) {

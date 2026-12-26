@@ -1068,6 +1068,13 @@ export function getElementByElementInfo(params: ElementInfo): HTMLElement[] | nu
         if (anchored && anchored.length > 0)
           return anchored
       }
+      else if (eles.length > 1 && anchor) {
+        // Disambiguate multiple relaxed hits (e.g. duplicate bare "删除" buttons) using static card/label anchor
+        const anchored = findElementByAnchor(anchor)
+        if (anchored && anchored.length === 1)
+          return anchored
+        return eles
+      }
       else {
         return eles
       }

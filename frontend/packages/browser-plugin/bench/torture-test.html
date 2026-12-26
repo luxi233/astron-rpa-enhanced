@@ -133,6 +133,21 @@
     <iframe id="nested-frame" name="order_detail_frame" style="width:100%;height:70px;border:1px solid #ccc;"></iframe>
   </section>
 
+  <!-- Category J: Bare Duplicate Buttons (Zero id / data-* / aria-label; disambiguated ONLY by card title) -->
+  <section id="cat-bare-dup">
+    <h2>J. 纯无属性同名按钮（零 id / 零 data-* / 仅靠卡片标题区分）</h2>
+    <div class="row">
+      <div class="bare-card">
+        <span class="bare-title">裸奔卡片 A</span>
+        <button class="css-bare-a">删除</button>
+      </div>
+      <div class="bare-card">
+        <span class="bare-title">裸奔卡片 B</span>
+        <button class="css-bare-b" data-bench-id="J1">删除</button>
+      </div>
+    </div>
+  </section>
+
   <!-- Category F: Actionability Guard (Off-screen & Moving) -->
   <div class="spacer">向下滚动区域（测试 Actionability Guard 自动滚动与等待静止）</div>
   <section id="cat-actionability">

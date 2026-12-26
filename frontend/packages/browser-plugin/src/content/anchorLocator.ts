@@ -20,6 +20,7 @@ export interface AnchorInfo {
   targetRole?: string
   targetType?: string
   targetPlaceholder?: string
+  targetText?: string
   rowText?: string
   dx?: number
   dy?: number
@@ -100,6 +101,12 @@ function buildAnchor(
   const placeholder = targetEl.getAttribute('placeholder')
   if (placeholder)
     info.targetPlaceholder = placeholder
+  const tTag = targetEl.tagName.toLowerCase()
+  if (tTag === 'button' || tTag === 'a' || role === 'button') {
+    const tText = getDirectOrCleanText(targetEl)
+    if (tText && tText.length <= MAX_ANCHOR_TEXT_LEN)
+      info.targetText = tText
+  }
   if (container)
     info.containerTag = container.tagName.toLowerCase()
   if (hasGeometry) {
@@ -256,6 +263,8 @@ function matchesTargetProfile(el: HTMLElement, anchor: AnchorInfo): boolean {
   if (anchor.targetType && (el.getAttribute('type') || '').toLowerCase() !== anchor.targetType.toLowerCase())
     return false
   if (anchor.targetRole && (el.getAttribute('role') || '').toLowerCase() !== anchor.targetRole.toLowerCase())
+    return false
+  if (anchor.targetText && getDirectOrCleanText(el) !== normalizeAnchorText(anchor.targetText))
     return false
   return isElementVisible(el)
 }

@@ -54,8 +54,8 @@ export async function ensureActionable(el: HTMLElement, options: ActionabilityOp
     return true
   }
 
-  // Scroll into view if needed
-  if (!isInViewport(initialRect) && typeof el.scrollIntoView === 'function') {
+  // Scroll into center of viewport if off-screen OR occluded by a sticky/fixed header or footer
+  if ((!isInViewport(initialRect) || !isUnoccluded(el, initialRect)) && typeof el.scrollIntoView === 'function') {
     try {
       el.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'nearest' })
     }
