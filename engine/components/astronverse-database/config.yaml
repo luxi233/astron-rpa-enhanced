@@ -97,3 +97,39 @@ atomic:
     icon: connect-table
     path:
     - /atomicTree/data/data.PostgreSQL
+  SQLite3.connect:
+    title: 连接 Sqlite3 数据库
+    comment: "连接 Sqlite3 数据库文件（支持 :memory: 内存库）"
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.SQLite3
+  SQLite3.close:
+    title: 关闭 Sqlite3 数据库
+    comment: 关闭 Sqlite3 数据库连接并释放文件锁
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.SQLite3
+  SQLite3.execute_sql:
+    title: 执行 SQL 语句
+    comment: 在 Sqlite3 数据库中执行查询或写入 SQL 语句
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.SQLite3
+  SQLite3.query_table:
+    title: 查询数据表
+    comment: 按表名、条件、排序和分页查询 Sqlite3 数据表
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.SQLite3
+  SQLite3.batch_insert:
+    title: 批量插入数据
+    comment: 向 Sqlite3 数据表分批批量插入数据（支持忽略或替换冲突）
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.SQLite3
+  SQLite3.export_to_csv:
+    title: 导出数据至 CSV
+    comment: 将 Sqlite3 数据表或查询结果导出为本地 CSV 文件
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.SQLite3

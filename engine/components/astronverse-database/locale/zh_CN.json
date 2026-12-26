@@ -524,5 +524,195 @@
                 "title": "关闭结果"
             }
         }
+    },
+    "SQLite3.connect": {
+        "title": "连接 Sqlite3 数据库",
+        "comment": "连接 Sqlite3 数据库 @{db_path} 至 @{sqlite_conn}",
+        "inputList": {
+            "db_path": {
+                "title": "数据库文件路径",
+                "tip": "本地 .db/.sqlite 文件路径或 :memory: 内存库"
+            },
+            "timeout": {
+                "title": "锁等待超时(秒)",
+                "tip": "默认 15 秒"
+            },
+            "enable_wal": {
+                "title": "启用 WAL 日志模式",
+                "tip": "文件数据库开启 WAL 可提升并发读写稳定性"
+            },
+            "check_same_thread": {
+                "title": "限制同线程访问",
+                "tip": "默认 False，允许跨线程复用连接"
+            }
+        },
+        "outputList": {
+            "sqlite_conn": {
+                "title": "Sqlite3 连接对象"
+            }
+        }
+    },
+    "SQLite3.close": {
+        "title": "关闭 Sqlite3 数据库",
+        "comment": "关闭 Sqlite3 数据库连接 @{sqlite_conn}",
+        "inputList": {
+            "sqlite_conn": {
+                "title": "Sqlite3 连接对象"
+            }
+        },
+        "outputList": {
+            "close_result": {
+                "title": "关闭结果"
+            }
+        }
+    },
+    "SQLite3.execute_sql": {
+        "title": "执行 SQL 语句",
+        "comment": "在 Sqlite3 @{sqlite_conn} 中执行 SQL 语句",
+        "inputList": {
+            "sqlite_conn": {
+                "title": "Sqlite3 连接对象"
+            },
+            "sql": {
+                "title": "SQL 语句",
+                "tip": "支持 SELECT / INSERT / UPDATE / DELETE / DDL"
+            },
+            "params": {
+                "title": "绑定参数",
+                "tip": "可选，? 位置参数列表或 :name 命名参数字典"
+            },
+            "return_dict": {
+                "title": "查询以字典列表返回"
+            },
+            "fetch_size": {
+                "title": "最大返回行数",
+                "tip": "0 表示全部返回"
+            },
+            "auto_commit": {
+                "title": "自动提交"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "执行结果"
+            }
+        }
+    },
+    "SQLite3.query_table": {
+        "title": "查询数据表",
+        "comment": "查询 Sqlite3 表 @{table_name} 并保存结果至 @{query_result}",
+        "inputList": {
+            "sqlite_conn": {
+                "title": "Sqlite3 连接对象"
+            },
+            "table_name": {
+                "title": "数据表名"
+            },
+            "columns": {
+                "title": "查询列名",
+                "tip": "可选，留空查询全部列"
+            },
+            "where": {
+                "title": "WHERE 条件",
+                "tip": "可选，如 amount >= ?"
+            },
+            "params": {
+                "title": "条件绑定参数"
+            },
+            "order_by": {
+                "title": "排序规则 (ORDER BY)",
+                "tip": "可选，如 id DESC"
+            },
+            "limit": {
+                "title": "返回条数上限 (LIMIT)",
+                "tip": "0 表示不限制"
+            },
+            "offset": {
+                "title": "跳过条数 (OFFSET)"
+            },
+            "return_dict": {
+                "title": "以字典列表返回"
+            }
+        },
+        "outputList": {
+            "query_result": {
+                "title": "查询结果"
+            }
+        }
+    },
+    "SQLite3.batch_insert": {
+        "title": "批量插入数据",
+        "comment": "向 Sqlite3 表 @{table_name} 批量插入数据",
+        "inputList": {
+            "sqlite_conn": {
+                "title": "Sqlite3 连接对象"
+            },
+            "table_name": {
+                "title": "目标数据表名"
+            },
+            "rows": {
+                "title": "待插入数据",
+                "tip": "支持字典列表或二维列表"
+            },
+            "columns": {
+                "title": "目标列名列表",
+                "tip": "二维列表时必填，字典列表时自动推断"
+            },
+            "conflict_policy": {
+                "title": "主键冲突策略",
+                "tip": "abort（报错）/ ignore（忽略）/ replace（替换）"
+            },
+            "batch_size": {
+                "title": "单批行数",
+                "tip": "默认 1000"
+            },
+            "auto_commit": {
+                "title": "自动提交"
+            }
+        },
+        "outputList": {
+            "insert_result": {
+                "title": "批量插入结果"
+            }
+        }
+    },
+    "SQLite3.export_to_csv": {
+        "title": "导出数据至 CSV",
+        "comment": "将 Sqlite3 数据导出至 @{csv_path}",
+        "inputList": {
+            "sqlite_conn": {
+                "title": "Sqlite3 连接对象"
+            },
+            "csv_path": {
+                "title": "CSV 文件路径"
+            },
+            "table_name": {
+                "title": "数据表名",
+                "tip": "与自定义 SQL 二选一"
+            },
+            "sql": {
+                "title": "自定义查询 SQL",
+                "tip": "填写时优先于数据表名"
+            },
+            "params": {
+                "title": "查询绑定参数"
+            },
+            "include_header": {
+                "title": "写入表头行"
+            },
+            "encoding": {
+                "title": "文件编码",
+                "tip": "默认 utf-8-sig（兼容 Excel 中文）"
+            },
+            "delimiter": {
+                "title": "列分隔符",
+                "tip": "默认英文逗号"
+            }
+        },
+        "outputList": {
+            "export_result": {
+                "title": "导出结果"
+            }
+        }
     }
 }

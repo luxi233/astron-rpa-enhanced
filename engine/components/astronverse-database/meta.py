@@ -9,6 +9,7 @@ from astronverse.baseline.config.config import load_config
 from astronverse.database.database import Database
 from astronverse.database.oracle import Oracle
 from astronverse.database.postgresql import PostgreSQL
+from astronverse.database.sqlite3_ext import SQLite3
 
 LANGS = ("zh_CN", "en_US")
 
@@ -18,6 +19,7 @@ if __name__ == "__main__":
     atomicMg.register(Database, version=version)
     atomicMg.register(Oracle, version=version)
     atomicMg.register(PostgreSQL, version=version)
+    atomicMg.register(SQLite3, version=version)
     atomicMg.meta()
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

@@ -465,5 +465,176 @@
                 "title": "Close Result"
             }
         }
+    },
+    "SQLite3.connect": {
+        "title": "Connect SQLite3 Database",
+        "comment": "Connect to SQLite3 database @{db_path}",
+        "inputList": {
+            "db_path": {
+                "title": "Database File Path"
+            },
+            "timeout": {
+                "title": "Lock Timeout (s)"
+            },
+            "enable_wal": {
+                "title": "Enable WAL Mode"
+            },
+            "check_same_thread": {
+                "title": "Check Same Thread"
+            }
+        },
+        "outputList": {
+            "sqlite_conn": {
+                "title": "SQLite3 Connection"
+            }
+        }
+    },
+    "SQLite3.close": {
+        "title": "Close SQLite3 Database",
+        "comment": "Close SQLite3 connection @{sqlite_conn}",
+        "inputList": {
+            "sqlite_conn": {
+                "title": "SQLite3 Connection"
+            }
+        },
+        "outputList": {
+            "close_result": {
+                "title": "Close Result"
+            }
+        }
+    },
+    "SQLite3.execute_sql": {
+        "title": "Execute SQLite3 SQL",
+        "comment": "Execute SQL statement on SQLite3 @{sqlite_conn}",
+        "inputList": {
+            "sqlite_conn": {
+                "title": "SQLite3 Connection"
+            },
+            "sql": {
+                "title": "SQL Statement"
+            },
+            "params": {
+                "title": "Bind Parameters"
+            },
+            "return_dict": {
+                "title": "Return Dict Rows"
+            },
+            "fetch_size": {
+                "title": "Max Fetch Rows"
+            },
+            "auto_commit": {
+                "title": "Auto Commit"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Execution Result"
+            }
+        }
+    },
+    "SQLite3.query_table": {
+        "title": "Query SQLite3 Table",
+        "comment": "Query SQLite3 table @{table_name}",
+        "inputList": {
+            "sqlite_conn": {
+                "title": "SQLite3 Connection"
+            },
+            "table_name": {
+                "title": "Table Name"
+            },
+            "columns": {
+                "title": "Columns"
+            },
+            "where": {
+                "title": "WHERE Clause"
+            },
+            "params": {
+                "title": "Bind Parameters"
+            },
+            "order_by": {
+                "title": "ORDER BY"
+            },
+            "limit": {
+                "title": "LIMIT"
+            },
+            "offset": {
+                "title": "OFFSET"
+            },
+            "return_dict": {
+                "title": "Return Dict Rows"
+            }
+        },
+        "outputList": {
+            "query_result": {
+                "title": "Query Result"
+            }
+        }
+    },
+    "SQLite3.batch_insert": {
+        "title": "SQLite3 Batch Insert",
+        "comment": "Batch insert rows into SQLite3 table @{table_name}",
+        "inputList": {
+            "sqlite_conn": {
+                "title": "SQLite3 Connection"
+            },
+            "table_name": {
+                "title": "Table Name"
+            },
+            "rows": {
+                "title": "Rows"
+            },
+            "columns": {
+                "title": "Columns"
+            },
+            "conflict_policy": {
+                "title": "Conflict Policy"
+            },
+            "batch_size": {
+                "title": "Batch Size"
+            },
+            "auto_commit": {
+                "title": "Auto Commit"
+            }
+        },
+        "outputList": {
+            "insert_result": {
+                "title": "Batch Insert Result"
+            }
+        }
+    },
+    "SQLite3.export_to_csv": {
+        "title": "Export SQLite3 Data to CSV",
+        "comment": "Export SQLite3 data to @{csv_path}",
+        "inputList": {
+            "sqlite_conn": {
+                "title": "SQLite3 Connection"
+            },
+            "csv_path": {
+                "title": "CSV File Path"
+            },
+            "table_name": {
+                "title": "Table Name"
+            },
+            "sql": {
+                "title": "Custom SQL Query"
+            },
+            "params": {
+                "title": "Bind Parameters"
+            },
+            "include_header": {
+                "title": "Include Header"
+            },
+            "encoding": {
+                "title": "Encoding"
+            },
+            "delimiter": {
+                "title": "Delimiter"
+            }
+        },
+        "outputList": {
+            "export_result": {
+                "title": "Export Result"
+            }
+        }
     }
 }
