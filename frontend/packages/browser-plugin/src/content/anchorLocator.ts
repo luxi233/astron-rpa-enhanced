@@ -20,6 +20,7 @@ export interface AnchorInfo {
   targetRole?: string
   targetType?: string
   targetPlaceholder?: string
+  rowText?: string
   dx?: number
   dy?: number
   containerTag?: string
@@ -153,19 +154,30 @@ export function captureAnchorInfo(element: HTMLElement, root: Document | ShadowR
       return anchor
   }
 
-  // 4. Table cell -> matching <th> header in same column
+  // 4. Table cell -> matching <th> column header + row key text (2D table coordinate)
   const td = element.closest('td')
   if (td instanceof HTMLTableCellElement) {
     const tr = td.parentElement
     const table = td.closest('table')
     if (tr && table) {
-      const colIndex = Array.from(tr.children).indexOf(td)
+      const cells = Array.from(tr.children)
+      const colIndex = cells.indexOf(td)
       const headers = table.querySelectorAll('thead th, tr:first-child th')
       const th = headers[colIndex]
       if (th instanceof HTMLElement) {
         const anchor = buildAnchor(th, element, 'table-header')
-        if (anchor)
+        if (anchor) {
+          for (let ci = 0; ci < cells.length; ci++) {
+            if (ci === colIndex)
+              continue
+            const rowCellText = getDirectOrCleanText(cells[ci] as HTMLElement)
+            if (rowCellText && rowCellText.length <= MAX_ANCHOR_TEXT_LEN) {
+              anchor.rowText = rowCellText
+              break
+            }
+          }
           return anchor
+        }
       }
     }
   }
@@ -295,31 +307,46 @@ export function findElementByAnchor(anchor: AnchorInfo | null | undefined, root:
     }
   }
 
-  // 3. table-header recovery
+  // 3. table-header recovery (with optional 2D rowText pinning)
   if (anchor.relation === 'table-header') {
     const tables = Array.from(root.querySelectorAll('table'))
+    const normRowKey = anchor.rowText ? normalizeAnchorText(anchor.rowText) : ''
     for (const table of tables) {
       const headers = Array.from(table.querySelectorAll('thead th, tr:first-child th')) as HTMLElement[]
       const colIndex = headers.findIndex(th => getDirectOrCleanText(th) === targetText)
       if (colIndex === -1)
         continue
       const rows = Array.from(table.querySelectorAll('tbody tr, tr'))
-      const found: HTMLElement[] = []
+      const exactRowMatches: HTMLElement[] = []
+      const fallbackMatches: HTMLElement[] = []
       for (const row of rows) {
         const cell = row.children[colIndex] as HTMLElement | undefined
         if (!cell || cell.tagName.toLowerCase() === 'th')
           continue
+        let candidate: HTMLElement | null = null
         if (matchesTargetProfile(cell, anchor)) {
-          found.push(cell)
+          candidate = cell
         }
         else {
           const inner = cell.querySelector(anchor.targetTag)
           if (inner instanceof HTMLElement && matchesTargetProfile(inner, anchor))
-            found.push(inner)
+            candidate = inner
         }
+        if (!candidate)
+          continue
+        if (normRowKey) {
+          const rowMatchesKey = Array.from(row.children).some((c, idx) => idx !== colIndex && getDirectOrCleanText(c as HTMLElement) === normRowKey)
+          if (rowMatchesKey) {
+            exactRowMatches.push(candidate)
+            continue
+          }
+        }
+        fallbackMatches.push(candidate)
       }
-      if (found.length > 0)
-        return found
+      if (exactRowMatches.length > 0)
+        return exactRowMatches
+      if (!normRowKey && fallbackMatches.length > 0)
+        return fallbackMatches
     }
   }
 

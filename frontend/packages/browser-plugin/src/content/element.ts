@@ -464,6 +464,10 @@ const ANCHOR_STOP_ATTRS = new Set([
   'data-e2e',
   'data-automation-id',
   'data-automation',
+  'data-action',
+  'data-key',
+  'data-name',
+  'data-field',
 ])
 
 function rebuildDirectory(originElement: HTMLElement, dirs: ElementDirectory[], minimizeXPath: boolean) {
@@ -539,7 +543,7 @@ export function getElementDirectory(element: HTMLElement, minimizeXPath = true):
         autoCheckedStableNames.add(sa.name)
         break
       }
-      if (autoCheckedStableNames.size < 2 && sa.score >= 70 && (element === originElement || isUniqueAttrInRoot(tagName, sa.name, sa.value))) {
+      if (autoCheckedStableNames.size < 2 && ((sa.score >= 70 && (element === originElement || isUniqueAttrInRoot(tagName, sa.name, sa.value))) || (element === originElement && sa.score >= 60 && isUniqueAttrInRoot(tagName, sa.name, sa.value)))) {
         autoCheckedStableNames.add(sa.name)
       }
     }
@@ -1002,6 +1006,16 @@ export function relaxedDirectoryFind(elementDirectory: ElementDirectory[]): HTML
   }
 }
 
+function matchesTableRowAnchor(el: HTMLElement, anchor: AnchorInfo | undefined): boolean {
+  if (!anchor || anchor.relation !== 'table-header' || !anchor.rowText)
+    return true
+  const tr = el.closest('tr')
+  if (!tr)
+    return true
+  const expected = anchor.rowText.trim()
+  return Array.from(tr.children).some(c => (c.textContent || '').trim() === expected)
+}
+
 export function getElementByElementInfo(params: ElementInfo): HTMLElement[] | null {
   const { xpath, cssSelector, pathDirs, shadowRoot, checkType, matchTypes, anchor } = params
   const onlyPosition = matchTypes && matchTypes.includes('onlyPosition')
@@ -1024,9 +1038,6 @@ export function getElementByElementInfo(params: ElementInfo): HTMLElement[] | nu
     if (!eles || eles.length === 0) {
       eles = getElementsByXpath(xpath, onlyPosition)
     }
-    if (!eles || eles.length === 0) {
-      eles = getElementBySelector(cssSelector, onlyPosition)
-    }
   }
   else {
     eles = getElementsByXpath(xpath, onlyPosition)
@@ -1038,7 +1049,13 @@ export function getElementByElementInfo(params: ElementInfo): HTMLElement[] | nu
     }
   }
 
+  // Guard against shifted table row index: if Tier-1 hit landed in a different row than anchor.rowText, trigger anchor recovery
   if (eles && eles.length > 0) {
+    if (!onlyPosition && anchor?.relation === 'table-header' && anchor.rowText && !eles.every(el => matchesTableRowAnchor(el, anchor))) {
+      const anchored = findElementByAnchor(anchor)
+      if (anchored && anchored.length > 0)
+        return anchored
+    }
     return eles
   }
 
@@ -1050,7 +1067,7 @@ export function getElementByElementInfo(params: ElementInfo): HTMLElement[] | nu
     }
   }
 
-  // Tier 3: Static anchor-based recovery (label-for / wrapping-label / table-header / left-top label)
+  // Tier 3: Static anchor-based recovery (label-for / wrapping-label / 2D table-header / left-top label)
   if (!onlyPosition && anchor) {
     eles = findElementByAnchor(anchor)
     if (eles && eles.length > 0) {
@@ -1058,12 +1075,19 @@ export function getElementByElementInfo(params: ElementInfo): HTMLElement[] | nu
     }
   }
 
-  // Tier 4: Weighted fuzzy scoring fallback (only returns unambiguous high-confidence match)
+  // Tier 4: Weighted fuzzy + ARIA Role/AccessibleName fallback (only returns unambiguous high-confidence match)
   if (!onlyPosition) {
     eles = fuzzyFindElement(params)
     if (eles && eles.length > 0) {
       return eles
     }
+  }
+
+  // Tier 5: Positional CSS selector last-resort fallback (placed after semantic recovery so wrappers never hijack)
+  if (checkType === 'visualization' && cssSelector) {
+    eles = getElementBySelector(cssSelector, onlyPosition)
+    if (eles && eles.length > 0)
+      return eles
   }
 
   return null
