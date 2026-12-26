@@ -2741,5 +2741,61 @@
                 "tip": "包含 engine、title、total、slices、tooltips 的字典"
             }
         }
+    },
+    "PaginationExt.paginate_xpath": {
+        "title": "翻页器(XPath)",
+        "comment": "在浏览器对象 @{browser_obj} 中通过 XPath 执行 @{pagination_mode} 翻页，输出至 @{pagination_result}",
+        "inputList": {
+            "browser_obj": {
+                "title": "浏览器对象",
+                "tip": "浏览器对象或受控浏览器会话 ID"
+            },
+            "next_xpath": {
+                "title": "下一页按钮 XPath",
+                "tip": "点击下一页模式下的按钮 XPath 表达式"
+            },
+            "pagination_mode": {
+                "title": "翻页模式",
+                "tip": "支持点击下一页按钮(next_button)、输入页码跳转(page_input)、按页码模板点击(page_number_click)"
+            },
+            "start_page": {
+                "title": "起始页码",
+                "tip": "当前所在起始页码，默认 1"
+            },
+            "max_pages": {
+                "title": "最大翻页次数",
+                "tip": "单次调用最多翻页步数，默认 1"
+            },
+            "wait_after_click": {
+                "title": "翻页后等待时间（秒）",
+                "tip": "每次触发翻页后的等待加载秒数，默认 0.8"
+            },
+            "input_xpath": {
+                "title": "页码输入框 XPath",
+                "tip": "输入页码跳转模式下的输入框 XPath"
+            },
+            "jump_button_xpath": {
+                "title": "跳转按钮 XPath",
+                "tip": "可选，输入页码后点击的确认跳转按钮 XPath，留空则按回车提交"
+            },
+            "page_xpath_template": {
+                "title": "页码 XPath 模板",
+                "tip": "按页码点击模式下的模板，使用 {page} 占位（如 //li[normalize-space()='{page}']）"
+            },
+            "content_xpath": {
+                "title": "内容变化检测 XPath",
+                "tip": "可选，指定列表项 XPath 以检测翻页后内容是否变化并自动收集文本"
+            },
+            "frame_url_match": {
+                "title": "跨域 Frame URL 关键字",
+                "tip": "分页控件位于跨域 iframe 内时可填写 URL 匹配关键字"
+            }
+        },
+        "outputList": {
+            "pagination_result": {
+                "title": "翻页结果",
+                "tip": "包含 has_next、clicked、current_page、pages_visited、stop_reason、collected_items 的字典"
+            }
+        }
     }
 }

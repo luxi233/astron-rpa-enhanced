@@ -2741,5 +2741,61 @@
                 "tip": "Dictionary with engine, title, total, slices, and tooltips"
             }
         }
+    },
+    "PaginationExt.paginate_xpath": {
+        "title": "Paginator (XPath)",
+        "comment": "Paginate via XPath in @{browser_obj} using @{pagination_mode} mode and output to @{pagination_result}",
+        "inputList": {
+            "browser_obj": {
+                "title": "Browser Object",
+                "tip": "Browser object or controlled browser session ID"
+            },
+            "next_xpath": {
+                "title": "Next Button XPath",
+                "tip": "XPath of the Next Page button in next_button mode"
+            },
+            "pagination_mode": {
+                "title": "Pagination Mode",
+                "tip": "next_button, page_input, or page_number_click"
+            },
+            "start_page": {
+                "title": "Start Page",
+                "tip": "Current starting page number (default 1)"
+            },
+            "max_pages": {
+                "title": "Max Pages",
+                "tip": "Maximum pagination steps per call (default 1)"
+            },
+            "wait_after_click": {
+                "title": "Wait After Click (s)",
+                "tip": "Seconds to wait after each pagination trigger (default 0.8)"
+            },
+            "input_xpath": {
+                "title": "Page Input XPath",
+                "tip": "XPath of the page number input box in page_input mode"
+            },
+            "jump_button_xpath": {
+                "title": "Jump Button XPath",
+                "tip": "Optional XPath of jump button after entering page number; leave empty to press Enter"
+            },
+            "page_xpath_template": {
+                "title": "Page XPath Template",
+                "tip": "Template with {page} placeholder in page_number_click mode"
+            },
+            "content_xpath": {
+                "title": "Content Change XPath",
+                "tip": "Optional XPath to detect content changes and collect page items"
+            },
+            "frame_url_match": {
+                "title": "Frame URL Match",
+                "tip": "Optional URL substring when pagination controls are inside a cross-origin iframe"
+            }
+        },
+        "outputList": {
+            "pagination_result": {
+                "title": "Pagination Result",
+                "tip": "Dictionary with has_next, clicked, current_page, pages_visited, stop_reason, and collected_items"
+            }
+        }
     }
 }

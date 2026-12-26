@@ -454,3 +454,9 @@ atomic:
     icon: data-scraping-web
     path:
     - /atomicTree/web
+  PaginationExt.paginate_xpath:
+    title: 翻页器(XPath)
+    comment: 通过 XPath 自动翻页（支持下一页按钮、页码输入跳转、页码模板点击与末页检测）
+    icon: data-scraping-web
+    path:
+    - /atomicTree/web
