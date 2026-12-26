@@ -147,3 +147,15 @@ atomic:
     icon: add-table
     path:
     - /atomicTree/datatable
+  CsvExt.create_csv:
+    title: 创建CSV
+    comment: 创建新的 CSV 文件并写入可选表头与初始数据行
+    icon: excel-write-file
+    path:
+    - /atomicTree/datatable
+  CsvExt.append_csv:
+    title: 追加CSV
+    comment: 向已有 CSV 文件末尾追加单行或多行数据（支持按表头对齐）
+    icon: excel-write-file
+    path:
+    - /atomicTree/datatable
