@@ -6,6 +6,7 @@ import {
   CheckCircleOutlined,
   CloseCircleOutlined,
   CloseOutlined,
+  CopyOutlined,
   ExclamationCircleOutlined,
   RedoOutlined,
   ThunderboltOutlined,
@@ -16,7 +17,7 @@ import { NiceModal } from '@rpa/components'
 import { Image, message } from 'ant-design-vue'
 import { useTranslation } from 'i18next-vue'
 import { throttle } from 'lodash-es'
-import { computed, h, ref, toRaw, watch } from 'vue'
+import { computed, h, onBeforeUnmount, onMounted, ref, toRaw, watch } from 'vue'
 
 import { isBase64Image, trimBase64Header } from '@/utils/common'
 
@@ -112,6 +113,62 @@ function handleAddManualAnchor() {
   }
   anchorEnabled.value = true
 }
+
+const liveSelectorPreview = computed(() => {
+  const checkedNodes = (nodeSourceData.value || []).filter((n: any) => n && n.checked)
+  if (checkedNodes.length === 0)
+    return ''
+  const isWeb = formOption.value.pickType === 'web'
+  const segs = checkedNodes.map((n: any) => {
+    const tag = n.tag || n.value || '*'
+    const preds = (n.attrs || [])
+      .filter((a: any) => a && a.checked)
+      .map((a: any) => {
+        const rawVal = a.variableValue?.value
+        const val = Array.isArray(rawVal)
+          ? rawVal.map((v: any) => (typeof v === 'object' ? v?.value ?? '' : String(v ?? ''))).join('')
+          : String(rawVal ?? a.value ?? '')
+        if (a.name === 'index')
+          return isWeb ? `position()=${val}` : `index=${val}`
+        if (a.name === 'text' && isWeb)
+          return a.type === 1 ? `contains(text(),"${val}")` : `text()="${val}"`
+        return isWeb ? `@${a.name}="${val}"` : `${a.name}="${val}"`
+      })
+    return preds.length > 0 ? `${tag}[${preds.join(isWeb ? ' and ' : ', ')}]` : tag
+  })
+  return isWeb ? `//${segs.join('/')}` : segs.join(' > ')
+})
+
+function handleCopyPreview() {
+  if (!liveSelectorPreview.value)
+    return
+  navigator.clipboard?.writeText(liveSelectorPreview.value).then(() => {
+    message.success('已复制选择器路径')
+  }).catch(() => {
+    message.warning('复制失败，请手动选中复制')
+  })
+}
+
+function handleEditorKeydown(e: KeyboardEvent) {
+  if (usePick.isPicking || usePick.isChecking)
+    return
+  const mod = e.metaKey || e.ctrlKey
+  if (mod && e.key.toLowerCase() === 's') {
+    e.preventDefault()
+    handleOk(false)
+  }
+  else if (mod && e.key === 'Enter') {
+    e.preventDefault()
+    handleValidateElement()
+  }
+  else if (e.altKey && e.key.toLowerCase() === 'o' && formOption.value.editXPathType === VISUALIZATION && !isShadow.value) {
+    e.preventDefault()
+    handleOptimizeSelector()
+  }
+}
+
+onMounted(() => window.addEventListener('keydown', handleEditorKeydown))
+onBeforeUnmount(() => window.removeEventListener('keydown', handleEditorKeydown))
 
 /**
  * 取消
@@ -637,7 +694,14 @@ watch(
         </div>
         <a-switch v-if="anchorInfo" v-model:checked="anchorEnabled" size="small" checked-children="开" un-checked-children="关" />
       </div>
-      <div class="pickWrapper-table border-t border-b border-border mt-3">
+      <div v-if="formOption.editXPathType === VISUALIZATION && !isShadow && liveSelectorPreview" class="selector-preview-bar mt-2">
+        <span class="selector-preview-bar__label">实时路径</span>
+        <code class="selector-preview-bar__code" :title="liveSelectorPreview">{{ liveSelectorPreview }}</code>
+        <a-tooltip title="复制当前路径（快捷键：⌘/Ctrl+S 保存 · ⌘/Ctrl+Enter 校验 · Alt+O 优化）">
+          <a-button size="small" type="text" :icon="h(CopyOutlined)" class="font-size-12 px-1" @click="handleCopyPreview" />
+        </a-tooltip>
+      </div>
+      <div class="pickWrapper-table border-t border-b border-border mt-2">
         <div class="table-wapper">
           <div
             v-if="formOption.editXPathType === CUSTOMIZATION"
@@ -666,6 +730,33 @@ watch(
 .inline-flex-center {
   display: inline-flex;
   align-items: center;
+}
+
+.selector-preview-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.03);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  font-size: 12px;
+}
+
+.selector-preview-bar__label {
+  color: #666;
+  white-space: nowrap;
+}
+
+.selector-preview-bar__code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  color: #1f2937;
 }
 
 .pickWrapper-table {

@@ -404,6 +404,27 @@ class UIAElement(IElement):
             else:
                 raise Exception("找不到相识元素")
             res["similar_count"] = similar_count
+        else:
+            # 自动捕获桌面端静态标签锚点与历史矩形，供编辑器展示及运行期自愈（UIA锚点/OCR消歧）使用
+            try:
+                from astronverse.locator.core.uia_anchor import capture_uia_anchor
+
+                anchor = capture_uia_anchor(self.control)
+                if anchor is not None:
+                    res["anchor"] = anchor.to_dict()
+            except Exception:
+                pass
+            try:
+                ele_rect = self.rect()
+                if ele_rect is not None:
+                    res["rect"] = {
+                        "left": int(ele_rect.left),
+                        "top": int(ele_rect.top),
+                        "right": int(ele_rect.right),
+                        "bottom": int(ele_rect.bottom),
+                    }
+            except Exception:
+                pass
         return res
 
 

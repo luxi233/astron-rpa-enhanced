@@ -18,9 +18,14 @@ from astronverse.picker.logger import logger
 from astronverse.picker.utils.browser import BrowserControlFinder
 
 try:
-    from astronverse.locator.utils.cef_accessibility import activate_cef_accessibility, is_chromium_render_class
+    from astronverse.locator.utils.cef_accessibility import (
+        activate_cef_accessibility,
+        activate_cef_tree,
+        is_chromium_render_class,
+    )
 except ImportError:
     activate_cef_accessibility = None
+    activate_cef_tree = None
     is_chromium_render_class = None
 
 
@@ -116,13 +121,16 @@ class PickerCore(IPickerCore):
             logger.info("拾取预处理 start_control 为空")
             return DrawResult(success=False, error_message="未找到起始控件")
 
-        # 若悬停在 CEF/Electron 渲染宿主窗口上，自动唤醒内部 UIA 无障碍树
-        if is_chromium_render_class is not None and activate_cef_accessibility is not None:
+        # 若悬停在 CEF/Electron 窗口上，自动递归唤醒顶层及内部 Chrome_RenderWidgetHostHWND 无障碍树
+        if is_chromium_render_class is not None and (activate_cef_tree is not None or activate_cef_accessibility is not None):
             try:
                 ctrl_cls = getattr(start_control, "ClassName", None)
                 ctrl_hwnd = getattr(start_control, "NativeWindowHandle", 0)
                 if ctrl_hwnd and is_chromium_render_class(ctrl_cls):
-                    activate_cef_accessibility(ctrl_hwnd)
+                    if activate_cef_tree is not None:
+                        activate_cef_tree(ctrl_hwnd)
+                    else:
+                        activate_cef_accessibility(ctrl_hwnd)
             except Exception:
                 pass
 
