@@ -13,6 +13,7 @@ from astronverse.ai.document import DocumentAI
 from astronverse.ai.recruit import RecruitAI
 from astronverse.ai.screen_agent import ScreenAgent
 from astronverse.ai.semantic import SemanticAI
+from astronverse.ai.voice_tts import VoiceAssistant
 from astronverse.baseline.config.config import load_config
 
 LANGS = ("zh_CN", "en_US")
@@ -28,6 +29,7 @@ if __name__ == "__main__":
     atomicMg.register(SemanticAI, version=version)
     atomicMg.register(ScreenAgent, version=version)
     atomicMg.register(AIOps, version=version)
+    atomicMg.register(VoiceAssistant, version=version)
     atomicMg.meta("meta.json")
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

@@ -1319,5 +1319,149 @@
                 "tip": "Output fill_result"
             }
         }
+    },
+    "VoiceAssistant.speak": {
+        "title": "Speak (Edge TTS)",
+        "comment": "Speak @{text} using voice @{voice}",
+        "inputList": {
+            "text": {
+                "title": "Text",
+                "tip": "Text content to speak aloud"
+            },
+            "voice": {
+                "title": "Voice",
+                "tip": "Microsoft Edge Neural voice name"
+            },
+            "rate": {
+                "title": "Rate",
+                "tip": "Speech rate adjustment, e.g. +0%, +20%, -20%"
+            },
+            "volume": {
+                "title": "Volume",
+                "tip": "Volume adjustment, e.g. +0%, +10%"
+            },
+            "pitch": {
+                "title": "Pitch",
+                "tip": "Pitch adjustment, e.g. +0Hz, +5Hz"
+            },
+            "wait": {
+                "title": "Wait Until Finished",
+                "tip": "Block until playback finishes when true; play asynchronously when false"
+            },
+            "proxy": {
+                "title": "Proxy",
+                "tip": "Optional HTTP/HTTPS proxy URL"
+            }
+        },
+        "outputList": {
+            "speak_result": {
+                "title": "Speak Result",
+                "tip": "Result dictionary with task_id, voice, async_mode, completed, and elapsed_seconds"
+            }
+        }
+    },
+    "VoiceAssistant.text_to_mp3": {
+        "title": "Text to MP3 (Edge TTS)",
+        "comment": "Convert @{text} to MP3 at @{output_path} using @{voice}",
+        "inputList": {
+            "text": {
+                "title": "Text",
+                "tip": "Text content to synthesize"
+            },
+            "output_path": {
+                "title": "Output MP3 Path",
+                "tip": "Destination MP3 file path"
+            },
+            "voice": {
+                "title": "Voice",
+                "tip": "Microsoft Edge Neural voice name"
+            },
+            "rate": {
+                "title": "Rate",
+                "tip": "Speech rate adjustment"
+            },
+            "volume": {
+                "title": "Volume",
+                "tip": "Volume adjustment"
+            },
+            "pitch": {
+                "title": "Pitch",
+                "tip": "Pitch adjustment"
+            },
+            "proxy": {
+                "title": "Proxy",
+                "tip": "Optional HTTP/HTTPS proxy URL"
+            }
+        },
+        "outputList": {
+            "mp3_path": {
+                "title": "MP3 File Path",
+                "tip": "Absolute path to generated MP3 file"
+            }
+        }
+    },
+    "VoiceAssistant.text_file_to_mp3": {
+        "title": "Text File to MP3 (Edge TTS)",
+        "comment": "Convert text file @{text_file_path} to MP3 at @{mp3_path}",
+        "inputList": {
+            "text_file_path": {
+                "title": "Text File Path",
+                "tip": "Source plain-text file path"
+            },
+            "output_path": {
+                "title": "Output MP3 Path",
+                "tip": "Optional output MP3 path (defaults to same directory and stem)"
+            },
+            "encoding": {
+                "title": "Encoding",
+                "tip": "Text file encoding, default utf-8"
+            },
+            "voice": {
+                "title": "Voice",
+                "tip": "Microsoft Edge Neural voice name"
+            },
+            "rate": {
+                "title": "Rate",
+                "tip": "Speech rate adjustment"
+            },
+            "volume": {
+                "title": "Volume",
+                "tip": "Volume adjustment"
+            },
+            "pitch": {
+                "title": "Pitch",
+                "tip": "Pitch adjustment"
+            },
+            "proxy": {
+                "title": "Proxy",
+                "tip": "Optional HTTP/HTTPS proxy URL"
+            }
+        },
+        "outputList": {
+            "mp3_path": {
+                "title": "MP3 File Path",
+                "tip": "Absolute path to generated MP3 file"
+            }
+        }
+    },
+    "VoiceAssistant.wait_speak_end": {
+        "title": "Wait for Speak End (Edge TTS)",
+        "comment": "Wait for async speech task @{task_id} to finish, output to @{wait_result}",
+        "inputList": {
+            "task_id": {
+                "title": "Task ID",
+                "tip": "Task ID from async speak; leave empty to wait for all active tasks"
+            },
+            "timeout": {
+                "title": "Timeout (seconds)",
+                "tip": "Maximum wait time in seconds (0 or negative for infinite)"
+            }
+        },
+        "outputList": {
+            "wait_result": {
+                "title": "Wait Result",
+                "tip": "Dictionary with finished, waited_tasks, pending_tasks, and elapsed_seconds"
+            }
+        }
     }
 }

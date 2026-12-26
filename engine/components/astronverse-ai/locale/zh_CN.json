@@ -1319,5 +1319,149 @@
                 "tip": "AI 表单各字段填写状态与汇总字典"
             }
         }
+    },
+    "VoiceAssistant.speak": {
+        "title": "说话",
+        "comment": "使用语音 @{voice} 朗读文本 @{text}",
+        "inputList": {
+            "text": {
+                "title": "朗读文本",
+                "tip": "需要朗读的文字内容"
+            },
+            "voice": {
+                "title": "发音人",
+                "tip": "Microsoft Edge Neural 发音人名称，默认 zh-CN-XiaoxiaoNeural"
+            },
+            "rate": {
+                "title": "语速调节",
+                "tip": "如 +0%、+20%、-20%"
+            },
+            "volume": {
+                "title": "音量调节",
+                "tip": "如 +0%、+10%、-10%"
+            },
+            "pitch": {
+                "title": "音调调节",
+                "tip": "如 +0Hz、+5Hz、-5Hz"
+            },
+            "wait": {
+                "title": "等待播报结束",
+                "tip": "勾选则同步等待播放完毕，取消则后台异步播放"
+            },
+            "proxy": {
+                "title": "代理地址",
+                "tip": "可选 HTTP/HTTPS 代理地址"
+            }
+        },
+        "outputList": {
+            "speak_result": {
+                "title": "播报结果",
+                "tip": "包含 task_id、voice、async_mode、completed、elapsed_seconds 的字典"
+            }
+        }
+    },
+    "VoiceAssistant.text_to_mp3": {
+        "title": "文字转mp3文件",
+        "comment": "将文字 @{text} 通过 @{voice} 转换为 MP3 保存至 @{output_path}",
+        "inputList": {
+            "text": {
+                "title": "待转换文字",
+                "tip": "需要转换为语音的文本内容"
+            },
+            "output_path": {
+                "title": "输出 MP3 路径",
+                "tip": "目标 MP3 文件路径，未带 .mp3 后缀时自动补全"
+            },
+            "voice": {
+                "title": "发音人",
+                "tip": "Microsoft Edge Neural 发音人名称"
+            },
+            "rate": {
+                "title": "语速调节",
+                "tip": "如 +0%、+20%、-20%"
+            },
+            "volume": {
+                "title": "音量调节",
+                "tip": "如 +0%、+10%、-10%"
+            },
+            "pitch": {
+                "title": "音调调节",
+                "tip": "如 +0Hz、+5Hz、-5Hz"
+            },
+            "proxy": {
+                "title": "代理地址",
+                "tip": "可选 HTTP/HTTPS 代理地址"
+            }
+        },
+        "outputList": {
+            "mp3_path": {
+                "title": "MP3 文件路径",
+                "tip": "生成的 MP3 文件绝对路径"
+            }
+        }
+    },
+    "VoiceAssistant.text_file_to_mp3": {
+        "title": "文本文件转MP3文件",
+        "comment": "将文本文件 @{text_file_path} 转换为 MP3 保存至 @{mp3_path}",
+        "inputList": {
+            "text_file_path": {
+                "title": "文本文件路径",
+                "tip": "待读取的纯文本文件路径"
+            },
+            "output_path": {
+                "title": "输出 MP3 路径",
+                "tip": "留空则在源文本同目录生成同名 .mp3 文件"
+            },
+            "encoding": {
+                "title": "文件编码",
+                "tip": "文本文件字符编码，默认 utf-8"
+            },
+            "voice": {
+                "title": "发音人",
+                "tip": "Microsoft Edge Neural 发音人名称"
+            },
+            "rate": {
+                "title": "语速调节",
+                "tip": "如 +0%、+20%、-20%"
+            },
+            "volume": {
+                "title": "音量调节",
+                "tip": "如 +0%、+10%、-10%"
+            },
+            "pitch": {
+                "title": "音调调节",
+                "tip": "如 +0Hz、+5Hz、-5Hz"
+            },
+            "proxy": {
+                "title": "代理地址",
+                "tip": "可选 HTTP/HTTPS 代理地址"
+            }
+        },
+        "outputList": {
+            "mp3_path": {
+                "title": "MP3 文件路径",
+                "tip": "生成的 MP3 文件绝对路径"
+            }
+        }
+    },
+    "VoiceAssistant.wait_speak_end": {
+        "title": "等待说话结束",
+        "comment": "等待语音播报任务 @{task_id} 结束，输出至 @{wait_result}",
+        "inputList": {
+            "task_id": {
+                "title": "播报任务 ID",
+                "tip": "异步说话返回的 task_id，留空则等待全部活跃播报结束"
+            },
+            "timeout": {
+                "title": "超时时间（秒）",
+                "tip": "最长等待时间（秒），0 或负数表示无限等待"
+            }
+        },
+        "outputList": {
+            "wait_result": {
+                "title": "等待结果",
+                "tip": "包含 finished、waited_tasks、pending_tasks、elapsed_seconds 的字典"
+            }
+        }
     }
 }

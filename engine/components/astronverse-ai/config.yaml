@@ -163,3 +163,27 @@ atomic:
     icon: ai-edit
     path:
     - /atomicTreeExtend/ai/cua
+  VoiceAssistant.speak:
+    title: 说话
+    comment: 通过 edge-tts 合成语音并朗读文本（支持同步/异步播报）
+    icon: ai-edit
+    path:
+    - /atomicTreeExtend/ai/llm_capability
+  VoiceAssistant.text_to_mp3:
+    title: 文字转mp3文件
+    comment: 通过 edge-tts 将文字内容合成并保存为 MP3 音频文件
+    icon: ai-edit
+    path:
+    - /atomicTreeExtend/ai/llm_capability
+  VoiceAssistant.text_file_to_mp3:
+    title: 文本文件转MP3文件
+    comment: 读取文本文件内容并通过 edge-tts 合成保存为 MP3 音频文件
+    icon: ai-edit
+    path:
+    - /atomicTreeExtend/ai/llm_capability
+  VoiceAssistant.wait_speak_end:
+    title: 等待说话结束
+    comment: 等待后台异步语音播报任务执行结束
+    icon: ai-edit
+    path:
+    - /atomicTreeExtend/ai/llm_capability
