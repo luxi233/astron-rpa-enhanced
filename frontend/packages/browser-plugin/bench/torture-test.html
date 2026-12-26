@@ -148,6 +148,19 @@
     </div>
   </section>
 
+  <!-- Category K: Duplicate Anchor Label Across Two Sections (Anti-Overfit Guard: weak anchor must NOT hijack) -->
+  <section id="cat-dup-anchor">
+    <h2>K. 跨区块重名锚点（寄件人/收件人都有“备注”，校验弱锚点不误劫持）</h2>
+    <div id="sender-form" class="row">
+      <span class="lbl">备注</span>
+      <input class="css-remark-s" type="text" />
+    </div>
+    <div id="receiver-form" class="row">
+      <span class="lbl">备注</span>
+      <input class="css-remark-r" type="text" data-bench-id="K1" />
+    </div>
+  </section>
+
   <!-- Category F: Actionability Guard (Off-screen & Moving) -->
   <div class="spacer">向下滚动区域（测试 Actionability Guard 自动滚动与等待静止）</div>
   <section id="cat-actionability">

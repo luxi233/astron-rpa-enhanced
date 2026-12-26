@@ -201,7 +201,7 @@ async function runScenario(cdp, bundleJs, scenarioName, mutations) {
 
   const report = await cdp.eval(`(async () => {
     const P = window.__AstronPicker;
-    const ids = ['A1', 'A2', 'A3', 'B1', 'B2', 'B3', 'B4', 'C1', 'C2', 'D1', 'E1', 'F1', 'G1', 'H1', 'I1', 'J1'];
+    const ids = ['A1', 'A2', 'A3', 'B1', 'B2', 'B3', 'B4', 'C1', 'C2', 'D1', 'E1', 'F1', 'G1', 'H1', 'I1', 'J1', 'K1'];
 
     function findBenchTarget(bid) {
       if (bid === 'D1') return window.__shadowTarget;

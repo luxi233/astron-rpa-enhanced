@@ -1081,10 +1081,10 @@ export function getElementByElementInfo(params: ElementInfo): HTMLElement[] | nu
     }
   }
 
-  // Tier 3: Static anchor-based recovery (label-for / wrapping-label / 2D table-header / left-top label)
+  // Tier 3: Static anchor-based recovery (only accept unambiguous single match; ambiguous anchors defer to Tier-4 fuzzy/geometry)
   if (!onlyPosition && anchor) {
     eles = findElementByAnchor(anchor)
-    if (eles && eles.length > 0) {
+    if (eles && eles.length === 1) {
       return eles
     }
   }

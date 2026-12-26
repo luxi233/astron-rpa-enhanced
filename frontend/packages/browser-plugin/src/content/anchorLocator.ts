@@ -257,6 +257,10 @@ export function captureAnchorInfo(element: HTMLElement, root: Document | ShadowR
   return null
 }
 
+function stripDynamicCount(text: string): string {
+  return normalizeAnchorText(text).replace(/\s*[（(]\s*\d+\s*[)）]\s*$/, '').trim()
+}
+
 function matchesTargetProfile(el: HTMLElement, anchor: AnchorInfo): boolean {
   if (el.tagName.toLowerCase() !== anchor.targetTag.toLowerCase())
     return false
@@ -264,8 +268,12 @@ function matchesTargetProfile(el: HTMLElement, anchor: AnchorInfo): boolean {
     return false
   if (anchor.targetRole && (el.getAttribute('role') || '').toLowerCase() !== anchor.targetRole.toLowerCase())
     return false
-  if (anchor.targetText && getDirectOrCleanText(el) !== normalizeAnchorText(anchor.targetText))
-    return false
+  if (anchor.targetText) {
+    const actual = getDirectOrCleanText(el)
+    const expected = normalizeAnchorText(anchor.targetText)
+    if (actual !== expected && stripDynamicCount(actual) !== stripDynamicCount(expected))
+      return false
+  }
   return isElementVisible(el)
 }
 
@@ -361,8 +369,11 @@ export function findElementByAnchor(anchor: AnchorInfo | null | undefined, root:
 
   // 4. Generic DOM/spatial neighbor recovery (works for left/top and as fallback for label-for if markup changed)
   const anchorCandidates = Array.from(root.querySelectorAll('label, span, dt, th, p, div, strong, b')) as HTMLElement[]
-  const matchingAnchors = anchorCandidates.filter(el => isElementVisible(el) && getDirectOrCleanText(el) === targetText)
+  const rawMatchingAnchors = anchorCandidates.filter(el => isElementVisible(el) && getDirectOrCleanText(el) === targetText)
+  // Keep only innermost matching anchor nodes so wrapper divs don't inflate ambiguity
+  const matchingAnchors = rawMatchingAnchors.filter(el => !rawMatchingAnchors.some(other => other !== el && el.contains(other)))
 
+  const collected = new Set<HTMLElement>()
   for (const anchorEl of matchingAnchors) {
     // Search within nearest shared container up to 3 levels
     let container: HTMLElement | null = anchorEl.parentElement
@@ -375,15 +386,19 @@ export function findElementByAnchor(anchor: AnchorInfo | null | undefined, root:
           return Boolean(docPos & Node.DOCUMENT_POSITION_FOLLOWING)
         })
 
-      if (targets.length === 1)
-        return targets
+      if (targets.length === 1) {
+        collected.add(targets[0])
+        break
+      }
 
       if (targets.length > 1) {
         // Prefer placeholder match if available
         if (anchor.targetPlaceholder) {
           const byPlaceholder = targets.filter(t => t.getAttribute('placeholder') === anchor.targetPlaceholder)
-          if (byPlaceholder.length > 0)
-            return [byPlaceholder[0]]
+          if (byPlaceholder.length > 0) {
+            collected.add(byPlaceholder[0])
+            break
+          }
         }
         // Prefer closest geometry if dx/dy recorded and layout available
         const aRect = anchorEl.getBoundingClientRect()
@@ -396,11 +411,12 @@ export function findElementByAnchor(anchor: AnchorInfo | null | undefined, root:
             return da - db
           })
         }
-        return [targets[0]]
+        collected.add(targets[0])
+        break
       }
       container = container.parentElement
     }
   }
 
-  return null
+  return collected.size > 0 ? Array.from(collected) : null
 }
