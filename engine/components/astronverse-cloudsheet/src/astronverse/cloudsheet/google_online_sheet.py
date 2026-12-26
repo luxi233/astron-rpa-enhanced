@@ -569,7 +569,15 @@ const bridge = {
       const ev = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true });
       target.dispatchEvent(ev);
     }
-    await sleep(160);
+    // Wait for Google Sheets cloud auto-save so an immediate TSV read sees fresh data
+    await sleep(350);
+    const saveDeadline = Date.now() + 900;
+    while (Date.now() < saveDeadline) {
+      const badge = document.querySelector('#docs-save-indicator-badge, .docs-save-indicator-caption');
+      const txt = badge ? (badge.getAttribute('aria-label') || badge.textContent || '') : '';
+      if (!txt || /saved|已保存/i.test(txt)) break;
+      await sleep(120);
+    }
     return { written_rows: values.length, engine: 'google_web_dom_tsv' };
   },
   async clearRange(cellRange, clearMode, sheetName, sel) {
