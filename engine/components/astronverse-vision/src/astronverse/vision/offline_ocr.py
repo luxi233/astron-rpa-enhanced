@@ -54,6 +54,122 @@ def _normalize_ocr_result(
     return blocks
 
 
+def _match_ocr_blocks(
+    blocks: list[dict[str, Any]],
+    target_text: str,
+    match_mode: str = "contains",
+    exact: bool = False,
+    occurrence: int = 1,
+) -> tuple[dict[str, Any] | None, list[dict[str, Any]]]:
+    import re
+
+    needle = target_text.strip()
+    mode = "exact" if exact else (match_mode or "contains").strip().lower()
+    matched: list[dict[str, Any]] = []
+    for block in blocks:
+        text = str(block.get("text", "")).strip()
+        if mode == "exact":
+            ok = text == needle
+        elif mode == "regex":
+            ok = re.search(needle, text) is not None
+        else:
+            ok = needle in text
+        if ok:
+            matched.append(block)
+    if not matched:
+        return None, []
+    idx = max(1, int(occurrence)) - 1
+    if idx >= len(matched):
+        return None, matched
+    return matched[idx], matched
+
+
+def _capture_screen_to_temp(region: list[int] | None = None) -> str:
+    import tempfile
+
+    tmp = tempfile.NamedTemporaryFile(prefix="astron_ocr_", suffix=".png", delete=False)
+    tmp_path = tmp.name
+    tmp.close()
+    try:
+        from PIL import ImageGrab
+
+        bbox = None
+        if region and len(region) >= 4:
+            x, y, w, h = int(region[0]), int(region[1]), int(region[2]), int(region[3])
+            bbox = (x, y, x + w, y + h)
+        img = ImageGrab.grab(bbox=bbox)
+        img.save(tmp_path)
+        return tmp_path
+    except Exception:
+        import pyautogui
+
+        if region and len(region) >= 4:
+            img = pyautogui.screenshot(region=(int(region[0]), int(region[1]), int(region[2]), int(region[3])))
+        else:
+            img = pyautogui.screenshot()
+        img.save(tmp_path)
+        return tmp_path
+
+
+def _resolve_win_rect(window_rect: Any = None) -> list[int] | None:
+    if window_rect is None:
+        return None
+    if isinstance(window_rect, (list, tuple)) and len(window_rect) >= 4:
+        return [int(window_rect[0]), int(window_rect[1]), int(window_rect[2]), int(window_rect[3])]
+    if isinstance(window_rect, dict):
+        x = int(window_rect.get("x", window_rect.get("left", 0)))
+        y = int(window_rect.get("y", window_rect.get("top", 0)))
+        if "width" in window_rect and "height" in window_rect:
+            w, h = int(window_rect["width"]), int(window_rect["height"])
+        else:
+            w = max(0, int(window_rect.get("right", x)) - x)
+            h = max(0, int(window_rect.get("bottom", y)) - y)
+        return [x, y, w, h]
+    for attr in ("bounding_rectangle", "rectangle", "rect"):
+        if hasattr(window_rect, attr):
+            val = getattr(window_rect, attr)
+            rect = val() if callable(val) else val
+            if hasattr(rect, "left") and hasattr(rect, "top"):
+                w = int(getattr(rect, "width", lambda: rect.right - rect.left)() if callable(getattr(rect, "width", None)) else getattr(rect, "right", rect.left) - rect.left)
+                h = int(getattr(rect, "height", lambda: rect.bottom - rect.top)() if callable(getattr(rect, "height", None)) else getattr(rect, "bottom", rect.top) - rect.top)
+                return [int(rect.left), int(rect.top), max(0, w), max(0, h)]
+    return None
+
+
+def _capture_mobile_screen_to_temp(device_serial: str = "") -> str:
+    import subprocess
+    import tempfile
+
+    cmd = ["adb"]
+    if device_serial.strip():
+        cmd.extend(["-s", device_serial.strip()])
+    cmd.extend(["exec-out", "screencap", "-p"])
+    proc = subprocess.run(cmd, capture_output=True, check=False, timeout=15)
+    if proc.returncode != 0 or not proc.stdout:
+        err = proc.stderr.decode("utf-8", errors="ignore").strip()
+        raise RuntimeError(f"ADB 手机截屏失败: {err or f'exit={proc.returncode}'}")
+    tmp = tempfile.NamedTemporaryFile(prefix="astron_mobile_ocr_", suffix=".png", delete=False)
+    tmp.write(proc.stdout)
+    tmp.close()
+    return tmp.name
+
+
+def _adb_tap(x: int, y: int, clicks: int = 1, device_serial: str = "") -> None:
+    import subprocess
+    import time
+
+    base = ["adb"]
+    if device_serial.strip():
+        base.extend(["-s", device_serial.strip()])
+    for idx in range(max(1, int(clicks))):
+        proc = subprocess.run(base + ["shell", "input", "tap", str(int(x)), str(int(y))], capture_output=True, check=False, timeout=10)
+        if proc.returncode != 0:
+            err = proc.stderr.decode("utf-8", errors="ignore").strip()
+            raise RuntimeError(f"ADB 手机点击失败: {err or f'exit={proc.returncode}'}")
+        if idx + 1 < clicks:
+            time.sleep(0.08)
+
+
 class OfflineOCR:
     """Offline OCR operations that work without cloud ``ai-service`` connectivity."""
 
@@ -479,6 +595,20 @@ class OfflineOCR:
                 formType=AtomicFormTypeMeta(AtomicFormType.SWITCH.value),
                 level=AtomicLevel.ADVANCED.value,
             ),
+            atomicMg.param(
+                "match_mode",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(AtomicFormType.SELECT.value),
+                options=[
+                    AtomicOption(label="包含", value="contains"),
+                    AtomicOption(label="等于", value="exact"),
+                    AtomicOption(label="正则", value="regex"),
+                ],
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param("occurrence", types="Int", required=False, level=AtomicLevel.ADVANCED.value),
+            atomicMg.param("region", types="List", required=False, level=AtomicLevel.ADVANCED.value),
             atomicMg.param("min_score", types="Float", required=False, level=AtomicLevel.ADVANCED.value),
         ],
         outputList=[atomicMg.param("click_result", types="Dict")],
@@ -491,23 +621,50 @@ class OfflineOCR:
         offset_x: int = 0,
         offset_y: int = 0,
         exact: bool = False,
+        match_mode: str = "contains",
+        occurrence: int = 1,
+        region: list[int] | None = None,
         min_score: float = 0.5,
         _engine: Any = None,
         _screenshot_fn: Any = None,
         _click_fn: Callable[[int, int, str, int], None] | None = None,
     ) -> dict[str, Any]:
-        """Locate ``target_text`` via offline OCR and click its center (with optional offset)."""
-        res = OfflineOCR.screen_contains_text(
+        """Locate ``target_text`` via offline OCR and click its center (with optional region, match mode & offset)."""
+        img_target = image_path
+        temp_created = False
+        if not img_target:
+            if _screenshot_fn is not None:
+                img_target = str(_screenshot_fn())
+            else:
+                img_target = _capture_screen_to_temp()
+                temp_created = True
+        try:
+            ocr_res = OfflineOCR.recognize_image(
+                image_path=img_target,
+                region=region,
+                min_score=min_score,
+                _engine=_engine,
+            )
+        finally:
+            if temp_created:
+                Path(img_target).unlink(missing_ok=True)
+
+        hit, all_hits = _match_ocr_blocks(
+            ocr_res["blocks"],
             target_text=target_text,
-            image_path=image_path,
+            match_mode=match_mode,
             exact=exact,
-            min_score=min_score,
-            _engine=_engine,
-            _screenshot_fn=_screenshot_fn,
+            occurrence=occurrence,
         )
-        if not res["found"] or not res["match"]:
-            return {"ok": False, "found": False, "target_text": target_text, "reason": "text_not_found"}
-        center = res["match"]["center"]
+        if not hit:
+            return {
+                "ok": False,
+                "found": False,
+                "target_text": target_text,
+                "match_count": len(all_hits),
+                "reason": "text_not_found",
+            }
+        center = hit["center"]
         tx = int(center["x"]) + int(offset_x)
         ty = int(center["y"]) + int(offset_y)
         btn = button.strip().lower() or "left"
@@ -526,7 +683,198 @@ class OfflineOCR:
             "y": ty,
             "button": btn,
             "clicks": cnt,
-            "match": res["match"],
+            "match_count": len(all_hits),
+            "match": hit,
+        }
+
+    @staticmethod
+    @atomicMg.atomic(
+        "OfflineOCR",
+        inputList=[
+            atomicMg.param("target_text", types="Str"),
+            atomicMg.param("window_rect", types="Any", required=False),
+            atomicMg.param(
+                "image_path",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(
+                    AtomicFormType.INPUT_VARIABLE_PYTHON_FILE.value,
+                    params={"file_type": "file", "filters": [".png", ".jpg", ".jpeg", ".bmp", ".webp"]},
+                ),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "match_mode",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(AtomicFormType.SELECT.value),
+                options=[
+                    AtomicOption(label="包含", value="contains"),
+                    AtomicOption(label="等于", value="exact"),
+                    AtomicOption(label="正则", value="regex"),
+                ],
+            ),
+            atomicMg.param("occurrence", types="Int", required=False, level=AtomicLevel.ADVANCED.value),
+            atomicMg.param(
+                "button",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(AtomicFormType.SELECT.value),
+                options=[
+                    AtomicOption(label="左键", value="left"),
+                    AtomicOption(label="右键", value="right"),
+                    AtomicOption(label="中键", value="middle"),
+                ],
+            ),
+            atomicMg.param("clicks", types="Int", required=False, level=AtomicLevel.ADVANCED.value),
+            atomicMg.param("offset_x", types="Int", required=False, level=AtomicLevel.ADVANCED.value),
+            atomicMg.param("offset_y", types="Int", required=False, level=AtomicLevel.ADVANCED.value),
+            atomicMg.param("min_score", types="Float", required=False, level=AtomicLevel.ADVANCED.value),
+        ],
+        outputList=[atomicMg.param("click_result", types="Dict")],
+    )
+    def click_text_ocr_win(
+        target_text: str,
+        window_rect: Any = None,
+        image_path: str = "",
+        match_mode: str = "contains",
+        occurrence: int = 1,
+        button: str = "left",
+        clicks: int = 1,
+        offset_x: int = 0,
+        offset_y: int = 0,
+        min_score: float = 0.5,
+        _engine: Any = None,
+        _screenshot_fn: Any = None,
+        _click_fn: Callable[[int, int, str, int], None] | None = None,
+    ) -> dict[str, Any]:
+        """Locate ``target_text`` inside a Windows UI element/window bounding box via offline OCR and click it."""
+        rect = _resolve_win_rect(window_rect)
+        res = OfflineOCR.click_text_ocr(
+            target_text=target_text,
+            image_path=image_path,
+            button=button,
+            clicks=clicks,
+            offset_x=offset_x,
+            offset_y=offset_y,
+            match_mode=match_mode,
+            occurrence=occurrence,
+            region=rect,
+            min_score=min_score,
+            _engine=_engine,
+            _screenshot_fn=_screenshot_fn,
+            _click_fn=_click_fn,
+        )
+        res["scope"] = "win_element"
+        res["window_rect"] = rect
+        return res
+
+    @staticmethod
+    @atomicMg.atomic(
+        "OfflineOCR",
+        inputList=[
+            atomicMg.param("target_text", types="Str"),
+            atomicMg.param("device_serial", types="Str", required=False),
+            atomicMg.param("region", types="List", required=False, level=AtomicLevel.ADVANCED.value),
+            atomicMg.param(
+                "image_path",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(
+                    AtomicFormType.INPUT_VARIABLE_PYTHON_FILE.value,
+                    params={"file_type": "file", "filters": [".png", ".jpg", ".jpeg", ".bmp", ".webp"]},
+                ),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "match_mode",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(AtomicFormType.SELECT.value),
+                options=[
+                    AtomicOption(label="包含", value="contains"),
+                    AtomicOption(label="等于", value="exact"),
+                    AtomicOption(label="正则", value="regex"),
+                ],
+            ),
+            atomicMg.param("occurrence", types="Int", required=False, level=AtomicLevel.ADVANCED.value),
+            atomicMg.param("clicks", types="Int", required=False, level=AtomicLevel.ADVANCED.value),
+            atomicMg.param("offset_x", types="Int", required=False, level=AtomicLevel.ADVANCED.value),
+            atomicMg.param("offset_y", types="Int", required=False, level=AtomicLevel.ADVANCED.value),
+            atomicMg.param("min_score", types="Float", required=False, level=AtomicLevel.ADVANCED.value),
+        ],
+        outputList=[atomicMg.param("click_result", types="Dict")],
+    )
+    def click_text_ocr_mobile(
+        target_text: str,
+        device_serial: str = "",
+        region: list[int] | None = None,
+        image_path: str = "",
+        match_mode: str = "contains",
+        occurrence: int = 1,
+        clicks: int = 1,
+        offset_x: int = 0,
+        offset_y: int = 0,
+        min_score: float = 0.5,
+        _engine: Any = None,
+        _screenshot_fn: Any = None,
+        _tap_fn: Callable[[int, int, int, str], None] | None = None,
+    ) -> dict[str, Any]:
+        """Capture a mobile screen via ADB, locate ``target_text`` via offline OCR, and tap its coordinates."""
+        img_target = image_path
+        temp_created = False
+        if not img_target:
+            if _screenshot_fn is not None:
+                img_target = str(_screenshot_fn())
+            else:
+                img_target = _capture_mobile_screen_to_temp(device_serial=device_serial)
+                temp_created = True
+        try:
+            ocr_res = OfflineOCR.recognize_image(
+                image_path=img_target,
+                region=region,
+                min_score=min_score,
+                _engine=_engine,
+            )
+        finally:
+            if temp_created:
+                Path(img_target).unlink(missing_ok=True)
+
+        hit, all_hits = _match_ocr_blocks(
+            ocr_res["blocks"],
+            target_text=target_text,
+            match_mode=match_mode,
+            occurrence=occurrence,
+        )
+        if not hit:
+            return {
+                "ok": False,
+                "found": False,
+                "scope": "mobile",
+                "device_serial": device_serial,
+                "target_text": target_text,
+                "match_count": len(all_hits),
+                "reason": "text_not_found",
+            }
+        center = hit["center"]
+        tx = int(center["x"]) + int(offset_x)
+        ty = int(center["y"]) + int(offset_y)
+        cnt = max(1, int(clicks))
+        if _tap_fn is not None:
+            _tap_fn(tx, ty, cnt, device_serial)
+        else:
+            _adb_tap(tx, ty, clicks=cnt, device_serial=device_serial)
+        return {
+            "ok": True,
+            "found": True,
+            "scope": "mobile",
+            "device_serial": device_serial,
+            "target_text": target_text,
+            "x": tx,
+            "y": ty,
+            "clicks": cnt,
+            "match_count": len(all_hits),
+            "match": hit,
         }
 
     @staticmethod

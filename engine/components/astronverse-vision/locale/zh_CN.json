@@ -481,7 +481,7 @@
         }
     },
     "OfflineOCR.click_text_ocr": {
-        "title": "OCR 定位并点击文本",
+        "title": "点击文本（离线OCR）",
         "comment": "通过离线 OCR 定位目标文本中心并执行鼠标点击",
         "inputList": {
             "target_text": {
@@ -490,7 +490,7 @@
             },
             "image_path": {
                 "title": "图片路径",
-                "tip": "待识别或取色的本地图片路径"
+                "tip": "待识别的本地图片路径，留空时自动截取当前屏幕"
             },
             "button": {
                 "title": "鼠标按键",
@@ -512,6 +512,18 @@
                 "title": "精确匹配",
                 "tip": "是否要求文本完全一致"
             },
+            "match_mode": {
+                "title": "匹配方式",
+                "tip": "支持包含、等于或正则表达式匹配"
+            },
+            "occurrence": {
+                "title": "匹配序号",
+                "tip": "点击第几个匹配到的文本（从 1 开始）"
+            },
+            "region": {
+                "title": "检测区域",
+                "tip": "可选的检测区域 [x, y, w, h]"
+            },
             "min_score": {
                 "title": "最小置信度",
                 "tip": "匹配最低分数阈值（0~1）"
@@ -521,6 +533,110 @@
             "click_result": {
                 "title": "点击结果",
                 "tip": "OCR 定位并点击的执行结果字典"
+            }
+        }
+    },
+    "OfflineOCR.click_text_ocr_win": {
+        "title": "点击文本（离线OCR）(win元素)",
+        "comment": "在指定 Windows 元素/窗口区域内通过离线 OCR 定位目标文本并执行鼠标点击",
+        "inputList": {
+            "target_text": {
+                "title": "目标文本",
+                "tip": "需要通过 OCR 查找并点击的文本"
+            },
+            "window_rect": {
+                "title": "窗口/元素区域",
+                "tip": "Windows 元素对象或区域坐标 [x, y, w, h] / {left, top, width, height}"
+            },
+            "image_path": {
+                "title": "图片路径",
+                "tip": "可选的本地截图路径，留空时自动截取当前屏幕并按元素区域裁剪"
+            },
+            "match_mode": {
+                "title": "匹配方式",
+                "tip": "支持包含、等于或正则表达式匹配"
+            },
+            "occurrence": {
+                "title": "匹配序号",
+                "tip": "点击第几个匹配到的文本（从 1 开始）"
+            },
+            "button": {
+                "title": "鼠标按键",
+                "tip": "点击使用的鼠标按键（左键/右键/中键）"
+            },
+            "clicks": {
+                "title": "点击次数",
+                "tip": "连续点击次数（1=单击，2=双击）"
+            },
+            "offset_x": {
+                "title": "水平偏移(px)",
+                "tip": "X 轴方向像素偏移量"
+            },
+            "offset_y": {
+                "title": "垂直偏移(px)",
+                "tip": "Y 轴方向像素偏移量"
+            },
+            "min_score": {
+                "title": "最小置信度",
+                "tip": "匹配最低分数阈值（0~1）"
+            }
+        },
+        "outputList": {
+            "click_result": {
+                "title": "点击结果",
+                "tip": "Win 元素区域内 OCR 定位并点击的执行结果字典"
+            }
+        }
+    },
+    "OfflineOCR.click_text_ocr_mobile": {
+        "title": "点击文本（离线OCR）(手机)",
+        "comment": "通过 ADB 截屏并使用离线 OCR 定位手机屏幕上的目标文本并点击",
+        "inputList": {
+            "target_text": {
+                "title": "目标文本",
+                "tip": "需要在手机屏幕上查找并点击的文本"
+            },
+            "device_serial": {
+                "title": "设备序列号",
+                "tip": "可选的 ADB 设备序列号，留空时使用默认已连接设备"
+            },
+            "region": {
+                "title": "检测区域",
+                "tip": "可选的手机屏幕检测区域 [x, y, w, h]"
+            },
+            "image_path": {
+                "title": "图片路径",
+                "tip": "可选的本地手机截图路径，留空时通过 ADB 自动截屏"
+            },
+            "match_mode": {
+                "title": "匹配方式",
+                "tip": "支持包含、等于或正则表达式匹配"
+            },
+            "occurrence": {
+                "title": "匹配序号",
+                "tip": "点击第几个匹配到的文本（从 1 开始）"
+            },
+            "clicks": {
+                "title": "点击次数",
+                "tip": "连续点击次数（1=单击，2=双击）"
+            },
+            "offset_x": {
+                "title": "水平偏移(px)",
+                "tip": "X 轴方向像素偏移量"
+            },
+            "offset_y": {
+                "title": "垂直偏移(px)",
+                "tip": "Y 轴方向像素偏移量"
+            },
+            "min_score": {
+                "title": "最小置信度",
+                "tip": "匹配最低分数阈值（0~1）"
+            }
+        },
+        "outputList": {
+            "click_result": {
+                "title": "点击结果",
+                "tip": "手机端 OCR 定位并点击的执行结果字典"
             }
         }
     },

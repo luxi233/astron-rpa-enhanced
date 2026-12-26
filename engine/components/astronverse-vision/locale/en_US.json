@@ -481,8 +481,8 @@
         }
     },
     "OfflineOCR.click_text_ocr": {
-        "title": "Click Text Ocr",
-        "comment": "Locate ``target_text`` via offline OCR and click its center (with optional offset).",
+        "title": "Click Text (Offline OCR)",
+        "comment": "Locate ``target_text`` via offline OCR and click its center (with optional region, match mode & offset).",
         "inputList": {
             "target_text": {
                 "title": "Target Text",
@@ -490,31 +490,147 @@
             },
             "image_path": {
                 "title": "Image Path",
-                "tip": "Local image file path"
+                "tip": "Optional local image file path; captures current screen if omitted"
             },
             "button": {
                 "title": "Button",
-                "tip": "Parameter button"
+                "tip": "Mouse button (left/right/middle)"
             },
             "clicks": {
                 "title": "Clicks",
-                "tip": "Parameter clicks"
+                "tip": "Number of clicks (1=single, 2=double)"
             },
             "offset_x": {
                 "title": "Offset X",
-                "tip": "Parameter offset_x"
+                "tip": "Horizontal pixel offset"
             },
             "offset_y": {
                 "title": "Offset Y",
-                "tip": "Parameter offset_y"
+                "tip": "Vertical pixel offset"
             },
             "exact": {
                 "title": "Exact",
-                "tip": "Parameter exact"
+                "tip": "Require exact text match"
+            },
+            "match_mode": {
+                "title": "Match Mode",
+                "tip": "Match mode: contains, exact, or regex"
+            },
+            "occurrence": {
+                "title": "Occurrence",
+                "tip": "1-based index of matched text block to click"
+            },
+            "region": {
+                "title": "Region",
+                "tip": "Optional search region [x, y, w, h]"
             },
             "min_score": {
                 "title": "Min Score",
-                "tip": "Parameter min_score"
+                "tip": "Minimum confidence score (0-1)"
+            }
+        },
+        "outputList": {
+            "click_result": {
+                "title": "Click Result",
+                "tip": "Output click_result"
+            }
+        }
+    },
+    "OfflineOCR.click_text_ocr_win": {
+        "title": "Click Text (Offline OCR) (Win Element)",
+        "comment": "Locate ``target_text`` inside a Windows UI element/window bounding box via offline OCR and click it.",
+        "inputList": {
+            "target_text": {
+                "title": "Target Text",
+                "tip": "Text to locate and click via OCR"
+            },
+            "window_rect": {
+                "title": "Window / Element Rect",
+                "tip": "Windows element object or bounding rect [x, y, w, h]"
+            },
+            "image_path": {
+                "title": "Image Path",
+                "tip": "Optional local screenshot path; captures current screen if omitted"
+            },
+            "match_mode": {
+                "title": "Match Mode",
+                "tip": "Match mode: contains, exact, or regex"
+            },
+            "occurrence": {
+                "title": "Occurrence",
+                "tip": "1-based index of matched text block to click"
+            },
+            "button": {
+                "title": "Button",
+                "tip": "Mouse button (left/right/middle)"
+            },
+            "clicks": {
+                "title": "Clicks",
+                "tip": "Number of clicks (1=single, 2=double)"
+            },
+            "offset_x": {
+                "title": "Offset X",
+                "tip": "Horizontal pixel offset"
+            },
+            "offset_y": {
+                "title": "Offset Y",
+                "tip": "Vertical pixel offset"
+            },
+            "min_score": {
+                "title": "Min Score",
+                "tip": "Minimum confidence score (0-1)"
+            }
+        },
+        "outputList": {
+            "click_result": {
+                "title": "Click Result",
+                "tip": "Output click_result"
+            }
+        }
+    },
+    "OfflineOCR.click_text_ocr_mobile": {
+        "title": "Click Text (Offline OCR) (Mobile)",
+        "comment": "Capture a mobile screen via ADB, locate ``target_text`` via offline OCR, and tap its coordinates.",
+        "inputList": {
+            "target_text": {
+                "title": "Target Text",
+                "tip": "Text to locate and tap on the mobile screen"
+            },
+            "device_serial": {
+                "title": "Device Serial",
+                "tip": "Optional ADB device serial number"
+            },
+            "region": {
+                "title": "Region",
+                "tip": "Optional mobile screen region [x, y, w, h]"
+            },
+            "image_path": {
+                "title": "Image Path",
+                "tip": "Optional local mobile screenshot path; captures via ADB if omitted"
+            },
+            "match_mode": {
+                "title": "Match Mode",
+                "tip": "Match mode: contains, exact, or regex"
+            },
+            "occurrence": {
+                "title": "Occurrence",
+                "tip": "1-based index of matched text block to tap"
+            },
+            "clicks": {
+                "title": "Clicks",
+                "tip": "Number of taps (1=single, 2=double)"
+            },
+            "offset_x": {
+                "title": "Offset X",
+                "tip": "Horizontal pixel offset"
+            },
+            "offset_y": {
+                "title": "Offset Y",
+                "tip": "Vertical pixel offset"
+            },
+            "min_score": {
+                "title": "Min Score",
+                "tip": "Minimum confidence score (0-1)"
             }
         },
         "outputList": {

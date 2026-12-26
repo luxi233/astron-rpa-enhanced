@@ -65,11 +65,26 @@ atomic:
     path:
     - /atomicTreeExtend/ai/ocr
   OfflineOCR.click_text_ocr:
-    title: OCR 定位并点击文本
+    title: 点击文本（离线OCR）
     comment: 通过离线 OCR 定位目标文本中心并执行鼠标点击
     icon: business-license-recognition
     path:
     - /atomicTreeExtend/ai/ocr
+    - /atomicTree/keyboard
+  OfflineOCR.click_text_ocr_win:
+    title: 点击文本（离线OCR）(win元素)
+    comment: 在指定 Windows 元素/窗口区域内通过离线 OCR 定位目标文本并点击
+    icon: business-license-recognition
+    path:
+    - /atomicTreeExtend/ai/ocr
+    - /atomicTree/keyboard
+  OfflineOCR.click_text_ocr_mobile:
+    title: 点击文本（离线OCR）(手机)
+    comment: 通过 ADB 截屏并使用离线 OCR 定位手机屏幕上的目标文本并点击
+    icon: business-license-recognition
+    path:
+    - /atomicTreeExtend/ai/ocr
+    - /atomicTreeExtend/industry/mobile
   OfflineOCR.hover_text_ocr:
     title: OCR 定位并悬停文本
     comment: 通过离线 OCR 定位目标文本中心并将鼠标悬停
