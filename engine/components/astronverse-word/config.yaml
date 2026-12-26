@@ -99,3 +99,99 @@ atomic:
     icon: word-export-pdf-txt
     path:
     - /atomicTree/document/document.Word
+  WordExtend.insert_document:
+    icon: word-insert-text
+    path:
+    - /atomicTree/document/document.Word
+  WordExtend.clear_paragraph_format:
+    icon: word-replace-content
+    path:
+    - /atomicTree/document/document.Word
+  WordExtend.delete_content_object:
+    icon: word-delete-content
+    path:
+    - /atomicTree/document/document.Word
+  WordExtend.replace_paragraph_text:
+    icon: word-replace-content
+    path:
+    - /atomicTree/document/document.Word
+  WordExtend.set_table_style:
+    icon: word-insert-table
+    path:
+    - /atomicTree/document/document.Word
+  WordExtend.table_delete_row:
+    icon: word-delete-content
+    path:
+    - /atomicTree/document/document.Word
+  WordExtend.table_write_cell:
+    icon: word-insert-table
+    path:
+    - /atomicTree/document/document.Word
+  WordExtend.table_append_rows:
+    icon: word-insert-table
+    path:
+    - /atomicTree/document/document.Word
+  WordExtend.merge_table_cells:
+    icon: word-insert-table
+    path:
+    - /atomicTree/document/document.Word
+  WordExtend.export_images:
+    icon: word-insert-image
+    path:
+    - /atomicTree/document/document.Word
+  WordExtend.save_as_html:
+    icon: word-export-pdf-txt
+    path:
+    - /atomicTree/document/document.Word
+  WordExtend.get_colored_text:
+    icon: word-read-content
+    path:
+    - /atomicTree/document/document.Word
+  WordExtend.update_toc:
+    icon: word-read-content
+    path:
+    - /atomicTree/document/document.Word
+  WordExtend.resize_images:
+    icon: word-insert-image
+    path:
+    - /atomicTree/document/document.Word
+  WordExtend.delete_blank_pages:
+    icon: word-delete-content
+    path:
+    - /atomicTree/document/document.Word
+  WordExtend.insert_toc:
+    icon: word-insert-text
+    path:
+    - /atomicTree/document/document.Word
+  WordExtend.configure_toc:
+    icon: word-insert-text
+    path:
+    - /atomicTree/document/document.Word
+  WordExtend.find_text:
+    icon: word-read-content
+    path:
+    - /atomicTree/document/document.Word
+  WordExtend.set_style:
+    icon: word-replace-content
+    path:
+    - /atomicTree/document/document.Word
+  WordExtend.set_paragraph_format:
+    icon: word-replace-content
+    path:
+    - /atomicTree/document/document.Word
+  WordExtend.set_font:
+    icon: word-replace-content
+    path:
+    - /atomicTree/document/document.Word
+  WordExtend.cut_selection:
+    icon: word-delete-content
+    path:
+    - /atomicTree/document/document.Word
+  WordExtend.paste_content:
+    icon: word-insert-text
+    path:
+    - /atomicTree/document/document.Word
+  WordExtend.copy_selection:
+    icon: word-read-content
+    path:
+    - /atomicTree/document/document.Word

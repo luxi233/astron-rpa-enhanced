@@ -923,5 +923,623 @@
                 "tip": "Output export_info"
             }
         }
+    },
+    "WordExtend.insert_document": {
+        "title": "Insert Document",
+        "comment": "Insert document @{source_path} into @{file_path} at @{position}",
+        "inputList": {
+            "file_path": {
+                "title": "Target Document Path"
+            },
+            "source_path": {
+                "title": "Source Document Path"
+            },
+            "position": {
+                "title": "Insert Position"
+            },
+            "paragraph_index": {
+                "title": "Paragraph Index"
+            },
+            "page_break": {
+                "title": "Insert Page Break Before"
+            },
+            "output_path": {
+                "title": "Output Path"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Insert Result"
+            }
+        }
+    },
+    "WordExtend.clear_paragraph_format": {
+        "title": "Clear Paragraph Formatting",
+        "comment": "Clear paragraph formatting in @{file_path}",
+        "inputList": {
+            "file_path": {
+                "title": "Word Document Path"
+            },
+            "start_paragraph": {
+                "title": "Start Paragraph"
+            },
+            "end_paragraph": {
+                "title": "End Paragraph"
+            },
+            "output_path": {
+                "title": "Output Path"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Clear Result"
+            }
+        }
+    },
+    "WordExtend.delete_content_object": {
+        "title": "Delete Content Object",
+        "comment": "Delete @{object_type} object from @{file_path}",
+        "inputList": {
+            "file_path": {
+                "title": "Word Document Path"
+            },
+            "object_type": {
+                "title": "Object Type"
+            },
+            "index": {
+                "title": "Object Index"
+            },
+            "delete_all": {
+                "title": "Delete All of Type"
+            },
+            "output_path": {
+                "title": "Output Path"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Delete Result"
+            }
+        }
+    },
+    "WordExtend.replace_paragraph_text": {
+        "title": "Replace Paragraph Text",
+        "comment": "Replace text in paragraph @{paragraph_index} of @{file_path}",
+        "inputList": {
+            "file_path": {
+                "title": "Word Document Path"
+            },
+            "paragraph_index": {
+                "title": "Paragraph Index"
+            },
+            "new_text": {
+                "title": "New Text"
+            },
+            "old_text": {
+                "title": "Substring to Replace"
+            },
+            "output_path": {
+                "title": "Output Path"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Replace Result"
+            }
+        }
+    },
+    "WordExtend.set_table_style": {
+        "title": "Set Table Style",
+        "comment": "Set style on table @{table_index} in @{file_path}",
+        "inputList": {
+            "file_path": {
+                "title": "Word Document Path"
+            },
+            "table_index": {
+                "title": "Table Index"
+            },
+            "style_name": {
+                "title": "Table Style Name"
+            },
+            "border_color": {
+                "title": "Border Color (Hex)"
+            },
+            "header_bg_color": {
+                "title": "Header Fill Color (Hex)"
+            },
+            "alignment": {
+                "title": "Cell Alignment"
+            },
+            "output_path": {
+                "title": "Output Path"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Style Result"
+            }
+        }
+    },
+    "WordExtend.table_delete_row": {
+        "title": "Delete Table Row",
+        "comment": "Delete row @{row_index} from table @{table_index} in @{file_path}",
+        "inputList": {
+            "file_path": {
+                "title": "Word Document Path"
+            },
+            "table_index": {
+                "title": "Table Index"
+            },
+            "row_index": {
+                "title": "Start Row Index"
+            },
+            "end_row_index": {
+                "title": "End Row Index"
+            },
+            "output_path": {
+                "title": "Output Path"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Delete Result"
+            }
+        }
+    },
+    "WordExtend.table_write_cell": {
+        "title": "Write Table Cell",
+        "comment": "Write content into table @{table_index} in @{file_path}",
+        "inputList": {
+            "file_path": {
+                "title": "Word Document Path"
+            },
+            "table_index": {
+                "title": "Table Index"
+            },
+            "row_index": {
+                "title": "Row Index"
+            },
+            "col_index": {
+                "title": "Column Index"
+            },
+            "content": {
+                "title": "Content"
+            },
+            "output_path": {
+                "title": "Output Path"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Write Result"
+            }
+        }
+    },
+    "WordExtend.table_append_rows": {
+        "title": "Append Table Rows",
+        "comment": "Append rows to table @{table_index} in @{file_path}",
+        "inputList": {
+            "file_path": {
+                "title": "Word Document Path"
+            },
+            "table_index": {
+                "title": "Table Index"
+            },
+            "rows_data": {
+                "title": "Rows Data"
+            },
+            "output_path": {
+                "title": "Output Path"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Append Result"
+            }
+        }
+    },
+    "WordExtend.merge_table_cells": {
+        "title": "Merge Table Cells",
+        "comment": "Merge cells in table @{table_index} of @{file_path}",
+        "inputList": {
+            "file_path": {
+                "title": "Word Document Path"
+            },
+            "table_index": {
+                "title": "Table Index"
+            },
+            "start_row": {
+                "title": "Start Row"
+            },
+            "start_col": {
+                "title": "Start Column"
+            },
+            "end_row": {
+                "title": "End Row"
+            },
+            "end_col": {
+                "title": "End Column"
+            },
+            "output_path": {
+                "title": "Output Path"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Merge Result"
+            }
+        }
+    },
+    "WordExtend.export_images": {
+        "title": "Export Images",
+        "comment": "Export embedded images from @{file_path} to @{output_dir}",
+        "inputList": {
+            "file_path": {
+                "title": "Word Document Path"
+            },
+            "output_dir": {
+                "title": "Output Directory"
+            }
+        },
+        "outputList": {
+            "exported_images": {
+                "title": "Exported Images"
+            }
+        }
+    },
+    "WordExtend.save_as_html": {
+        "title": "Save As HTML",
+        "comment": "Save @{file_path} as HTML file @{output_html_path}",
+        "inputList": {
+            "file_path": {
+                "title": "Word Document Path"
+            },
+            "output_html_path": {
+                "title": "Output HTML Path"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Export Result"
+            }
+        }
+    },
+    "WordExtend.get_colored_text": {
+        "title": "Get Colored Text",
+        "comment": "Extract colored text runs from @{file_path} into @{colored_runs}",
+        "inputList": {
+            "file_path": {
+                "title": "Word Document Path"
+            },
+            "target_color": {
+                "title": "Target Color (Hex)"
+            }
+        },
+        "outputList": {
+            "colored_runs": {
+                "title": "Colored Runs"
+            }
+        }
+    },
+    "WordExtend.update_toc": {
+        "title": "Update Table of Contents",
+        "comment": "Update Table of Contents in @{file_path}",
+        "inputList": {
+            "file_path": {
+                "title": "Word Document Path"
+            },
+            "output_path": {
+                "title": "Output Path"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Update Result"
+            }
+        }
+    },
+    "WordExtend.resize_images": {
+        "title": "Resize Images",
+        "comment": "Resize images in @{file_path}",
+        "inputList": {
+            "file_path": {
+                "title": "Word Document Path"
+            },
+            "image_index": {
+                "title": "Image Index"
+            },
+            "width_cm": {
+                "title": "Width (cm)"
+            },
+            "height_cm": {
+                "title": "Height (cm)"
+            },
+            "scale_percent": {
+                "title": "Scale (%)"
+            },
+            "output_path": {
+                "title": "Output Path"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Resize Result"
+            }
+        }
+    },
+    "WordExtend.delete_blank_pages": {
+        "title": "Delete Blank Pages",
+        "comment": "Remove blank pages and trailing empty paragraphs from @{file_path}",
+        "inputList": {
+            "file_path": {
+                "title": "Word Document Path"
+            },
+            "output_path": {
+                "title": "Output Path"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Cleanup Result"
+            }
+        }
+    },
+    "WordExtend.insert_toc": {
+        "title": "Insert Table of Contents",
+        "comment": "Insert Table of Contents into @{file_path}",
+        "inputList": {
+            "file_path": {
+                "title": "Word Document Path"
+            },
+            "title": {
+                "title": "TOC Title"
+            },
+            "min_level": {
+                "title": "Min Heading Level"
+            },
+            "max_level": {
+                "title": "Max Heading Level"
+            },
+            "show_page_numbers": {
+                "title": "Show Page Numbers"
+            },
+            "use_hyperlinks": {
+                "title": "Use Hyperlinks"
+            },
+            "output_path": {
+                "title": "Output Path"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Insert Result"
+            }
+        }
+    },
+    "WordExtend.configure_toc": {
+        "title": "Configure Table of Contents",
+        "comment": "Configure Table of Contents options in @{file_path}",
+        "inputList": {
+            "file_path": {
+                "title": "Word Document Path"
+            },
+            "min_level": {
+                "title": "Min Heading Level"
+            },
+            "max_level": {
+                "title": "Max Heading Level"
+            },
+            "show_page_numbers": {
+                "title": "Show Page Numbers"
+            },
+            "use_hyperlinks": {
+                "title": "Use Hyperlinks"
+            },
+            "output_path": {
+                "title": "Output Path"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Config Result"
+            }
+        }
+    },
+    "WordExtend.find_text": {
+        "title": "Find Text",
+        "comment": "Search for @{keyword} in @{file_path} and save matches to @{matches}",
+        "inputList": {
+            "file_path": {
+                "title": "Word Document Path"
+            },
+            "keyword": {
+                "title": "Keyword"
+            },
+            "ignore_case": {
+                "title": "Ignore Case"
+            },
+            "use_regex": {
+                "title": "Use Regex"
+            }
+        },
+        "outputList": {
+            "matches": {
+                "title": "Matches"
+            }
+        }
+    },
+    "WordExtend.set_style": {
+        "title": "Set Style",
+        "comment": "Apply style @{style_name} to paragraphs in @{file_path}",
+        "inputList": {
+            "file_path": {
+                "title": "Word Document Path"
+            },
+            "style_name": {
+                "title": "Style Name"
+            },
+            "start_paragraph": {
+                "title": "Start Paragraph"
+            },
+            "end_paragraph": {
+                "title": "End Paragraph"
+            },
+            "output_path": {
+                "title": "Output Path"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Style Result"
+            }
+        }
+    },
+    "WordExtend.set_paragraph_format": {
+        "title": "Set Paragraph Format",
+        "comment": "Set paragraph alignment, spacing, and indentation in @{file_path}",
+        "inputList": {
+            "file_path": {
+                "title": "Word Document Path"
+            },
+            "start_paragraph": {
+                "title": "Start Paragraph"
+            },
+            "end_paragraph": {
+                "title": "End Paragraph"
+            },
+            "alignment": {
+                "title": "Alignment"
+            },
+            "line_spacing": {
+                "title": "Line Spacing"
+            },
+            "space_before_pt": {
+                "title": "Space Before (pt)"
+            },
+            "space_after_pt": {
+                "title": "Space After (pt)"
+            },
+            "first_line_indent_cm": {
+                "title": "First-Line Indent (cm)"
+            },
+            "left_indent_cm": {
+                "title": "Left Indent (cm)"
+            },
+            "output_path": {
+                "title": "Output Path"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Format Result"
+            }
+        }
+    },
+    "WordExtend.set_font": {
+        "title": "Set Font",
+        "comment": "Set font formatting on paragraphs in @{file_path}",
+        "inputList": {
+            "file_path": {
+                "title": "Word Document Path"
+            },
+            "start_paragraph": {
+                "title": "Start Paragraph"
+            },
+            "end_paragraph": {
+                "title": "End Paragraph"
+            },
+            "font_name": {
+                "title": "Font Name"
+            },
+            "font_size_pt": {
+                "title": "Font Size (pt)"
+            },
+            "bold": {
+                "title": "Bold"
+            },
+            "italic": {
+                "title": "Italic"
+            },
+            "underline": {
+                "title": "Underline"
+            },
+            "color_hex": {
+                "title": "Font Color (Hex)"
+            },
+            "output_path": {
+                "title": "Output Path"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Font Result"
+            }
+        }
+    },
+    "WordExtend.cut_selection": {
+        "title": "Cut Selection",
+        "comment": "Cut selected content from @{file_path}",
+        "inputList": {
+            "file_path": {
+                "title": "Word Document Path"
+            },
+            "start_paragraph": {
+                "title": "Start Paragraph"
+            },
+            "end_paragraph": {
+                "title": "End Paragraph"
+            },
+            "output_path": {
+                "title": "Output Path"
+            }
+        },
+        "outputList": {
+            "cut_result": {
+                "title": "Cut Result"
+            }
+        }
+    },
+    "WordExtend.paste_content": {
+        "title": "Paste Content",
+        "comment": "Paste content into @{file_path}",
+        "inputList": {
+            "file_path": {
+                "title": "Word Document Path"
+            },
+            "content": {
+                "title": "Content"
+            },
+            "paragraph_index": {
+                "title": "Paragraph Index"
+            },
+            "output_path": {
+                "title": "Output Path"
+            }
+        },
+        "outputList": {
+            "paste_result": {
+                "title": "Paste Result"
+            }
+        }
+    },
+    "WordExtend.copy_selection": {
+        "title": "Copy Selection",
+        "comment": "Copy selected content from @{file_path}",
+        "inputList": {
+            "file_path": {
+                "title": "Word Document Path"
+            },
+            "start_paragraph": {
+                "title": "Start Paragraph"
+            },
+            "end_paragraph": {
+                "title": "End Paragraph"
+            }
+        },
+        "outputList": {
+            "copy_result": {
+                "title": "Copy Result"
+            }
+        }
     }
 }

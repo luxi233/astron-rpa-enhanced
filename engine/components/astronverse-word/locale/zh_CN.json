@@ -923,5 +923,623 @@
                 "tip": "包含 PDF 导出任务或下载地址的字典"
             }
         }
+    },
+    "WordExtend.insert_document": {
+        "title": "插入文档",
+        "comment": "将文档 @{source_path} 插入到 @{file_path}（位置：@{position}）",
+        "inputList": {
+            "file_path": {
+                "title": "目标文档路径"
+            },
+            "source_path": {
+                "title": "待插入文档路径"
+            },
+            "position": {
+                "title": "插入位置"
+            },
+            "paragraph_index": {
+                "title": "目标段落序号"
+            },
+            "page_break": {
+                "title": "插入前分页"
+            },
+            "output_path": {
+                "title": "输出路径"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "插入结果"
+            }
+        }
+    },
+    "WordExtend.clear_paragraph_format": {
+        "title": "清除段落格式",
+        "comment": "清除文档 @{file_path} 段落格式并保存至 @{result}",
+        "inputList": {
+            "file_path": {
+                "title": "Word 文档路径"
+            },
+            "start_paragraph": {
+                "title": "起始段落号"
+            },
+            "end_paragraph": {
+                "title": "结束段落号"
+            },
+            "output_path": {
+                "title": "输出路径"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "清除结果"
+            }
+        }
+    },
+    "WordExtend.delete_content_object": {
+        "title": "删除内容对象",
+        "comment": "删除文档 @{file_path} 中的 @{object_type} 对象",
+        "inputList": {
+            "file_path": {
+                "title": "Word 文档路径"
+            },
+            "object_type": {
+                "title": "对象类型"
+            },
+            "index": {
+                "title": "对象序号"
+            },
+            "delete_all": {
+                "title": "删除全部同类对象"
+            },
+            "output_path": {
+                "title": "输出路径"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "删除结果"
+            }
+        }
+    },
+    "WordExtend.replace_paragraph_text": {
+        "title": "替换段落文本",
+        "comment": "替换文档 @{file_path} 第 @{paragraph_index} 段文本",
+        "inputList": {
+            "file_path": {
+                "title": "Word 文档路径"
+            },
+            "paragraph_index": {
+                "title": "段落序号"
+            },
+            "new_text": {
+                "title": "新文本内容"
+            },
+            "old_text": {
+                "title": "待替换子串"
+            },
+            "output_path": {
+                "title": "输出路径"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "替换结果"
+            }
+        }
+    },
+    "WordExtend.set_table_style": {
+        "title": "设置表格样式",
+        "comment": "设置文档 @{file_path} 第 @{table_index} 个表格的样式",
+        "inputList": {
+            "file_path": {
+                "title": "Word 文档路径"
+            },
+            "table_index": {
+                "title": "表格序号"
+            },
+            "style_name": {
+                "title": "表格样式名"
+            },
+            "border_color": {
+                "title": "边框颜色(Hex)"
+            },
+            "header_bg_color": {
+                "title": "表头底色(Hex)"
+            },
+            "alignment": {
+                "title": "对齐方式"
+            },
+            "output_path": {
+                "title": "输出路径"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "设置结果"
+            }
+        }
+    },
+    "WordExtend.table_delete_row": {
+        "title": "表格删除行",
+        "comment": "删除文档 @{file_path} 第 @{table_index} 个表格的第 @{row_index} 行",
+        "inputList": {
+            "file_path": {
+                "title": "Word 文档路径"
+            },
+            "table_index": {
+                "title": "表格序号"
+            },
+            "row_index": {
+                "title": "起始行号"
+            },
+            "end_row_index": {
+                "title": "结束行号"
+            },
+            "output_path": {
+                "title": "输出路径"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "删除结果"
+            }
+        }
+    },
+    "WordExtend.table_write_cell": {
+        "title": "表格写入内容",
+        "comment": "向文档 @{file_path} 第 @{table_index} 个表格写入内容",
+        "inputList": {
+            "file_path": {
+                "title": "Word 文档路径"
+            },
+            "table_index": {
+                "title": "表格序号"
+            },
+            "row_index": {
+                "title": "行号"
+            },
+            "col_index": {
+                "title": "列号"
+            },
+            "content": {
+                "title": "写入内容"
+            },
+            "output_path": {
+                "title": "输出路径"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "写入结果"
+            }
+        }
+    },
+    "WordExtend.table_append_rows": {
+        "title": "表格追加行",
+        "comment": "向文档 @{file_path} 第 @{table_index} 个表格末尾追加行",
+        "inputList": {
+            "file_path": {
+                "title": "Word 文档路径"
+            },
+            "table_index": {
+                "title": "表格序号"
+            },
+            "rows_data": {
+                "title": "追加行数据"
+            },
+            "output_path": {
+                "title": "输出路径"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "追加结果"
+            }
+        }
+    },
+    "WordExtend.merge_table_cells": {
+        "title": "合并表格单元格",
+        "comment": "合并文档 @{file_path} 第 @{table_index} 个表格的单元格区域",
+        "inputList": {
+            "file_path": {
+                "title": "Word 文档路径"
+            },
+            "table_index": {
+                "title": "表格序号"
+            },
+            "start_row": {
+                "title": "起始行号"
+            },
+            "start_col": {
+                "title": "起始列号"
+            },
+            "end_row": {
+                "title": "结束行号"
+            },
+            "end_col": {
+                "title": "结束列号"
+            },
+            "output_path": {
+                "title": "输出路径"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "合并结果"
+            }
+        }
+    },
+    "WordExtend.export_images": {
+        "title": "导出图片",
+        "comment": "导出文档 @{file_path} 中的所有图片至 @{output_dir}",
+        "inputList": {
+            "file_path": {
+                "title": "Word 文档路径"
+            },
+            "output_dir": {
+                "title": "导出目录"
+            }
+        },
+        "outputList": {
+            "exported_images": {
+                "title": "导出图片路径列表"
+            }
+        }
+    },
+    "WordExtend.save_as_html": {
+        "title": "另存为网页文件",
+        "comment": "将文档 @{file_path} 另存为网页文件 @{output_html_path}",
+        "inputList": {
+            "file_path": {
+                "title": "Word 文档路径"
+            },
+            "output_html_path": {
+                "title": "输出 HTML 路径"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "导出结果"
+            }
+        }
+    },
+    "WordExtend.get_colored_text": {
+        "title": "获取彩色字体",
+        "comment": "提取文档 @{file_path} 中的彩色字体片段并保存至 @{colored_runs}",
+        "inputList": {
+            "file_path": {
+                "title": "Word 文档路径"
+            },
+            "target_color": {
+                "title": "目标颜色(Hex)"
+            }
+        },
+        "outputList": {
+            "colored_runs": {
+                "title": "彩色字体列表"
+            }
+        }
+    },
+    "WordExtend.update_toc": {
+        "title": "更新目录",
+        "comment": "更新文档 @{file_path} 中的目录",
+        "inputList": {
+            "file_path": {
+                "title": "Word 文档路径"
+            },
+            "output_path": {
+                "title": "输出路径"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "更新结果"
+            }
+        }
+    },
+    "WordExtend.resize_images": {
+        "title": "修改图片尺寸",
+        "comment": "调整文档 @{file_path} 中图片的尺寸",
+        "inputList": {
+            "file_path": {
+                "title": "Word 文档路径"
+            },
+            "image_index": {
+                "title": "图片序号"
+            },
+            "width_cm": {
+                "title": "宽度(厘米)"
+            },
+            "height_cm": {
+                "title": "高度(厘米)"
+            },
+            "scale_percent": {
+                "title": "缩放比例(%)"
+            },
+            "output_path": {
+                "title": "输出路径"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "调整结果"
+            }
+        }
+    },
+    "WordExtend.delete_blank_pages": {
+        "title": "删除空白页",
+        "comment": "清理文档 @{file_path} 中的空白页与尾随空段落",
+        "inputList": {
+            "file_path": {
+                "title": "Word 文档路径"
+            },
+            "output_path": {
+                "title": "输出路径"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "清理结果"
+            }
+        }
+    },
+    "WordExtend.insert_toc": {
+        "title": "新增目录",
+        "comment": "在文档 @{file_path} 开头新增目录",
+        "inputList": {
+            "file_path": {
+                "title": "Word 文档路径"
+            },
+            "title": {
+                "title": "目录标题"
+            },
+            "min_level": {
+                "title": "起始标题级别"
+            },
+            "max_level": {
+                "title": "最大标题级别"
+            },
+            "show_page_numbers": {
+                "title": "显示页码"
+            },
+            "use_hyperlinks": {
+                "title": "启用超链接"
+            },
+            "output_path": {
+                "title": "输出路径"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "新增结果"
+            }
+        }
+    },
+    "WordExtend.configure_toc": {
+        "title": "设置目录",
+        "comment": "配置文档 @{file_path} 的目录级别与显示选项",
+        "inputList": {
+            "file_path": {
+                "title": "Word 文档路径"
+            },
+            "min_level": {
+                "title": "起始标题级别"
+            },
+            "max_level": {
+                "title": "最大标题级别"
+            },
+            "show_page_numbers": {
+                "title": "显示页码"
+            },
+            "use_hyperlinks": {
+                "title": "启用超链接"
+            },
+            "output_path": {
+                "title": "输出路径"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "设置结果"
+            }
+        }
+    },
+    "WordExtend.find_text": {
+        "title": "查找",
+        "comment": "在文档 @{file_path} 中查找 @{keyword} 并保存结果至 @{matches}",
+        "inputList": {
+            "file_path": {
+                "title": "Word 文档路径"
+            },
+            "keyword": {
+                "title": "查找内容"
+            },
+            "ignore_case": {
+                "title": "忽略大小写"
+            },
+            "use_regex": {
+                "title": "使用正则表达式"
+            }
+        },
+        "outputList": {
+            "matches": {
+                "title": "匹配结果列表"
+            }
+        }
+    },
+    "WordExtend.set_style": {
+        "title": "设置样式",
+        "comment": "将文档 @{file_path} 指定段落样式设为 @{style_name}",
+        "inputList": {
+            "file_path": {
+                "title": "Word 文档路径"
+            },
+            "style_name": {
+                "title": "样式名称"
+            },
+            "start_paragraph": {
+                "title": "起始段落号"
+            },
+            "end_paragraph": {
+                "title": "结束段落号"
+            },
+            "output_path": {
+                "title": "输出路径"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "设置结果"
+            }
+        }
+    },
+    "WordExtend.set_paragraph_format": {
+        "title": "设置段落",
+        "comment": "设置文档 @{file_path} 指定段落的对齐、间距与缩进",
+        "inputList": {
+            "file_path": {
+                "title": "Word 文档路径"
+            },
+            "start_paragraph": {
+                "title": "起始段落号"
+            },
+            "end_paragraph": {
+                "title": "结束段落号"
+            },
+            "alignment": {
+                "title": "对齐方式"
+            },
+            "line_spacing": {
+                "title": "行距倍数"
+            },
+            "space_before_pt": {
+                "title": "段前间距(磅)"
+            },
+            "space_after_pt": {
+                "title": "段后间距(磅)"
+            },
+            "first_line_indent_cm": {
+                "title": "首行缩进(厘米)"
+            },
+            "left_indent_cm": {
+                "title": "左缩进(厘米)"
+            },
+            "output_path": {
+                "title": "输出路径"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "设置结果"
+            }
+        }
+    },
+    "WordExtend.set_font": {
+        "title": "设置字体",
+        "comment": "设置文档 @{file_path} 指定段落的字体格式",
+        "inputList": {
+            "file_path": {
+                "title": "Word 文档路径"
+            },
+            "start_paragraph": {
+                "title": "起始段落号"
+            },
+            "end_paragraph": {
+                "title": "结束段落号"
+            },
+            "font_name": {
+                "title": "字体名称"
+            },
+            "font_size_pt": {
+                "title": "字号(磅)"
+            },
+            "bold": {
+                "title": "加粗"
+            },
+            "italic": {
+                "title": "斜体"
+            },
+            "underline": {
+                "title": "下划线"
+            },
+            "color_hex": {
+                "title": "字体颜色(Hex)"
+            },
+            "output_path": {
+                "title": "输出路径"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "设置结果"
+            }
+        }
+    },
+    "WordExtend.cut_selection": {
+        "title": "剪切选中内容",
+        "comment": "剪切文档 @{file_path} 中选定的段落内容",
+        "inputList": {
+            "file_path": {
+                "title": "Word 文档路径"
+            },
+            "start_paragraph": {
+                "title": "起始段落号"
+            },
+            "end_paragraph": {
+                "title": "结束段落号"
+            },
+            "output_path": {
+                "title": "输出路径"
+            }
+        },
+        "outputList": {
+            "cut_result": {
+                "title": "剪切结果"
+            }
+        }
+    },
+    "WordExtend.paste_content": {
+        "title": "粘贴",
+        "comment": "向文档 @{file_path} 粘贴内容",
+        "inputList": {
+            "file_path": {
+                "title": "Word 文档路径"
+            },
+            "content": {
+                "title": "粘贴文本"
+            },
+            "paragraph_index": {
+                "title": "插入段落序号"
+            },
+            "output_path": {
+                "title": "输出路径"
+            }
+        },
+        "outputList": {
+            "paste_result": {
+                "title": "粘贴结果"
+            }
+        }
+    },
+    "WordExtend.copy_selection": {
+        "title": "复制选中内容",
+        "comment": "复制文档 @{file_path} 中选定的段落内容",
+        "inputList": {
+            "file_path": {
+                "title": "Word 文档路径"
+            },
+            "start_paragraph": {
+                "title": "起始段落号"
+            },
+            "end_paragraph": {
+                "title": "结束段落号"
+            }
+        },
+        "outputList": {
+            "copy_result": {
+                "title": "复制结果"
+            }
+        }
     }
 }

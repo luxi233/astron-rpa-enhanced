@@ -9,6 +9,7 @@ from astronverse.actionlib.types import typesMg
 from astronverse.baseline.config.config import load_config
 from astronverse.word.docx import Docx
 from astronverse.word.docx_obj import DocumentObject
+from astronverse.word.word_extend import WordExtend
 from astronverse.word.wps_compat import WordTemplate
 from astronverse.word.wps_online import WpsOnline
 
@@ -18,6 +19,7 @@ if __name__ == "__main__":
     version = load_config("pyproject.toml")["project"]["version"]
     config.set_config_file("config.yaml")
     atomicMg.register(Docx, version=version)
+    atomicMg.register(WordExtend, version=version)
     atomicMg.register(WordTemplate, version=version)
     atomicMg.register(WpsOnline, version=version)
     atomicMg.meta()
