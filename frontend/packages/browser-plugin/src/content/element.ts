@@ -1063,7 +1063,14 @@ export function getElementByElementInfo(params: ElementInfo): HTMLElement[] | nu
   if (!onlyPosition && pathDirs && pathDirs.length > 0) {
     eles = relaxedDirectoryFind(pathDirs)
     if (eles && eles.length > 0) {
-      return eles
+      if (anchor?.relation === 'table-header' && anchor.rowText && !eles.every(el => matchesTableRowAnchor(el, anchor))) {
+        const anchored = findElementByAnchor(anchor)
+        if (anchored && anchored.length > 0)
+          return anchored
+      }
+      else {
+        return eles
+      }
     }
   }
 
