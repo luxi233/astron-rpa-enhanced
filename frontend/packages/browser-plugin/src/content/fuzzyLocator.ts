@@ -37,6 +37,30 @@ function normalizeText(raw: string | null | undefined): string {
   return raw.replace(/[\x00-\x1F\x7F]+/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase()
 }
 
+/**
+ * Strips dynamic trailing badge counts/numbers like "提交订单 (3)" -> "提交订单", "消息 99+" -> "消息".
+ */
+function stripDynamicCounts(text: string): string {
+  return text
+    .replace(/[（(]\s*\d+\+?\s*[)）]/g, ' ')
+    .replace(/\s+\d+\+?$/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+function tokenJaccard(a: string, b: string): number {
+  const ta = new Set(a.split(/[\s\-_/|,，。:：]+/).filter(Boolean))
+  const tb = new Set(b.split(/[\s\-_/|,，。:：]+/).filter(Boolean))
+  if (ta.size === 0 || tb.size === 0)
+    return 0
+  let inter = 0
+  for (const t of ta) {
+    if (tb.has(t))
+      inter++
+  }
+  return inter / (ta.size + tb.size - inter)
+}
+
 function getCandidateText(el: HTMLElement): string {
   const tag = el.tagName.toLowerCase()
   if (tag === 'input' || tag === 'textarea' || tag === 'select') {
@@ -163,15 +187,24 @@ export function scoreCandidateElement(el: HTMLElement, fp: TargetFingerprint): n
       score += 15
   }
 
-  // 3. Semantic text match
+  // 3. Semantic text match (with dynamic badge/count stripping & token Jaccard)
   if (fp.text) {
     const candText = getCandidateText(el)
     const expText = normalizeText(fp.text)
     if (candText && expText) {
-      if (candText === expText)
+      if (candText === expText) {
         score += 30
-      else if (candText.includes(expText) || expText.includes(candText))
-        score += 16
+      }
+      else {
+        const candBase = stripDynamicCounts(candText)
+        const expBase = stripDynamicCounts(expText)
+        if (candBase && expBase && candBase === expBase)
+          score += 26
+        else if (candText.includes(expText) || expText.includes(candText))
+          score += 16
+        else if (candBase && expBase && tokenJaccard(candBase, expBase) >= 0.6)
+          score += 14
+      }
     }
   }
 

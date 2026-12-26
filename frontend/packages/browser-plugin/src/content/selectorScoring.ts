@@ -62,12 +62,15 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-
 const FRAMEWORK_DYNAMIC_PATTERNS: RegExp[] = [
   // React useId (:r0:, :r1a:, :R12m:)
   /^:[rR][0-9a-zA-Z]+:$/,
+  // Ant Design v5 CSS-in-JS & CSS variable hashes
+  /^css-dev-only-do-not-override-[a-zA-Z0-9_-]+$/,
+  /^css-var-r[0-9a-zA-Z]+$/,
   // Emotion / Styled-Components / Linaria / JSS / CSS Modules hashes
   /^(?:css|sc|jsx|jss|emotion|styled|go|tw)-[a-zA-Z0-9_-]{4,}$/,
   // Vue scoped style hashes
   /^data-v-[0-9a-f]{6,}$/i,
-  // Element Plus / Element UI / Ant Design / Radix / HeadlessUI / MUI / Angular auto IDs
-  /^(?:el-id|rc-tabs|rc_select|ant-select|mui|radix|headlessui|ng-tns|ember|react-select|select2|downshift|tippy|popper)[-_][a-zA-Z0-9_-]*\d+[a-zA-Z0-9_-]*$/i,
+  // Element Plus / Ant Design / Arco / Semi / Naive UI / Layui / TDesign / Radix / HeadlessUI / MUI / Angular auto IDs
+  /^(?:el-id|el-popper-container|rc-tabs|rc_select|ant-select|arco-select-popup|semi-portal|n-popover|layui-layer|t-popup|mui|radix|headlessui|ng-tns|ember|react-select|select2|downshift|tippy|popper)[-_]?[a-zA-Z0-9_-]*\d+[a-zA-Z0-9_-]*$/i,
   // CSS Modules suffix hash: Component_class__a1B2c or name___2k3j1
   /__[a-zA-Z0-9_-]{5,}$/,
   // Long pure numeric or timestamp-like suffix (e.g. item-1703123456789 or row_982341)
@@ -221,8 +224,11 @@ export function scoreClassName(cls: string): number {
   // Reject Tailwind/utility-like classes with colons, brackets, slashes, or numeric fractions
   if (/[:[\]/!%]/.test(cls))
     return 0
-  // Reject single-char or utility spacing classes like p-4, mt-2, w-full, flex, grid
-  if (cls.length <= 2 || /^(?:m|p|mt|mb|ml|mr|mx|my|pt|pb|pl|pr|px|py|w|h|gap|text|bg|border|rounded|flex|grid|block|inline|hidden|relative|absolute|fixed|sticky)(?:-[a-z0-9.]+)?$/i.test(cls))
+  // Reject single-char or common Tailwind/utility classes (spacing, layout, typography, shadows, z-index, transitions)
+  if (
+    cls.length <= 2
+    || /^(?:m|p|mt|mb|ml|mr|mx|my|pt|pb|pl|pr|px|py|w|h|min-w|max-w|min-h|max-h|gap|gap-x|gap-y|space-x|space-y|text|font|leading|tracking|bg|border|rounded|shadow|opacity|z|inset|top|bottom|left|right|flex|grid|col-span|row-span|items|justify|self|content|place|block|inline|inline-block|inline-flex|hidden|relative|absolute|fixed|sticky|overflow|overflow-x|overflow-y|cursor|pointer-events|select|transition|duration|ease|delay|animate|whitespace|truncate|shrink|grow|box|sr-only)(?:-[a-z0-9.]+)?$/i.test(cls)
+  )
     return 5
 
   // Semantic BEM or component classes (e.g. "submit-btn", "login-form__input") score highest

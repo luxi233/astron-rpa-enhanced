@@ -1,4 +1,6 @@
 import dataclasses
+import fnmatch
+import re
 import time
 from copy import deepcopy
 from typing import Any, Optional, Union
@@ -41,6 +43,23 @@ class UIALocator(ILocator):
         return self.__control
 
 
+def match_uia_attr(expected: Any, actual: Any) -> bool:
+    """支持精确匹配、通配符（* / ?）与正则（re:...）的 UIA 属性比对"""
+    v1 = str(expected) if expected is not None else ""
+    v2 = str(actual) if actual is not None else ""
+    if not v1 and not v2:
+        return True
+    if v1.startswith("re:"):
+        pattern = v1[3:]
+        try:
+            return bool(re.search(pattern, v2))
+        except re.error:
+            return v1 == v2
+    if "*" in v1 or "?" in v1:
+        return fnmatch.fnmatchcase(v2, v1)
+    return v1 == v2
+
+
 @dataclasses.dataclass
 class UIANode:
     """这个是前端PATH修改后的值，需要和UIAEle对比"""
@@ -52,6 +71,7 @@ class UIANode:
     index: int = None  # 索引
     name: str = None
     value: str = None
+    automation_id: str = None
 
 
 class UIAEle:
@@ -66,6 +86,7 @@ class UIAEle:
         self.__name = None
         self.__tag_name = None
         self.__value = None
+        self.__automation_id = None
 
         # 特殊: 这个是相对于UIANode的匹配数据, index的匹配不是强匹配
         self.index_parent_match_sort: str = ""
@@ -122,6 +143,15 @@ class UIAEle:
         return self.__value
 
     @property
+    def automation_id(self):
+        if self.__automation_id is None:
+            try:
+                self.__automation_id = getattr(self.__control, "AutomationId", None) or ""
+            except Exception:
+                self.__automation_id = ""
+        return self.__automation_id
+
+    @property
     def control(self):
         return self.__control
 
@@ -152,18 +182,13 @@ class UIAFactory:
         if not node.checked:
             return True
 
+        disabled = node.disable_keys or []
         for key in keys:
-            if key in node.disable_keys:
+            if key in disabled:
                 continue
             v1 = getattr(node, key, None)
             v2 = getattr(uia_ele, key, None)
-            if v1 is not None:
-                v1 = str(v1)
-            if v2 is not None:
-                v2 = str(v2)
-            if not v1 and not v2:
-                continue
-            if v1 != v2:
+            if not match_uia_attr(v1, v2):
                 return False
         return True
 
@@ -180,7 +205,7 @@ class UIAFactory:
     def _format_node_info(cls, node_or_obj) -> str:
         """格式化节点信息为单行字符串"""
         attrs = []
-        for key in ["tag_name", "name", "cls", "value"]:
+        for key in ["tag_name", "name", "cls", "value", "automation_id"]:
             value = getattr(node_or_obj, key, None)
             if value:  # 只显示有值的属性
                 attrs.append(f"{key}={value}")
@@ -212,6 +237,7 @@ class UIAFactory:
                 index=path.get("index", None),
                 name=path.get("name", None),
                 value=path.get("value", None),
+                automation_id=path.get("automation_id", None),
             )
             for path in path_list
             if not path.get("similar_parent", None)
@@ -220,7 +246,9 @@ class UIAFactory:
         for root_ctrl in cls.__get_child_walk_control__(parent_locator.control()):
             # 判断第一场子元素是否符合规范
             root_ele = UIAEle(control=root_ctrl.control, index=0, index_match_sort="1")
-            is_ok = cls.__compare_node_and_uia_ele__(root_ele, node_list[0], ["tag_name", "name", "cls", "value"])
+            is_ok = cls.__compare_node_and_uia_ele__(
+                root_ele, node_list[0], ["tag_name", "name", "cls", "value", "automation_id"]
+            )
             if not is_ok:
                 continue
 
@@ -246,7 +274,9 @@ class UIAFactory:
                     child_list = [
                         item
                         for item in child_list
-                        if cls.__compare_node_and_uia_ele__(item, node, ["tag_name", "name", "cls", "value"])
+                        if cls.__compare_node_and_uia_ele__(
+                            item, node, ["tag_name", "name", "cls", "value", "automation_id"]
+                        )
                     ]
 
                     # 4.3 基于前端传递的node, 处理index，弱匹配
@@ -287,6 +317,7 @@ class UIAFactory:
                 index=path.get("index", None),
                 name=path.get("name", None),
                 value=path.get("value", None),
+                automation_id=path.get("automation_id", None),
             )
             for path in path_list
         ]
@@ -369,7 +400,9 @@ class UIAFactory:
                     child_list = [
                         item
                         for item in child_list
-                        if cls.__compare_node_and_uia_ele__(item, node, ["tag_name", "name", "cls", "value"])
+                        if cls.__compare_node_and_uia_ele__(
+                            item, node, ["tag_name", "name", "cls", "value", "automation_id"]
+                        )
                     ]
                     # if len(child_list) > 0:
                     #     logger.info(f'筛选完是{child_list[0].tag_name}')
@@ -435,6 +468,7 @@ class UIAFactory:
                 index=path.get("index", None),
                 name=path.get("name", None),
                 value=path.get("value", None),
+                automation_id=path.get("automation_id", None),
             )
             for path in path_list
         ]
@@ -501,7 +535,9 @@ class UIAFactory:
                     child_list = [
                         item
                         for item in child_list
-                        if cls.__compare_node_and_uia_ele__(item, node, ["tag_name", "name", "cls", "value"])
+                        if cls.__compare_node_and_uia_ele__(
+                            item, node, ["tag_name", "name", "cls", "value", "automation_id"]
+                        )
                     ]
 
                     # 5.3 基于前端传递的node, 处理index，弱匹配

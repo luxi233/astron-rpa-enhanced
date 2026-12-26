@@ -4,9 +4,11 @@
 提供统一的元素定位管理功能，支持多种定位器类型。
 """
 
+import hashlib
 import json
 import re
 import traceback
+from collections import OrderedDict
 from typing import Union
 
 from astronverse.baseline.logger.logger import logger
@@ -94,6 +96,29 @@ class LocatorManager:
             PickerDomain.SAP.value: [sap_factory_callback],
         }
         self.last_healing_report = None
+        self._healed_cache: OrderedDict[str, dict] = OrderedDict()
+        self._healed_cache_max_size: int = 256
+
+    @staticmethod
+    def _make_cache_key(element: dict) -> str:
+        payload = {
+            "type": element.get("type", ""),
+            "picker_type": element.get("picker_type", ""),
+            "app": element.get("app", ""),
+            "path": element.get("path"),
+        }
+        raw = json.dumps(payload, sort_keys=True, ensure_ascii=False, default=str)
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+    def _remember_healed(self, cache_key: str, repaired_element: dict) -> None:
+        self._healed_cache[cache_key] = repaired_element
+        self._healed_cache.move_to_end(cache_key)
+        while len(self._healed_cache) > self._healed_cache_max_size:
+            self._healed_cache.popitem(last=False)
+
+    def clear_healed_cache(self) -> None:
+        """清空运行期自愈缓存"""
+        self._healed_cache.clear()
 
     @staticmethod
     def parse_element_json(element_string):
@@ -136,6 +161,7 @@ class LocatorManager:
 
         self.last_healing_report = None
         enable_self_healing = kwargs.pop("enable_self_healing", True)
+        use_healed_cache = kwargs.pop("use_healed_cache", True)
         cv_confidence = kwargs.pop("cv_confidence", 0.82)
         screen_grabber = kwargs.pop("screen_grabber", None)
 
@@ -143,6 +169,25 @@ class LocatorManager:
         locator_type = element.get("type", PickerDomain.UIA.value)
         picker_type = element.get("picker_type", "")
         callbacks = self.locator_handler.get(locator_type, [])
+
+        # 优先复用运行期自愈缓存，避免循环中重复触发主定位超时
+        cache_key = self._make_cache_key(element) if use_healed_cache else None
+        if cache_key and cache_key in self._healed_cache:
+            cached_ele = self._healed_cache[cache_key]
+            self._healed_cache.move_to_end(cache_key)
+            for callback in callbacks:
+                try:
+                    callback_func = callback()
+                    if callback_func is None:
+                        continue
+                    cached_result = callback_func(ele=cached_ele, picker_type=picker_type, **kwargs)
+                    if cached_result is not None:
+                        return cached_result
+                except Exception as cache_exc:
+                    logger.debug(f"[Self-Healing] Cached selector miss: {cache_exc}")
+            # 缓存失效则自动淘汰，回退主定位流程
+            self._healed_cache.pop(cache_key, None)
+
         last_error = None
         for callback in callbacks:
             try:
@@ -172,6 +217,8 @@ class LocatorManager:
                 )
                 if healed_result is not None:
                     self.last_healing_report = report
+                    if cache_key and report is not None and getattr(report, "repaired_element", None):
+                        self._remember_healed(cache_key, report.repaired_element)
                     return healed_result
             except Exception as heal_exc:
                 logger.error(f"[Self-Healing] Engine error: {heal_exc}")

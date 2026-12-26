@@ -595,10 +595,13 @@ def cv_template_fallback(
     confidence_threshold: float = 0.82,
     scales: tuple[float, ...] = (1.0, 0.9, 1.1, 0.8, 1.25),
     screen_grabber: Optional[Callable[[], Any]] = None,
+    roi_margin: int = 320,
+    ambiguity_margin: float = 0.03,
 ) -> Optional[CVFallbackLocator]:
     """
     多尺度 OpenCV 模板匹配兜底：
-    当结构化定位彻底失败时，使用拾取时保存的元素小图在当前屏幕中搜索最匹配区域。
+    1. 若存在历史 rect，优先在其扩展 roi_margin 的局部 ROI 内搜索，降低误点与耗时。
+    2. 回退全屏搜索时启用 NMS 次峰歧义守卫：若无历史坐标且存在得分相近的次优峰，拒绝盲点。
     """
     b64_str = extract_template_b64(element)
     if not b64_str:
@@ -632,26 +635,88 @@ def cv_template_fallback(
         sh, sw = screen_gray.shape[:2]
         th, tw = tpl_gray.shape[:2]
 
-        best_score = -1.0
-        best_box: Optional[tuple[int, int, int, int]] = None
-        best_scale = 1.0
+        def _search_region(
+            region_gray, offset_x: int, offset_y: int, check_ambiguity: bool
+        ) -> Optional[tuple[float, tuple[int, int, int, int], float]]:
+            rh, rw = region_gray.shape[:2]
+            best_score = -1.0
+            best_box: Optional[tuple[int, int, int, int]] = None
+            best_scale = 1.0
+            best_res = None
+            best_loc = (0, 0)
+            best_size = (0, 0)
 
-        for scale in scales:
-            nw = max(4, int(round(tw * scale)))
-            nh = max(4, int(round(th * scale)))
-            if nw > sw or nh > sh:
-                continue
-            resized = tpl_gray if scale == 1.0 else cv2.resize(tpl_gray, (nw, nh), interpolation=cv2.INTER_AREA)
-            res = cv2.matchTemplate(screen_gray, resized, cv2.TM_CCOEFF_NORMED)
-            _, max_val, _, max_loc = cv2.minMaxLoc(res)
-            if max_val > best_score:
-                best_score = float(max_val)
-                best_box = (max_loc[0], max_loc[1], max_loc[0] + nw, max_loc[1] + nh)
-                best_scale = scale
-                if best_score >= 0.96:
-                    break
+            for scale in scales:
+                nw = max(4, int(round(tw * scale)))
+                nh = max(4, int(round(th * scale)))
+                if nw > rw or nh > rh:
+                    continue
+                resized = tpl_gray if scale == 1.0 else cv2.resize(tpl_gray, (nw, nh), interpolation=cv2.INTER_AREA)
+                res = cv2.matchTemplate(region_gray, resized, cv2.TM_CCOEFF_NORMED)
+                _, max_val, _, max_loc = cv2.minMaxLoc(res)
+                if max_val > best_score:
+                    best_score = float(max_val)
+                    best_box = (
+                        max_loc[0] + offset_x,
+                        max_loc[1] + offset_y,
+                        max_loc[0] + nw + offset_x,
+                        max_loc[1] + nh + offset_y,
+                    )
+                    best_scale = scale
+                    best_res = res
+                    best_loc = max_loc
+                    best_size = (nw, nh)
+                    if best_score >= 0.96 and not check_ambiguity:
+                        break
 
-        if best_box is not None and best_score >= confidence_threshold:
+            if best_box is None or best_score < confidence_threshold:
+                return None
+
+            if check_ambiguity and best_res is not None:
+                masked = best_res.copy()
+                mh, mw = masked.shape[:2]
+                px, py = best_loc
+                nw, nh = best_size
+                rx1 = max(0, px - nw // 2)
+                ry1 = max(0, py - nh // 2)
+                rx2 = min(mw, px + nw // 2 + 1)
+                ry2 = min(mh, py + nh // 2 + 1)
+                masked[ry1:ry2, rx1:rx2] = -1.0
+                _, second_val, _, _ = cv2.minMaxLoc(masked)
+                if float(second_val) >= confidence_threshold and (best_score - float(second_val)) < ambiguity_margin:
+                    logger.debug(
+                        f"[Self-Healing] CV match rejected due to ambiguity "
+                        f"(top={best_score:.3f}, second={float(second_val):.3f})"
+                    )
+                    return None
+
+            return best_score, best_box, best_scale
+
+        hist_rect = _extract_historical_rect(element)
+        if hist_rect is not None:
+            rx1 = max(0, hist_rect[0] - roi_margin)
+            ry1 = max(0, hist_rect[1] - roi_margin)
+            rx2 = min(sw, hist_rect[2] + roi_margin)
+            ry2 = min(sh, hist_rect[3] + roi_margin)
+            if rx2 > rx1 and ry2 > ry1:
+                roi_hit = _search_region(screen_gray[ry1:ry2, rx1:rx2], rx1, ry1, check_ambiguity=False)
+                if roi_hit is not None:
+                    best_score, best_box, best_scale = roi_hit
+                    rect = Rect(best_box[0], best_box[1], best_box[2], best_box[3])
+                    report = HealingReport(
+                        healed=True,
+                        strategy="cv_template",
+                        confidence=round(best_score, 4),
+                        detail=(
+                            f"Recovered via ROI-first multi-scale CV template match "
+                            f"(score={best_score:.3f}, scale={best_scale}, roi=True)"
+                        ),
+                    )
+                    return CVFallbackLocator(rect=rect, report=report)
+
+        full_hit = _search_region(screen_gray, 0, 0, check_ambiguity=(hist_rect is None))
+        if full_hit is not None:
+            best_score, best_box, best_scale = full_hit
             rect = Rect(best_box[0], best_box[1], best_box[2], best_box[3])
             report = HealingReport(
                 healed=True,
