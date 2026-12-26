@@ -100,5 +100,111 @@
                 "tip": "Dictionary containing inserted row count, table name, columns, and status"
             }
         }
+    },
+    "Oracle.create_pool": {
+        "title": "Create Oracle Pool",
+        "comment": "Create an Oracle connection pool for @{host}:@{port}",
+        "inputList": {
+            "host": { "title": "Host" },
+            "port": { "title": "Port" },
+            "user": { "title": "Username" },
+            "password": { "title": "Password" },
+            "service_name": { "title": "Service Name" },
+            "sid": { "title": "SID" },
+            "dsn": { "title": "Full DSN" },
+            "min_size": { "title": "Min Connections" },
+            "max_size": { "title": "Max Connections" },
+            "increment": { "title": "Increment" },
+            "thick_lib_dir": { "title": "Instant Client Dir" },
+            "timeout": { "title": "Idle Timeout (s)" }
+        },
+        "outputList": {
+            "oracle_pool": { "title": "Oracle Pool Handle" }
+        }
+    },
+    "Oracle.execute_sql": {
+        "title": "Execute Oracle SQL",
+        "comment": "Execute SQL statement on Oracle pool @{oracle_pool}",
+        "inputList": {
+            "oracle_pool": { "title": "Oracle Pool Handle" },
+            "sql": { "title": "SQL Statement" },
+            "params": { "title": "Bind Parameters" },
+            "return_dict": { "title": "Return Dict Rows" },
+            "fetch_size": { "title": "Max Fetch Rows" },
+            "auto_commit": { "title": "Auto Commit" }
+        },
+        "outputList": {
+            "result": { "title": "Execution Result" }
+        }
+    },
+    "Oracle.batch_insert": {
+        "title": "Oracle Batch Insert",
+        "comment": "Batch insert rows into Oracle table @{table_name}",
+        "inputList": {
+            "oracle_pool": { "title": "Oracle Pool Handle" },
+            "table_name": { "title": "Target Table" },
+            "rows": { "title": "Rows" },
+            "columns": { "title": "Columns" },
+            "batch_size": { "title": "Batch Size" },
+            "auto_commit": { "title": "Auto Commit" }
+        },
+        "outputList": {
+            "insert_result": { "title": "Batch Insert Result" }
+        }
+    },
+    "Oracle.upsert": {
+        "title": "Oracle Upsert (MERGE INTO)",
+        "comment": "Batch upsert rows into Oracle table @{table_name} by @{key_columns}",
+        "inputList": {
+            "oracle_pool": { "title": "Oracle Pool Handle" },
+            "table_name": { "title": "Target Table" },
+            "rows": { "title": "Rows" },
+            "key_columns": { "title": "Key Columns" },
+            "columns": { "title": "Columns" },
+            "update_columns": { "title": "Update Columns" },
+            "batch_size": { "title": "Batch Size" },
+            "auto_commit": { "title": "Auto Commit" }
+        },
+        "outputList": {
+            "upsert_result": { "title": "Upsert Result" }
+        }
+    },
+    "Oracle.execute_transaction": {
+        "title": "Execute Oracle Transaction",
+        "comment": "Run multiple SQL statements atomically on Oracle pool @{oracle_pool}",
+        "inputList": {
+            "oracle_pool": { "title": "Oracle Pool Handle" },
+            "statements": { "title": "SQL Statements" },
+            "return_dict": { "title": "Return Dict Rows" }
+        },
+        "outputList": {
+            "tx_result": { "title": "Transaction Result" }
+        }
+    },
+    "Oracle.close_pool": {
+        "title": "Close Oracle Pool",
+        "comment": "Close Oracle connection pool @{oracle_pool}",
+        "inputList": {
+            "oracle_pool": { "title": "Oracle Pool Handle" },
+            "force": { "title": "Force Close" }
+        },
+        "outputList": {
+            "close_result": { "title": "Close Result" }
+        }
+    },
+    "Oracle.call_procedure": {
+        "title": "Call Oracle Stored Procedure",
+        "comment": "Call Oracle stored procedure @{proc_name}",
+        "inputList": {
+            "oracle_pool": { "title": "Oracle Pool Handle" },
+            "proc_name": { "title": "Procedure Name" },
+            "in_params": { "title": "Input Parameters" },
+            "out_param_types": { "title": "Output Parameter Types" },
+            "return_dict": { "title": "Return Dict Rows for Cursors" },
+            "auto_commit": { "title": "Auto Commit" }
+        },
+        "outputList": {
+            "proc_result": { "title": "Procedure Result" }
+        }
     }
 }

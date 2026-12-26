@@ -19,3 +19,45 @@ atomic:
     icon: connect-table
     path:
     - /atomicTree/data/data.Database
+  Oracle.create_pool:
+    title: 创建连接池
+    comment: 创建 Oracle 数据库连接池并返回连接池对象
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.Oracle
+  Oracle.execute_sql:
+    title: 执行sql语句
+    comment: 在 Oracle 连接池中执行查询或写入 SQL 语句
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.Oracle
+  Oracle.batch_insert:
+    title: 批量插入
+    comment: 向 Oracle 数据表高性能分批批量插入数据
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.Oracle
+  Oracle.upsert:
+    title: 更新插入
+    comment: 使用 Oracle MERGE INTO 按主键批量更新或插入数据
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.Oracle
+  Oracle.execute_transaction:
+    title: 执行事务
+    comment: 在同一 Oracle 连接上原子执行多条 SQL 事务（失败自动回滚）
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.Oracle
+  Oracle.close_pool:
+    title: 关闭连接池
+    comment: 关闭 Oracle 数据库连接池并释放连接资源
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.Oracle
+  Oracle.call_procedure:
+    title: 运行存储过程
+    comment: 调用 Oracle 存储过程并解包 OUT / REF CURSOR 输出参数
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.Oracle

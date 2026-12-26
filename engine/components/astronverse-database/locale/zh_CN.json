@@ -100,5 +100,111 @@
                 "tip": "包含插入总行数、表名、列名列表与执行状态的字典"
             }
         }
+    },
+    "Oracle.create_pool": {
+        "title": "创建连接池",
+        "comment": "连接 Oracle @{host}:@{port} 并创建连接池至 @{oracle_pool}",
+        "inputList": {
+            "host": { "title": "主机地址", "tip": "Oracle 数据库主机 IP 或域名" },
+            "port": { "title": "端口号", "tip": "默认 1521" },
+            "user": { "title": "用户名", "tip": "Oracle 登录用户名" },
+            "password": { "title": "密码", "tip": "Oracle 登录密码" },
+            "service_name": { "title": "服务名 (Service Name)", "tip": "PDB/服务名，与 SID 或 DSN 三选一" },
+            "sid": { "title": "实例名 (SID)", "tip": "可选，传统 SID 连接方式" },
+            "dsn": { "title": "完整 DSN", "tip": "可选，如 host:1521/orclpdb1 或 TNS 串，填写时优先使用" },
+            "min_size": { "title": "最小连接数", "tip": "连接池初始最小连接数，默认 1" },
+            "max_size": { "title": "最大连接数", "tip": "连接池允许的最大连接数，默认 10" },
+            "increment": { "title": "扩容步长", "tip": "连接池不足时每次新增的连接数，默认 1" },
+            "thick_lib_dir": { "title": "Instant Client 目录", "tip": "可选，留空使用 Thin 纯 Python 模式；连接 Oracle 11g 等旧库时可填客户端目录" },
+            "timeout": { "title": "空闲超时(秒)", "tip": "连接空闲回收超时秒数，默认 60" }
+        },
+        "outputList": {
+            "oracle_pool": { "title": "Oracle 连接池对象", "tip": "供后续 Oracle 指令复用的连接池句柄" }
+        }
+    },
+    "Oracle.execute_sql": {
+        "title": "执行sql语句",
+        "comment": "在 Oracle 连接池 @{oracle_pool} 中执行 SQL 语句",
+        "inputList": {
+            "oracle_pool": { "title": "Oracle 连接池对象", "tip": "由「创建连接池」返回的连接池对象" },
+            "sql": { "title": "SQL 语句", "tip": "支持 SELECT 查询与 INSERT/UPDATE/DELETE/DDL，支持 :1 / :name 绑定参数" },
+            "params": { "title": "绑定参数", "tip": "可选，支持列表、字典或 JSON 字符串" },
+            "return_dict": { "title": "以字典列表返回", "tip": "True 返回字典列表，False 返回二维列表" },
+            "fetch_size": { "title": "最大返回行数", "tip": "0 表示返回全部查询结果" },
+            "auto_commit": { "title": "自动提交", "tip": "非查询语句执行后是否自动 commit" }
+        },
+        "outputList": {
+            "result": { "title": "执行结果", "tip": "包含 is_query、columns、rows、rowcount 的字典" }
+        }
+    },
+    "Oracle.batch_insert": {
+        "title": "批量插入",
+        "comment": "向 Oracle 表 @{table_name} 批量插入数据至 @{insert_result}",
+        "inputList": {
+            "oracle_pool": { "title": "Oracle 连接池对象" },
+            "table_name": { "title": "目标表名", "tip": "支持 SCHEMA.TABLE 格式" },
+            "rows": { "title": "待插入数据", "tip": "支持字典列表或二维列表" },
+            "columns": { "title": "目标列名列表", "tip": "二维列表时必填，字典列表时自动推断" },
+            "batch_size": { "title": "单批行数", "tip": "每次 executemany 的最大行数，默认 1000" },
+            "auto_commit": { "title": "自动提交" }
+        },
+        "outputList": {
+            "insert_result": { "title": "批量插入结果", "tip": "包含表名、列名、插入总行数与批次数" }
+        }
+    },
+    "Oracle.upsert": {
+        "title": "更新插入",
+        "comment": "按主键 @{key_columns} 向 Oracle 表 @{table_name} 执行 MERGE INTO 更新插入",
+        "inputList": {
+            "oracle_pool": { "title": "Oracle 连接池对象" },
+            "table_name": { "title": "目标表名", "tip": "支持 SCHEMA.TABLE 格式" },
+            "rows": { "title": "待更新/插入数据", "tip": "支持字典列表或二维列表" },
+            "key_columns": { "title": "主键/匹配列", "tip": "用于 ON 匹配的主键列名列表或逗号分隔字符串" },
+            "columns": { "title": "目标列名列表", "tip": "二维列表时必填，字典列表时自动推断" },
+            "update_columns": { "title": "更新列名列表", "tip": "可选，留空默认更新除主键外的全部列" },
+            "batch_size": { "title": "单批行数", "tip": "默认 500" },
+            "auto_commit": { "title": "自动提交" }
+        },
+        "outputList": {
+            "upsert_result": { "title": "更新插入结果", "tip": "包含表名、主键列、更新列、影响行数与批次数" }
+        }
+    },
+    "Oracle.execute_transaction": {
+        "title": "执行事务",
+        "comment": "在 Oracle 连接池 @{oracle_pool} 中原子执行 @{statements}",
+        "inputList": {
+            "oracle_pool": { "title": "Oracle 连接池对象" },
+            "statements": { "title": "事务 SQL 列表", "tip": "支持纯 SQL 字符串、{\"sql\":..., \"params\":...} 或 (sql, params) 列表" },
+            "return_dict": { "title": "查询以字典列表返回" }
+        },
+        "outputList": {
+            "tx_result": { "title": "事务执行结果", "tip": "包含 committed、statement_count 与每条语句的执行结果" }
+        }
+    },
+    "Oracle.close_pool": {
+        "title": "关闭连接池",
+        "comment": "关闭 Oracle 连接池 @{oracle_pool}",
+        "inputList": {
+            "oracle_pool": { "title": "Oracle 连接池对象" },
+            "force": { "title": "强制关闭", "tip": "为 True 时强制关闭仍在使用的连接" }
+        },
+        "outputList": {
+            "close_result": { "title": "关闭结果" }
+        }
+    },
+    "Oracle.call_procedure": {
+        "title": "运行存储过程",
+        "comment": "调用 Oracle 存储过程 @{proc_name} 并保存结果至 @{proc_result}",
+        "inputList": {
+            "oracle_pool": { "title": "Oracle 连接池对象" },
+            "proc_name": { "title": "存储过程名", "tip": "支持 PKG.PROC_NAME 格式" },
+            "in_params": { "title": "输入参数", "tip": "可选，位置参数列表或命名参数字典" },
+            "out_param_types": { "title": "输出参数类型列表", "tip": "可选，如 [\"str\", \"int\", \"cursor\"]，REF CURSOR 将自动解包为结果集" },
+            "return_dict": { "title": "游标结果以字典列表返回" },
+            "auto_commit": { "title": "自动提交" }
+        },
+        "outputList": {
+            "proc_result": { "title": "存储过程结果", "tip": "包含 proc_name、out_params 与 committed" }
+        }
     }
 }
