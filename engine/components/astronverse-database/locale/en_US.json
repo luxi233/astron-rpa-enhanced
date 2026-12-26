@@ -1308,5 +1308,261 @@
                 "title": "Removed Count"
             }
         }
+    },
+    "SQLServer.connect": {
+        "title": "Connect SQL Server",
+        "comment": "Connect to SQL Server @{host}:@{port}/@{database}",
+        "inputList": {
+            "host": {
+                "title": "Host"
+            },
+            "port": {
+                "title": "Port"
+            },
+            "database": {
+                "title": "Database"
+            },
+            "user": {
+                "title": "Username"
+            },
+            "password": {
+                "title": "Password"
+            },
+            "odbc_driver": {
+                "title": "ODBC Driver"
+            },
+            "trusted_connection": {
+                "title": "Trusted Connection"
+            },
+            "encrypt": {
+                "title": "Encrypt"
+            },
+            "trust_server_certificate": {
+                "title": "Trust Server Certificate"
+            },
+            "connect_timeout": {
+                "title": "Connect Timeout (s)"
+            }
+        },
+        "outputList": {
+            "mssql_conn": {
+                "title": "SQL Server Connection"
+            }
+        }
+    },
+    "SQLServer.close": {
+        "title": "Close SQL Server Connection",
+        "comment": "Close SQL Server connection @{mssql_conn}",
+        "inputList": {
+            "mssql_conn": {
+                "title": "SQL Server Connection"
+            }
+        },
+        "outputList": {
+            "close_result": {
+                "title": "Close Result"
+            }
+        }
+    },
+    "SQLServer.execute_sql": {
+        "title": "Execute SQL Server SQL",
+        "comment": "Execute T-SQL statement on @{mssql_conn}",
+        "inputList": {
+            "mssql_conn": {
+                "title": "SQL Server Connection"
+            },
+            "sql": {
+                "title": "SQL Statement"
+            },
+            "params": {
+                "title": "Bind Parameters"
+            },
+            "return_dict": {
+                "title": "Return Dict Rows"
+            },
+            "fetch_size": {
+                "title": "Max Fetch Rows"
+            },
+            "auto_commit": {
+                "title": "Auto Commit"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Execution Result"
+            }
+        }
+    },
+    "SQLServer.query_data": {
+        "title": "Query SQL Server Data",
+        "comment": "Query data from SQL Server and save to @{query_result}",
+        "inputList": {
+            "mssql_conn": {
+                "title": "SQL Server Connection"
+            },
+            "table_name": {
+                "title": "Table Name"
+            },
+            "columns": {
+                "title": "Columns"
+            },
+            "where": {
+                "title": "WHERE Clause"
+            },
+            "params": {
+                "title": "Bind Parameters"
+            },
+            "order_by": {
+                "title": "ORDER BY"
+            },
+            "limit": {
+                "title": "TOP / FETCH Limit"
+            },
+            "offset": {
+                "title": "OFFSET"
+            },
+            "sql": {
+                "title": "Custom SELECT SQL"
+            },
+            "return_dict": {
+                "title": "Return Dict Rows"
+            },
+            "fetch_size": {
+                "title": "Max Fetch Rows"
+            }
+        },
+        "outputList": {
+            "query_result": {
+                "title": "Query Result"
+            }
+        }
+    },
+    "SQLServer.insert_data": {
+        "title": "Insert SQL Server Data",
+        "comment": "Insert single or batch rows into SQL Server table @{table_name}",
+        "inputList": {
+            "mssql_conn": {
+                "title": "SQL Server Connection"
+            },
+            "table_name": {
+                "title": "Table Name"
+            },
+            "data": {
+                "title": "Data"
+            },
+            "columns": {
+                "title": "Columns"
+            },
+            "batch_size": {
+                "title": "Batch Size"
+            },
+            "fast_executemany": {
+                "title": "Use fast_executemany"
+            },
+            "auto_commit": {
+                "title": "Auto Commit"
+            }
+        },
+        "outputList": {
+            "insert_result": {
+                "title": "Insert Result"
+            }
+        }
+    },
+    "SQLServer.update_data": {
+        "title": "Update SQL Server Data",
+        "comment": "Update rows in SQL Server table @{table_name}",
+        "inputList": {
+            "mssql_conn": {
+                "title": "SQL Server Connection"
+            },
+            "table_name": {
+                "title": "Table Name"
+            },
+            "data": {
+                "title": "Fields to Update"
+            },
+            "where": {
+                "title": "WHERE Clause"
+            },
+            "params": {
+                "title": "Bind Parameters"
+            },
+            "allow_update_all": {
+                "title": "Allow Full-Table Update"
+            },
+            "auto_commit": {
+                "title": "Auto Commit"
+            }
+        },
+        "outputList": {
+            "update_result": {
+                "title": "Update Result"
+            }
+        }
+    },
+    "SQLServer.delete_data": {
+        "title": "Delete SQL Server Data",
+        "comment": "Delete rows from SQL Server table @{table_name}",
+        "inputList": {
+            "mssql_conn": {
+                "title": "SQL Server Connection"
+            },
+            "table_name": {
+                "title": "Table Name"
+            },
+            "where": {
+                "title": "WHERE Clause"
+            },
+            "params": {
+                "title": "Bind Parameters"
+            },
+            "allow_delete_all": {
+                "title": "Allow Full-Table Delete"
+            },
+            "auto_commit": {
+                "title": "Auto Commit"
+            }
+        },
+        "outputList": {
+            "delete_result": {
+                "title": "Delete Result"
+            }
+        }
+    },
+    "SQLServer.upsert_data": {
+        "title": "Upsert SQL Server Data (MERGE INTO)",
+        "comment": "Upsert rows into SQL Server table @{table_name} by @{key_columns}",
+        "inputList": {
+            "mssql_conn": {
+                "title": "SQL Server Connection"
+            },
+            "table_name": {
+                "title": "Table Name"
+            },
+            "data": {
+                "title": "Data"
+            },
+            "key_columns": {
+                "title": "Key Columns"
+            },
+            "columns": {
+                "title": "Columns"
+            },
+            "update_columns": {
+                "title": "Update Columns"
+            },
+            "batch_size": {
+                "title": "Batch Size"
+            },
+            "auto_commit": {
+                "title": "Auto Commit"
+            }
+        },
+        "outputList": {
+            "upsert_result": {
+                "title": "Upsert Result"
+            }
+        }
     }
 }

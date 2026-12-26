@@ -12,6 +12,7 @@ from astronverse.database.oracle import Oracle
 from astronverse.database.postgresql import PostgreSQL
 from astronverse.database.redis_ext import Redis
 from astronverse.database.sqlite3_ext import SQLite3
+from astronverse.database.sqlserver_ext import SQLServer
 
 LANGS = ("zh_CN", "en_US")
 
@@ -24,6 +25,7 @@ if __name__ == "__main__":
     atomicMg.register(PostgreSQL, version=version)
     atomicMg.register(Redis, version=version)
     atomicMg.register(SQLite3, version=version)
+    atomicMg.register(SQLServer, version=version)
     atomicMg.meta()
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

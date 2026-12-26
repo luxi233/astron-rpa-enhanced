@@ -313,3 +313,51 @@ atomic:
     icon: connect-table
     path:
     - /atomicTree/data/data.Redis
+  SQLServer.connect:
+    title: 连接数据库
+    comment: 连接 SQL Server 数据库并返回连接对象
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.SQLServer
+  SQLServer.close:
+    title: 关闭数据库连接
+    comment: 关闭 SQL Server 数据库连接并释放资源
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.SQLServer
+  SQLServer.execute_sql:
+    title: 执行SQL指令
+    comment: 在 SQL Server 中执行任意查询、写入或 DDL T-SQL 语句
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.SQLServer
+  SQLServer.query_data:
+    title: 查询数据
+    comment: 查询 SQL Server 数据表或执行自定义 SELECT SQL
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.SQLServer
+  SQLServer.insert_data:
+    title: 插入数据
+    comment: 向 SQL Server 数据表插入单条或分批批量数据
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.SQLServer
+  SQLServer.update_data:
+    title: 更新数据
+    comment: 更新 SQL Server 数据表中符合条件的记录
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.SQLServer
+  SQLServer.delete_data:
+    title: 删除数据
+    comment: 删除 SQL Server 数据表中符合条件的记录
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.SQLServer
+  SQLServer.upsert_data:
+    title: 更新插入数据
+    comment: 使用 T-SQL MERGE INTO 按主键更新或插入数据
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.SQLServer
