@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Astron-RPA Picker Real-Browser Torture Test</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 20px; }
+    section { border: 1px solid #d9d9d9; border-radius: 6px; padding: 14px; margin-bottom: 16px; }
+    h2 { margin: 0 0 10px; font-size: 15px; }
+    .row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .lbl { width: 90px; color: #333; font-size: 13px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #e8e8e8; padding: 6px 10px; text-align: left; }
+    .spacer { height: 1400px; background: linear-gradient(#fafafa, #f0f0f0); display: flex; align-items: center; justify-content: center; color: #999; }
+    .anim-box { position: relative; left: 0; transition: left 120ms linear; }
+  </style>
+</head>
+<body>
+  <h1>Astron-RPA 拾取器真实浏览器对抗靶场</h1>
+
+  <!-- Category A: Dynamic CSS-in-JS / Random IDs -->
+  <section id="cat-dynamic">
+    <h2>A. 动态随机 ID 与 CSS-in-JS 哈希类名</h2>
+    <div class="row">
+      <button id="el-id-9981-1" class="css-1a2b3c4 ant-btn ant-btn-primary" data-testid="create-order-btn" data-bench-id="A1">新建订单</button>
+      <button id="btn-550e8400-e29b-41d4-a716-446655440000" class="sc-bdVaJa css-9f8e7d6" aria-label="导出财务报表" data-bench-id="A2">导出</button>
+      <input id="mui-123456" class="css-7x8y9z0" name="customer_email" placeholder="请输入客户邮箱" data-bench-id="A3" />
+    </div>
+  </section>
+
+  <!-- Category B: Static Label Anchors (No id / name / testid on target) -->
+  <section id="cat-anchor">
+    <h2>B. 无 ID / 无 Name 表单（纯静态标签锚点）</h2>
+    <div class="row">
+      <label for="phone-input-991">联系电话：</label>
+      <input id="phone-input-991" class="css-a1b2c3" type="text" data-bench-id="B1" />
+    </div>
+    <div class="row">
+      <label>收货地址 <input class="css-d4e5f6" type="text" data-bench-id="B2" /></label>
+    </div>
+    <div class="row">
+      <span id="lbl-tax-id" class="lbl">纳税人识别号</span>
+      <input aria-labelledby="lbl-tax-id" class="css-g7h8i9" type="text" data-bench-id="B3" />
+    </div>
+    <div class="row">
+      <span class="lbl">开户银行：</span>
+      <input class="css-j1k2l3" type="text" data-bench-id="B4" />
+    </div>
+  </section>
+
+  <!-- Category C: Data Table & List (Sibling Index Shifting) -->
+  <section id="cat-table">
+    <h2>C. 动态表格与列表（兄弟节点索引偏移）</h2>
+    <table id="orders-table">
+      <thead>
+        <tr>
+          <th>订单编号</th>
+          <th>客户名称</th>
+          <th>应收金额</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody id="orders-tbody">
+        <tr>
+          <td>ORD-1001</td>
+          <td>星辰科技</td>
+          <td><input class="css-amt-1" value="1200" data-bench-id="C1" /></td>
+          <td><button class="css-row-btn1" data-action="approve-1001" data-bench-id="C2">审批通过</button></td>
+        </tr>
+        <tr>
+          <td>ORD-1002</td>
+          <td>银河工业</td>
+          <td><input class="css-amt-2" value="3500" /></td>
+          <td><button class="css-row-btn2" data-action="approve-1002">审批通过</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Category D: Nested Open Shadow DOM -->
+  <section id="cat-shadow">
+    <h2>D. 嵌套 Open Shadow DOM（Web Components）</h2>
+    <div id="shadow-mount"></div>
+  </section>
+
+  <!-- Category E: Role / Tag Refactor -->
+  <section id="cat-refactor">
+    <h2>E. 标签重构与语义角色</h2>
+    <div id="refactor-host" class="row">
+      <div role="button" tabindex="0" class="css-fake-btn-1" data-bench-id="E1">确认归档</div>
+    </div>
+  </section>
+
+  <!-- Category F: Actionability Guard (Off-screen & Moving) -->
+  <div class="spacer">向下滚动区域（测试 Actionability Guard 自动滚动与等待静止）</div>
+  <section id="cat-actionability">
+    <h2>F. 视口外与动画位移按钮</h2>
+    <div class="anim-box" id="anim-wrapper">
+      <button class="submit-final-btn" data-testid="offscreen-confirm" data-bench-id="F1">底部确认提交</button>
+    </div>
+  </section>
+
+  <script>
+    // Build nested Open Shadow DOM
+    (function buildShadow() {
+      const mount = document.getElementById('shadow-mount');
+      const outer = document.createElement('x-toolbar');
+      const sr1 = outer.attachShadow({ mode: 'open' });
+      const inner = document.createElement('x-action-card');
+      sr1.appendChild(inner);
+      const sr2 = inner.attachShadow({ mode: 'open' });
+      const btn = document.createElement('button');
+      btn.id = 'shadow-rand-88291';
+      btn.className = 'css-shd-991a';
+      btn.setAttribute('aria-label', 'Shadow 同步数据');
+      btn.setAttribute('data-bench-id', 'D1');
+      btn.textContent = 'Shadow 同步数据';
+      sr2.appendChild(btn);
+      mount.appendChild(outer);
+      window.__shadowTarget = btn;
+    })();
+
+    // Deterministic DOM mutation operators simulating real frontend releases
+    window.__mutateDOM = function (mode) {
+      if (mode === 'refresh_hashes') {
+        // Rotate all random/dynamic IDs and CSS-in-JS hash classes
+        let seq = 70000;
+        document.querySelectorAll('[id]').forEach((el) => {
+          if (/el-id-|550e8400|mui-|phone-input-/.test(el.id)) {
+            const oldId = el.id;
+            const newId = 'el-id-' + (++seq) + '-9';
+            el.id = newId;
+            const lbl = document.querySelector(`label[for="${oldId}"]`);
+            if (lbl) lbl.setAttribute('for', newId);
+          }
+        });
+        document.querySelectorAll('[class]').forEach((el) => {
+          const next = Array.from(el.classList).map((c) =>
+            /^(css-|sc-)/.test(c) ? 'css-' + Math.random().toString(16).slice(2, 9) : c
+          );
+          el.className = next.join(' ');
+        });
+        if (window.__shadowTarget) {
+          window.__shadowTarget.id = 'shadow-rand-' + (++seq);
+          window.__shadowTarget.className = 'css-shd-' + Math.random().toString(16).slice(2, 8);
+        }
+      } else if (mode === 'sibling_noise') {
+        // Insert new sibling nodes before targets to shift index / nth-child
+        document.querySelectorAll('section .row').forEach((row) => {
+          const noise = document.createElement('span');
+          noise.className = 'injected-badge';
+          noise.textContent = 'NEW';
+          row.insertBefore(noise, row.firstChild);
+        });
+        const tbody = document.getElementById('orders-tbody');
+        const adRow = document.createElement('tr');
+        adRow.innerHTML = '<td>ORD-0000</td><td>置顶公告行</td><td><input value="0" /></td><td><button>忽略</button></td>';
+        tbody.insertBefore(adRow, tbody.firstChild);
+      } else if (mode === 'wrap_divs') {
+        // Wrap targets inside 2 extra <div> containers (breaks rigid XPath/CSS)
+        document.querySelectorAll('[data-bench-id]').forEach((el) => {
+          if (el.tagName === 'TD' || el.tagName === 'TR') return;
+          const parent = el.parentElement;
+          if (!parent || parent.tagName === 'LABEL') return;
+          const w1 = document.createElement('div');
+          const w2 = document.createElement('div');
+          w1.className = 'css-wrap-outer-99a';
+          w2.className = 'css-wrap-inner-88b';
+          parent.insertBefore(w1, el);
+          w1.appendChild(w2);
+          w2.appendChild(el);
+        });
+      } else if (mode === 'refactor_tag') {
+        // Replace <div role="button"> with semantic <button>
+        const oldEl = document.querySelector('[data-bench-id="E1"]');
+        if (oldEl && oldEl.tagName === 'DIV') {
+          const newBtn = document.createElement('button');
+          newBtn.className = 'css-real-btn-999';
+          newBtn.setAttribute('data-bench-id', 'E1');
+          newBtn.textContent = oldEl.textContent;
+          oldEl.parentElement.replaceChild(newBtn, oldEl);
+        }
+      }
+    };
+  </script>
+</body>
+</html>
