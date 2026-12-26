@@ -219,14 +219,22 @@ const tabSel = arg.tab_selector || '.docs-sheet-tab';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+function getSpreadsheetBasePath() {
+  const path = String(window.location ? window.location.pathname : '');
+  const m = path.match(/(\/spreadsheets(?:\/u\/\d+)?\/d\/[a-zA-Z0-9-_]+)/);
+  return m ? m[1] : '';
+}
+
 function getSpreadsheetId() {
-  const m = String(window.location ? window.location.pathname : '').match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  const m = String(window.location ? window.location.pathname : '').match(/\/spreadsheets(?:\/u\/\d+)?\/d\/([a-zA-Z0-9-_]+)/);
   return m ? m[1] : '';
 }
 
 function getHashGid() {
   const m = String(window.location ? window.location.hash : '').match(/gid=(\d+)/);
-  return m ? m[1] : '0';
+  if (m) return m[1];
+  const q = String(window.location ? window.location.search : '').match(/[?&]gid=(\d+)/);
+  return q ? q[1] : '0';
 }
 
 function colLettersToZeroIdx(letters) {
@@ -328,61 +336,25 @@ function getEditorTarget() {
   );
 }
 
-function formatGvizCell(cell, valueType) {
-  if (!cell) return '';
-  if (valueType === 'text') {
-    if (cell.f !== undefined && cell.f !== null) return String(cell.f);
-    if (cell.v !== undefined && cell.v !== null) return String(cell.v);
-    return '';
-  }
-  if (cell.v !== undefined && cell.v !== null) return String(cell.v);
-  if (cell.f !== undefined && cell.f !== null) return String(cell.f);
-  return '';
-}
-
-function parseGvizJsonp(rawText) {
-  const start = rawText.indexOf('{');
-  const end = rawText.lastIndexOf('}');
-  if (start < 0 || end <= start) {
-    throw new Error('Google 表格 gviz 响应解析失败');
-  }
-  return JSON.parse(rawText.slice(start, end + 1));
-}
-
 function parseTsv(rawText) {
   if (!rawText) return [];
-  return rawText.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').map((line) => line.split('\t'));
+  const norm = rawText.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  if (!norm.length) return [];
+  return norm.split('\n').map((line) => line.split('\t'));
 }
 
-async function fetchSheetMatrix(sid, gid, cellRange, valueType) {
-  if (!sid) {
-    throw new Error('当前页面 URL 不包含有效的 Google 表格 ID (/spreadsheets/d/...)。');
+async function fetchSheetMatrix(basePath, gid, cellRange) {
+  if (!basePath) {
+    throw new Error('当前页面 URL 不包含有效的 Google 表格路径 (/spreadsheets/d/...)。');
   }
-  const qRange = cellRange ? `&range=${encodeURIComponent(cellRange)}` : '';
-  const gvizUrl = `${window.location.origin}/spreadsheets/d/${sid}/gviz/tq?tqx=out:json&headers=0&gid=${encodeURIComponent(gid || '0')}${qRange}`;
-  try {
-    const resp = await fetch(gvizUrl, { credentials: 'include' });
-    if (resp.ok) {
-      const txt = await resp.text();
-      const parsed = parseGvizJsonp(txt);
-      if (parsed && parsed.status !== 'error' && parsed.table) {
-        const rows = (parsed.table.rows || []).map((rowObj) => {
-          const cells = (rowObj && rowObj.c) || [];
-          return cells.map((c) => formatGvizCell(c, valueType || 'text'));
-        });
-        return { values: rows, engine: 'google_web_gviz' };
-      }
-    }
-  } catch (e) {
-    // Fallback to TSV export below
+  // Live-verified: credentials='same-origin' sends cookies on first hop (docs.google.com)
+  // and drops credentials on 302 redirect to googleusercontent.com where ACAO='*' passes CORS cleanly.
+  const tsvUrl = `${window.location.origin}${basePath}/export?format=tsv&gid=${encodeURIComponent(gid || '0')}`;
+  const resp = await fetch(tsvUrl, { credentials: 'same-origin' });
+  if (!resp.ok) {
+    throw new Error(`无法读取 Google 表格数据（HTTP ${resp.status}），请确认已在浏览器中登录且拥有查看权限。`);
   }
-
-  const tsvUrl = `${window.location.origin}/spreadsheets/d/${sid}/export?format=tsv&gid=${encodeURIComponent(gid || '0')}`;
-  const resp2 = await fetch(tsvUrl, { credentials: 'include' });
-  if (!resp2.ok) {
-    throw new Error(`无法读取 Google 表格数据（HTTP ${resp2.status}），请确认已在浏览器中登录且拥有查看权限。`);
-  }
-  const allRows = parseTsv(await resp2.text());
+  const allRows = parseTsv(await resp.text());
   const rect = parseA1Range(cellRange);
   if (!rect) return { values: allRows, engine: 'google_web_tsv' };
   const sliced = [];
@@ -444,7 +416,7 @@ const bridge = {
   nameBoxSel: nameBoxSel,
   tabSel: tabSel,
   getEngine() {
-    return getSpreadsheetId() ? 'google_web_gviz' : 'google_web_dom';
+    return getSpreadsheetBasePath() ? 'google_web_tsv' : 'google_web_dom';
   },
   listSheets(sel) {
     return getTabEntries(sel).map((e) => e.name);
@@ -461,7 +433,7 @@ const bridge = {
       fireMouseClick(meta.el);
       await sleep(220);
     }
-    return { sheet_name: meta.name, gid: meta.gid, activated: true, engine: this.getEngine() };
+    return { sheet_name: meta.name, gid: meta.gid || getHashGid(), activated: true, engine: this.getEngine() };
   },
   async addSheet(sheetName) {
     const addBtn = document.querySelector('.docs-sheet-add-button');
@@ -551,9 +523,9 @@ const bridge = {
     return true;
   },
   async getRowColCount(sheetName) {
-    const sid = getSpreadsheetId();
-    const meta = resolveSheetMeta(sheetName);
-    const res = await fetchSheetMatrix(sid, meta.gid || getHashGid(), '', 'value');
+    const basePath = getSpreadsheetBasePath();
+    if (sheetName) await this.switchSheet(sheetName);
+    const res = await fetchSheetMatrix(basePath, getHashGid(), '');
     const rows = res.values || [];
     let usedRows = 0;
     let usedCols = 0;
@@ -579,9 +551,9 @@ const bridge = {
     };
   },
   async readRange(cellRange, sheetName, valueType) {
-    const sid = getSpreadsheetId();
-    const meta = resolveSheetMeta(sheetName);
-    return await fetchSheetMatrix(sid, meta.gid || getHashGid(), cellRange || '', valueType || 'text');
+    const basePath = getSpreadsheetBasePath();
+    if (sheetName) await this.switchSheet(sheetName);
+    return await fetchSheetMatrix(basePath, getHashGid(), cellRange || '');
   },
   async writeRange(cellRange, values, tsv, sheetName, sel) {
     if (sheetName) await this.switchSheet(sheetName);
@@ -661,9 +633,13 @@ const bridge = {
       if (!/^[0-9A-F]{6}$/.test(m)) throw new Error('无效的颜色值 "' + h + '"，请使用 #RRGGBB 格式（如 #FFF2CC）。');
       return '#' + m;
     };
-    const applyPickerColor = async (btnId, hexColor) => {
-      const btn = document.getElementById(btnId);
-      if (!btn) throw new Error(`未找到 Google 表格颜色工具栏按钮 (#${btnId})。`);
+    const applyPickerColor = async (selectors, hexColor) => {
+      let btn = null;
+      for (const s of selectors) {
+        btn = document.querySelector(s);
+        if (btn) break;
+      }
+      if (!btn) throw new Error(`未找到 Google 表格颜色工具栏按钮 (${selectors[0]})。`);
       fireMouseClick(btn);
       await sleep(160);
       const lowerHex = hexColor.toLowerCase();
@@ -697,8 +673,8 @@ const bridge = {
     };
     const bgHex = bgColor ? normalizeHex(bgColor) : '';
     const fontHex = fontColor ? normalizeHex(fontColor) : '';
-    if (bgHex) await applyPickerColor('t-bg-color', bgHex);
-    if (fontHex) await applyPickerColor('t-text-color', fontHex);
+    if (bgHex) await applyPickerColor(['#t-cell-color', '#t-fill-color', '#t-bg-color', '[aria-label*="Fill color"]', '[aria-label*="填充颜色"]'], bgHex);
+    if (fontHex) await applyPickerColor(['#t-text-color', '[aria-label*="Text color"]', '[aria-label*="文本颜色"]'], fontHex);
     return { range: cellRange, bg_color: bgHex, font_color: fontHex, styled: true, engine: 'google_web_dom' };
   },
   async mergeCells(cellRange, sheetName, sel) {
