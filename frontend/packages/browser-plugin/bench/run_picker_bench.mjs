@@ -201,16 +201,17 @@ async function runScenario(cdp, bundleJs, scenarioName, mutations) {
 
   const report = await cdp.eval(`(async () => {
     const P = window.__AstronPicker;
-    const ids = ['A1', 'A2', 'A3', 'B1', 'B2', 'B3', 'B4', 'C1', 'C2', 'D1', 'E1', 'F1'];
+    const ids = ['A1', 'A2', 'A3', 'B1', 'B2', 'B3', 'B4', 'C1', 'C2', 'D1', 'E1', 'F1', 'G1', 'H1', 'I1'];
 
     function findBenchTarget(bid) {
       if (bid === 'D1') return window.__shadowTarget;
+      if (bid === 'I1') return window.__iframeDoc ? window.__iframeDoc.querySelector('[data-bench-id="I1"]') : null;
       return document.querySelector('[data-bench-id="' + bid + '"]');
     }
 
     // Naive legacy baseline: raw id or absolute positional XPath
-    function captureNaive(el, isShadow) {
-      if (isShadow) return { mode: 'css', val: '#' + el.id };
+    function captureNaive(el, isShadow, isIframe) {
+      if (isShadow || isIframe) return { mode: 'css', val: '#' + el.id };
       if (el.id) return { mode: 'xpath', val: '//*[@id="' + el.id + '"]' };
       return { mode: 'xpath', val: P.getXpath(el, true) };
     }
@@ -232,12 +233,13 @@ async function runScenario(cdp, bundleJs, scenarioName, mutations) {
       const name = P.computeAccessibleName(el);
       return { mode: 'role', role, name };
     }
-    function replayPlaywrightStyle(spec) {
+    function replayPlaywrightStyle(spec, rootDoc) {
+      const r = rootDoc || document;
       if (spec.mode === 'testid') {
-        return Array.from(document.querySelectorAll('[data-testid="' + spec.val + '"]'));
+        return Array.from(r.querySelectorAll('[data-testid="' + spec.val + '"]'));
       }
       if (spec.role && spec.name) {
-        return P.findByRoleAndName(spec.role, spec.name) || [];
+        return P.findByRoleAndName(spec.role, spec.name, r) || [];
       }
       return [];
     }
@@ -247,13 +249,15 @@ async function runScenario(cdp, bundleJs, scenarioName, mutations) {
     for (const bid of ids) {
       const el = findBenchTarget(bid);
       const isShadow = bid === 'D1';
-      const pathDirs = isShadow ? [{ tag: el.tagName.toLowerCase(), checked: true, attrs: [
-        { name: 'aria-label', value: el.getAttribute('aria-label') || '', checked: true, type: 0 },
+      const isIframe = bid === 'I1';
+      const pathDirs = (isShadow || isIframe) ? [{ tag: el.tagName.toLowerCase(), checked: true, attrs: [
+        ...(el.getAttribute('data-testid') ? [{ name: 'data-testid', value: el.getAttribute('data-testid'), checked: true, type: 0 }] : []),
+        ...(el.getAttribute('aria-label') ? [{ name: 'aria-label', value: el.getAttribute('aria-label'), checked: true, type: 0 }] : []),
         { name: 'text', value: el.textContent || '', checked: true, type: 1 },
       ]}] : P.getElementDirectory(el, true);
-      const xpath = isShadow ? '' : P.Utils.generateXPath(pathDirs);
-      const cssSelector = isShadow ? 'x-toolbar>$shadow$>x-action-card>$shadow$>#' + el.id : P.getNthCssSelector(el);
-      const anchor = isShadow ? null : P.captureAnchorInfo(el);
+      const xpath = (isShadow || isIframe) ? '' : P.Utils.generateXPath(pathDirs);
+      const cssSelector = isShadow ? 'x-toolbar>$shadow$>x-action-card>$shadow$>#' + el.id : (isIframe ? '#' + el.id : P.getNthCssSelector(el));
+      const anchor = (isShadow || isIframe) ? null : P.captureAnchorInfo(el);
       const rect = el.getBoundingClientRect().toJSON();
       captured[bid] = {
         astron: {
@@ -261,6 +265,7 @@ async function runScenario(cdp, bundleJs, scenarioName, mutations) {
           cssSelector,
           pathDirs,
           shadowRoot: isShadow,
+          isIframe,
           checkType: 'visualization',
           matchTypes: [],
           anchor,
@@ -268,24 +273,31 @@ async function runScenario(cdp, bundleJs, scenarioName, mutations) {
           text: (el.textContent || '').trim(),
           rect,
         },
-        naive: captureNaive(el, isShadow),
+        naive: captureNaive(el, isShadow, isIframe),
         pw: capturePlaywrightStyle(el),
       };
     }
 
-    // 2. Apply DOM mutations
+    // 2. Apply DOM mutations (including inside nested iframe)
     const muts = ${JSON.stringify(mutations)};
     for (const m of muts) {
       window.__mutateDOM(m);
+      if (m === 'refresh_hashes' && window.__iframeTarget) {
+        window.__iframeTarget.id = 'el-id-ifr-' + Math.floor(Math.random() * 90000 + 10000);
+        window.__iframeTarget.className = 'css-ifr-' + Math.random().toString(16).slice(2, 8);
+      }
     }
 
     // 3. Replay and score
     const results = [];
     for (const bid of ids) {
       const expected = findBenchTarget(bid);
-      const aFound = P.getElementByElementInfo(captured[bid].astron) || [];
+      const isIframe = bid === 'I1';
+      const aFound = isIframe
+        ? (P.fuzzyFindElement(captured[bid].astron, window.__iframeDoc) || [])
+        : (P.getElementByElementInfo(captured[bid].astron) || []);
       const nFound = replayNaive(captured[bid].naive) || [];
-      const pFound = replayPlaywrightStyle(captured[bid].pw) || [];
+      const pFound = replayPlaywrightStyle(captured[bid].pw, isIframe ? window.__iframeDoc : document) || [];
 
       const aOk = aFound.length === 1 && aFound[0] === expected;
       const nOk = nFound.length === 1 && nFound[0] === expected;

@@ -102,6 +102,37 @@
     </div>
   </section>
 
+  <!-- Category G: Pure SVG Icon Button (No Text) -->
+  <section id="cat-svg">
+    <h2>G. 纯 SVG 图标按钮（无文本节点）</h2>
+    <div class="row">
+      <button id="el-id-svg-1" class="css-icon-btn1" aria-label="刷新统计数据" title="刷新统计数据" data-bench-id="G1">
+        <svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- Category H: Duplicate-Text Buttons Disambiguated by Card Context -->
+  <section id="cat-dup">
+    <h2>H. 同名按钮歧义区分（多卡片同名“删除”按钮）</h2>
+    <div class="row">
+      <div class="card-item" data-card="alpha">
+        <span class="card-title">测试卡片 A</span>
+        <button class="css-del-a">删除</button>
+      </div>
+      <div class="card-item" data-card="beta">
+        <span class="card-title">测试卡片 B</span>
+        <button class="css-del-b" data-action="delete-beta" data-bench-id="H1">删除</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Category I: Same-Origin Nested Iframe -->
+  <section id="cat-iframe">
+    <h2>I. 同源嵌套 iframe 内部控件</h2>
+    <iframe id="nested-frame" name="order_detail_frame" style="width:100%;height:70px;border:1px solid #ccc;"></iframe>
+  </section>
+
   <!-- Category F: Actionability Guard (Off-screen & Moving) -->
   <div class="spacer">向下滚动区域（测试 Actionability Guard 自动滚动与等待静止）</div>
   <section id="cat-actionability">
@@ -129,6 +160,18 @@
       sr2.appendChild(btn);
       mount.appendChild(outer);
       window.__shadowTarget = btn;
+    })();
+
+    // Populate same-origin nested iframe with dynamic-hash button
+    (function buildIframe() {
+      const fr = document.getElementById('nested-frame');
+      if (!fr || !fr.contentDocument) return;
+      const fdoc = fr.contentDocument;
+      fdoc.open();
+      fdoc.write('<!doctype html><html><body><div class="row"><button id="el-id-ifr-1" class="css-ifr-9a1" data-testid="iframe-save-btn" data-bench-id="I1">保存子页</button></div></body></html>');
+      fdoc.close();
+      window.__iframeDoc = fdoc;
+      window.__iframeTarget = fdoc.querySelector('[data-bench-id="I1"]');
     })();
 
     // Deterministic DOM mutation operators simulating real frontend releases

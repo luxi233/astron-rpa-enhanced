@@ -329,6 +329,137 @@ def _text_similarity(a: str, b: str) -> float:
     return difflib.SequenceMatcher(None, na, nb).ratio()
 
 
+_default_ocr_cached: Optional[Callable[[Any], list[dict]]] = None
+_default_ocr_probed: bool = False
+
+
+def get_default_ocr_engine() -> Optional[Callable[[Any], list[dict]]]:
+    """
+    自动探测环境中已安装的轻量本地 OCR 引擎（优先 RapidOCR，其次 PaddleOCR），
+    统一包装为 ocr_engine(img) -> [{"text", "box": (l, t, r, b), "score"}].
+    """
+    global _default_ocr_cached, _default_ocr_probed
+    if _default_ocr_probed:
+        return _default_ocr_cached
+    _default_ocr_probed = True
+
+    try:
+        from rapidocr_onnxruntime import RapidOCR  # type: ignore
+
+        engine = RapidOCR()
+
+        def _run_rapid(img) -> list[dict]:
+            result, _ = engine(img)
+            out: list[dict] = []
+            for item in result or []:
+                poly, txt, score = item[0], item[1], float(item[2])
+                xs = [p[0] for p in poly]
+                ys = [p[1] for p in poly]
+                out.append({"text": str(txt), "box": (int(min(xs)), int(min(ys)), int(max(xs)), int(max(ys))), "score": score})
+            return out
+
+        _default_ocr_cached = _run_rapid
+        return _default_ocr_cached
+    except Exception:
+        pass
+
+    try:
+        from paddleocr import PaddleOCR  # type: ignore
+
+        engine = PaddleOCR(use_angle_cls=False, lang="ch", show_log=False)
+
+        def _run_paddle(img) -> list[dict]:
+            res = engine.ocr(img, cls=False)
+            out: list[dict] = []
+            for page in res or []:
+                for item in page or []:
+                    poly, (txt, score) = item[0], item[1]
+                    xs = [p[0] for p in poly]
+                    ys = [p[1] for p in poly]
+                    out.append({"text": str(txt), "box": (int(min(xs)), int(min(ys)), int(max(xs)), int(max(ys))), "score": float(score)})
+            return out
+
+        _default_ocr_cached = _run_paddle
+        return _default_ocr_cached
+    except Exception:
+        pass
+
+    return None
+
+
+def anchor_offset_fallback(
+    element: dict,
+    ocr_engine: Optional[Callable[[Any], list[dict]]] = None,
+    screen_grabber: Optional[Callable[[], Any]] = None,
+    dpi_scale: float = 1.0,
+    min_similarity: float = 0.80,
+) -> Optional[OCRFallbackLocator]:
+    """
+    静态锚点 + 相对偏移坐标兜底（适用于 Canvas / DirectUI / 远程桌面等无 UIA 节点的自绘控件）：
+    先通过 OCR 定位邻近静态标签锚点，再叠加拾取时记录的相对偏移 (offset_x, offset_y) 推算目标区域。
+    """
+    if ocr_engine is None:
+        return None
+    raw_anchor = element.get("anchor")
+    if not isinstance(raw_anchor, dict):
+        fb = element.get("fallback_meta")
+        raw_anchor = fb.get("anchor") if isinstance(fb, dict) else None
+    if not isinstance(raw_anchor, dict):
+        return None
+
+    anchor_text = str(raw_anchor.get("text") or "").strip()
+    dx = raw_anchor.get("offset_x", raw_anchor.get("dx"))
+    dy = raw_anchor.get("offset_y", raw_anchor.get("dy"))
+    if not anchor_text or dx is None or dy is None:
+        return None
+
+    try:
+        dx_px = int(round(float(dx) * dpi_scale))
+        dy_px = int(round(float(dy) * dpi_scale))
+        hist_rect = _extract_historical_rect(element)
+        target_w = (hist_rect[2] - hist_rect[0]) if hist_rect else int(round(80 * dpi_scale))
+        target_h = (hist_rect[3] - hist_rect[1]) if hist_rect else int(round(28 * dpi_scale))
+
+        if screen_grabber is not None:
+            screen_img = screen_grabber()
+        else:
+            from PIL import ImageGrab
+            import numpy as np
+
+            screen_img = np.array(ImageGrab.grab(all_screens=True))
+        if screen_img is None:
+            return None
+
+        detections = ocr_engine(screen_img) or []
+        best_box = None
+        best_sim = 0.0
+        for det in detections:
+            det_text = str(det.get("text") or "").strip()
+            box = det.get("box")
+            if not det_text or not box or len(box) != 4:
+                continue
+            sim = _text_similarity(anchor_text, det_text)
+            if sim > best_sim:
+                best_sim = sim
+                best_box = box
+
+        if best_box is not None and best_sim >= min_similarity:
+            left = int(best_box[0]) + dx_px
+            top = int(best_box[1]) + dy_px
+            rect = Rect(left, top, left + max(8, target_w), top + max(8, target_h))
+            report = HealingReport(
+                healed=True,
+                strategy="anchor_offset",
+                confidence=round(best_sim, 4),
+                detail=f"Recovered via OCR anchor '{anchor_text}' + offset ({dx_px}, {dy_px})",
+            )
+            return OCRFallbackLocator(rect=rect, report=report)
+    except Exception as exc:
+        logger.debug(f"[Self-Healing] Anchor offset fallback failed: {exc}")
+
+    return None
+
+
 def ocr_text_fallback(
     element: dict,
     ocr_engine: Optional[Callable[[Any], list[dict]]] = None,
@@ -573,17 +704,28 @@ class SelfHealingEngine:
                 logger.warning(f"[Self-Healing] {anchor_result.healing_report.detail}")
                 return anchor_result, anchor_result.healing_report
 
-        # Tier 3: 局部 ROI OCR 文本兜底
-        if ocr_engine is not None:
+        # Tier 3a: 局部 ROI OCR 文本兜底（未显式传入时自动探测本地 RapidOCR / PaddleOCR）
+        effective_ocr = ocr_engine if ocr_engine is not None else get_default_ocr_engine()
+        if effective_ocr is not None:
             ocr_result = ocr_text_fallback(
                 element,
-                ocr_engine=ocr_engine,
+                ocr_engine=effective_ocr,
                 screen_grabber=screen_grabber,
                 min_similarity=ocr_min_similarity,
             )
             if ocr_result is not None:
                 logger.warning(f"[Self-Healing] {ocr_result.healing_report.detail}")
                 return ocr_result, ocr_result.healing_report
+
+            # Tier 3b: 静态锚点 + 相对偏移坐标兜底（应对无文字的自绘输入框/复选框/远程桌面）
+            offset_result = anchor_offset_fallback(
+                element,
+                ocr_engine=effective_ocr,
+                screen_grabber=screen_grabber,
+            )
+            if offset_result is not None:
+                logger.warning(f"[Self-Healing] {offset_result.healing_report.detail}")
+                return offset_result, offset_result.healing_report
 
         # Tier 4: 多尺度 CV 视觉模板兜底
         cv_result = cv_template_fallback(

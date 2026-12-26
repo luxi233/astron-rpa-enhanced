@@ -17,6 +17,12 @@ from astronverse.picker.engines.uia_picker import UIAElement, UIAOperate
 from astronverse.picker.logger import logger
 from astronverse.picker.utils.browser import BrowserControlFinder
 
+try:
+    from astronverse.locator.utils.cef_accessibility import activate_cef_accessibility, is_chromium_render_class
+except ImportError:
+    activate_cef_accessibility = None
+    is_chromium_render_class = None
+
 
 class PickerCore(IPickerCore):
     """拾取的功能集合, 比如鼠标位置，窗口，元素"""
@@ -109,6 +115,16 @@ class PickerCore(IPickerCore):
         if not start_control:
             logger.info("拾取预处理 start_control 为空")
             return DrawResult(success=False, error_message="未找到起始控件")
+
+        # 若悬停在 CEF/Electron 渲染宿主窗口上，自动唤醒内部 UIA 无障碍树
+        if is_chromium_render_class is not None and activate_cef_accessibility is not None:
+            try:
+                ctrl_cls = getattr(start_control, "ClassName", None)
+                ctrl_hwnd = getattr(start_control, "NativeWindowHandle", 0)
+                if ctrl_hwnd and is_chromium_render_class(ctrl_cls):
+                    activate_cef_accessibility(ctrl_hwnd)
+            except Exception:
+                pass
 
         process_id = UIAOperate.get_process_id(start_control)
 
