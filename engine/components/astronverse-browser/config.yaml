@@ -388,3 +388,57 @@ atomic:
     icon: download
     path:
     - /atomicTree/web/web.file
+  CrossOriginXPath.init_iframe:
+    title: 初始化IFrame
+    comment: 初始化跨域或同域 IFrame 上下文对象
+    icon: open-browser
+    path:
+    - /atomicTree/web
+  CrossOriginXPath.switch_iframe:
+    title: 切换IFrame
+    comment: 切换当前活动的跨域或同域 IFrame 上下文
+    icon: switch-existing-tab
+    path:
+    - /atomicTree/web
+  CrossOriginXPath.get_element:
+    title: 获取元素对象-XPath跨域
+    comment: 通过 XPath 在目标跨域 IFrame 中获取单个元素对象
+    icon: get-element-object-web
+    path:
+    - /atomicTree/web
+  CrossOriginXPath.get_similar_elements:
+    title: 获取相似元素列表-XPath跨域
+    comment: 通过 XPath 在目标跨域 IFrame 中获取相似元素对象列表
+    icon: get-similar-elements-web
+    path:
+    - /atomicTree/web
+  CrossOriginXPath.click_element:
+    title: 点击元素-Xpath跨域
+    comment: 在目标跨域 IFrame 中点击 XPath 元素
+    icon: click-element-web
+    path:
+    - /atomicTree/web
+  CrossOriginXPath.fill_input:
+    title: 填写输入框-Xpath跨域
+    comment: 在目标跨域 IFrame 中填写 XPath 输入框内容
+    icon: fill-input-web
+    path:
+    - /atomicTree/web
+  CrossOriginXPath.wait_element:
+    title: 等待元素-XPath跨域
+    comment: 等待跨域 IFrame 中的 XPath 元素出现、可见或消失
+    icon: wait-element-web
+    path:
+    - /atomicTree/web
+  CrossOriginXPath.get_attribute:
+    title: 获取元素属性-XPath跨域
+    comment: 获取跨域 IFrame 中指定 XPath 元素的属性值
+    icon: element-operation-web
+    path:
+    - /atomicTree/web
+  CrossOriginXPath.get_element_info:
+    title: 获取元素信息-XPath跨域
+    comment: 获取跨域 IFrame 中 XPath 元素的文本、属性与坐标等完整信息
+    icon: get-element-text-web
+    path:
+    - /atomicTree/web

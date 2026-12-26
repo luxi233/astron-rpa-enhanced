@@ -2369,5 +2369,305 @@
                 "tip": "下载文件路径与状态字典"
             }
         }
+    },
+    "CrossOriginXPath.init_iframe": {
+        "title": "初始化IFrame",
+        "comment": "在浏览器对象 @{browser_obj} 中初始化跨域/同域 IFrame 上下文，输出至 @{iframe_ctx}",
+        "inputList": {
+            "browser_obj": {
+                "title": "浏览器对象",
+                "tip": "已打开的浏览器对象或受控浏览器会话 ID"
+            },
+            "frame_url_match": {
+                "title": "跨域 Frame URL 关键字",
+                "tip": "用于匹配目标跨域 iframe 的 URL 关键字，留空表示主页面"
+            },
+            "iframe_xpath": {
+                "title": "同域 IFrame XPath",
+                "tip": "可选，定位同域 iframe 元素的 XPath"
+            },
+            "timeout": {
+                "title": "超时时间（秒）",
+                "tip": "等待 IFrame 就绪的最长时间（秒）"
+            }
+        },
+        "outputList": {
+            "iframe_ctx": {
+                "title": "IFrame 上下文",
+                "tip": "初始化后的 IFrame 上下文对象"
+            }
+        }
+    },
+    "CrossOriginXPath.switch_iframe": {
+        "title": "切换IFrame",
+        "comment": "按 @{switch_mode} 模式切换当前 IFrame 上下文 @{iframe_ctx}",
+        "inputList": {
+            "iframe_ctx": {
+                "title": "IFrame 上下文",
+                "tip": "初始化IFrame或切换IFrame返回的上下文对象"
+            },
+            "frame_url_match": {
+                "title": "目标跨域 Frame URL 关键字",
+                "tip": "切换到目标跨域 iframe 时的 URL 匹配关键字"
+            },
+            "iframe_xpath": {
+                "title": "目标同域 IFrame XPath",
+                "tip": "切换到目标同域 iframe 时的 XPath"
+            },
+            "switch_mode": {
+                "title": "切换模式",
+                "tip": "选择切换到目标帧(target)、返回上一级(parent)或返回主页面(default)"
+            },
+            "timeout": {
+                "title": "超时时间（秒）",
+                "tip": "等待目标 IFrame 就绪的最长时间（秒）"
+            }
+        },
+        "outputList": {
+            "iframe_ctx": {
+                "title": "新 IFrame 上下文",
+                "tip": "切换后的活动 IFrame 上下文对象"
+            }
+        }
+    },
+    "CrossOriginXPath.get_element": {
+        "title": "获取元素对象-XPath跨域",
+        "comment": "在 @{iframe_ctx} 中通过 XPath @{xpath} 获取元素对象，输出至 @{element_obj}",
+        "inputList": {
+            "iframe_ctx": {
+                "title": "IFrame 上下文",
+                "tip": "目标 IFrame 上下文对象"
+            },
+            "xpath": {
+                "title": "元素 XPath",
+                "tip": "用于定位目标元素的 XPath 表达式"
+            },
+            "index": {
+                "title": "匹配序号",
+                "tip": "多个匹配结果时的下标，从 0 开始，支持负数"
+            },
+            "timeout": {
+                "title": "超时时间（秒）",
+                "tip": "等待元素出现的最长时间（秒）"
+            }
+        },
+        "outputList": {
+            "element_obj": {
+                "title": "元素对象",
+                "tip": "跨域 XPath 元素引用对象"
+            }
+        }
+    },
+    "CrossOriginXPath.get_similar_elements": {
+        "title": "获取相似元素列表-XPath跨域",
+        "comment": "在 @{iframe_ctx} 中通过 XPath @{xpath} 获取相似元素列表，输出至 @{elements}",
+        "inputList": {
+            "iframe_ctx": {
+                "title": "IFrame 上下文",
+                "tip": "目标 IFrame 上下文对象"
+            },
+            "xpath": {
+                "title": "元素 XPath",
+                "tip": "匹配一组相似元素的 XPath 表达式"
+            },
+            "max_count": {
+                "title": "最大返回数量",
+                "tip": "0 表示不限制，正数表示最多返回前 N 个元素"
+            },
+            "timeout": {
+                "title": "超时时间（秒）",
+                "tip": "等待元素出现的最长时间（秒）"
+            }
+        },
+        "outputList": {
+            "elements": {
+                "title": "元素对象列表",
+                "tip": "匹配到的相似元素对象列表"
+            }
+        }
+    },
+    "CrossOriginXPath.click_element": {
+        "title": "点击元素-Xpath跨域",
+        "comment": "在跨域 IFrame 中以 @{click_type} 方式点击元素 @{xpath||element_obj}",
+        "inputList": {
+            "iframe_ctx": {
+                "title": "IFrame 上下文",
+                "tip": "目标 IFrame 上下文对象（传入 element_obj 时可留空）"
+            },
+            "xpath": {
+                "title": "元素 XPath",
+                "tip": "目标元素的 XPath（与元素对象二选一）"
+            },
+            "element_obj": {
+                "title": "元素对象",
+                "tip": "由获取元素对象指令返回的跨域元素对象"
+            },
+            "click_type": {
+                "title": "点击方式",
+                "tip": "支持单击左键(left)、双击左键(double)、右键点击(right)"
+            },
+            "index": {
+                "title": "匹配序号",
+                "tip": "通过 XPath 匹配多个元素时的下标"
+            },
+            "scroll_into_view": {
+                "title": "滚动至可视区",
+                "tip": "点击前是否先将元素滚动到可视区域中央"
+            },
+            "timeout": {
+                "title": "超时时间（秒）",
+                "tip": "等待元素可点击的最长时间（秒）"
+            }
+        },
+        "outputList": {
+            "click_result": {
+                "title": "点击结果",
+                "tip": "包含 clicked、tag、click_type 的结果字典"
+            }
+        }
+    },
+    "CrossOriginXPath.fill_input": {
+        "title": "填写输入框-Xpath跨域",
+        "comment": "在跨域 IFrame 中向输入框 @{xpath||element_obj} 填写内容 @{text}",
+        "inputList": {
+            "iframe_ctx": {
+                "title": "IFrame 上下文",
+                "tip": "目标 IFrame 上下文对象（传入 element_obj 时可留空）"
+            },
+            "text": {
+                "title": "输入文本",
+                "tip": "要写入输入框的文本内容"
+            },
+            "xpath": {
+                "title": "元素 XPath",
+                "tip": "输入框元素的 XPath（与元素对象二选一）"
+            },
+            "element_obj": {
+                "title": "元素对象",
+                "tip": "由获取元素对象指令返回的跨域元素对象"
+            },
+            "clear_first": {
+                "title": "输入前清空",
+                "tip": "勾选则覆盖原内容，取消则追加输入"
+            },
+            "press_enter": {
+                "title": "输入后回车",
+                "tip": "输入完成后是否触发 Enter 键事件"
+            },
+            "index": {
+                "title": "匹配序号",
+                "tip": "通过 XPath 匹配多个元素时的下标"
+            },
+            "timeout": {
+                "title": "超时时间（秒）",
+                "tip": "等待输入框出现的最长时间（秒）"
+            }
+        },
+        "outputList": {
+            "fill_result": {
+                "title": "填写结果",
+                "tip": "包含 filled、tag、value 的结果字典"
+            }
+        }
+    },
+    "CrossOriginXPath.wait_element": {
+        "title": "等待元素-XPath跨域",
+        "comment": "在 @{iframe_ctx} 中等待 XPath @{xpath} 元素 @{wait_state}，输出至 @{wait_result}",
+        "inputList": {
+            "iframe_ctx": {
+                "title": "IFrame 上下文",
+                "tip": "目标 IFrame 上下文对象"
+            },
+            "xpath": {
+                "title": "元素 XPath",
+                "tip": "需要等待的元素 XPath 表达式"
+            },
+            "wait_state": {
+                "title": "等待状态",
+                "tip": "等待元素出现(appear)、可见(visible)或消失(disappear)"
+            },
+            "timeout": {
+                "title": "超时时间（秒）",
+                "tip": "最长等待时间（秒）"
+            },
+            "poll_interval": {
+                "title": "轮询间隔（秒）",
+                "tip": "每次检测之间的时间间隔（秒）"
+            }
+        },
+        "outputList": {
+            "wait_result": {
+                "title": "等待结果",
+                "tip": "包含 matched、wait_state、count、elapsed_seconds 的结果字典"
+            }
+        }
+    },
+    "CrossOriginXPath.get_attribute": {
+        "title": "获取元素属性-XPath跨域",
+        "comment": "获取跨域 IFrame 中元素 @{xpath||element_obj} 的属性 @{attr_name}，输出至 @{attr_value}",
+        "inputList": {
+            "iframe_ctx": {
+                "title": "IFrame 上下文",
+                "tip": "目标 IFrame 上下文对象（传入 element_obj 时可留空）"
+            },
+            "attr_name": {
+                "title": "属性名称",
+                "tip": "要获取的 HTML 属性或 DOM 属性名（如 href、value、data-id）"
+            },
+            "xpath": {
+                "title": "元素 XPath",
+                "tip": "目标元素的 XPath（与元素对象二选一）"
+            },
+            "element_obj": {
+                "title": "元素对象",
+                "tip": "由获取元素对象指令返回的跨域元素对象"
+            },
+            "index": {
+                "title": "匹配序号",
+                "tip": "通过 XPath 匹配多个元素时的下标"
+            },
+            "timeout": {
+                "title": "超时时间（秒）",
+                "tip": "等待元素出现的最长时间（秒）"
+            }
+        },
+        "outputList": {
+            "attr_value": {
+                "title": "属性值",
+                "tip": "读取到的元素属性值"
+            }
+        }
+    },
+    "CrossOriginXPath.get_element_info": {
+        "title": "获取元素信息-XPath跨域",
+        "comment": "获取跨域 IFrame 中元素 @{xpath||element_obj} 的完整信息，输出至 @{element_info}",
+        "inputList": {
+            "iframe_ctx": {
+                "title": "IFrame 上下文",
+                "tip": "目标 IFrame 上下文对象（传入 element_obj 时可留空）"
+            },
+            "xpath": {
+                "title": "元素 XPath",
+                "tip": "目标元素的 XPath（与元素对象二选一）"
+            },
+            "element_obj": {
+                "title": "元素对象",
+                "tip": "由获取元素对象指令返回的跨域元素对象"
+            },
+            "index": {
+                "title": "匹配序号",
+                "tip": "通过 XPath 匹配多个元素时的下标"
+            },
+            "timeout": {
+                "title": "超时时间（秒）",
+                "tip": "等待元素出现的最长时间（秒）"
+            }
+        },
+        "outputList": {
+            "element_info": {
+                "title": "元素信息",
+                "tip": "包含 tag、text、value、html、visible、rect、attributes 的完整信息字典"
+            }
+        }
     }
 }

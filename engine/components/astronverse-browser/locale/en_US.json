@@ -2369,5 +2369,305 @@
                 "tip": "Output download"
             }
         }
+    },
+    "CrossOriginXPath.init_iframe": {
+        "title": "Initialize IFrame",
+        "comment": "Initialize cross-origin or same-origin IFrame context in @{browser_obj} and output to @{iframe_ctx}",
+        "inputList": {
+            "browser_obj": {
+                "title": "Browser Object",
+                "tip": "Browser object or controlled browser session ID"
+            },
+            "frame_url_match": {
+                "title": "Cross-Origin Frame URL Match",
+                "tip": "URL substring to match the target cross-origin iframe; leave empty for top frame"
+            },
+            "iframe_xpath": {
+                "title": "Same-Origin IFrame XPath",
+                "tip": "Optional XPath to locate a same-origin iframe element"
+            },
+            "timeout": {
+                "title": "Timeout (seconds)",
+                "tip": "Maximum time to wait for the IFrame to be ready"
+            }
+        },
+        "outputList": {
+            "iframe_ctx": {
+                "title": "IFrame Context",
+                "tip": "Initialized IFrame context dictionary"
+            }
+        }
+    },
+    "CrossOriginXPath.switch_iframe": {
+        "title": "Switch IFrame",
+        "comment": "Switch active IFrame context @{iframe_ctx} using mode @{switch_mode}",
+        "inputList": {
+            "iframe_ctx": {
+                "title": "IFrame Context",
+                "tip": "Context returned by Initialize IFrame or Switch IFrame"
+            },
+            "frame_url_match": {
+                "title": "Target Frame URL Match",
+                "tip": "URL substring of the target cross-origin iframe"
+            },
+            "iframe_xpath": {
+                "title": "Target Same-Origin IFrame XPath",
+                "tip": "XPath of the target same-origin iframe"
+            },
+            "switch_mode": {
+                "title": "Switch Mode",
+                "tip": "Switch to target frame (target), parent frame (parent), or main document (default)"
+            },
+            "timeout": {
+                "title": "Timeout (seconds)",
+                "tip": "Maximum time to wait for the target IFrame"
+            }
+        },
+        "outputList": {
+            "iframe_ctx": {
+                "title": "New IFrame Context",
+                "tip": "Updated active IFrame context dictionary"
+            }
+        }
+    },
+    "CrossOriginXPath.get_element": {
+        "title": "Get Element Object (Cross-Origin XPath)",
+        "comment": "Locate element by XPath @{xpath} in @{iframe_ctx} and output to @{element_obj}",
+        "inputList": {
+            "iframe_ctx": {
+                "title": "IFrame Context",
+                "tip": "Target IFrame context"
+            },
+            "xpath": {
+                "title": "Element XPath",
+                "tip": "XPath expression locating the target element"
+            },
+            "index": {
+                "title": "Match Index",
+                "tip": "Zero-based index when multiple elements match (negative supported)"
+            },
+            "timeout": {
+                "title": "Timeout (seconds)",
+                "tip": "Maximum wait time in seconds"
+            }
+        },
+        "outputList": {
+            "element_obj": {
+                "title": "Element Object",
+                "tip": "Cross-origin XPath element handle"
+            }
+        }
+    },
+    "CrossOriginXPath.get_similar_elements": {
+        "title": "Get Similar Elements List (Cross-Origin XPath)",
+        "comment": "Locate all matching elements by XPath @{xpath} in @{iframe_ctx} and output to @{elements}",
+        "inputList": {
+            "iframe_ctx": {
+                "title": "IFrame Context",
+                "tip": "Target IFrame context"
+            },
+            "xpath": {
+                "title": "Element XPath",
+                "tip": "XPath expression matching similar elements"
+            },
+            "max_count": {
+                "title": "Max Count",
+                "tip": "Maximum number of elements to return (0 for unlimited)"
+            },
+            "timeout": {
+                "title": "Timeout (seconds)",
+                "tip": "Maximum wait time in seconds"
+            }
+        },
+        "outputList": {
+            "elements": {
+                "title": "Element List",
+                "tip": "List of matched cross-origin element objects"
+            }
+        }
+    },
+    "CrossOriginXPath.click_element": {
+        "title": "Click Element (Cross-Origin XPath)",
+        "comment": "Perform @{click_type} click on @{xpath||element_obj} in cross-origin IFrame",
+        "inputList": {
+            "iframe_ctx": {
+                "title": "IFrame Context",
+                "tip": "Target IFrame context (optional if element_obj is provided)"
+            },
+            "xpath": {
+                "title": "Element XPath",
+                "tip": "XPath of the element to click"
+            },
+            "element_obj": {
+                "title": "Element Object",
+                "tip": "Cross-origin element object returned by Get Element"
+            },
+            "click_type": {
+                "title": "Click Type",
+                "tip": "left, double, or right click"
+            },
+            "index": {
+                "title": "Match Index",
+                "tip": "Zero-based match index when using XPath"
+            },
+            "scroll_into_view": {
+                "title": "Scroll Into View",
+                "tip": "Scroll element into view before clicking"
+            },
+            "timeout": {
+                "title": "Timeout (seconds)",
+                "tip": "Maximum wait time in seconds"
+            }
+        },
+        "outputList": {
+            "click_result": {
+                "title": "Click Result",
+                "tip": "Result dictionary containing clicked, tag, and click_type"
+            }
+        }
+    },
+    "CrossOriginXPath.fill_input": {
+        "title": "Fill Input (Cross-Origin XPath)",
+        "comment": "Fill @{text} into @{xpath||element_obj} in cross-origin IFrame",
+        "inputList": {
+            "iframe_ctx": {
+                "title": "IFrame Context",
+                "tip": "Target IFrame context (optional if element_obj is provided)"
+            },
+            "text": {
+                "title": "Input Text",
+                "tip": "Text to enter into the input field"
+            },
+            "xpath": {
+                "title": "Element XPath",
+                "tip": "XPath of the target input element"
+            },
+            "element_obj": {
+                "title": "Element Object",
+                "tip": "Cross-origin element object returned by Get Element"
+            },
+            "clear_first": {
+                "title": "Clear First",
+                "tip": "Overwrite existing value when true, append when false"
+            },
+            "press_enter": {
+                "title": "Press Enter",
+                "tip": "Dispatch Enter key event after input"
+            },
+            "index": {
+                "title": "Match Index",
+                "tip": "Zero-based match index when using XPath"
+            },
+            "timeout": {
+                "title": "Timeout (seconds)",
+                "tip": "Maximum wait time in seconds"
+            }
+        },
+        "outputList": {
+            "fill_result": {
+                "title": "Fill Result",
+                "tip": "Result dictionary containing filled, tag, and value"
+            }
+        }
+    },
+    "CrossOriginXPath.wait_element": {
+        "title": "Wait Element (Cross-Origin XPath)",
+        "comment": "Wait for XPath @{xpath} in @{iframe_ctx} to @{wait_state}, output to @{wait_result}",
+        "inputList": {
+            "iframe_ctx": {
+                "title": "IFrame Context",
+                "tip": "Target IFrame context"
+            },
+            "xpath": {
+                "title": "Element XPath",
+                "tip": "XPath expression to wait for"
+            },
+            "wait_state": {
+                "title": "Wait State",
+                "tip": "appear, visible, or disappear"
+            },
+            "timeout": {
+                "title": "Timeout (seconds)",
+                "tip": "Maximum wait time in seconds"
+            },
+            "poll_interval": {
+                "title": "Poll Interval (seconds)",
+                "tip": "Interval between DOM checks in seconds"
+            }
+        },
+        "outputList": {
+            "wait_result": {
+                "title": "Wait Result",
+                "tip": "Result dictionary with matched, wait_state, count, and elapsed_seconds"
+            }
+        }
+    },
+    "CrossOriginXPath.get_attribute": {
+        "title": "Get Element Attribute (Cross-Origin XPath)",
+        "comment": "Get attribute @{attr_name} of @{xpath||element_obj} in cross-origin IFrame, output to @{attr_value}",
+        "inputList": {
+            "iframe_ctx": {
+                "title": "IFrame Context",
+                "tip": "Target IFrame context (optional if element_obj is provided)"
+            },
+            "attr_name": {
+                "title": "Attribute Name",
+                "tip": "HTML attribute or DOM property name (e.g. href, value, data-id)"
+            },
+            "xpath": {
+                "title": "Element XPath",
+                "tip": "XPath of the target element"
+            },
+            "element_obj": {
+                "title": "Element Object",
+                "tip": "Cross-origin element object returned by Get Element"
+            },
+            "index": {
+                "title": "Match Index",
+                "tip": "Zero-based match index when using XPath"
+            },
+            "timeout": {
+                "title": "Timeout (seconds)",
+                "tip": "Maximum wait time in seconds"
+            }
+        },
+        "outputList": {
+            "attr_value": {
+                "title": "Attribute Value",
+                "tip": "Retrieved attribute value"
+            }
+        }
+    },
+    "CrossOriginXPath.get_element_info": {
+        "title": "Get Element Info (Cross-Origin XPath)",
+        "comment": "Get full element details of @{xpath||element_obj} in cross-origin IFrame, output to @{element_info}",
+        "inputList": {
+            "iframe_ctx": {
+                "title": "IFrame Context",
+                "tip": "Target IFrame context (optional if element_obj is provided)"
+            },
+            "xpath": {
+                "title": "Element XPath",
+                "tip": "XPath of the target element"
+            },
+            "element_obj": {
+                "title": "Element Object",
+                "tip": "Cross-origin element object returned by Get Element"
+            },
+            "index": {
+                "title": "Match Index",
+                "tip": "Zero-based match index when using XPath"
+            },
+            "timeout": {
+                "title": "Timeout (seconds)",
+                "tip": "Maximum wait time in seconds"
+            }
+        },
+        "outputList": {
+            "element_info": {
+                "title": "Element Info",
+                "tip": "Dictionary with tag, text, value, html, visible, rect, and attributes"
+            }
+        }
     }
 }
