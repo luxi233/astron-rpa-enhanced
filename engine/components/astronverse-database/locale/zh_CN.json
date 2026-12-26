@@ -1724,5 +1724,129 @@
                 "title": "更新插入结果"
             }
         }
+    },
+    "Hana.connect": {
+        "title": "连接数据库",
+        "comment": "连接 SAP HANA @{host}:@{port} 至 @{hana_conn}",
+        "inputList": {
+            "host": {
+                "title": "主机地址",
+                "tip": "SAP HANA 服务器 IP 或域名"
+            },
+            "port": {
+                "title": "端口号",
+                "tip": "默认 30015（租户库常见为 3<实例号>15 / 3<实例号>41）"
+            },
+            "user": {
+                "title": "用户名"
+            },
+            "password": {
+                "title": "密码"
+            },
+            "schema": {
+                "title": "默认 Schema",
+                "tip": "可选，连接后默认切换的 Schema"
+            },
+            "encrypt": {
+                "title": "启用 TLS 加密"
+            },
+            "ssl_validate_certificate": {
+                "title": "校验 SSL 证书"
+            },
+            "autocommit": {
+                "title": "连接级自动提交"
+            },
+            "connect_timeout": {
+                "title": "连接超时(秒)",
+                "tip": "默认 15 秒"
+            }
+        },
+        "outputList": {
+            "hana_conn": {
+                "title": "SAP HANA 连接对象"
+            }
+        }
+    },
+    "Hana.batch_insert": {
+        "title": "批量插入指令",
+        "comment": "向 SAP HANA 表 @{table_name} 批量写入数据",
+        "inputList": {
+            "hana_conn": {
+                "title": "SAP HANA 连接对象"
+            },
+            "table_name": {
+                "title": "目标数据表名",
+                "tip": "支持 SCHEMA.TABLE 格式"
+            },
+            "rows": {
+                "title": "待写入数据",
+                "tip": "支持单条字典、字典列表或二维列表"
+            },
+            "columns": {
+                "title": "目标列名列表",
+                "tip": "二维列表时必填，字典或字典列表时自动推断"
+            },
+            "upsert": {
+                "title": "按主键更新插入 (UPSERT WITH PRIMARY KEY)"
+            },
+            "batch_size": {
+                "title": "单批行数",
+                "tip": "默认 1000"
+            },
+            "auto_commit": {
+                "title": "自动提交"
+            }
+        },
+        "outputList": {
+            "insert_result": {
+                "title": "批量插入结果"
+            }
+        }
+    },
+    "Hana.execute_sql": {
+        "title": "执行SQL指令",
+        "comment": "在 SAP HANA @{hana_conn} 中执行 SQL 语句",
+        "inputList": {
+            "hana_conn": {
+                "title": "SAP HANA 连接对象"
+            },
+            "sql": {
+                "title": "SQL 语句",
+                "tip": "支持 SELECT / INSERT / UPDATE / DELETE / UPSERT / DDL / CALL"
+            },
+            "params": {
+                "title": "绑定参数",
+                "tip": "可选，列表或元组（hdbcli 用 ?，pyhdb 用 %s）"
+            },
+            "return_dict": {
+                "title": "查询以字典列表返回"
+            },
+            "fetch_size": {
+                "title": "最大返回行数",
+                "tip": "0 表示全部返回"
+            },
+            "auto_commit": {
+                "title": "自动提交"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "执行结果"
+            }
+        }
+    },
+    "Hana.close": {
+        "title": "关闭连接",
+        "comment": "关闭 SAP HANA 连接 @{hana_conn}",
+        "inputList": {
+            "hana_conn": {
+                "title": "SAP HANA 连接对象"
+            }
+        },
+        "outputList": {
+            "close_result": {
+                "title": "关闭结果"
+            }
+        }
     }
 }

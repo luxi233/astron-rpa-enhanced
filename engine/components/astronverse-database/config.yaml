@@ -361,3 +361,27 @@ atomic:
     icon: connect-table
     path:
     - /atomicTree/data/data.SQLServer
+  Hana.connect:
+    title: 连接数据库
+    comment: 连接 SAP HANA 数据库并返回连接对象
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.Hana
+  Hana.batch_insert:
+    title: 批量插入指令
+    comment: 向 SAP HANA 数据表分批批量插入数据（支持原生 UPSERT）
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.Hana
+  Hana.execute_sql:
+    title: 执行SQL指令
+    comment: 在 SAP HANA 中执行查询、写入或 DDL SQL 语句
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.Hana
+  Hana.close:
+    title: 关闭连接
+    comment: 关闭 SAP HANA 数据库连接并释放资源
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.Hana

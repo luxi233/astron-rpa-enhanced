@@ -1564,5 +1564,118 @@
                 "title": "Upsert Result"
             }
         }
+    },
+    "Hana.connect": {
+        "title": "Connect SAP HANA",
+        "comment": "Connect to SAP HANA @{host}:@{port}",
+        "inputList": {
+            "host": {
+                "title": "Host"
+            },
+            "port": {
+                "title": "Port"
+            },
+            "user": {
+                "title": "Username"
+            },
+            "password": {
+                "title": "Password"
+            },
+            "schema": {
+                "title": "Default Schema"
+            },
+            "encrypt": {
+                "title": "Enable TLS Encryption"
+            },
+            "ssl_validate_certificate": {
+                "title": "Validate SSL Certificate"
+            },
+            "autocommit": {
+                "title": "Autocommit"
+            },
+            "connect_timeout": {
+                "title": "Connect Timeout (s)"
+            }
+        },
+        "outputList": {
+            "hana_conn": {
+                "title": "SAP HANA Connection"
+            }
+        }
+    },
+    "Hana.batch_insert": {
+        "title": "SAP HANA Batch Insert",
+        "comment": "Batch insert rows into SAP HANA table @{table_name}",
+        "inputList": {
+            "hana_conn": {
+                "title": "SAP HANA Connection"
+            },
+            "table_name": {
+                "title": "Table Name"
+            },
+            "rows": {
+                "title": "Rows"
+            },
+            "columns": {
+                "title": "Columns"
+            },
+            "upsert": {
+                "title": "UPSERT WITH PRIMARY KEY"
+            },
+            "batch_size": {
+                "title": "Batch Size"
+            },
+            "auto_commit": {
+                "title": "Auto Commit"
+            }
+        },
+        "outputList": {
+            "insert_result": {
+                "title": "Batch Insert Result"
+            }
+        }
+    },
+    "Hana.execute_sql": {
+        "title": "Execute SAP HANA SQL",
+        "comment": "Execute SQL statement on SAP HANA @{hana_conn}",
+        "inputList": {
+            "hana_conn": {
+                "title": "SAP HANA Connection"
+            },
+            "sql": {
+                "title": "SQL Statement"
+            },
+            "params": {
+                "title": "Bind Parameters"
+            },
+            "return_dict": {
+                "title": "Return Dict Rows"
+            },
+            "fetch_size": {
+                "title": "Max Fetch Rows"
+            },
+            "auto_commit": {
+                "title": "Auto Commit"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Execution Result"
+            }
+        }
+    },
+    "Hana.close": {
+        "title": "Close SAP HANA Connection",
+        "comment": "Close SAP HANA connection @{hana_conn}",
+        "inputList": {
+            "hana_conn": {
+                "title": "SAP HANA Connection"
+            }
+        },
+        "outputList": {
+            "close_result": {
+                "title": "Close Result"
+            }
+        }
     }
 }
