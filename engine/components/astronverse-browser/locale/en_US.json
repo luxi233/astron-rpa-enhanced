@@ -3165,6 +3165,10 @@
             "frame_url_match": {
                 "title": "Frame URL Match",
                 "tip": "Optional cross-origin iframe URL substring"
+            },
+            "skip_form_modals": {
+                "title": "Auto-Skip Form Modals",
+                "tip": "Enabled by default: automatically protects business dialogs containing visible inputs without manual whitelist"
             }
         },
         "outputList": {
@@ -3221,6 +3225,10 @@
             "frame_url_match": {
                 "title": "Frame URL Match",
                 "tip": "Optional cross-origin iframe URL substring"
+            },
+            "skip_form_modals": {
+                "title": "Auto-Skip Form Modals",
+                "tip": "Enabled by default: automatically protects business dialogs containing visible inputs without manual whitelist"
             }
         },
         "outputList": {

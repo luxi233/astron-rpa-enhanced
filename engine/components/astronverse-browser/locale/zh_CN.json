@@ -3165,6 +3165,10 @@
             "frame_url_match": {
                 "title": "跨域 Frame URL 关键字",
                 "tip": "可选，目标位于跨域 iframe 时填写"
+            },
+            "skip_form_modals": {
+                "title": "自动跳过业务表单弹窗",
+                "tip": "默认开启：自动保护包含输入框/下拉框/富文本的业务弹窗，无需手动配置白名单"
             }
         },
         "outputList": {
@@ -3221,6 +3225,10 @@
             "frame_url_match": {
                 "title": "跨域 Frame URL 关键字",
                 "tip": "可选，目标位于跨域 iframe 时填写"
+            },
+            "skip_form_modals": {
+                "title": "自动跳过业务表单弹窗",
+                "tip": "默认开启：自动保护包含输入框/下拉框/富文本的业务弹窗，无需手动配置白名单"
             }
         },
         "outputList": {

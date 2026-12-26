@@ -88,13 +88,24 @@ function __makePopupEngine(cfg) {
     return null;
   }
 
+  function isBusinessFormModal(el) {
+    if (!cfg.skipFormModals) return false;
+    try {
+      const inputs = el.querySelectorAll('input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), textarea, select, [contenteditable="true"]');
+      for (const inp of inputs) {
+        if (isVisible(inp)) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
   function findPopups() {
     const found = new Set();
     for (const sel of MODAL_SELECTORS) {
       let list = [];
       try { list = document.querySelectorAll(sel); } catch (e) {}
       for (const el of list) {
-        if (!isVisible(el) || isIgnored(el)) continue;
+        if (!isVisible(el) || isIgnored(el) || isBusinessFormModal(el)) continue;
         const st = window.getComputedStyle(el);
         const z = parseInt(st.zIndex || '0', 10) || 0;
         const pos = st.position;
@@ -193,6 +204,7 @@ class SmartPopupGuard:
             atomicMg.param("ignore_selectors", types="List", required=False),
             atomicMg.param("poll_interval_ms", types="Int", required=False),
             atomicMg.param("fallback_hide_overlay", types="Bool", required=False),
+            atomicMg.param("skip_form_modals", types="Bool", required=False),
             atomicMg.param("intercept_native_dialogs", types="Bool", required=False),
             atomicMg.param("unlock_body_scroll", types="Bool", required=False),
             atomicMg.param("frame_url_match", types="Str", required=False),
@@ -205,6 +217,7 @@ class SmartPopupGuard:
         ignore_selectors: list[str] | None = None,
         poll_interval_ms: int = 500,
         fallback_hide_overlay: bool = False,
+        skip_form_modals: bool = True,
         intercept_native_dialogs: bool = False,
         unlock_body_scroll: bool = True,
         frame_url_match: str = "",
@@ -216,6 +229,7 @@ class SmartPopupGuard:
             "ignoreSelectors": [str(s) for s in (ignore_selectors or []) if str(s).strip()],
             "pollIntervalMs": max(100, int(poll_interval_ms or 500)),
             "fallbackHideOverlay": bool(fallback_hide_overlay),
+            "skipFormModals": bool(skip_form_modals),
             "interceptNativeDialogs": bool(intercept_native_dialogs),
             "unlockBodyScroll": bool(unlock_body_scroll),
         }
@@ -298,6 +312,7 @@ class SmartPopupGuard:
             atomicMg.param("extra_close_selectors", types="List", required=False),
             atomicMg.param("ignore_selectors", types="List", required=False),
             atomicMg.param("fallback_hide_overlay", types="Bool", required=False),
+            atomicMg.param("skip_form_modals", types="Bool", required=False),
             atomicMg.param("unlock_body_scroll", types="Bool", required=False),
             atomicMg.param("frame_url_match", types="Str", required=False),
         ],
@@ -308,6 +323,7 @@ class SmartPopupGuard:
         extra_close_selectors: list[str] | None = None,
         ignore_selectors: list[str] | None = None,
         fallback_hide_overlay: bool = False,
+        skip_form_modals: bool = True,
         unlock_body_scroll: bool = True,
         frame_url_match: str = "",
         js_executor: Callable[[str], Any] | None = None,
@@ -317,6 +333,7 @@ class SmartPopupGuard:
             "extraCloseSelectors": [str(s) for s in (extra_close_selectors or []) if str(s).strip()],
             "ignoreSelectors": [str(s) for s in (ignore_selectors or []) if str(s).strip()],
             "fallbackHideOverlay": bool(fallback_hide_overlay),
+            "skipFormModals": bool(skip_form_modals),
             "unlockBodyScroll": bool(unlock_body_scroll),
         }
         js = (
