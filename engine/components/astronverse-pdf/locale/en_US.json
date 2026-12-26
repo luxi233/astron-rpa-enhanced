@@ -302,6 +302,70 @@
       }
     }
   },
+  "PDF.generate_watermark_pdf": {
+    "title": "Generate PDF Watermark File",
+    "comment": "Generate a PDF watermark with text @{text} and save to @{watermark_pdf_path}",
+    "inputList": {
+      "text": {
+        "title": "Watermark Text",
+        "tip": "Text content for the watermark (supports CJK and Latin)"
+      },
+      "output_path": {
+        "title": "Output PDF Path",
+        "tip": "Destination path for the generated watermark PDF"
+      },
+      "source_pdf_path": {
+        "title": "Source PDF Path",
+        "tip": "Optional: overlay the generated watermark onto every page of this PDF"
+      },
+      "page_width": {
+        "title": "Page Width (pt)",
+        "tip": "Standalone watermark page width in points (default A4: 595.28)"
+      },
+      "page_height": {
+        "title": "Page Height (pt)",
+        "tip": "Standalone watermark page height in points (default A4: 841.89)"
+      },
+      "font_size": {
+        "title": "Font Size",
+        "tip": "Watermark font size in points (default: 36)"
+      },
+      "color": {
+        "title": "Color",
+        "tip": "Hex color string (default: #808080)"
+      },
+      "opacity": {
+        "title": "Opacity",
+        "tip": "Opacity from 0.0 (transparent) to 1.0 (opaque), default 0.25"
+      },
+      "angle": {
+        "title": "Rotation Angle",
+        "tip": "Counter-clockwise rotation angle in degrees (default: 45)"
+      },
+      "tile": {
+        "title": "Tile Across Page",
+        "tip": "Repeat watermark across the page when enabled, or center once when disabled"
+      },
+      "spacing_x": {
+        "title": "Horizontal Spacing (pt)",
+        "tip": "Horizontal tile spacing in points (default: 220)"
+      },
+      "spacing_y": {
+        "title": "Vertical Spacing (pt)",
+        "tip": "Vertical tile spacing in points (default: 160)"
+      },
+      "font_path": {
+        "title": "Custom Font Path",
+        "tip": "Optional .ttf/.ttc/.otf font path; auto-detects system CJK font if omitted"
+      }
+    },
+    "outputList": {
+      "watermark_pdf_path": {
+        "title": "Watermark PDF Path",
+        "tip": "Absolute path of the generated watermark PDF file"
+      }
+    }
+  },
   "options": {
     "SelectRangeType": {
       "all": "All Pages",

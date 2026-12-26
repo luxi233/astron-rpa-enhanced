@@ -302,6 +302,70 @@
       }
     }
   },
+  "PDF.generate_watermark_pdf": {
+    "title": "生成PDF水印文件",
+    "comment": "生成文字为 @{text} 的 PDF 水印文件并保存至 @{watermark_pdf_path}",
+    "inputList": {
+      "text": {
+        "title": "水印文字",
+        "tip": "需要绘制的水印文本内容（支持中英文）"
+      },
+      "output_path": {
+        "title": "输出PDF路径",
+        "tip": "生成的 PDF 水印文件保存路径"
+      },
+      "source_pdf_path": {
+        "title": "源PDF路径",
+        "tip": "可选：若指定源 PDF，则将水印自动叠加到每一页后保存"
+      },
+      "page_width": {
+        "title": "页面宽度(pt)",
+        "tip": "单页水印 PDF 宽度（默认 A4 595.28pt）"
+      },
+      "page_height": {
+        "title": "页面高度(pt)",
+        "tip": "单页水印 PDF 高度（默认 A4 841.89pt）"
+      },
+      "font_size": {
+        "title": "字号",
+        "tip": "水印文字字号，默认 36"
+      },
+      "color": {
+        "title": "水印颜色",
+        "tip": "十六进制颜色值，默认 #808080"
+      },
+      "opacity": {
+        "title": "透明度",
+        "tip": "0.0（全透明）到 1.0（不透明），默认 0.25"
+      },
+      "angle": {
+        "title": "旋转角度",
+        "tip": "逆时针旋转角度，默认 45 度"
+      },
+      "tile": {
+        "title": "平铺满页",
+        "tip": "开启则按间距平铺整页，关闭则仅居中绘制单个水印"
+      },
+      "spacing_x": {
+        "title": "水平间距(pt)",
+        "tip": "平铺模式下相邻水印的水平间距，默认 220"
+      },
+      "spacing_y": {
+        "title": "垂直间距(pt)",
+        "tip": "平铺模式下相邻水印的垂直间距，默认 160"
+      },
+      "font_path": {
+        "title": "自定义字体路径",
+        "tip": "可选的 .ttf/.ttc/.otf 字体文件路径，留空时自动检测系统中文字体"
+      }
+    },
+    "outputList": {
+      "watermark_pdf_path": {
+        "title": "水印PDF路径",
+        "tip": "生成的 PDF 水印文件绝对路径"
+      }
+    }
+  },
   "options": {
     "SelectRangeType": {
       "all": "所有页面",

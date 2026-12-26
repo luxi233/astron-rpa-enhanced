@@ -41,3 +41,9 @@ atomic:
     - key: pdf_file_path
     path:
     - /atomicTree/document/document.PDF
+  PDF.generate_watermark_pdf:
+    title: 生成PDF水印文件
+    comment: 根据指定文字、角度与透明度生成 PDF 水印文件，可选直接叠加到源 PDF
+    icon: pdf-page-to-image
+    path:
+    - /atomicTree/document/document.PDF

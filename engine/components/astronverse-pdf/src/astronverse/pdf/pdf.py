@@ -604,3 +604,83 @@ class PDF:
             image_files, save_dir, new_file_name, layout_type, new_pwd, exist_handle_type
         )
         return pdf_file_path
+
+    @staticmethod
+    @atomicMg.atomic(
+        "PDF",
+        inputList=[
+            atomicMg.param("text", types="Str"),
+            atomicMg.param(
+                "output_path",
+                types="Str",
+                formType=AtomicFormTypeMeta(
+                    type=AtomicFormType.INPUT_VARIABLE_PYTHON_FILE.value,
+                    params={"filters": [".pdf"], "file_type": "file"},
+                ),
+            ),
+            atomicMg.param(
+                "source_pdf_path",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(
+                    type=AtomicFormType.INPUT_VARIABLE_PYTHON_FILE.value,
+                    params={"filters": [".pdf"], "file_type": "file"},
+                ),
+            ),
+            atomicMg.param("page_width", types="Float", required=False, level=AtomicLevel.ADVANCED),
+            atomicMg.param("page_height", types="Float", required=False, level=AtomicLevel.ADVANCED),
+            atomicMg.param("font_size", types="Float", required=False, level=AtomicLevel.ADVANCED),
+            atomicMg.param("color", types="Str", required=False, level=AtomicLevel.ADVANCED),
+            atomicMg.param("opacity", types="Float", required=False, level=AtomicLevel.ADVANCED),
+            atomicMg.param("angle", types="Float", required=False, level=AtomicLevel.ADVANCED),
+            atomicMg.param("tile", types="Bool", required=False, level=AtomicLevel.ADVANCED),
+            atomicMg.param("spacing_x", types="Float", required=False, level=AtomicLevel.ADVANCED),
+            atomicMg.param("spacing_y", types="Float", required=False, level=AtomicLevel.ADVANCED),
+            atomicMg.param(
+                "font_path",
+                types="Str",
+                required=False,
+                level=AtomicLevel.ADVANCED,
+                formType=AtomicFormTypeMeta(
+                    type=AtomicFormType.INPUT_VARIABLE_PYTHON_FILE.value,
+                    params={"filters": [".ttf", ".ttc", ".otf"], "file_type": "file"},
+                ),
+            ),
+        ],
+        outputList=[atomicMg.param("watermark_pdf_path", types="Str")],
+    )
+    def generate_watermark_pdf(
+        text: str = "",
+        output_path: str = "",
+        source_pdf_path: str = "",
+        page_width: float = 595.28,
+        page_height: float = 841.89,
+        font_size: float = 36.0,
+        color: str = "#808080",
+        opacity: float = 0.25,
+        angle: float = 45.0,
+        tile: bool = True,
+        spacing_x: float = 220.0,
+        spacing_y: float = 160.0,
+        font_path: str = "",
+    ) -> str:
+        """
+        生成PDF水印文件（可单独生成水印PDF，或直接叠加到指定源PDF的每一页）
+        """
+        from astronverse.pdf.watermark import generate_watermark_pdf_file
+
+        return generate_watermark_pdf_file(
+            text=text,
+            output_path=output_path,
+            source_pdf_path=source_pdf_path,
+            page_width=page_width,
+            page_height=page_height,
+            font_size=font_size,
+            color=color,
+            opacity=opacity,
+            angle=angle,
+            tile=tile,
+            spacing_x=spacing_x,
+            spacing_y=spacing_y,
+            font_path=font_path,
+        )
