@@ -460,3 +460,21 @@ atomic:
     icon: data-scraping-web
     path:
     - /atomicTree/web
+  CookieAuth.save_cookies:
+    title: 保存Cookie
+    comment: 将当前浏览器登录态 Cookie（及可选 Storage）导出保存至本地文件
+    icon: get-cookie
+    path:
+    - /atomicTree/web/web.cookie
+  CookieAuth.cookie_login:
+    title: Cookie登录
+    comment: 从本地文件读取 Cookie 并注入浏览器会话恢复登录状态
+    icon: set-cookie
+    path:
+    - /atomicTree/web/web.cookie
+  CookieAuth.cookie_logout:
+    title: Cookie退出登录
+    comment: 清除目标域名或全部登录 Cookie 及可选 Storage 以退出登录
+    icon: get-cookie
+    path:
+    - /atomicTree/web/web.cookie

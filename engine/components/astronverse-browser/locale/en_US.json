@@ -2797,5 +2797,101 @@
                 "tip": "Dictionary with has_next, clicked, current_page, pages_visited, stop_reason, and collected_items"
             }
         }
+    },
+    "CookieAuth.save_cookies": {
+        "title": "Save Cookies",
+        "comment": "Save login cookies from @{browser_obj} to @{file_path} into @{save_result}",
+        "inputList": {
+            "browser_obj": {
+                "title": "Browser Object",
+                "tip": "Browser object or controlled browser session ID"
+            },
+            "file_path": {
+                "title": "Output File Path",
+                "tip": "Local JSON file path to save cookies"
+            },
+            "url": {
+                "title": "Target URL / Domain",
+                "tip": "Optional URL or domain filter (leave empty for all)"
+            },
+            "include_storage": {
+                "title": "Include Web Storage",
+                "tip": "Also capture localStorage and sessionStorage"
+            }
+        },
+        "outputList": {
+            "save_result": {
+                "title": "Save Result",
+                "tip": "Dictionary with saved, file_path, cookie_count, and url"
+            }
+        }
+    },
+    "CookieAuth.cookie_login": {
+        "title": "Cookie Login",
+        "comment": "Inject cookies from @{file_path} into @{browser_obj} to restore login into @{login_result}",
+        "inputList": {
+            "browser_obj": {
+                "title": "Browser Object",
+                "tip": "Browser object or controlled browser session ID"
+            },
+            "file_path": {
+                "title": "Cookie File Path",
+                "tip": "Path to saved cookie JSON or cookie string file"
+            },
+            "target_url": {
+                "title": "Target URL",
+                "tip": "Optional URL to navigate/refresh after injection"
+            },
+            "clear_before_login": {
+                "title": "Clear Before Login",
+                "tip": "Clear existing cookies before injecting"
+            },
+            "restore_storage": {
+                "title": "Restore Web Storage",
+                "tip": "Restore localStorage/sessionStorage if present"
+            },
+            "refresh_after": {
+                "title": "Refresh After Login",
+                "tip": "Navigate or reload page after injection"
+            }
+        },
+        "outputList": {
+            "login_result": {
+                "title": "Login Result",
+                "tip": "Dictionary with logged_in, cookie_count, url, and restored_storage"
+            }
+        }
+    },
+    "CookieAuth.cookie_logout": {
+        "title": "Cookie Logout",
+        "comment": "Clear login cookies in @{browser_obj} to log out into @{logout_result}",
+        "inputList": {
+            "browser_obj": {
+                "title": "Browser Object",
+                "tip": "Browser object or controlled browser session ID"
+            },
+            "url": {
+                "title": "Target URL / Domain",
+                "tip": "Optional URL or domain filter (leave empty to clear all)"
+            },
+            "clear_storage": {
+                "title": "Clear Web Storage",
+                "tip": "Also clear localStorage and sessionStorage"
+            },
+            "delete_cookie_file": {
+                "title": "Delete Cookie File",
+                "tip": "Optional local cookie file path to remove on logout"
+            },
+            "refresh_after": {
+                "title": "Refresh After Logout",
+                "tip": "Reload page after clearing cookies"
+            }
+        },
+        "outputList": {
+            "logout_result": {
+                "title": "Logout Result",
+                "tip": "Dictionary with logged_out, removed_count, cleared_storage, and deleted_file"
+            }
+        }
     }
 }

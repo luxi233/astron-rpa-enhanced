@@ -2797,5 +2797,101 @@
                 "tip": "包含 has_next、clicked、current_page、pages_visited、stop_reason、collected_items 的字典"
             }
         }
+    },
+    "CookieAuth.save_cookies": {
+        "title": "保存Cookie",
+        "comment": "将浏览器对象 @{browser_obj} 的登录 Cookie 保存至 @{file_path}，输出至 @{save_result}",
+        "inputList": {
+            "browser_obj": {
+                "title": "浏览器对象",
+                "tip": "浏览器对象或受控浏览器会话 ID"
+            },
+            "file_path": {
+                "title": "保存文件路径",
+                "tip": "Cookie 导出的本地 JSON 文件路径"
+            },
+            "url": {
+                "title": "目标网址或域名",
+                "tip": "可选，仅保存匹配该网址/域名的 Cookie，留空保存全部"
+            },
+            "include_storage": {
+                "title": "同时保存 Storage",
+                "tip": "勾选后一并保存当前页 localStorage 与 sessionStorage"
+            }
+        },
+        "outputList": {
+            "save_result": {
+                "title": "保存结果",
+                "tip": "包含 saved、file_path、cookie_count、url 的结果字典"
+            }
+        }
+    },
+    "CookieAuth.cookie_login": {
+        "title": "Cookie登录",
+        "comment": "从 @{file_path} 加载 Cookie 并注入 @{browser_obj} 完成登录，输出至 @{login_result}",
+        "inputList": {
+            "browser_obj": {
+                "title": "浏览器对象",
+                "tip": "浏览器对象或受控浏览器会话 ID"
+            },
+            "file_path": {
+                "title": "Cookie 文件路径",
+                "tip": "已保存的 Cookie JSON 文件或 Cookie 文本文件路径"
+            },
+            "target_url": {
+                "title": "目标登录网址",
+                "tip": "可选，注入后打开/刷新的网址（留空使用文件中记录的网址）"
+            },
+            "clear_before_login": {
+                "title": "登录前清空旧 Cookie",
+                "tip": "注入前先清除已有 Cookie，避免旧会话冲突"
+            },
+            "restore_storage": {
+                "title": "恢复 Storage",
+                "tip": "若文件中包含 localStorage/sessionStorage 则一并恢复"
+            },
+            "refresh_after": {
+                "title": "注入后刷新页面",
+                "tip": "注入完成后自动打开或刷新页面以生效登录态"
+            }
+        },
+        "outputList": {
+            "login_result": {
+                "title": "登录结果",
+                "tip": "包含 logged_in、cookie_count、url、restored_storage 的字典"
+            }
+        }
+    },
+    "CookieAuth.cookie_logout": {
+        "title": "Cookie退出登录",
+        "comment": "清除浏览器对象 @{browser_obj} 的登录 Cookie 以退出登录，输出至 @{logout_result}",
+        "inputList": {
+            "browser_obj": {
+                "title": "浏览器对象",
+                "tip": "浏览器对象或受控浏览器会话 ID"
+            },
+            "url": {
+                "title": "目标网址或域名",
+                "tip": "可选，仅清除匹配该域名的 Cookie，留空清除全部"
+            },
+            "clear_storage": {
+                "title": "同时清空 Storage",
+                "tip": "勾选后一并清空当前页 localStorage 与 sessionStorage"
+            },
+            "delete_cookie_file": {
+                "title": "同时删除本地 Cookie 文件",
+                "tip": "可选，退出登录后一并删除指定的本地 Cookie 文件"
+            },
+            "refresh_after": {
+                "title": "退出后刷新页面",
+                "tip": "清除后自动刷新页面以立即退出登录态"
+            }
+        },
+        "outputList": {
+            "logout_result": {
+                "title": "退出结果",
+                "tip": "包含 logged_out、removed_count、cleared_storage、deleted_file 的字典"
+            }
+        }
     }
 }
