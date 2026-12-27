@@ -23,3 +23,123 @@ atomic:
     icon: application
     path:
     - /atomicTree/enterprise/photoshop
+  PhotoshopExt.duplicate_artboard:
+    title: 复制画板（图层组）
+    icon: application
+    path:
+    - /atomicTree/enterprise/photoshop
+  PhotoshopExt.save_as_psd:
+    title: 另存为PSD文件
+    icon: application
+    path:
+    - /atomicTree/enterprise/photoshop
+  PhotoshopExt.get_all_layer_names:
+    title: 获取所有图层名
+    icon: application
+    path:
+    - /atomicTree/enterprise/photoshop
+  PhotoshopExt.activate_layer:
+    title: 激活图层
+    icon: application
+    path:
+    - /atomicTree/enterprise/photoshop
+  PhotoshopExt.replace_layer_image:
+    title: 替换图层图片
+    icon: application
+    path:
+    - /atomicTree/enterprise/photoshop
+  PhotoshopExt.get_layer_text:
+    title: 获取图层文字
+    icon: application
+    path:
+    - /atomicTree/enterprise/photoshop
+  PhotoshopExt.set_text_layer_font:
+    title: 设置文字图层字体
+    icon: application
+    path:
+    - /atomicTree/enterprise/photoshop
+  PhotoshopExt.get_layer_group:
+    title: 获取图层所属组
+    icon: application
+    path:
+    - /atomicTree/enterprise/photoshop
+  PhotoshopExt.rename_layer:
+    title: 重命名图层
+    icon: application
+    path:
+    - /atomicTree/enterprise/photoshop
+  PhotoshopExt.content_aware_fill:
+    title: 内容识别填充
+    icon: application
+    path:
+    - /atomicTree/enterprise/photoshop
+  PhotoshopExt.modify_color_fill_layer:
+    title: 修改颜色填充图层
+    icon: application
+    path:
+    - /atomicTree/enterprise/photoshop
+  PhotoshopExt.set_shape_layer_stroke:
+    title: 设置形状图层描边
+    icon: application
+    path:
+    - /atomicTree/enterprise/photoshop
+  PhotoshopExt.export_layer_as_png:
+    title: 导出图层为PNG
+    icon: application
+    path:
+    - /atomicTree/enterprise/photoshop
+  PhotoshopExt.add_text_layer:
+    title: 添加文字图层
+    icon: application
+    path:
+    - /atomicTree/enterprise/photoshop
+  PhotoshopExt.add_image_layer:
+    title: 添加图片图层
+    icon: application
+    path:
+    - /atomicTree/enterprise/photoshop
+  PhotoshopExt.delete_layer:
+    title: 删除图层
+    icon: application
+    path:
+    - /atomicTree/enterprise/photoshop
+  PhotoshopExt.get_layer_font_info:
+    title: 获取图层字体信息
+    icon: application
+    path:
+    - /atomicTree/enterprise/photoshop
+  PhotoshopExt.activate_document:
+    title: 激活文档
+    icon: application
+    path:
+    - /atomicTree/enterprise/photoshop
+  PhotoshopExt.export_artboards:
+    title: 画板切图
+    icon: application
+    path:
+    - /atomicTree/enterprise/photoshop
+  PhotoshopExt.replace_frame_image:
+    title: 替换图框
+    icon: application
+    path:
+    - /atomicTree/enterprise/photoshop
+  PhotoshopExt.get_active_ps:
+    title: 获取激活的PS对象
+    icon: application
+    path:
+    - /atomicTree/enterprise/photoshop
+  PhotoshopExt.edit_smart_object:
+    title: 编辑智能对象
+    icon: application
+    path:
+    - /atomicTree/enterprise/photoshop
+  PhotoshopExt.set_text_layer_style:
+    title: 设置文字图层样式
+    icon: application
+    path:
+    - /atomicTree/enterprise/photoshop
+  PhotoshopExt.replace_layer_image_auto_scale:
+    title: 替换图层图片(自动缩放)
+    icon: application
+    path:
+    - /atomicTree/enterprise/photoshop
