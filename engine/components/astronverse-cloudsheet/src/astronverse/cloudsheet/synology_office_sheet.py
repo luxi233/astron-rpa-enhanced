@@ -193,12 +193,90 @@ function parseA1Range(rangeStr) {
   };
 }
 
-function getSynoModel() {
-  const w = window;
-  if (w.SYNO && w.SYNO.Office && w.SYNO.Office.spreadsheet) return w.SYNO.Office.spreadsheet;
-  if (w.SYNO && w.SYNO.SDS && w.SYNO.SDS.Office && w.SYNO.SDS.Office.App) return w.SYNO.SDS.Office.App;
-  if (w.synoOfficeSheet) return w.synoOfficeSheet;
+function getSynoRuntime() {
+  try {
+    const office = window.SYNO && window.SYNO.SDS && window.SYNO.SDS.Office;
+    const win = office && typeof office.GetWindow === 'function' ? office.GetWindow() : null;
+    const mgr = win && win.sheetmgr ? win.sheetmgr : null;
+    const hot = mgr && mgr.hot ? mgr.hot : null;
+    const db = hot && typeof hot.getDataBridge === 'function' ? hot.getDataBridge() : null;
+    if (win && mgr && hot && db) {
+      return { win, mgr, hot, db };
+    }
+  } catch (e) {}
   return null;
+}
+
+async function resolveSheetMeta(rt, sheetName) {
+  const wb = await rt.db.getWorkbookDataView();
+  const sheetsMap = (wb && wb.sheets) || {};
+  const order = Array.isArray(wb && wb.order) && wb.order.length ? wb.order : Object.keys(sheetsMap);
+  const target = String(sheetName || '').trim();
+  if (!target) {
+    const curId = (wb && wb.current) || rt.hot.sheetId || order[0] || 'sh_1';
+    const curMeta = sheetsMap[curId] || {};
+    return {
+      sheetId: curId,
+      title: String(curMeta.title || curId),
+      wb,
+      order,
+      sheetsMap,
+    };
+  }
+  let matchedId = null;
+  for (const sid of order) {
+    const meta = sheetsMap[sid] || {};
+    if (String(meta.title || '') === target || sid === target) {
+      matchedId = sid;
+      break;
+    }
+  }
+  if (!matchedId) {
+    const names = order.map((sid) => String((sheetsMap[sid] && sheetsMap[sid].title) || sid));
+    throw new Error(`找不到名为 "${target}" 的 Sheet 页（当前可用：${names.join(', ')}）。`);
+  }
+  return {
+    sheetId: matchedId,
+    title: String((sheetsMap[matchedId] && sheetsMap[matchedId].title) || matchedId),
+    wb,
+    order,
+    sheetsMap,
+  };
+}
+
+async function getUsedBounds(rt, sheetId) {
+  const view = await rt.db.getSheetDataView(sheetId);
+  const ws = (view && view.worksheet) || {};
+  const cells = ws.cells || {};
+  let maxRow = 0;
+  let maxCol = 0;
+  for (const rKey of Object.keys(cells)) {
+    const rIdx = parseInt(rKey, 10);
+    if (Number.isNaN(rIdx)) continue;
+    const rowObj = cells[rKey];
+    if (!rowObj || typeof rowObj !== 'object') continue;
+    for (const cKey of Object.keys(rowObj)) {
+      const cIdx = parseInt(cKey, 10);
+      if (Number.isNaN(cIdx)) continue;
+      const cell = rowObj[cKey];
+      if (!cell) continue;
+      const rawVal = cell.v;
+      const rendered = cell.renderDesc && cell.renderDesc.v !== undefined ? String(cell.renderDesc.v) : '';
+      const hasVal =
+        (rawVal !== null && rawVal !== undefined && String(rawVal) !== '') ||
+        rendered !== '';
+      if (hasVal) {
+        if (rIdx + 1 > maxRow) maxRow = rIdx + 1;
+        if (cIdx + 1 > maxCol) maxCol = cIdx + 1;
+      }
+    }
+  }
+  return {
+    row_count: maxRow,
+    col_count: maxCol,
+    grid_row_count: Number(ws.rowCount || 0),
+    grid_col_count: Number(ws.colCount || 0),
+  };
 }
 
 function fireMouseClick(el) {
@@ -211,6 +289,7 @@ function fireMouseClick(el) {
 
 function getTabEntries() {
   const selectors = [
+    '[class*="SimpleTabBar_tab-item-wrapper"]',
     '.syno-sheet-tab',
     '.sheet-tab-item',
     '[class*="sheet-tab"][role="tab"]',
@@ -223,10 +302,12 @@ function getTabEntries() {
   }
   return tabs.map((el, idx) => {
     const name = (el.innerText || el.textContent || '').trim();
+    const cls = String(el.className || '');
     const active =
       el.classList.contains('active') ||
       el.classList.contains('selected') ||
       el.classList.contains('x-tab-active') ||
+      /active|selected/i.test(cls) ||
       el.getAttribute('aria-selected') === 'true';
     return { el, name, active, index: idx };
   }).filter((t) => t.name);
@@ -281,6 +362,7 @@ function getFormulaBarValue() {
 
 function getEditorTarget() {
   return (
+    document.querySelector('.syno-sh-copy-paste') ||
     document.querySelector('.syno-sheet-cell-editor') ||
     document.querySelector('[class*="cell-editor"]') ||
     document.querySelector('[contenteditable="true"]') ||
@@ -290,7 +372,7 @@ function getEditorTarget() {
 }
 
 function findMenuItemByPatterns(patterns) {
-  const items = Array.from(document.querySelectorAll('[role="menuitem"], .x-menu-item, .syno-menu-item, li'));
+  const items = Array.from(document.querySelectorAll('.x-menu-item, [role="menuitem"], .syno-menu-item, li'));
   for (const item of items) {
     const style = window.getComputedStyle(item);
     if (style.display === 'none' || style.visibility === 'hidden') continue;
@@ -303,24 +385,50 @@ function findMenuItemByPatterns(patterns) {
   return null;
 }
 
+function findAddSheetButton() {
+  const direct =
+    document.querySelector('.syno-sheet-add-btn') ||
+    document.querySelector('[class*="add-sheet"]') ||
+    document.querySelector('button[aria-label*="Add sheet"], button[title*="新增"], button[title*="Add"]');
+  if (direct) return direct;
+  const bar =
+    document.querySelector('[class*="SimpleTabBar_tab-bar"]') ||
+    document.querySelector('[class*="HandsonPanel_tab-bar"]') ||
+    document.body;
+  const candidates = Array.from(bar.querySelectorAll('button, em, span, div'));
+  for (const el of candidates) {
+    const txt = (el.innerText || el.textContent || '').trim();
+    if (/^(新增|添加|\+|Add)$/i.test(txt)) {
+      return el.closest('button') || el;
+    }
+  }
+  return null;
+}
+
 const bridge = {
   token: token,
   initializedAt: Date.now(),
   clipboard: [],
   getEngine() {
-    return getSynoModel() ? 'synology_web_api' : 'synology_web_dom';
+    return getSynoRuntime() ? 'synology_web_api' : 'synology_web_dom';
   },
-  listSheetsInfo() {
-    const model = getSynoModel();
-    if (model && typeof model.getSheets === 'function') {
-      const sheets = model.getSheets() || [];
-      return sheets.map((s, idx) => ({
-        index: idx,
-        name: String(s.name || s.title || `Sheet${idx + 1}`),
-        active: Boolean(s.active),
-        row_count: Number(s.rowCount || 0),
-        col_count: Number(s.colCount || 0),
-      }));
+  async listSheetsInfo() {
+    const rt = getSynoRuntime();
+    if (rt) {
+      const wb = await rt.db.getWorkbookDataView();
+      const sheetsMap = (wb && wb.sheets) || {};
+      const order = Array.isArray(wb && wb.order) && wb.order.length ? wb.order : Object.keys(sheetsMap);
+      return order.map((sid, idx) => {
+        const s = sheetsMap[sid] || {};
+        return {
+          index: idx,
+          sheet_id: sid,
+          name: String(s.title || sid),
+          active: sid === (wb && wb.current),
+          row_count: Number(s.rowCount || 0),
+          col_count: Number(s.colCount || 0),
+        };
+      });
     }
     return getTabEntries().map((t) => ({
       index: t.index,
@@ -330,21 +438,26 @@ const bridge = {
       col_count: 0,
     }));
   },
-  listSheetNames() {
-    return this.listSheetsInfo().map((s) => s.name);
+  async listSheetNames() {
+    const info = await this.listSheetsInfo();
+    return info.map((s) => s.name);
   },
-  getActiveSheet() {
-    const info = this.listSheetsInfo();
+  async getActiveSheet() {
+    const info = await this.listSheetsInfo();
     const active = info.find((s) => s.active) || info[0];
     return active ? active.name : 'Sheet1';
   },
   async switchSheet(sheetName) {
     const target = String(sheetName || '').trim();
-    if (!target) return { ok: true, active_sheet: this.getActiveSheet() };
-    const model = getSynoModel();
-    if (model && typeof model.switchSheet === 'function') {
-      await model.switchSheet(target);
-      return { ok: true, active_sheet: target, engine: 'synology_web_api' };
+    if (!target) return { ok: true, active_sheet: await this.getActiveSheet(), engine: this.getEngine() };
+    const rt = getSynoRuntime();
+    if (rt && typeof rt.mgr.setActiveSheet === 'function') {
+      const meta = await resolveSheetMeta(rt, target);
+      if (rt.hot.sheetId !== meta.sheetId) {
+        await rt.mgr.setActiveSheet(meta.sheetId);
+        await sleep(120);
+      }
+      return { ok: true, active_sheet: meta.title, sheet_id: meta.sheetId, engine: 'synology_web_api' };
     }
     const tab = resolveSheetTab(target);
     if (tab.el && !tab.active) {
@@ -354,32 +467,64 @@ const bridge = {
     return { ok: true, active_sheet: tab.name, engine: 'synology_web_dom' };
   },
   async readCell(cell, sheetName) {
-    if (sheetName) await this.switchSheet(sheetName);
-    const model = getSynoModel();
-    if (model && typeof model.getCellValue === 'function') {
-      return await model.getCellValue(cell, sheetName || '');
+    const rt = getSynoRuntime();
+    if (rt) {
+      const meta = await resolveSheetMeta(rt, sheetName);
+      const rect = parseA1Range(cell);
+      const rows = await rt.db.getRangeRenderedTexts(
+        meta.sheetId,
+        { row: rect.r1, col: rect.c1 },
+        { row: rect.r1, col: rect.c1 }
+      );
+      const val = rows && rows[0] ? rows[0][0] : '';
+      return val === null || val === undefined ? '' : val;
     }
+    if (sheetName) await this.switchSheet(sheetName);
     selectRangeDom(cell);
     await sleep(90);
     return getFormulaBarValue();
   },
   async writeCell(cell, value, sheetName) {
-    if (sheetName) await this.switchSheet(sheetName);
-    const model = getSynoModel();
-    if (model && typeof model.setCellValue === 'function') {
-      await model.setCellValue(cell, value, sheetName || '');
-      return { ok: true, sheet_name: sheetName || this.getActiveSheet(), cell: cell.toUpperCase(), value, engine: 'synology_web_api' };
-    }
-    await this.writeRange(cell, [[value]], String(value ?? ''), sheetName);
-    return { ok: true, sheet_name: sheetName || this.getActiveSheet(), cell: cell.toUpperCase(), value, engine: 'synology_web_dom' };
+    const tsv = value === null || value === undefined ? '' : String(value);
+    const res = await this.writeRange(cell, [[value]], tsv, sheetName);
+    return {
+      ok: true,
+      sheet_name: res.sheet_name,
+      cell: String(cell || '').trim().toUpperCase(),
+      value,
+      engine: res.engine,
+    };
   },
   async clearCells(cellRange, sheetName) {
-    if (sheetName) await this.switchSheet(sheetName);
-    const model = getSynoModel();
-    if (model && typeof model.clearRange === 'function') {
-      const res = await model.clearRange(cellRange || '', sheetName || '');
-      return { ok: true, sheet_name: sheetName || this.getActiveSheet(), cleared_cells: Number((res && res.cleared_cells) || 0), engine: 'synology_web_api' };
+    const rt = getSynoRuntime();
+    if (rt) {
+      const meta = await resolveSheetMeta(rt, sheetName);
+      if (rt.hot.sheetId !== meta.sheetId && typeof rt.mgr.setActiveSheet === 'function') {
+        await rt.mgr.setActiveSheet(meta.sheetId);
+        await sleep(100);
+      }
+      let rect = parseA1Range(cellRange);
+      if (!rect) {
+        const bounds = await getUsedBounds(rt, meta.sheetId);
+        if (bounds.row_count === 0 || bounds.col_count === 0) {
+          return { ok: true, sheet_name: meta.title, cleared_cells: 0, engine: 'synology_web_api' };
+        }
+        rect = { r1: 0, c1: 0, r2: bounds.row_count - 1, c2: bounds.col_count - 1 };
+      }
+      rt.hot.selectCell(rect.r1, rect.c1, rect.r2, rect.c2);
+      await sleep(50);
+      if (typeof rt.mgr.removeValue === 'function') {
+        await rt.mgr.removeValue();
+      } else {
+        const target = getEditorTarget();
+        target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', code: 'Delete', keyCode: 46, which: 46, bubbles: true }));
+      }
+      if (typeof rt.mgr.scheduleSave === 'function') rt.mgr.scheduleSave();
+      await sleep(100);
+      const cleared = (rect.r2 - rect.r1 + 1) * (rect.c2 - rect.c1 + 1);
+      return { ok: true, sheet_name: meta.title, cleared_cells: cleared, engine: 'synology_web_api' };
     }
+    if (sheetName) await this.switchSheet(sheetName);
     if (cellRange) {
       selectRangeDom(cellRange);
       await sleep(90);
@@ -388,14 +533,26 @@ const bridge = {
     target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', code: 'Delete', keyCode: 46, which: 46, bubbles: true }));
     target.dispatchEvent(new KeyboardEvent('keyup', { key: 'Delete', code: 'Delete', keyCode: 46, which: 46, bubbles: true }));
     await sleep(120);
-    return { ok: true, sheet_name: sheetName || this.getActiveSheet(), cleared_cells: 0, engine: 'synology_web_dom' };
+    return { ok: true, sheet_name: sheetName || (await this.getActiveSheet()), cleared_cells: 0, engine: 'synology_web_dom' };
   },
   async getSheetData(cellRange, sheetName) {
-    if (sheetName) await this.switchSheet(sheetName);
-    const model = getSynoModel();
-    if (model && typeof model.getRangeValues === 'function') {
-      return await model.getRangeValues(cellRange || '', sheetName || '');
+    const rt = getSynoRuntime();
+    if (rt) {
+      const meta = await resolveSheetMeta(rt, sheetName);
+      let rect = parseA1Range(cellRange);
+      if (!rect) {
+        const bounds = await getUsedBounds(rt, meta.sheetId);
+        if (bounds.row_count === 0 || bounds.col_count === 0) return [];
+        rect = { r1: 0, c1: 0, r2: bounds.row_count - 1, c2: bounds.col_count - 1 };
+      }
+      const rows = await rt.db.getRangeRenderedTexts(
+        meta.sheetId,
+        { row: rect.r1, col: rect.c1 },
+        { row: rect.r2, col: rect.c2 }
+      );
+      return Array.isArray(rows) ? rows : [];
     }
+    if (sheetName) await this.switchSheet(sheetName);
     const rect = parseA1Range(cellRange);
     if (!rect) return [];
     const out = [];
@@ -412,14 +569,45 @@ const bridge = {
     return out;
   },
   async writeRange(startCell, matrix, tsv, sheetName) {
-    if (sheetName) await this.switchSheet(sheetName);
-    const model = getSynoModel();
-    if (model && typeof model.setRangeValues === 'function') {
-      await model.setRangeValues(startCell || 'A1', matrix, sheetName || '');
-      let written = 0;
-      for (const r of matrix) written += r.length;
-      return { ok: true, sheet_name: sheetName || this.getActiveSheet(), rows: matrix.length, written_cells: written, engine: 'synology_web_api' };
+    const rt = getSynoRuntime();
+    let written = 0;
+    for (const r of matrix || []) written += Array.isArray(r) ? r.length : 0;
+    if (rt) {
+      const meta = await resolveSheetMeta(rt, sheetName);
+      if (rt.hot.sheetId !== meta.sheetId && typeof rt.mgr.setActiveSheet === 'function') {
+        await rt.mgr.setActiveSheet(meta.sheetId);
+        await sleep(100);
+      }
+      const rect = parseA1Range(startCell || 'A1');
+      rt.hot.selectCell(rect.r1, rect.c1, rect.r1, rect.c1);
+      await sleep(50);
+      const dt = typeof DataTransfer !== 'undefined' ? new DataTransfer() : null;
+      if (dt) dt.setData('text/plain', String(tsv ?? ''));
+      let pasted = false;
+      try {
+        const cp = typeof rt.hot.getPlugin === 'function' ? rt.hot.getPlugin('synoCopyPaste') : null;
+        const proxy = cp && typeof cp.getProxy === 'function' ? cp.getProxy() : null;
+        if (proxy && typeof proxy.handleDataTransfer === 'function' && dt) {
+          await proxy.handleDataTransfer(dt);
+          pasted = true;
+        }
+      } catch (e) {}
+      if (!pasted && dt) {
+        const target = getEditorTarget();
+        const ev = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true });
+        target.dispatchEvent(ev);
+      }
+      if (typeof rt.mgr.scheduleSave === 'function') rt.mgr.scheduleSave();
+      await sleep(120);
+      return {
+        ok: true,
+        sheet_name: meta.title,
+        rows: (matrix || []).length,
+        written_cells: written,
+        engine: 'synology_web_api',
+      };
     }
+    if (sheetName) await this.switchSheet(sheetName);
     selectRangeDom(startCell || 'A1');
     await sleep(100);
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -433,50 +621,69 @@ const bridge = {
       target.dispatchEvent(ev);
     }
     await sleep(250);
-    let written = 0;
-    for (const r of matrix) written += r.length;
-    return { ok: true, sheet_name: sheetName || this.getActiveSheet(), rows: matrix.length, written_cells: written, engine: 'synology_web_dom' };
+    return {
+      ok: true,
+      sheet_name: sheetName || (await this.getActiveSheet()),
+      rows: (matrix || []).length,
+      written_cells: written,
+      engine: 'synology_web_dom',
+    };
   },
   async getRowColCount(sheetName) {
-    if (sheetName) await this.switchSheet(sheetName);
-    const sname = sheetName || this.getActiveSheet();
-    const model = getSynoModel();
-    if (model && typeof model.getDimensions === 'function') {
-      const dim = await model.getDimensions(sname);
-      return { ok: true, sheet_name: sname, row_count: Number(dim.row_count || 0), col_count: Number(dim.col_count || 0), engine: 'synology_web_api' };
+    const rt = getSynoRuntime();
+    if (rt) {
+      const meta = await resolveSheetMeta(rt, sheetName);
+      const bounds = await getUsedBounds(rt, meta.sheetId);
+      return {
+        ok: true,
+        sheet_name: meta.title,
+        row_count: bounds.row_count,
+        col_count: bounds.col_count,
+        grid_row_count: bounds.grid_row_count,
+        grid_col_count: bounds.grid_col_count,
+        engine: 'synology_web_api',
+      };
     }
-    const info = this.listSheetsInfo().find((s) => s.name === sname);
-    return { ok: true, sheet_name: sname, row_count: Number((info && info.row_count) || 0), col_count: Number((info && info.col_count) || 0), engine: 'synology_web_dom' };
+    if (sheetName) await this.switchSheet(sheetName);
+    const sname = sheetName || (await this.getActiveSheet());
+    const info = (await this.listSheetsInfo()).find((s) => s.name === sname);
+    return {
+      ok: true,
+      sheet_name: sname,
+      row_count: Number((info && info.row_count) || 0),
+      col_count: Number((info && info.col_count) || 0),
+      engine: 'synology_web_dom',
+    };
   },
   async addSheet(sheetName, activate) {
-    const model = getSynoModel();
-    if (model && typeof model.addSheet === 'function') {
-      const res = await model.addSheet(sheetName || '', activate !== false);
-      return { ok: true, sheet_name: (res && res.sheet_name) || sheetName, active_sheet: this.getActiveSheet(), sheets: this.listSheetNames(), engine: 'synology_web_api' };
-    }
-    const addBtn =
-      document.querySelector('.syno-sheet-add-btn') ||
-      document.querySelector('[class*="add-sheet"]') ||
-      document.querySelector('button[aria-label*="Add sheet"], button[title*="新增"], button[title*="Add"]');
+    const addBtn = findAddSheetButton();
     if (!addBtn) throw new Error('未找到 Synology Office 新增工作表按钮。');
-    const before = new Set(this.listSheetNames());
+    const before = new Set(await this.listSheetNames());
     fireMouseClick(addBtn);
     await sleep(300);
-    const created = this.listSheetNames().find((n) => !before.has(n)) || this.getActiveSheet();
+    const afterNames = await this.listSheetNames();
+    const created = afterNames.find((n) => !before.has(n)) || (await this.getActiveSheet());
     if (sheetName && created && sheetName !== created) {
       await this.renameSheet(created, sheetName);
-      return { ok: true, sheet_name: sheetName, active_sheet: this.getActiveSheet(), sheets: this.listSheetNames(), engine: 'synology_web_dom' };
+      return {
+        ok: true,
+        sheet_name: sheetName,
+        active_sheet: await this.getActiveSheet(),
+        sheets: await this.listSheetNames(),
+        engine: this.getEngine(),
+      };
     }
-    return { ok: true, sheet_name: created || sheetName, active_sheet: this.getActiveSheet(), sheets: this.listSheetNames(), engine: 'synology_web_dom' };
+    return {
+      ok: true,
+      sheet_name: created || sheetName,
+      active_sheet: await this.getActiveSheet(),
+      sheets: await this.listSheetNames(),
+      engine: this.getEngine(),
+    };
   },
   async renameSheet(oldName, newName) {
     const targetNew = String(newName || '').trim();
     if (!targetNew) throw new Error('new_name must not be empty.');
-    const model = getSynoModel();
-    if (model && typeof model.renameSheet === 'function') {
-      await model.renameSheet(oldName || this.getActiveSheet(), targetNew);
-      return { ok: true, old_name: oldName || this.getActiveSheet(), new_name: targetNew, active_sheet: this.getActiveSheet(), engine: 'synology_web_api' };
-    }
     const tab = resolveSheetTab(oldName);
     if (tab.el) {
       tab.el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2 }));
@@ -493,14 +700,15 @@ const bridge = {
         await sleep(180);
       }
     }
-    return { ok: true, old_name: oldName || tab.name, new_name: targetNew, active_sheet: this.getActiveSheet(), engine: 'synology_web_dom' };
+    return {
+      ok: true,
+      old_name: oldName || tab.name,
+      new_name: targetNew,
+      active_sheet: await this.getActiveSheet(),
+      engine: this.getEngine(),
+    };
   },
   async deleteSheet(sheetName) {
-    const model = getSynoModel();
-    if (model && typeof model.deleteSheet === 'function') {
-      await model.deleteSheet(sheetName);
-      return { ok: true, deleted_sheet: sheetName, active_sheet: this.getActiveSheet(), sheets: this.listSheetNames(), engine: 'synology_web_api' };
-    }
     const tab = resolveSheetTab(sheetName);
     if (tab.el) {
       tab.el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2 }));
@@ -510,29 +718,42 @@ const bridge = {
       const okBtn = Array.from(document.querySelectorAll('button')).find((b) => /^(OK|确定|删除)$/i.test((b.innerText || '').trim()));
       if (okBtn) { fireMouseClick(okBtn); await sleep(180); }
     }
-    return { ok: true, deleted_sheet: tab.name, active_sheet: this.getActiveSheet(), sheets: this.listSheetNames(), engine: 'synology_web_dom' };
+    return {
+      ok: true,
+      deleted_sheet: tab.name,
+      active_sheet: await this.getActiveSheet(),
+      sheets: await this.listSheetNames(),
+      engine: this.getEngine(),
+    };
   },
   async duplicateSheet(sourceSheet, newSheetName, activate) {
-    const model = getSynoModel();
-    const src = sourceSheet || this.getActiveSheet();
-    if (model && typeof model.duplicateSheet === 'function') {
-      const res = await model.duplicateSheet(src, newSheetName || '', activate !== false);
-      return { ok: true, source_sheet: src, new_sheet_name: (res && res.new_sheet_name) || newSheetName, active_sheet: this.getActiveSheet(), engine: 'synology_web_api' };
-    }
+    const src = sourceSheet || (await this.getActiveSheet());
     const tab = resolveSheetTab(src);
-    const before = new Set(this.listSheetNames());
+    const before = new Set(await this.listSheetNames());
     if (tab.el) {
       tab.el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2 }));
       await sleep(160);
       const item = findMenuItemByPatterns([/^Duplicate$/i, /^Copy/i, /^复制/, /^拷贝/]);
       if (item) { fireMouseClick(item); await sleep(260); }
     }
-    const created = this.listSheetNames().find((n) => !before.has(n)) || `${src}_copy`;
+    const created = (await this.listSheetNames()).find((n) => !before.has(n)) || `${src}_copy`;
     if (newSheetName && created && newSheetName !== created) {
       await this.renameSheet(created, newSheetName);
-      return { ok: true, source_sheet: src, new_sheet_name: newSheetName, active_sheet: this.getActiveSheet(), engine: 'synology_web_dom' };
+      return {
+        ok: true,
+        source_sheet: src,
+        new_sheet_name: newSheetName,
+        active_sheet: await this.getActiveSheet(),
+        engine: this.getEngine(),
+      };
     }
-    return { ok: true, source_sheet: src, new_sheet_name: created, active_sheet: this.getActiveSheet(), engine: 'synology_web_dom' };
+    return {
+      ok: true,
+      source_sheet: src,
+      new_sheet_name: created,
+      active_sheet: await this.getActiveSheet(),
+      engine: this.getEngine(),
+    };
   },
 };
 
@@ -542,8 +763,8 @@ return {
   token: token,
   url: String(window.location ? window.location.href : ''),
   engine: bridge.getEngine(),
-  sheets: bridge.listSheetNames(),
-  active_sheet: bridge.getActiveSheet(),
+  sheets: await bridge.listSheetNames(),
+  active_sheet: await bridge.getActiveSheet(),
 };
 """
 
@@ -570,8 +791,8 @@ if (act === 'ping') {
     connected: true,
     engine: b.getEngine(),
     url: String(window.location ? window.location.href : ''),
-    active_sheet: b.getActiveSheet(),
-    sheets: b.listSheetNames(),
+    active_sheet: await b.getActiveSheet(),
+    sheets: await b.listSheetNames(),
   };
 }
 if (act === 'read_cell') return { ok: true, data: await b.readCell(p.cell, p.sheet_name) };
@@ -580,7 +801,7 @@ if (act === 'clear_cells') return { ok: true, data: await b.clearCells(p.cell_ra
 if (act === 'get_sheet_data') return { ok: true, data: await b.getSheetData(p.cell_range, p.sheet_name) };
 if (act === 'set_sheet_data') return { ok: true, data: await b.writeRange(p.start_cell, p.matrix, p.tsv, p.sheet_name) };
 if (act === 'get_row_col_count') return { ok: true, data: await b.getRowColCount(p.sheet_name) };
-if (act === 'list_sheets') return { ok: true, data: b.listSheetsInfo() };
+if (act === 'list_sheets') return { ok: true, data: await b.listSheetsInfo() };
 if (act === 'add_sheet') return { ok: true, data: await b.addSheet(p.sheet_name, p.activate) };
 if (act === 'switch_sheet') return { ok: true, data: await b.switchSheet(p.sheet_name) };
 if (act === 'delete_sheet') return { ok: true, data: await b.deleteSheet(p.sheet_name) };
