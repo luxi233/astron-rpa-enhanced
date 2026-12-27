@@ -2102,5 +2102,9 @@
     "comment": "Detect Text File Encoding",
     "inputList": {},
     "outputList": {}
-  }
+  },
+  "AppInfoExt.get_current_flow_name": "Get Current Flow Name",
+  "AppInfoExt.get_current_account_name": "Get Current Account Name",
+  "AppInfoExt.get_current_app_name": "Get Current App Name",
+  "AppInfoExt.get_current_app_uuid": "Get Current App UUID"
 }

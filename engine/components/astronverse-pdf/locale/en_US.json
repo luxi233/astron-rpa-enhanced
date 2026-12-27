@@ -407,5 +407,6 @@
   "PdfExt.rotate_pdf": "Rotate PDF",
   "PdfExt.get_page_size": "Get PDF Page Size",
   "PdfExt.split_pdf": "Split PDF",
-  "PdfExt.delete_pdf_pages": "Delete PDF Pages"
+  "PdfExt.delete_pdf_pages": "Delete PDF Pages",
+  "PdfExt.save_pages_as_images": "Save PDF Pages As Images (Xinchuang)"
 }

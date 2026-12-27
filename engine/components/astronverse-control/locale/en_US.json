@@ -1,615 +1,616 @@
 {
-    "Code.If": {
-        "title": "IF Condition",
-        "comment": "If @{args1}  @{condition}  @{args2} , execute the following operations",
-        "inputList": {
-            "args1": {
-                "title": "Object 1"
-            },
-            "condition": {
-                "title": "Relation"
-            },
-            "args2": {
-                "title": "Object 2"
-            }
-        }
-    },
-    "Code.ElseIf": {
-        "title": "ELSE IF Condition",
-        "comment": "If @{args1}  @{condition}  @{args2} , execute the following operations",
-        "inputList": {
-            "args1": {
-                "title": "Object 1"
-            },
-            "condition": {
-                "title": "Relation"
-            },
-            "args2": {
-                "title": "Object 2"
-            }
-        }
-    },
-    "Code.Else": {
-        "title": "Else Condition",
-        "comment": "Else Condition"
-    },
-    "Code.IfEnd": {
-        "title": "End Condition",
-        "comment": "End Condition"
-    },
-    "Code.ElseEnd": {
-        "title": "End Condition",
-        "comment": "End Condition"
-    },
-    "Code.ElseIfEnd": {
-        "title": "End Condition",
-        "comment": "End Condition"
-    },
-    "Code.While": {
-        "title": "While Loop",
-        "comment": "While @{args1}  @{condition}  @{args2} , execute the following operations",
-        "inputList": {
-            "args1": {
-                "title": "Object 1"
-            },
-            "condition": {
-                "title": "Relation"
-            },
-            "args2": {
-                "title": "Object 2"
-            }
-        }
-    },
-    "Code.WhileEnd": {
-        "title": "End Loop",
-        "comment": "End Loop"
-    },
-    "Code.ForList": {
-        "title": "List For Loop",
-        "comment": "Iterate over list @{list_obj}",
-        "inputList": {
-            "list_obj": {
-                "title": "List Object"
-            }
-        },
-        "outputList": {
-            "index": {
-                "title": "Index"
-            },
-            "item": {
-                "title": "Item"
-            }
-        }
-    },
-    "Code.ForListEnd": {
-        "title": "End List For Loop",
-        "comment": "End List For Loop"
-    },
-    "Code.ForDict": {
-        "title": "Dict For Loop",
-        "comment": "Iterate over dict @{dicts}",
-        "inputList": {
-            "dicts": {
-                "title": "Dict Object"
-            }
-        },
-        "outputList": {
-            "key": {
-                "title": "Key"
-            },
-            "value": {
-                "title": "Value"
-            }
-        }
-    },
-    "Code.ForDictEnd": {
-        "title": "End Dict For Loop",
-        "comment": "End Dict For Loop"
-    },
-    "Code.ForStep": {
-        "title": "Count For Loop",
-        "comment": "From @{start} to @{end}, step @{step}",
-        "inputList": {
-            "start": {
-                "title": "Start Value"
-            },
-            "end": {
-                "title": "End Value"
-            },
-            "step": {
-                "title": "Step"
-            }
-        },
-        "outputList": {
-            "index": {
-                "title": "Index"
-            }
-        }
-    },
-    "Code.ForStepEnd": {
-        "title": "End Count For Loop",
-        "comment": "End Count For Loop"
-    },
-    "Code.ForEnd": {
-        "title": "End Loop",
-        "comment": "End Loop"
-    },
-    "Code.Break": {
-        "title": "Break Loop (Break)",
-        "comment": "Exit current loop"
-    },
-    "Code.Continue": {
-        "title": "Continue Loop (Continue)",
-        "comment": "Continue next iteration"
-    },
-    "Code.Return": {
-        "title": "Exit Process (Return)",
-        "comment": "Exit current process"
-    },
-    "Code.Try": {
-        "title": "Catch Exception (Try)",
-        "comment": "Catch exception"
-    },
-    "Code.TryEnd": {
-        "title": "End Catch",
-        "comment": "End Catch"
-    },
-    "Code.Catch": {
-        "title": "Catch Exception (Catch)",
-        "comment": "Catch exception"
-    },
-    "Code.CatchEnd": {
-        "title": "End Catch",
-        "comment": "End Catch"
-    },
-    "Code.Finally": {
-        "title": "Catch Exception (Finally)",
-        "comment": "Catch exception"
-    },
-    "Code.FinallyEnd": {
-        "title": "End Catch",
-        "comment": "End Catch"
-    },
-    "Code.Raise": {
-        "title": "Raise Exception (Raise)",
-        "comment": "Raise @{error_type}: @{message}",
-        "inputList": {
-            "message": {
-                "title": "Error Message",
-                "tip": "Describe the exception reason; can be caught by an enclosing Try/Catch block"
-            },
-            "error_type": {
-                "title": "Exception Type",
-                "tip": "Select the exception type to raise (default: RuntimeError)"
-            },
-            "error_code": {
-                "title": "Error Code",
-                "tip": "Optional custom business error code prepended to the exception message"
-            }
-        }
-    },
-    "Code.Group": {
-        "title": "Group Start",
-        "comment": "Group Start"
-    },
-    "Code.GroupEnd": {
-        "title": "Group End",
-        "comment": "Group End"
-    },
-    "options": {
-        "ConditionType": {
-            "==": "Equal to",
-            "!=": "Not equal to",
-            ">": "Greater than",
-            ">=": "Greater than or equal to",
-            "<": "Less than",
-            "<=": "Less than or equal to",
-            "in": "Contains",
-            "notin": "Does not contain",
-            "empty": "Is empty",
-            "notempty": "Is not empty",
-            "true": "Is true",
-            "false": "Is false"
-        }
-    },
-    "Concurrency.run_parallel_tasks": {
-        "title": "Run Parallel Tasks (Thread Pool)",
-        "inputList": {
-            "tasks": {
-                "title": "Tasks"
-            },
-            "max_workers": {
-                "title": "Max Workers"
-            },
-            "timeout_seconds": {
-                "title": "Timeout (s)"
-            }
-        },
-        "outputList": {
-            "task_results": {
-                "title": "Task Results"
-            }
-        }
-    },
-    "Concurrency.parallel_map": {
-        "title": "Parallel Map Items (Thread Pool)",
-        "inputList": {
-            "items": {
-                "title": "Items"
-            },
-            "worker": {
-                "title": "Worker"
-            },
-            "max_workers": {
-                "title": "Max Workers"
-            },
-            "timeout_seconds": {
-                "title": "Timeout (s)"
-            }
-        },
-        "outputList": {
-            "mapped_results": {
-                "title": "Mapped Results"
-            }
-        }
-    },
-    "ConditionOps.eval_multi_condition": {
-        "title": "Eval Multi Condition",
-        "comment": "Evaluate multiple ``{left, op, right}`` clauses with ``AND`` or ``OR`` logic.",
-        "inputList": {
-            "conditions": {
-                "title": "Conditions",
-                "tip": "Parameter conditions"
-            },
-            "logic": {
-                "title": "Logic",
-                "tip": "Parameter logic"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Result",
-                "tip": "Output result"
-            }
-        }
-    },
-    "ConditionOps.if_file_exists": {
-        "title": "If File Exists",
-        "comment": "One-step file existence condition check.",
-        "inputList": {
-            "file_path": {
-                "title": "File Path",
-                "tip": "Parameter file_path"
-            },
-            "expect_exists": {
-                "title": "Expect Exists",
-                "tip": "Parameter expect_exists"
-            }
-        },
-        "outputList": {
-            "matched": {
-                "title": "Matched",
-                "tip": "Output matched"
-            }
-        }
-    },
-    "ConditionOps.if_folder_exists": {
-        "title": "If Folder Exists",
-        "comment": "One-step folder existence condition check.",
-        "inputList": {
-            "folder_path": {
-                "title": "Folder Path",
-                "tip": "Parameter folder_path"
-            },
-            "expect_exists": {
-                "title": "Expect Exists",
-                "tip": "Parameter expect_exists"
-            }
-        },
-        "outputList": {
-            "matched": {
-                "title": "Matched",
-                "tip": "Output matched"
-            }
-        }
-    },
-    "ConditionOps.wait_seconds": {
-        "title": "Wait Seconds",
-        "comment": "Sleep for a fixed duration or a bounded random duration between ``seconds`` and ``max_seconds``.",
-        "inputList": {
-            "seconds": {
-                "title": "Seconds",
-                "tip": "Parameter seconds"
-            },
-            "max_seconds": {
-                "title": "Max Seconds",
-                "tip": "Parameter max_seconds"
-            }
-        },
-        "outputList": {
-            "slept_seconds": {
-                "title": "Slept Seconds",
-                "tip": "Output slept_seconds"
-            }
-        }
-    },
-    "ConditionOps.start_human_simulation": {
-        "title": "Start Human Simulation",
-        "comment": "Enable global human-like operation simulation settings.",
-        "inputList": {
-            "min_delay_ms": {
-                "title": "Min Delay Ms",
-                "tip": "Parameter min_delay_ms"
-            },
-            "max_delay_ms": {
-                "title": "Max Delay Ms",
-                "tip": "Parameter max_delay_ms"
-            },
-            "jitter_px": {
-                "title": "Jitter Px",
-                "tip": "Parameter jitter_px"
-            }
-        },
-        "outputList": {
-            "state": {
-                "title": "State",
-                "tip": "Output state"
-            }
-        }
-    },
-    "ConditionOps.stop_human_simulation": {
-        "title": "Stop Human Simulation",
-        "comment": "Disable global human-like operation simulation settings.",
-        "inputList": {},
-        "outputList": {
-            "state": {
-                "title": "State",
-                "tip": "Output state"
-            }
-        }
-    },
-    "Assertion.assert_condition": {
-        "title": "Assert Condition",
-        "comment": "Assert @{left_value} @{operator} @{right_value}, output to @{assert_result}",
-        "inputList": {
-            "left_value": {
-                "title": "Left / Actual Value",
-                "tip": "Actual value to evaluate"
-            },
-            "operator": {
-                "title": "Operator",
-                "tip": "Comparison operator (eq, ne, gt, ge, lt, le, contains, regex, in, is_true, is_false, etc.)"
-            },
-            "right_value": {
-                "title": "Right / Expected Value",
-                "tip": "Expected value (optional for is_true / is_false)"
-            },
-            "case_sensitive": {
-                "title": "Case Sensitive",
-                "tip": "Whether string/regex matching is case-sensitive"
-            },
-            "message": {
-                "title": "Failure Message",
-                "tip": "Custom error message when assertion fails"
-            },
-            "raise_on_fail": {
-                "title": "Raise on Failure",
-                "tip": "Raise AssertionError on failure when true; return result dict when false"
-            }
-        },
-        "outputList": {
-            "assert_result": {
-                "title": "Assertion Result",
-                "tip": "Result dictionary with passed, operator, left_value, right_value, and message"
-            }
-        }
-    },
-    "Assertion.assert_empty": {
-        "title": "Assert Empty / Non-Empty",
-        "comment": "Assert @{value} matches @{expect_mode}, output to @{assert_result}",
-        "inputList": {
-            "value": {
-                "title": "Value",
-                "tip": "Variable or data to check"
-            },
-            "expect_mode": {
-                "title": "Expect Mode",
-                "tip": "not_empty or is_empty"
-            },
-            "strip_whitespace": {
-                "title": "Strip Whitespace",
-                "tip": "Treat whitespace-only strings as empty"
-            },
-            "message": {
-                "title": "Failure Message",
-                "tip": "Custom error message when assertion fails"
-            },
-            "raise_on_fail": {
-                "title": "Raise on Failure",
-                "tip": "Raise AssertionError on failure when true"
-            }
-        },
-        "outputList": {
-            "assert_result": {
-                "title": "Assertion Result",
-                "tip": "Result dictionary with passed, expect_mode, is_empty, and message"
-            }
-        }
-    },
-    "Assertion.assert_path": {
-        "title": "Assert File / Folder",
-        "comment": "Assert path @{path} (@{target_type}) satisfies @{expect_mode}, output to @{assert_result}",
-        "inputList": {
-            "path": {
-                "title": "Path",
-                "tip": "Local file or folder path"
-            },
-            "target_type": {
-                "title": "Target Type",
-                "tip": "any, file, or folder"
-            },
-            "expect_mode": {
-                "title": "Expect Mode",
-                "tip": "exists, not_exists, non_empty, or empty"
-            },
-            "message": {
-                "title": "Failure Message",
-                "tip": "Custom error message when assertion fails"
-            },
-            "raise_on_fail": {
-                "title": "Raise on Failure",
-                "tip": "Raise AssertionError on failure when true"
-            }
-        },
-        "outputList": {
-            "assert_result": {
-                "title": "Assertion Result",
-                "tip": "Result dictionary with passed, path, exists, is_file, is_dir, and message"
-            }
-        }
-    },
-    "Assertion.assert_element": {
-        "title": "Assert Element",
-        "comment": "Assert element @{selector||element} satisfies @{expect_mode}, output to @{assert_result}",
-        "inputList": {
-            "element": {
-                "title": "Element Object",
-                "tip": "Existing element object or snapshot dict"
-            },
-            "browser_obj": {
-                "title": "Browser Object",
-                "tip": "Browser object used when probing via selector"
-            },
-            "selector": {
-                "title": "Selector",
-                "tip": "CSS selector or XPath expression"
-            },
-            "expect_mode": {
-                "title": "Expect Mode",
-                "tip": "exists, not_exists, visible, hidden, text_equals, text_contains, or attr_equals"
-            },
-            "expected_value": {
-                "title": "Expected Value",
-                "tip": "Expected text or attribute value"
-            },
-            "attr_name": {
-                "title": "Attribute Name",
-                "tip": "Target attribute name for attr_equals"
-            },
-            "timeout": {
-                "title": "Timeout (seconds)",
-                "tip": "Max polling time in seconds when probing via selector"
-            },
-            "message": {
-                "title": "Failure Message",
-                "tip": "Custom error message when assertion fails"
-            },
-            "raise_on_fail": {
-                "title": "Raise on Failure",
-                "tip": "Raise AssertionError on failure when true"
-            }
-        },
-        "outputList": {
-            "assert_result": {
-                "title": "Assertion Result",
-                "tip": "Result dictionary with passed, expect_mode, snapshot, elapsed_seconds, and message"
-            }
-        }
-    },
-    "DynamicInvoke.call_module": {
-        "title": "Dynamic Call Module",
-        "comment": "Dynamically load @{module_target} and call @{func_name}, output to @{call_result}",
-        "inputList": {
-            "module_target": {
-                "title": "Module Name or File Path",
-                "tip": "Dotted Python module name or local .py file path"
-            },
-            "func_name": {
-                "title": "Function / Method Name",
-                "tip": "Callable name or Class.method, default main"
-            },
-            "args": {
-                "title": "Positional Args",
-                "tip": "List or JSON array of positional arguments"
-            },
-            "kwargs": {
-                "title": "Keyword Args",
-                "tip": "Dict or JSON object of keyword arguments"
-            },
-            "reload_module": {
-                "title": "Force Reload",
-                "tip": "Reload module before invoking"
-            },
-            "search_dirs": {
-                "title": "Extra Search Dirs",
-                "tip": "Additional directories added to sys.path during import"
-            }
-        },
-        "outputList": {
-            "call_result": {
-                "title": "Call Result",
-                "tip": "Return value of the invoked callable"
-            }
-        }
-    },
-    "DynamicInvoke.call_subflow": {
-        "title": "Dynamic Call Subflow",
-        "comment": "Dynamically invoke subflow @{flow_name}, output to @{flow_result}",
-        "inputList": {
-            "flow_name": {
-                "title": "Subflow Name or Path",
-                "tip": "Registered subflow name, module name, or .py script path"
-            },
-            "inputs": {
-                "title": "Inputs",
-                "tip": "Input dictionary or JSON object passed to the subflow"
-            },
-            "flow_dir": {
-                "title": "Subflow Directory",
-                "tip": "Optional directory containing subflow scripts"
-            },
-            "entry_func": {
-                "title": "Entry Function",
-                "tip": "Entry function name, default main"
-            },
-            "reload_module": {
-                "title": "Force Reload",
-                "tip": "Reload subflow module before invoking"
-            }
-        },
-        "outputList": {
-            "flow_result": {
-                "title": "Subflow Result",
-                "tip": "Return value of the executed subflow"
-            }
-        }
-    },
-    "DynamicInvoke.call_custom_command": {
-        "title": "Dynamic Call Custom Command",
-        "comment": "Dynamically invoke custom command @{command_name}, output to @{command_result}",
-        "inputList": {
-            "command_name": {
-                "title": "Custom Command Name",
-                "tip": "Registered command name or module:Class.method"
-            },
-            "params": {
-                "title": "Parameters",
-                "tip": "Keyword arguments dict or JSON object"
-            },
-            "args": {
-                "title": "Positional Args",
-                "tip": "Optional list or JSON array of positional arguments"
-            },
-            "module_path": {
-                "title": "Module Path",
-                "tip": "Optional module name or .py path hosting the command"
-            }
-        },
-        "outputList": {
-            "command_result": {
-                "title": "Command Result",
-                "tip": "Return value of the custom command"
-            }
-        }
+  "Code.If": {
+    "title": "IF Condition",
+    "comment": "If @{args1}  @{condition}  @{args2} , execute the following operations",
+    "inputList": {
+      "args1": {
+        "title": "Object 1"
+      },
+      "condition": {
+        "title": "Relation"
+      },
+      "args2": {
+        "title": "Object 2"
+      }
     }
+  },
+  "Code.ElseIf": {
+    "title": "ELSE IF Condition",
+    "comment": "If @{args1}  @{condition}  @{args2} , execute the following operations",
+    "inputList": {
+      "args1": {
+        "title": "Object 1"
+      },
+      "condition": {
+        "title": "Relation"
+      },
+      "args2": {
+        "title": "Object 2"
+      }
+    }
+  },
+  "Code.Else": {
+    "title": "Else Condition",
+    "comment": "Else Condition"
+  },
+  "Code.IfEnd": {
+    "title": "End Condition",
+    "comment": "End Condition"
+  },
+  "Code.ElseEnd": {
+    "title": "End Condition",
+    "comment": "End Condition"
+  },
+  "Code.ElseIfEnd": {
+    "title": "End Condition",
+    "comment": "End Condition"
+  },
+  "Code.While": {
+    "title": "While Loop",
+    "comment": "While @{args1}  @{condition}  @{args2} , execute the following operations",
+    "inputList": {
+      "args1": {
+        "title": "Object 1"
+      },
+      "condition": {
+        "title": "Relation"
+      },
+      "args2": {
+        "title": "Object 2"
+      }
+    }
+  },
+  "Code.WhileEnd": {
+    "title": "End Loop",
+    "comment": "End Loop"
+  },
+  "Code.ForList": {
+    "title": "List For Loop",
+    "comment": "Iterate over list @{list_obj}",
+    "inputList": {
+      "list_obj": {
+        "title": "List Object"
+      }
+    },
+    "outputList": {
+      "index": {
+        "title": "Index"
+      },
+      "item": {
+        "title": "Item"
+      }
+    }
+  },
+  "Code.ForListEnd": {
+    "title": "End List For Loop",
+    "comment": "End List For Loop"
+  },
+  "Code.ForDict": {
+    "title": "Dict For Loop",
+    "comment": "Iterate over dict @{dicts}",
+    "inputList": {
+      "dicts": {
+        "title": "Dict Object"
+      }
+    },
+    "outputList": {
+      "key": {
+        "title": "Key"
+      },
+      "value": {
+        "title": "Value"
+      }
+    }
+  },
+  "Code.ForDictEnd": {
+    "title": "End Dict For Loop",
+    "comment": "End Dict For Loop"
+  },
+  "Code.ForStep": {
+    "title": "Count For Loop",
+    "comment": "From @{start} to @{end}, step @{step}",
+    "inputList": {
+      "start": {
+        "title": "Start Value"
+      },
+      "end": {
+        "title": "End Value"
+      },
+      "step": {
+        "title": "Step"
+      }
+    },
+    "outputList": {
+      "index": {
+        "title": "Index"
+      }
+    }
+  },
+  "Code.ForStepEnd": {
+    "title": "End Count For Loop",
+    "comment": "End Count For Loop"
+  },
+  "Code.ForEnd": {
+    "title": "End Loop",
+    "comment": "End Loop"
+  },
+  "Code.Break": {
+    "title": "Break Loop (Break)",
+    "comment": "Exit current loop"
+  },
+  "Code.Continue": {
+    "title": "Continue Loop (Continue)",
+    "comment": "Continue next iteration"
+  },
+  "Code.Return": {
+    "title": "Exit Process (Return)",
+    "comment": "Exit current process"
+  },
+  "Code.Try": {
+    "title": "Catch Exception (Try)",
+    "comment": "Catch exception"
+  },
+  "Code.TryEnd": {
+    "title": "End Catch",
+    "comment": "End Catch"
+  },
+  "Code.Catch": {
+    "title": "Catch Exception (Catch)",
+    "comment": "Catch exception"
+  },
+  "Code.CatchEnd": {
+    "title": "End Catch",
+    "comment": "End Catch"
+  },
+  "Code.Finally": {
+    "title": "Catch Exception (Finally)",
+    "comment": "Catch exception"
+  },
+  "Code.FinallyEnd": {
+    "title": "End Catch",
+    "comment": "End Catch"
+  },
+  "Code.Raise": {
+    "title": "Raise Exception (Raise)",
+    "comment": "Raise @{error_type}: @{message}",
+    "inputList": {
+      "message": {
+        "title": "Error Message",
+        "tip": "Describe the exception reason; can be caught by an enclosing Try/Catch block"
+      },
+      "error_type": {
+        "title": "Exception Type",
+        "tip": "Select the exception type to raise (default: RuntimeError)"
+      },
+      "error_code": {
+        "title": "Error Code",
+        "tip": "Optional custom business error code prepended to the exception message"
+      }
+    }
+  },
+  "Code.Group": {
+    "title": "Group Start",
+    "comment": "Group Start"
+  },
+  "Code.GroupEnd": {
+    "title": "Group End",
+    "comment": "Group End"
+  },
+  "options": {
+    "ConditionType": {
+      "==": "Equal to",
+      "!=": "Not equal to",
+      ">": "Greater than",
+      ">=": "Greater than or equal to",
+      "<": "Less than",
+      "<=": "Less than or equal to",
+      "in": "Contains",
+      "notin": "Does not contain",
+      "empty": "Is empty",
+      "notempty": "Is not empty",
+      "true": "Is true",
+      "false": "Is false"
+    }
+  },
+  "Concurrency.run_parallel_tasks": {
+    "title": "Run Parallel Tasks (Thread Pool)",
+    "inputList": {
+      "tasks": {
+        "title": "Tasks"
+      },
+      "max_workers": {
+        "title": "Max Workers"
+      },
+      "timeout_seconds": {
+        "title": "Timeout (s)"
+      }
+    },
+    "outputList": {
+      "task_results": {
+        "title": "Task Results"
+      }
+    }
+  },
+  "Concurrency.parallel_map": {
+    "title": "Parallel Map Items (Thread Pool)",
+    "inputList": {
+      "items": {
+        "title": "Items"
+      },
+      "worker": {
+        "title": "Worker"
+      },
+      "max_workers": {
+        "title": "Max Workers"
+      },
+      "timeout_seconds": {
+        "title": "Timeout (s)"
+      }
+    },
+    "outputList": {
+      "mapped_results": {
+        "title": "Mapped Results"
+      }
+    }
+  },
+  "ConditionOps.eval_multi_condition": {
+    "title": "Eval Multi Condition",
+    "comment": "Evaluate multiple ``{left, op, right}`` clauses with ``AND`` or ``OR`` logic.",
+    "inputList": {
+      "conditions": {
+        "title": "Conditions",
+        "tip": "Parameter conditions"
+      },
+      "logic": {
+        "title": "Logic",
+        "tip": "Parameter logic"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Result",
+        "tip": "Output result"
+      }
+    }
+  },
+  "ConditionOps.if_file_exists": {
+    "title": "If File Exists",
+    "comment": "One-step file existence condition check.",
+    "inputList": {
+      "file_path": {
+        "title": "File Path",
+        "tip": "Parameter file_path"
+      },
+      "expect_exists": {
+        "title": "Expect Exists",
+        "tip": "Parameter expect_exists"
+      }
+    },
+    "outputList": {
+      "matched": {
+        "title": "Matched",
+        "tip": "Output matched"
+      }
+    }
+  },
+  "ConditionOps.if_folder_exists": {
+    "title": "If Folder Exists",
+    "comment": "One-step folder existence condition check.",
+    "inputList": {
+      "folder_path": {
+        "title": "Folder Path",
+        "tip": "Parameter folder_path"
+      },
+      "expect_exists": {
+        "title": "Expect Exists",
+        "tip": "Parameter expect_exists"
+      }
+    },
+    "outputList": {
+      "matched": {
+        "title": "Matched",
+        "tip": "Output matched"
+      }
+    }
+  },
+  "ConditionOps.wait_seconds": {
+    "title": "Wait Seconds",
+    "comment": "Sleep for a fixed duration or a bounded random duration between ``seconds`` and ``max_seconds``.",
+    "inputList": {
+      "seconds": {
+        "title": "Seconds",
+        "tip": "Parameter seconds"
+      },
+      "max_seconds": {
+        "title": "Max Seconds",
+        "tip": "Parameter max_seconds"
+      }
+    },
+    "outputList": {
+      "slept_seconds": {
+        "title": "Slept Seconds",
+        "tip": "Output slept_seconds"
+      }
+    }
+  },
+  "ConditionOps.start_human_simulation": {
+    "title": "Start Human Simulation",
+    "comment": "Enable global human-like operation simulation settings.",
+    "inputList": {
+      "min_delay_ms": {
+        "title": "Min Delay Ms",
+        "tip": "Parameter min_delay_ms"
+      },
+      "max_delay_ms": {
+        "title": "Max Delay Ms",
+        "tip": "Parameter max_delay_ms"
+      },
+      "jitter_px": {
+        "title": "Jitter Px",
+        "tip": "Parameter jitter_px"
+      }
+    },
+    "outputList": {
+      "state": {
+        "title": "State",
+        "tip": "Output state"
+      }
+    }
+  },
+  "ConditionOps.stop_human_simulation": {
+    "title": "Stop Human Simulation",
+    "comment": "Disable global human-like operation simulation settings.",
+    "inputList": {},
+    "outputList": {
+      "state": {
+        "title": "State",
+        "tip": "Output state"
+      }
+    }
+  },
+  "Assertion.assert_condition": {
+    "title": "Assert Condition",
+    "comment": "Assert @{left_value} @{operator} @{right_value}, output to @{assert_result}",
+    "inputList": {
+      "left_value": {
+        "title": "Left / Actual Value",
+        "tip": "Actual value to evaluate"
+      },
+      "operator": {
+        "title": "Operator",
+        "tip": "Comparison operator (eq, ne, gt, ge, lt, le, contains, regex, in, is_true, is_false, etc.)"
+      },
+      "right_value": {
+        "title": "Right / Expected Value",
+        "tip": "Expected value (optional for is_true / is_false)"
+      },
+      "case_sensitive": {
+        "title": "Case Sensitive",
+        "tip": "Whether string/regex matching is case-sensitive"
+      },
+      "message": {
+        "title": "Failure Message",
+        "tip": "Custom error message when assertion fails"
+      },
+      "raise_on_fail": {
+        "title": "Raise on Failure",
+        "tip": "Raise AssertionError on failure when true; return result dict when false"
+      }
+    },
+    "outputList": {
+      "assert_result": {
+        "title": "Assertion Result",
+        "tip": "Result dictionary with passed, operator, left_value, right_value, and message"
+      }
+    }
+  },
+  "Assertion.assert_empty": {
+    "title": "Assert Empty / Non-Empty",
+    "comment": "Assert @{value} matches @{expect_mode}, output to @{assert_result}",
+    "inputList": {
+      "value": {
+        "title": "Value",
+        "tip": "Variable or data to check"
+      },
+      "expect_mode": {
+        "title": "Expect Mode",
+        "tip": "not_empty or is_empty"
+      },
+      "strip_whitespace": {
+        "title": "Strip Whitespace",
+        "tip": "Treat whitespace-only strings as empty"
+      },
+      "message": {
+        "title": "Failure Message",
+        "tip": "Custom error message when assertion fails"
+      },
+      "raise_on_fail": {
+        "title": "Raise on Failure",
+        "tip": "Raise AssertionError on failure when true"
+      }
+    },
+    "outputList": {
+      "assert_result": {
+        "title": "Assertion Result",
+        "tip": "Result dictionary with passed, expect_mode, is_empty, and message"
+      }
+    }
+  },
+  "Assertion.assert_path": {
+    "title": "Assert File / Folder",
+    "comment": "Assert path @{path} (@{target_type}) satisfies @{expect_mode}, output to @{assert_result}",
+    "inputList": {
+      "path": {
+        "title": "Path",
+        "tip": "Local file or folder path"
+      },
+      "target_type": {
+        "title": "Target Type",
+        "tip": "any, file, or folder"
+      },
+      "expect_mode": {
+        "title": "Expect Mode",
+        "tip": "exists, not_exists, non_empty, or empty"
+      },
+      "message": {
+        "title": "Failure Message",
+        "tip": "Custom error message when assertion fails"
+      },
+      "raise_on_fail": {
+        "title": "Raise on Failure",
+        "tip": "Raise AssertionError on failure when true"
+      }
+    },
+    "outputList": {
+      "assert_result": {
+        "title": "Assertion Result",
+        "tip": "Result dictionary with passed, path, exists, is_file, is_dir, and message"
+      }
+    }
+  },
+  "Assertion.assert_element": {
+    "title": "Assert Element",
+    "comment": "Assert element @{selector||element} satisfies @{expect_mode}, output to @{assert_result}",
+    "inputList": {
+      "element": {
+        "title": "Element Object",
+        "tip": "Existing element object or snapshot dict"
+      },
+      "browser_obj": {
+        "title": "Browser Object",
+        "tip": "Browser object used when probing via selector"
+      },
+      "selector": {
+        "title": "Selector",
+        "tip": "CSS selector or XPath expression"
+      },
+      "expect_mode": {
+        "title": "Expect Mode",
+        "tip": "exists, not_exists, visible, hidden, text_equals, text_contains, or attr_equals"
+      },
+      "expected_value": {
+        "title": "Expected Value",
+        "tip": "Expected text or attribute value"
+      },
+      "attr_name": {
+        "title": "Attribute Name",
+        "tip": "Target attribute name for attr_equals"
+      },
+      "timeout": {
+        "title": "Timeout (seconds)",
+        "tip": "Max polling time in seconds when probing via selector"
+      },
+      "message": {
+        "title": "Failure Message",
+        "tip": "Custom error message when assertion fails"
+      },
+      "raise_on_fail": {
+        "title": "Raise on Failure",
+        "tip": "Raise AssertionError on failure when true"
+      }
+    },
+    "outputList": {
+      "assert_result": {
+        "title": "Assertion Result",
+        "tip": "Result dictionary with passed, expect_mode, snapshot, elapsed_seconds, and message"
+      }
+    }
+  },
+  "DynamicInvoke.call_module": {
+    "title": "Dynamic Call Module",
+    "comment": "Dynamically load @{module_target} and call @{func_name}, output to @{call_result}",
+    "inputList": {
+      "module_target": {
+        "title": "Module Name or File Path",
+        "tip": "Dotted Python module name or local .py file path"
+      },
+      "func_name": {
+        "title": "Function / Method Name",
+        "tip": "Callable name or Class.method, default main"
+      },
+      "args": {
+        "title": "Positional Args",
+        "tip": "List or JSON array of positional arguments"
+      },
+      "kwargs": {
+        "title": "Keyword Args",
+        "tip": "Dict or JSON object of keyword arguments"
+      },
+      "reload_module": {
+        "title": "Force Reload",
+        "tip": "Reload module before invoking"
+      },
+      "search_dirs": {
+        "title": "Extra Search Dirs",
+        "tip": "Additional directories added to sys.path during import"
+      }
+    },
+    "outputList": {
+      "call_result": {
+        "title": "Call Result",
+        "tip": "Return value of the invoked callable"
+      }
+    }
+  },
+  "DynamicInvoke.call_subflow": {
+    "title": "Dynamic Call Subflow",
+    "comment": "Dynamically invoke subflow @{flow_name}, output to @{flow_result}",
+    "inputList": {
+      "flow_name": {
+        "title": "Subflow Name or Path",
+        "tip": "Registered subflow name, module name, or .py script path"
+      },
+      "inputs": {
+        "title": "Inputs",
+        "tip": "Input dictionary or JSON object passed to the subflow"
+      },
+      "flow_dir": {
+        "title": "Subflow Directory",
+        "tip": "Optional directory containing subflow scripts"
+      },
+      "entry_func": {
+        "title": "Entry Function",
+        "tip": "Entry function name, default main"
+      },
+      "reload_module": {
+        "title": "Force Reload",
+        "tip": "Reload subflow module before invoking"
+      }
+    },
+    "outputList": {
+      "flow_result": {
+        "title": "Subflow Result",
+        "tip": "Return value of the executed subflow"
+      }
+    }
+  },
+  "DynamicInvoke.call_custom_command": {
+    "title": "Dynamic Call Custom Command",
+    "comment": "Dynamically invoke custom command @{command_name}, output to @{command_result}",
+    "inputList": {
+      "command_name": {
+        "title": "Custom Command Name",
+        "tip": "Registered command name or module:Class.method"
+      },
+      "params": {
+        "title": "Parameters",
+        "tip": "Keyword arguments dict or JSON object"
+      },
+      "args": {
+        "title": "Positional Args",
+        "tip": "Optional list or JSON array of positional arguments"
+      },
+      "module_path": {
+        "title": "Module Path",
+        "tip": "Optional module name or .py path hosting the command"
+      }
+    },
+    "outputList": {
+      "command_result": {
+        "title": "Command Result",
+        "tip": "Return value of the custom command"
+      }
+    }
+  },
+  "Concurrency.spawn_subflow": "Spawn Subflow Concurrently"
 }

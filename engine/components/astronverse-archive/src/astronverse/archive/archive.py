@@ -389,3 +389,68 @@ class Archive:
             "entry_count": 0,
             "sha256": digest,
         }
+
+
+    @staticmethod
+    @atomicMg.atomic(
+        "Archive",
+        inputList=[
+            atomicMg.param("rar_path", types="Str"),
+            atomicMg.param("extract_dir", types="Str"),
+            atomicMg.param("password", types="Str", required=False),
+            atomicMg.param("_runner", types="Any", required=False),
+        ],
+        outputList=[atomicMg.param("result", types="Dict")],
+    )
+    def extract_rar(
+        rar_path: str,
+        extract_dir: str,
+        password: str = "",
+        _runner: Any = None,
+    ) -> dict[str, Any]:
+        """Extract a RAR archive using rarfile or CLI tools (unrar / unar / 7z)."""
+        import shutil
+        import subprocess
+
+        src = pathlib.Path(rar_path).resolve()
+        if not src.is_file():
+            raise FileNotFoundError(f"RAR archive not found: {rar_path}")
+        dest = pathlib.Path(extract_dir).resolve()
+        dest.mkdir(parents=True, exist_ok=True)
+
+        if _runner is not None:
+            files = list(_runner(str(src), str(dest), password))
+            return {"archive_path": str(src), "extract_dir": str(dest), "files": files, "count": len(files)}
+
+        try:
+            import rarfile  # type: ignore
+
+            with rarfile.RarFile(str(src)) as rf:
+                extracted: list[str] = []
+                for info in rf.infolist():
+                    target = _ensure_safe_destination(dest, info.filename)
+                    if info.is_dir():
+                        target.mkdir(parents=True, exist_ok=True)
+                    else:
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        with rf.open(info, pwd=password or None) as fin, target.open("wb") as fout:
+                            shutil.copyfileobj(fin, fout)
+                        extracted.append(str(target))
+                return {"archive_path": str(src), "extract_dir": str(dest), "files": extracted, "count": len(extracted)}
+        except ImportError:
+            pass
+
+        cmd: list[str] | None = None
+        if shutil.which("unrar"):
+            cmd = ["unrar", "x", "-o+", f"-p{password}" if password else "-p-", str(src), str(dest) + "/"]
+        elif shutil.which("unar"):
+            cmd = ["unar", "-f", "-o", str(dest)] + (["-p", password] if password else []) + [str(src)]
+        elif shutil.which("7z"):
+            cmd = ["7z", "x", "-y", f"-o{dest}"] + ([f"-p{password}"] if password else []) + [str(src)]
+        if cmd is None:
+            raise RuntimeError("解压 RAR 需要安装 rarfile 或系统命令 unrar / unar / 7z。")
+        proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        if proc.returncode != 0:
+            raise RuntimeError(f"RAR extraction failed: {proc.stderr or proc.stdout}")
+        files = [str(p) for p in dest.rglob("*") if p.is_file()]
+        return {"archive_path": str(src), "extract_dir": str(dest), "files": files, "count": len(files)}

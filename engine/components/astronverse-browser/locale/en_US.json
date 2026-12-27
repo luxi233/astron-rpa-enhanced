@@ -3344,5 +3344,12 @@
   "DatePickerExt.calendar_picker_v1_web": "Calendar Date Picker V1 (Web)",
   "DatePickerExt.calendar_picker_v2_web": "Calendar Date Picker V2 (Web)",
   "DatePickerExt.switch_by_button_web": "Switch to Target Text by Button (Web)",
-  "DatePickerExt.click_element_by_text_web": "Click Element by Text (Web)"
+  "DatePickerExt.click_element_by_text_web": "Click Element by Text (Web)",
+  "BrowserWindowExt.hide_browser_window": "Hide Browser Window",
+  "BrowserWindowExt.show_browser_window": "Show Specified Browser Window",
+  "BrowserWindowExt.hide_all_browsers": "Hide All Browsers",
+  "CanvasTableExt.init_table": "Initialize Canvas Table",
+  "CanvasTableExt.get_table_data": "Get Canvas Table Data",
+  "CanvasTableExt.edit_table_data": "Edit Canvas Table Data",
+  "CanvasTableExt.set_cell_value": "Set Canvas Table Cell Value"
 }

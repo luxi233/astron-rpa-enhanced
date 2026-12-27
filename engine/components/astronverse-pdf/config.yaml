@@ -92,3 +92,8 @@ atomic:
     icon: pdf-extract-page
     path:
     - /atomicTree/document/document.PDF
+  PdfExt.save_pages_as_images:
+    title: 将PDF指定页另存为图片(支持信创)
+    icon: pdf-extract-page
+    path:
+    - /atomicTree/document/document.PDF

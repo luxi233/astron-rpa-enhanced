@@ -481,3 +481,20 @@ atomic:
     icon: file-info
     path:
     - /atomicTree/os/os.file
+  AppInfoExt.get_current_flow_name:
+    title: 获取当前流程名称
+    icon: file-info
+    path: &id001
+    - /atomicTree/os/os.system
+  AppInfoExt.get_current_account_name:
+    title: 获取当前帐号名称
+    icon: file-info
+    path: *id001
+  AppInfoExt.get_current_app_name:
+    title: 获取当前应用名称
+    icon: file-info
+    path: *id001
+  AppInfoExt.get_current_app_uuid:
+    title: 获取当前应用 UUID
+    icon: file-info
+    path: *id001

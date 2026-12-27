@@ -407,5 +407,6 @@
   "PdfExt.rotate_pdf": "旋转PDF",
   "PdfExt.get_page_size": "获取页面的高和宽",
   "PdfExt.split_pdf": "分割 PDF",
-  "PdfExt.delete_pdf_pages": "删除 PDF 页"
+  "PdfExt.delete_pdf_pages": "删除 PDF 页",
+  "PdfExt.save_pages_as_images": "将PDF指定页另存为图片(支持信创)"
 }

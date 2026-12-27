@@ -711,3 +711,32 @@ atomic:
     icon: click-element-web
     path:
     - /atomicTree/web/web.extend
+  BrowserWindowExt.hide_browser_window:
+    title: 隐藏浏览器窗口
+    icon: click-element-web
+    path: &id001
+    - /atomicTree/web/web.extend
+  BrowserWindowExt.show_browser_window:
+    title: 恢复显示指定浏览器窗口
+    icon: click-element-web
+    path: *id001
+  BrowserWindowExt.hide_all_browsers:
+    title: 隐藏浏览器
+    icon: click-element-web
+    path: *id001
+  CanvasTableExt.init_table:
+    title: 初始化表格
+    icon: click-element-web
+    path: *id001
+  CanvasTableExt.get_table_data:
+    title: 获取表格数据
+    icon: click-element-web
+    path: *id001
+  CanvasTableExt.edit_table_data:
+    title: 编辑表格数据
+    icon: click-element-web
+    path: *id001
+  CanvasTableExt.set_cell_value:
+    title: 设置单元格内容
+    icon: click-element-web
+    path: *id001

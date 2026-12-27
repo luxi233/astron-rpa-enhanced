@@ -23,3 +23,8 @@ atomic:
     icon: check-file-exists
     path:
     - /atomicTree/os/os.zip
+  Archive.extract_rar:
+    title: 解压RAR文件
+    icon: check-file-exists
+    path:
+    - /atomicTree/os/os.zip

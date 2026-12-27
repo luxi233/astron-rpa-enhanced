@@ -84,3 +84,45 @@ class Concurrency:
             max_workers=max_workers,
             timeout_seconds=timeout_seconds,
         )
+
+
+    @staticmethod
+    @atomicMg.atomic(
+        "Concurrency",
+        inputList=[
+            atomicMg.param("flow_name", types="Str"),
+            atomicMg.param("flow_params", types="Dict", required=False),
+            atomicMg.param("daemon", types="Bool", required=False),
+            atomicMg.param("runner", types="Any", required=False),
+        ],
+        outputList=[atomicMg.param("thread_handle", types="Any")],
+    )
+    def spawn_subflow(
+        flow_name: str,
+        flow_params: dict[str, Any] | None = None,
+        daemon: bool = True,
+        runner: Callable[..., Any] | None = None,
+    ) -> dict[str, Any]:
+        """Launch a subflow concurrently in a background thread and return its thread handle."""
+        import threading
+
+        params = dict(flow_params or {})
+        state: dict[str, Any] = {"flow_name": flow_name, "result": None, "error": None, "done": False}
+
+        def _target() -> None:
+            try:
+                if runner is not None:
+                    state["result"] = runner(**params)
+                else:
+                    from astronverse.control.dynamic_invoke import DynamicInvoke
+
+                    state["result"] = DynamicInvoke.call_subflow(flow_name=flow_name, params=params)
+            except Exception as exc:
+                state["error"] = str(exc)
+            finally:
+                state["done"] = True
+
+        t = threading.Thread(target=_target, name=f"subflow-{flow_name}", daemon=bool(daemon))
+        t.start()
+        state["thread"] = t
+        return state

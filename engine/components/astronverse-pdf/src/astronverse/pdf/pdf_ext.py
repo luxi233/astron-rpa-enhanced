@@ -294,3 +294,55 @@ class PdfExt:
         with open(output_path, "wb") as f:
             writer.write(f)
         return output_path
+
+
+    # 10. 将PDF指定页另存为图片(支持信创)
+    @staticmethod
+    @atomicMg.atomic(
+        "PdfExt",
+        inputList=[
+            atomicMg.param("pdf_path", types="Str"),
+            atomicMg.param("output_dir", types="Str"),
+            atomicMg.param("pages", types="Any", required=False),
+            atomicMg.param("image_format", types="Str", required=False),
+            atomicMg.param("dpi", types="Int", required=False),
+        ],
+        outputList=[atomicMg.param("image_paths", types="List")],
+    )
+    def save_pages_as_images(
+        pdf_path: str,
+        output_dir: str,
+        pages: Union[str, int, Sequence[int], None] = None,
+        image_format: str = "png",
+        dpi: int = 150,
+    ) -> list[str]:
+        """Render specified PDF pages to images (cross-platform / 信创 Linux supported via pypdfium2)."""
+        import os as _os
+        import pypdfium2 as pdfium
+
+        fmt = image_format.lower()
+        if fmt not in {"png", "jpg", "jpeg"}:
+            raise ValueError(f"Unsupported image_format '{image_format}'; use 'png' or 'jpg'.")
+        ext = "jpg" if fmt in {"jpg", "jpeg"} else "png"
+        pil_fmt = "JPEG" if ext == "jpg" else "PNG"
+        scale = max(float(dpi), 36.0) / 72.0
+
+        _os.makedirs(output_dir, exist_ok=True)
+        doc = pdfium.PdfDocument(pdf_path)
+        try:
+            total = len(doc)
+            indices = list(range(total)) if pages is None else _parse_page_indices(pages, total)
+            stem = _os.path.splitext(_os.path.basename(pdf_path))[0]
+            outputs: list[str] = []
+            for idx in indices:
+                page = doc[idx]
+                bitmap = page.render(scale=scale)
+                pil_img = bitmap.to_pil()
+                if pil_fmt == "JPEG" and pil_img.mode != "RGB":
+                    pil_img = pil_img.convert("RGB")
+                out_file = _os.path.join(output_dir, f"{stem}_page_{idx + 1}.{ext}")
+                pil_img.save(out_file, format=pil_fmt)
+                outputs.append(out_file)
+            return outputs
+        finally:
+            doc.close()

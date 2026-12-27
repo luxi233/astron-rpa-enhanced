@@ -219,3 +219,8 @@ atomic:
     icon: application
     path:
     - /atomicTree/process
+  Concurrency.spawn_subflow:
+    title: 并发调用子流程
+    icon: application
+    path:
+    - /atomicTree/process

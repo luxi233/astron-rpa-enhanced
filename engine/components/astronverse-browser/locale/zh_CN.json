@@ -3344,5 +3344,12 @@
   "DatePickerExt.calendar_picker_v1_web": "日历日期选择器一(web)",
   "DatePickerExt.calendar_picker_v2_web": "日历日期选择器二(web)",
   "DatePickerExt.switch_by_button_web": "按钮切换至指定内容(web)",
-  "DatePickerExt.click_element_by_text_web": "点击指定内容的元素(web)"
+  "DatePickerExt.click_element_by_text_web": "点击指定内容的元素(web)",
+  "BrowserWindowExt.hide_browser_window": "隐藏浏览器窗口",
+  "BrowserWindowExt.show_browser_window": "恢复显示指定浏览器窗口",
+  "BrowserWindowExt.hide_all_browsers": "隐藏浏览器",
+  "CanvasTableExt.init_table": "初始化表格",
+  "CanvasTableExt.get_table_data": "获取表格数据",
+  "CanvasTableExt.edit_table_data": "编辑表格数据",
+  "CanvasTableExt.set_cell_value": "设置单元格内容"
 }

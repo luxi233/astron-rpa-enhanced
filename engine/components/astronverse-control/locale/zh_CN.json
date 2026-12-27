@@ -1,615 +1,616 @@
 {
-    "Code.If": {
-        "title": "IF条件",
-        "comment": "如果 @{args1}  @{condition}  @{args2} ，则执行以下操作",
-        "inputList": {
-            "args1": {
-                "title": "对象1"
-            },
-            "condition": {
-                "title": "关系"
-            },
-            "args2": {
-                "title": "对象2"
-            }
-        }
-    },
-    "Code.ElseIf": {
-        "title": "ELSE IF条件",
-        "comment": "如果 @{args1}  @{condition}  @{args2} ，则执行以下操作",
-        "inputList": {
-            "args1": {
-                "title": "对象1"
-            },
-            "condition": {
-                "title": "关系"
-            },
-            "args2": {
-                "title": "对象2"
-            }
-        }
-    },
-    "Code.Else": {
-        "title": "Else条件",
-        "comment": "Else条件"
-    },
-    "Code.IfEnd": {
-        "title": "判断结束",
-        "comment": "判断结束"
-    },
-    "Code.ElseEnd": {
-        "title": "判断结束",
-        "comment": "判断结束"
-    },
-    "Code.ElseIfEnd": {
-        "title": "判断结束",
-        "comment": "判断结束"
-    },
-    "Code.While": {
-        "title": "While循环",
-        "comment": "当 @{args1}  @{condition}  @{args2} 时，执行以下操作",
-        "inputList": {
-            "args1": {
-                "title": "对象1"
-            },
-            "condition": {
-                "title": "关系"
-            },
-            "args2": {
-                "title": "对象2"
-            }
-        }
-    },
-    "Code.WhileEnd": {
-        "title": "循环结束",
-        "comment": "循环结束"
-    },
-    "Code.ForList": {
-        "title": "列表For循环",
-        "comment": "遍历列表 @{list_obj}",
-        "inputList": {
-            "list_obj": {
-                "title": "列表对象"
-            }
-        },
-        "outputList": {
-            "index": {
-                "title": "索引"
-            },
-            "item": {
-                "title": "元素"
-            }
-        }
-    },
-    "Code.ForListEnd": {
-        "title": "列表For循环结束",
-        "comment": "列表For循环结束"
-    },
-    "Code.ForDict": {
-        "title": "字典For循环",
-        "comment": "遍历字典 @{dicts}",
-        "inputList": {
-            "dicts": {
-                "title": "字典对象"
-            }
-        },
-        "outputList": {
-            "key": {
-                "title": "键"
-            },
-            "value": {
-                "title": "值"
-            }
-        }
-    },
-    "Code.ForDictEnd": {
-        "title": "字典For循环结束",
-        "comment": "字典For循环结束"
-    },
-    "Code.ForStep": {
-        "title": "计数For循环",
-        "comment": "从 @{start} 到 @{end}，步长 @{step}",
-        "inputList": {
-            "start": {
-                "title": "起始值"
-            },
-            "end": {
-                "title": "结束值"
-            },
-            "step": {
-                "title": "步长"
-            }
-        },
-        "outputList": {
-            "index": {
-                "title": "索引"
-            }
-        }
-    },
-    "Code.ForStepEnd": {
-        "title": "计数For循环结束",
-        "comment": "计数For循环结束"
-    },
-    "Code.ForEnd": {
-        "title": "循环结束",
-        "comment": "循环结束"
-    },
-    "Code.Break": {
-        "title": "退出循环（Break）",
-        "comment": "退出该次循环"
-    },
-    "Code.Continue": {
-        "title": "继续下次循环（Continue）",
-        "comment": "继续下一次循环"
-    },
-    "Code.Return": {
-        "title": "退出流程（Return）",
-        "comment": "退出当前流程"
-    },
-    "Code.Try": {
-        "title": "捕获异常（Try）",
-        "comment": "捕获异常"
-    },
-    "Code.TryEnd": {
-        "title": "捕获结束",
-        "comment": "捕获结束"
-    },
-    "Code.Catch": {
-        "title": "捕获异常（Catch）",
-        "comment": "捕获异常"
-    },
-    "Code.CatchEnd": {
-        "title": "捕获结束",
-        "comment": "捕获结束"
-    },
-    "Code.Finally": {
-        "title": "捕获异常（Finally）",
-        "comment": "捕获异常"
-    },
-    "Code.FinallyEnd": {
-        "title": "捕获结束",
-        "comment": "捕获结束"
-    },
-    "Code.Raise": {
-        "title": "抛出异常（Raise）",
-        "comment": "抛出 @{error_type} 异常：@{message}",
-        "inputList": {
-            "message": {
-                "title": "异常原因",
-                "tip": "输入抛出的异常描述信息，可被外层 Try/Catch 捕获"
-            },
-            "error_type": {
-                "title": "异常类型",
-                "tip": "选择要抛出的 Python 异常类型，默认为 RuntimeError"
-            },
-            "error_code": {
-                "title": "错误码",
-                "tip": "可选：附加自定义业务错误码（将前缀至异常信息）"
-            }
-        }
-    },
-    "Code.Group": {
-        "title": "编组开始",
-        "comment": "编组开始"
-    },
-    "Code.GroupEnd": {
-        "title": "编组结束",
-        "comment": "编组结束"
-    },
-    "options": {
-        "ConditionType": {
-            "==": "等于",
-            "!=": "不等于",
-            ">": "大于",
-            ">=": "大于等于",
-            "<": "小于",
-            "<=": "小于等于",
-            "in": "包含",
-            "notin": "不包含",
-            "empty": "为空",
-            "notempty": "不为空",
-            "true": "为真",
-            "false": "为假"
-        }
-    },
-    "Concurrency.run_parallel_tasks": {
-        "title": "线程池并发执行任务组",
-        "inputList": {
-            "tasks": {
-                "title": "任务列表"
-            },
-            "max_workers": {
-                "title": "最大并发数"
-            },
-            "timeout_seconds": {
-                "title": "超时时间(秒)"
-            }
-        },
-        "outputList": {
-            "task_results": {
-                "title": "任务结果列表"
-            }
-        }
-    },
-    "Concurrency.parallel_map": {
-        "title": "线程池并发批处理列表",
-        "inputList": {
-            "items": {
-                "title": "数据项列表"
-            },
-            "worker": {
-                "title": "执行函数"
-            },
-            "max_workers": {
-                "title": "最大并发数"
-            },
-            "timeout_seconds": {
-                "title": "超时时间(秒)"
-            }
-        },
-        "outputList": {
-            "mapped_results": {
-                "title": "并行映射结果"
-            }
-        }
-    },
-    "ConditionOps.eval_multi_condition": {
-        "title": "多条件组合判断",
-        "comment": "按 AND/OR 逻辑评估多组条件表达式",
-        "inputList": {
-            "conditions": {
-                "title": "条件列表",
-                "tip": "条件子句列表 [{left, op, right}, ...]"
-            },
-            "logic": {
-                "title": "组合逻辑",
-                "tip": "多条件组合方式（AND 或 OR）"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "执行结果",
-                "tip": "操作执行结果字典"
-            }
-        }
-    },
-    "ConditionOps.if_file_exists": {
-        "title": "IF 文件存在判断",
-        "comment": "一步判断指定本地文件是否存在",
-        "inputList": {
-            "file_path": {
-                "title": "文件路径",
-                "tip": "待检测的本地文件路径"
-            },
-            "expect_exists": {
-                "title": "期望存在",
-                "tip": "开启判断存在，关闭判断不存在"
-            }
-        },
-        "outputList": {
-            "matched": {
-                "title": "是否满足条件",
-                "tip": "条件判断结果的布尔值"
-            }
-        }
-    },
-    "ConditionOps.if_folder_exists": {
-        "title": "IF 文件夹存在判断",
-        "comment": "一步判断指定本地文件夹是否存在",
-        "inputList": {
-            "folder_path": {
-                "title": "文件夹路径",
-                "tip": "待检测的本地文件夹路径"
-            },
-            "expect_exists": {
-                "title": "期望存在",
-                "tip": "开启判断存在，关闭判断不存在"
-            }
-        },
-        "outputList": {
-            "matched": {
-                "title": "是否满足条件",
-                "tip": "条件判断结果的布尔值"
-            }
-        }
-    },
-    "ConditionOps.wait_seconds": {
-        "title": "等待指定或随机秒数",
-        "comment": "暂停执行固定秒数或指定区间内的随机秒数",
-        "inputList": {
-            "seconds": {
-                "title": "等待秒数",
-                "tip": "固定等待秒数或随机等待下限"
-            },
-            "max_seconds": {
-                "title": "最大等待秒数",
-                "tip": "可选的随机等待上限秒数"
-            }
-        },
-        "outputList": {
-            "slept_seconds": {
-                "title": "实际等待秒数",
-                "tip": "本次实际暂停等待的秒数"
-            }
-        }
-    },
-    "ConditionOps.start_human_simulation": {
-        "title": "开启拟人操作模拟",
-        "comment": "启用全局拟人随机延时与鼠标微抖动配置",
-        "inputList": {
-            "min_delay_ms": {
-                "title": "最小延时(ms)",
-                "tip": "拟人操作最小随机延时毫秒数"
-            },
-            "max_delay_ms": {
-                "title": "最大延时(ms)",
-                "tip": "拟人操作最大随机延时毫秒数"
-            },
-            "jitter_px": {
-                "title": "鼠标抖动(px)",
-                "tip": "拟人鼠标轨迹随机抖动像素范围"
-            }
-        },
-        "outputList": {
-            "state": {
-                "title": "模拟状态",
-                "tip": "当前拟人操作模拟开关与参数字典"
-            }
-        }
-    },
-    "ConditionOps.stop_human_simulation": {
-        "title": "关闭拟人操作模拟",
-        "comment": "关闭全局拟人操作模拟配置",
-        "inputList": {},
-        "outputList": {
-            "state": {
-                "title": "模拟状态",
-                "tip": "当前拟人操作模拟开关与参数字典"
-            }
-        }
-    },
-    "Assertion.assert_condition": {
-        "title": "条件断言",
-        "comment": "断言 @{left_value} @{operator} @{right_value}，输出至 @{assert_result}",
-        "inputList": {
-            "left_value": {
-                "title": "左值/实际值",
-                "tip": "参与断言比较的左侧值或表达式结果"
-            },
-            "operator": {
-                "title": "比较运算符",
-                "tip": "支持等于、不等于、大小比较、包含、前后缀、正则、属于及真假判断"
-            },
-            "right_value": {
-                "title": "右值/期望值",
-                "tip": "参与比较的期望值（is_true / is_false 时可留空）"
-            },
-            "case_sensitive": {
-                "title": "区分大小写",
-                "tip": "字符串比较和正则匹配时是否区分大小写"
-            },
-            "message": {
-                "title": "失败提示信息",
-                "tip": "断言失败时抛出的自定义错误说明"
-            },
-            "raise_on_fail": {
-                "title": "失败时抛出异常",
-                "tip": "勾选则断言失败直接抛出 AssertionError，取消则返回结果字典"
-            }
-        },
-        "outputList": {
-            "assert_result": {
-                "title": "断言结果",
-                "tip": "包含 passed、operator、left_value、right_value、message 的字典"
-            }
-        }
-    },
-    "Assertion.assert_empty": {
-        "title": "空值断言",
-        "comment": "对 @{value} 执行 @{expect_mode} 断言，输出至 @{assert_result}",
-        "inputList": {
-            "value": {
-                "title": "待校验值",
-                "tip": "需要检查是否为空的变量或数据"
-            },
-            "expect_mode": {
-                "title": "断言模式",
-                "tip": "选择断言非空(not_empty)或断言为空(is_empty)"
-            },
-            "strip_whitespace": {
-                "title": "忽略首尾空白",
-                "tip": "对字符串判空时是否将纯空白字符视为空值"
-            },
-            "message": {
-                "title": "失败提示信息",
-                "tip": "断言失败时抛出的自定义错误说明"
-            },
-            "raise_on_fail": {
-                "title": "失败时抛出异常",
-                "tip": "勾选则断言失败抛出 AssertionError"
-            }
-        },
-        "outputList": {
-            "assert_result": {
-                "title": "断言结果",
-                "tip": "包含 passed、expect_mode、is_empty、message 的字典"
-            }
-        }
-    },
-    "Assertion.assert_path": {
-        "title": "文件/文件夹断言",
-        "comment": "断言路径 @{path}（@{target_type}）满足 @{expect_mode}，输出至 @{assert_result}",
-        "inputList": {
-            "path": {
-                "title": "文件或文件夹路径",
-                "tip": "待断言的本地绝对路径或相对路径"
-            },
-            "target_type": {
-                "title": "目标类型",
-                "tip": "文件或文件夹(any)、仅文件(file)、仅文件夹(folder)"
-            },
-            "expect_mode": {
-                "title": "断言模式",
-                "tip": "存在(exists)、不存在(not_exists)、非空(non_empty)、为空(empty)"
-            },
-            "message": {
-                "title": "失败提示信息",
-                "tip": "断言失败时抛出的自定义错误说明"
-            },
-            "raise_on_fail": {
-                "title": "失败时抛出异常",
-                "tip": "勾选则断言失败抛出 AssertionError"
-            }
-        },
-        "outputList": {
-            "assert_result": {
-                "title": "断言结果",
-                "tip": "包含 passed、path、exists、is_file、is_dir、message 的字典"
-            }
-        }
-    },
-    "Assertion.assert_element": {
-        "title": "元素断言",
-        "comment": "断言元素 @{selector||element} 满足 @{expect_mode}，输出至 @{assert_result}",
-        "inputList": {
-            "element": {
-                "title": "元素对象",
-                "tip": "已获取的元素对象或快照字典"
-            },
-            "browser_obj": {
-                "title": "浏览器对象",
-                "tip": "传入选择器时用于实时探测的浏览器对象"
-            },
-            "selector": {
-                "title": "元素选择器",
-                "tip": "CSS 选择器或 XPath 表达式"
-            },
-            "expect_mode": {
-                "title": "断言模式",
-                "tip": "支持存在、不存在、可见、隐藏、文本等于、文本包含、属性等于"
-            },
-            "expected_value": {
-                "title": "期望值",
-                "tip": "文本或属性断言时的期望内容"
-            },
-            "attr_name": {
-                "title": "属性名称",
-                "tip": "属性断言(attr_equals)时的目标属性名"
-            },
-            "timeout": {
-                "title": "等待超时（秒）",
-                "tip": "通过选择器探测时的最长轮询等待时间（秒）"
-            },
-            "message": {
-                "title": "失败提示信息",
-                "tip": "断言失败时抛出的自定义错误说明"
-            },
-            "raise_on_fail": {
-                "title": "失败时抛出异常",
-                "tip": "勾选则断言失败抛出 AssertionError"
-            }
-        },
-        "outputList": {
-            "assert_result": {
-                "title": "断言结果",
-                "tip": "包含 passed、expect_mode、snapshot、elapsed_seconds、message 的字典"
-            }
-        }
-    },
-    "DynamicInvoke.call_module": {
-        "title": "动态调用模块",
-        "comment": "动态加载模块 @{module_target} 并调用 @{func_name}，输出至 @{call_result}",
-        "inputList": {
-            "module_target": {
-                "title": "模块名或文件路径",
-                "tip": "Python 模块名（如 math、pkg.mod）或本地 .py 文件路径"
-            },
-            "func_name": {
-                "title": "函数/方法名",
-                "tip": "要调用的函数名或 类.方法名，默认 main"
-            },
-            "args": {
-                "title": "位置参数列表",
-                "tip": "列表或 JSON 数组格式的位置参数"
-            },
-            "kwargs": {
-                "title": "关键字参数字典",
-                "tip": "字典或 JSON 对象格式的关键字参数"
-            },
-            "reload_module": {
-                "title": "强制重新加载",
-                "tip": "勾选则在调用前重新加载模块代码"
-            },
-            "search_dirs": {
-                "title": "额外搜索目录",
-                "tip": "导入模块时临时加入 sys.path 的目录列表"
-            }
-        },
-        "outputList": {
-            "call_result": {
-                "title": "返回值",
-                "tip": "目标函数的执行返回值"
-            }
-        }
-    },
-    "DynamicInvoke.call_subflow": {
-        "title": "动态调用子流程",
-        "comment": "动态执行子流程 @{flow_name}，输出至 @{flow_result}",
-        "inputList": {
-            "flow_name": {
-                "title": "子流程名称或路径",
-                "tip": "已注册子流程名、模块名或 .py 文件名/路径"
-            },
-            "inputs": {
-                "title": "输入参数",
-                "tip": "传递给子流程的参数字典或 JSON 字符串"
-            },
-            "flow_dir": {
-                "title": "子流程目录",
-                "tip": "可选，子流程脚本所在的目录路径"
-            },
-            "entry_func": {
-                "title": "入口函数名",
-                "tip": "子流程入口函数名，默认 main"
-            },
-            "reload_module": {
-                "title": "强制重新加载",
-                "tip": "勾选则在调用前重新加载子流程模块"
-            }
-        },
-        "outputList": {
-            "flow_result": {
-                "title": "子流程返回结果",
-                "tip": "子流程执行完成后的返回值"
-            }
-        }
-    },
-    "DynamicInvoke.call_custom_command": {
-        "title": "动态调用自定义指令",
-        "comment": "动态调用自定义指令 @{command_name}，输出至 @{command_result}",
-        "inputList": {
-            "command_name": {
-                "title": "自定义指令名称",
-                "tip": "已注册指令名，或 module:Class.method 格式"
-            },
-            "params": {
-                "title": "指令参数字典",
-                "tip": "关键字参数字典或 JSON 对象"
-            },
-            "args": {
-                "title": "位置参数列表",
-                "tip": "可选的位置参数列表或 JSON 数组"
-            },
-            "module_path": {
-                "title": "指令所属模块",
-                "tip": "可选，指定指令所在的模块名或 .py 路径"
-            }
-        },
-        "outputList": {
-            "command_result": {
-                "title": "指令返回结果",
-                "tip": "自定义指令的执行返回值"
-            }
-        }
+  "Code.If": {
+    "title": "IF条件",
+    "comment": "如果 @{args1}  @{condition}  @{args2} ，则执行以下操作",
+    "inputList": {
+      "args1": {
+        "title": "对象1"
+      },
+      "condition": {
+        "title": "关系"
+      },
+      "args2": {
+        "title": "对象2"
+      }
     }
+  },
+  "Code.ElseIf": {
+    "title": "ELSE IF条件",
+    "comment": "如果 @{args1}  @{condition}  @{args2} ，则执行以下操作",
+    "inputList": {
+      "args1": {
+        "title": "对象1"
+      },
+      "condition": {
+        "title": "关系"
+      },
+      "args2": {
+        "title": "对象2"
+      }
+    }
+  },
+  "Code.Else": {
+    "title": "Else条件",
+    "comment": "Else条件"
+  },
+  "Code.IfEnd": {
+    "title": "判断结束",
+    "comment": "判断结束"
+  },
+  "Code.ElseEnd": {
+    "title": "判断结束",
+    "comment": "判断结束"
+  },
+  "Code.ElseIfEnd": {
+    "title": "判断结束",
+    "comment": "判断结束"
+  },
+  "Code.While": {
+    "title": "While循环",
+    "comment": "当 @{args1}  @{condition}  @{args2} 时，执行以下操作",
+    "inputList": {
+      "args1": {
+        "title": "对象1"
+      },
+      "condition": {
+        "title": "关系"
+      },
+      "args2": {
+        "title": "对象2"
+      }
+    }
+  },
+  "Code.WhileEnd": {
+    "title": "循环结束",
+    "comment": "循环结束"
+  },
+  "Code.ForList": {
+    "title": "列表For循环",
+    "comment": "遍历列表 @{list_obj}",
+    "inputList": {
+      "list_obj": {
+        "title": "列表对象"
+      }
+    },
+    "outputList": {
+      "index": {
+        "title": "索引"
+      },
+      "item": {
+        "title": "元素"
+      }
+    }
+  },
+  "Code.ForListEnd": {
+    "title": "列表For循环结束",
+    "comment": "列表For循环结束"
+  },
+  "Code.ForDict": {
+    "title": "字典For循环",
+    "comment": "遍历字典 @{dicts}",
+    "inputList": {
+      "dicts": {
+        "title": "字典对象"
+      }
+    },
+    "outputList": {
+      "key": {
+        "title": "键"
+      },
+      "value": {
+        "title": "值"
+      }
+    }
+  },
+  "Code.ForDictEnd": {
+    "title": "字典For循环结束",
+    "comment": "字典For循环结束"
+  },
+  "Code.ForStep": {
+    "title": "计数For循环",
+    "comment": "从 @{start} 到 @{end}，步长 @{step}",
+    "inputList": {
+      "start": {
+        "title": "起始值"
+      },
+      "end": {
+        "title": "结束值"
+      },
+      "step": {
+        "title": "步长"
+      }
+    },
+    "outputList": {
+      "index": {
+        "title": "索引"
+      }
+    }
+  },
+  "Code.ForStepEnd": {
+    "title": "计数For循环结束",
+    "comment": "计数For循环结束"
+  },
+  "Code.ForEnd": {
+    "title": "循环结束",
+    "comment": "循环结束"
+  },
+  "Code.Break": {
+    "title": "退出循环（Break）",
+    "comment": "退出该次循环"
+  },
+  "Code.Continue": {
+    "title": "继续下次循环（Continue）",
+    "comment": "继续下一次循环"
+  },
+  "Code.Return": {
+    "title": "退出流程（Return）",
+    "comment": "退出当前流程"
+  },
+  "Code.Try": {
+    "title": "捕获异常（Try）",
+    "comment": "捕获异常"
+  },
+  "Code.TryEnd": {
+    "title": "捕获结束",
+    "comment": "捕获结束"
+  },
+  "Code.Catch": {
+    "title": "捕获异常（Catch）",
+    "comment": "捕获异常"
+  },
+  "Code.CatchEnd": {
+    "title": "捕获结束",
+    "comment": "捕获结束"
+  },
+  "Code.Finally": {
+    "title": "捕获异常（Finally）",
+    "comment": "捕获异常"
+  },
+  "Code.FinallyEnd": {
+    "title": "捕获结束",
+    "comment": "捕获结束"
+  },
+  "Code.Raise": {
+    "title": "抛出异常（Raise）",
+    "comment": "抛出 @{error_type} 异常：@{message}",
+    "inputList": {
+      "message": {
+        "title": "异常原因",
+        "tip": "输入抛出的异常描述信息，可被外层 Try/Catch 捕获"
+      },
+      "error_type": {
+        "title": "异常类型",
+        "tip": "选择要抛出的 Python 异常类型，默认为 RuntimeError"
+      },
+      "error_code": {
+        "title": "错误码",
+        "tip": "可选：附加自定义业务错误码（将前缀至异常信息）"
+      }
+    }
+  },
+  "Code.Group": {
+    "title": "编组开始",
+    "comment": "编组开始"
+  },
+  "Code.GroupEnd": {
+    "title": "编组结束",
+    "comment": "编组结束"
+  },
+  "options": {
+    "ConditionType": {
+      "==": "等于",
+      "!=": "不等于",
+      ">": "大于",
+      ">=": "大于等于",
+      "<": "小于",
+      "<=": "小于等于",
+      "in": "包含",
+      "notin": "不包含",
+      "empty": "为空",
+      "notempty": "不为空",
+      "true": "为真",
+      "false": "为假"
+    }
+  },
+  "Concurrency.run_parallel_tasks": {
+    "title": "线程池并发执行任务组",
+    "inputList": {
+      "tasks": {
+        "title": "任务列表"
+      },
+      "max_workers": {
+        "title": "最大并发数"
+      },
+      "timeout_seconds": {
+        "title": "超时时间(秒)"
+      }
+    },
+    "outputList": {
+      "task_results": {
+        "title": "任务结果列表"
+      }
+    }
+  },
+  "Concurrency.parallel_map": {
+    "title": "线程池并发批处理列表",
+    "inputList": {
+      "items": {
+        "title": "数据项列表"
+      },
+      "worker": {
+        "title": "执行函数"
+      },
+      "max_workers": {
+        "title": "最大并发数"
+      },
+      "timeout_seconds": {
+        "title": "超时时间(秒)"
+      }
+    },
+    "outputList": {
+      "mapped_results": {
+        "title": "并行映射结果"
+      }
+    }
+  },
+  "ConditionOps.eval_multi_condition": {
+    "title": "多条件组合判断",
+    "comment": "按 AND/OR 逻辑评估多组条件表达式",
+    "inputList": {
+      "conditions": {
+        "title": "条件列表",
+        "tip": "条件子句列表 [{left, op, right}, ...]"
+      },
+      "logic": {
+        "title": "组合逻辑",
+        "tip": "多条件组合方式（AND 或 OR）"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "操作执行结果字典"
+      }
+    }
+  },
+  "ConditionOps.if_file_exists": {
+    "title": "IF 文件存在判断",
+    "comment": "一步判断指定本地文件是否存在",
+    "inputList": {
+      "file_path": {
+        "title": "文件路径",
+        "tip": "待检测的本地文件路径"
+      },
+      "expect_exists": {
+        "title": "期望存在",
+        "tip": "开启判断存在，关闭判断不存在"
+      }
+    },
+    "outputList": {
+      "matched": {
+        "title": "是否满足条件",
+        "tip": "条件判断结果的布尔值"
+      }
+    }
+  },
+  "ConditionOps.if_folder_exists": {
+    "title": "IF 文件夹存在判断",
+    "comment": "一步判断指定本地文件夹是否存在",
+    "inputList": {
+      "folder_path": {
+        "title": "文件夹路径",
+        "tip": "待检测的本地文件夹路径"
+      },
+      "expect_exists": {
+        "title": "期望存在",
+        "tip": "开启判断存在，关闭判断不存在"
+      }
+    },
+    "outputList": {
+      "matched": {
+        "title": "是否满足条件",
+        "tip": "条件判断结果的布尔值"
+      }
+    }
+  },
+  "ConditionOps.wait_seconds": {
+    "title": "等待指定或随机秒数",
+    "comment": "暂停执行固定秒数或指定区间内的随机秒数",
+    "inputList": {
+      "seconds": {
+        "title": "等待秒数",
+        "tip": "固定等待秒数或随机等待下限"
+      },
+      "max_seconds": {
+        "title": "最大等待秒数",
+        "tip": "可选的随机等待上限秒数"
+      }
+    },
+    "outputList": {
+      "slept_seconds": {
+        "title": "实际等待秒数",
+        "tip": "本次实际暂停等待的秒数"
+      }
+    }
+  },
+  "ConditionOps.start_human_simulation": {
+    "title": "开启拟人操作模拟",
+    "comment": "启用全局拟人随机延时与鼠标微抖动配置",
+    "inputList": {
+      "min_delay_ms": {
+        "title": "最小延时(ms)",
+        "tip": "拟人操作最小随机延时毫秒数"
+      },
+      "max_delay_ms": {
+        "title": "最大延时(ms)",
+        "tip": "拟人操作最大随机延时毫秒数"
+      },
+      "jitter_px": {
+        "title": "鼠标抖动(px)",
+        "tip": "拟人鼠标轨迹随机抖动像素范围"
+      }
+    },
+    "outputList": {
+      "state": {
+        "title": "模拟状态",
+        "tip": "当前拟人操作模拟开关与参数字典"
+      }
+    }
+  },
+  "ConditionOps.stop_human_simulation": {
+    "title": "关闭拟人操作模拟",
+    "comment": "关闭全局拟人操作模拟配置",
+    "inputList": {},
+    "outputList": {
+      "state": {
+        "title": "模拟状态",
+        "tip": "当前拟人操作模拟开关与参数字典"
+      }
+    }
+  },
+  "Assertion.assert_condition": {
+    "title": "条件断言",
+    "comment": "断言 @{left_value} @{operator} @{right_value}，输出至 @{assert_result}",
+    "inputList": {
+      "left_value": {
+        "title": "左值/实际值",
+        "tip": "参与断言比较的左侧值或表达式结果"
+      },
+      "operator": {
+        "title": "比较运算符",
+        "tip": "支持等于、不等于、大小比较、包含、前后缀、正则、属于及真假判断"
+      },
+      "right_value": {
+        "title": "右值/期望值",
+        "tip": "参与比较的期望值（is_true / is_false 时可留空）"
+      },
+      "case_sensitive": {
+        "title": "区分大小写",
+        "tip": "字符串比较和正则匹配时是否区分大小写"
+      },
+      "message": {
+        "title": "失败提示信息",
+        "tip": "断言失败时抛出的自定义错误说明"
+      },
+      "raise_on_fail": {
+        "title": "失败时抛出异常",
+        "tip": "勾选则断言失败直接抛出 AssertionError，取消则返回结果字典"
+      }
+    },
+    "outputList": {
+      "assert_result": {
+        "title": "断言结果",
+        "tip": "包含 passed、operator、left_value、right_value、message 的字典"
+      }
+    }
+  },
+  "Assertion.assert_empty": {
+    "title": "空值断言",
+    "comment": "对 @{value} 执行 @{expect_mode} 断言，输出至 @{assert_result}",
+    "inputList": {
+      "value": {
+        "title": "待校验值",
+        "tip": "需要检查是否为空的变量或数据"
+      },
+      "expect_mode": {
+        "title": "断言模式",
+        "tip": "选择断言非空(not_empty)或断言为空(is_empty)"
+      },
+      "strip_whitespace": {
+        "title": "忽略首尾空白",
+        "tip": "对字符串判空时是否将纯空白字符视为空值"
+      },
+      "message": {
+        "title": "失败提示信息",
+        "tip": "断言失败时抛出的自定义错误说明"
+      },
+      "raise_on_fail": {
+        "title": "失败时抛出异常",
+        "tip": "勾选则断言失败抛出 AssertionError"
+      }
+    },
+    "outputList": {
+      "assert_result": {
+        "title": "断言结果",
+        "tip": "包含 passed、expect_mode、is_empty、message 的字典"
+      }
+    }
+  },
+  "Assertion.assert_path": {
+    "title": "文件/文件夹断言",
+    "comment": "断言路径 @{path}（@{target_type}）满足 @{expect_mode}，输出至 @{assert_result}",
+    "inputList": {
+      "path": {
+        "title": "文件或文件夹路径",
+        "tip": "待断言的本地绝对路径或相对路径"
+      },
+      "target_type": {
+        "title": "目标类型",
+        "tip": "文件或文件夹(any)、仅文件(file)、仅文件夹(folder)"
+      },
+      "expect_mode": {
+        "title": "断言模式",
+        "tip": "存在(exists)、不存在(not_exists)、非空(non_empty)、为空(empty)"
+      },
+      "message": {
+        "title": "失败提示信息",
+        "tip": "断言失败时抛出的自定义错误说明"
+      },
+      "raise_on_fail": {
+        "title": "失败时抛出异常",
+        "tip": "勾选则断言失败抛出 AssertionError"
+      }
+    },
+    "outputList": {
+      "assert_result": {
+        "title": "断言结果",
+        "tip": "包含 passed、path、exists、is_file、is_dir、message 的字典"
+      }
+    }
+  },
+  "Assertion.assert_element": {
+    "title": "元素断言",
+    "comment": "断言元素 @{selector||element} 满足 @{expect_mode}，输出至 @{assert_result}",
+    "inputList": {
+      "element": {
+        "title": "元素对象",
+        "tip": "已获取的元素对象或快照字典"
+      },
+      "browser_obj": {
+        "title": "浏览器对象",
+        "tip": "传入选择器时用于实时探测的浏览器对象"
+      },
+      "selector": {
+        "title": "元素选择器",
+        "tip": "CSS 选择器或 XPath 表达式"
+      },
+      "expect_mode": {
+        "title": "断言模式",
+        "tip": "支持存在、不存在、可见、隐藏、文本等于、文本包含、属性等于"
+      },
+      "expected_value": {
+        "title": "期望值",
+        "tip": "文本或属性断言时的期望内容"
+      },
+      "attr_name": {
+        "title": "属性名称",
+        "tip": "属性断言(attr_equals)时的目标属性名"
+      },
+      "timeout": {
+        "title": "等待超时（秒）",
+        "tip": "通过选择器探测时的最长轮询等待时间（秒）"
+      },
+      "message": {
+        "title": "失败提示信息",
+        "tip": "断言失败时抛出的自定义错误说明"
+      },
+      "raise_on_fail": {
+        "title": "失败时抛出异常",
+        "tip": "勾选则断言失败抛出 AssertionError"
+      }
+    },
+    "outputList": {
+      "assert_result": {
+        "title": "断言结果",
+        "tip": "包含 passed、expect_mode、snapshot、elapsed_seconds、message 的字典"
+      }
+    }
+  },
+  "DynamicInvoke.call_module": {
+    "title": "动态调用模块",
+    "comment": "动态加载模块 @{module_target} 并调用 @{func_name}，输出至 @{call_result}",
+    "inputList": {
+      "module_target": {
+        "title": "模块名或文件路径",
+        "tip": "Python 模块名（如 math、pkg.mod）或本地 .py 文件路径"
+      },
+      "func_name": {
+        "title": "函数/方法名",
+        "tip": "要调用的函数名或 类.方法名，默认 main"
+      },
+      "args": {
+        "title": "位置参数列表",
+        "tip": "列表或 JSON 数组格式的位置参数"
+      },
+      "kwargs": {
+        "title": "关键字参数字典",
+        "tip": "字典或 JSON 对象格式的关键字参数"
+      },
+      "reload_module": {
+        "title": "强制重新加载",
+        "tip": "勾选则在调用前重新加载模块代码"
+      },
+      "search_dirs": {
+        "title": "额外搜索目录",
+        "tip": "导入模块时临时加入 sys.path 的目录列表"
+      }
+    },
+    "outputList": {
+      "call_result": {
+        "title": "返回值",
+        "tip": "目标函数的执行返回值"
+      }
+    }
+  },
+  "DynamicInvoke.call_subflow": {
+    "title": "动态调用子流程",
+    "comment": "动态执行子流程 @{flow_name}，输出至 @{flow_result}",
+    "inputList": {
+      "flow_name": {
+        "title": "子流程名称或路径",
+        "tip": "已注册子流程名、模块名或 .py 文件名/路径"
+      },
+      "inputs": {
+        "title": "输入参数",
+        "tip": "传递给子流程的参数字典或 JSON 字符串"
+      },
+      "flow_dir": {
+        "title": "子流程目录",
+        "tip": "可选，子流程脚本所在的目录路径"
+      },
+      "entry_func": {
+        "title": "入口函数名",
+        "tip": "子流程入口函数名，默认 main"
+      },
+      "reload_module": {
+        "title": "强制重新加载",
+        "tip": "勾选则在调用前重新加载子流程模块"
+      }
+    },
+    "outputList": {
+      "flow_result": {
+        "title": "子流程返回结果",
+        "tip": "子流程执行完成后的返回值"
+      }
+    }
+  },
+  "DynamicInvoke.call_custom_command": {
+    "title": "动态调用自定义指令",
+    "comment": "动态调用自定义指令 @{command_name}，输出至 @{command_result}",
+    "inputList": {
+      "command_name": {
+        "title": "自定义指令名称",
+        "tip": "已注册指令名，或 module:Class.method 格式"
+      },
+      "params": {
+        "title": "指令参数字典",
+        "tip": "关键字参数字典或 JSON 对象"
+      },
+      "args": {
+        "title": "位置参数列表",
+        "tip": "可选的位置参数列表或 JSON 数组"
+      },
+      "module_path": {
+        "title": "指令所属模块",
+        "tip": "可选，指定指令所在的模块名或 .py 路径"
+      }
+    },
+    "outputList": {
+      "command_result": {
+        "title": "指令返回结果",
+        "tip": "自定义指令的执行返回值"
+      }
+    }
+  },
+  "Concurrency.spawn_subflow": "并发调用子流程"
 }

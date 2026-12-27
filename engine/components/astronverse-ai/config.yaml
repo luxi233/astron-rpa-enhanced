@@ -187,3 +187,16 @@ atomic:
     icon: ai-edit
     path:
     - /atomicTreeExtend/ai/llm_capability
+  OfflineNLP.sentiment_analysis:
+    title: 影刀离线NLP情感分析
+    icon: ai-edit
+    path: &id001
+    - /atomicTreeExtend/ai/llm_capability
+  OfflineNLP.extract_data:
+    title: 影刀离线NLP数据抽取
+    icon: ai-edit
+    path: *id001
+  OfflineNLP.opinion_analysis:
+    title: 影刀离线NLP观点分析
+    icon: ai-edit
+    path: *id001

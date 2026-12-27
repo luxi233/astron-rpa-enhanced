@@ -130,5 +130,6 @@
         "tip": "Dictionary with format, valid flag, bad_entry, entry_count, and sha256"
       }
     }
-  }
+  },
+  "Archive.extract_rar": "Extract RAR Archive"
 }
