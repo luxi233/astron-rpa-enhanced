@@ -1,4 +1,4 @@
-"""Unit tests for ShimoOnlineSheet (石墨在线表格) 38-command suite."""
+"""Unit tests for ShimoOnlineSheet (石墨在线表格) 41-command suite."""
 
 from __future__ import annotations
 
@@ -116,10 +116,11 @@ class _FakeCdpSession:
 
 
 class TestShimoOnlineSheet(unittest.TestCase):
-    def test_38_atomic_commands_parity(self):
+    def test_41_atomic_commands_parity(self):
         src_dir = Path(__file__).resolve().parents[1] / "src" / "astronverse" / "cloudsheet"
         shimo_tree = ast.parse((src_dir / "shimo_online_sheet.py").read_text(encoding="utf-8"))
         google_tree = ast.parse((src_dir / "google_online_sheet.py").read_text(encoding="utf-8"))
+        tencent_tree = ast.parse((src_dir / "tencent_online_sheet.py").read_text(encoding="utf-8"))
 
         def _atomic_methods(tree, cls_name):
             cls = [n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == cls_name][0]
@@ -127,8 +128,12 @@ class TestShimoOnlineSheet(unittest.TestCase):
 
         shimo_methods = _atomic_methods(shimo_tree, "ShimoOnlineSheet")
         google_methods = _atomic_methods(google_tree, "GoogleOnlineSheet")
-        self.assertEqual(len(shimo_methods), 38)
+        tencent_methods = _atomic_methods(tencent_tree, "TencentOnlineSheet")
+        self.assertEqual(len(shimo_methods), 41)
         self.assertEqual(shimo_methods, google_methods)
+        self.assertEqual(shimo_methods, tencent_methods)
+        for extra in ("web_batch_write_cells", "web_duplicate_sheet", "web_copy_and_paste_range"):
+            self.assertIn(extra, shimo_methods)
 
     def test_live_calibrated_bridge_script_contains_verified_shimo_apis(self):
         for marker in (
@@ -214,7 +219,7 @@ class TestShimoOnlineSheet(unittest.TestCase):
             val = ShimoOnlineSheet.web_read_cell(obj_auto, "A1")
             self.assertEqual(val, "HELLO")
 
-    def test_memory_mode_full_38_operations_and_csv(self):
+    def test_memory_mode_full_41_operations_and_csv(self):
         obj = ShimoOnlineSheet.web_init_sheet(sheet_name="工作表1")
         self.assertTrue(ShimoOnlineSheet.web_check_connection(obj)["connected"])
 
@@ -259,6 +264,19 @@ class TestShimoOnlineSheet(unittest.TestCase):
         self.assertEqual(ShimoOnlineSheet.web_read_cell(obj, "A2"), "")
         ShimoOnlineSheet.web_delete_row_col(obj, "row", 2, 1)
         self.assertEqual(ShimoOnlineSheet.web_read_cell(obj, "A2"), "张三")
+
+        batch_res = ShimoOnlineSheet.web_batch_write_cells(obj, {"H1": "批1", "H2": "批2"})
+        self.assertEqual(batch_res["updated_cells"], 2)
+        self.assertEqual(ShimoOnlineSheet.web_read_cell(obj, "H2"), "批2")
+        cp_res = ShimoOnlineSheet.web_copy_and_paste_range(obj, "A1:B2", "J1")
+        self.assertEqual(cp_res["pasted_cells"], 4)
+        self.assertEqual(ShimoOnlineSheet.web_read_cell(obj, "J2"), "张三")
+        ShimoOnlineSheet.web_clear_range(obj, "H1:K2")
+
+        dup_res = ShimoOnlineSheet.web_duplicate_sheet(obj, source_sheet="工作表1", new_sheet_name="副本1")
+        self.assertEqual(dup_res["new_sheet_name"], "副本1")
+        self.assertEqual(ShimoOnlineSheet.web_read_cell(obj, "A2", sheet_name="副本1"), "张三")
+        ShimoOnlineSheet.web_delete_sheet(obj, "副本1")
 
         ShimoOnlineSheet.web_add_sheet(obj, "汇总")
         self.assertEqual(len(ShimoOnlineSheet.web_list_sheets(obj)), 2)

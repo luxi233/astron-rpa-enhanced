@@ -32,6 +32,9 @@ from astronverse.actionlib import AtomicFormType, AtomicFormTypeMeta, AtomicLeve
 from astronverse.actionlib.atomic import atomicMg
 from astronverse.browser.core.cdp_backend import _DEFAULT_MANAGER
 
+_INPUT_FORM = AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value)
+_RESULT_FORM = AtomicFormTypeMeta(type=AtomicFormType.RESULT.value)
+
 DEFAULT_EXCEL_FRAME_MATCH = "excel.officeapps.live.com"
 DEFAULT_EXCEL_NAME_BOX_SELECTOR = "#FormulaBar-NameBox-input"
 DEFAULT_EXCEL_TAB_SELECTOR = ".tab-anchor-text"
@@ -2989,3 +2992,112 @@ class ExcelOnlineSheet:
                 },
             )
         )
+
+    @staticmethod
+    @atomicMg.atomic(
+        "ExcelOnlineSheet",
+        inputList=[
+            atomicMg.param("excel_sheet_obj", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("cell_values", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("sheet_name", types="Str", required=False, formType=_INPUT_FORM),
+        ],
+        outputList=[atomicMg.param("result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def web_batch_write_cells(
+        excel_sheet_obj: Any,
+        cell_values: dict[str, Any] | list[dict[str, Any]],
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """批量写入多个非连续单元格（支持 ``{"A1": val}`` 字典或 ``[{"cell": "A1", "value": val}]`` 列表）。"""
+        pairs: list[tuple[str, Any]] = []
+        if isinstance(cell_values, dict):
+            pairs = list(cell_values.items())
+        elif isinstance(cell_values, list):
+            for item in cell_values:
+                if isinstance(item, dict) and "cell" in item:
+                    pairs.append((str(item["cell"]), item.get("value", "")))
+        for ref, val in pairs:
+            ExcelOnlineSheet.web_write_cell(
+                excel_sheet_obj=excel_sheet_obj,
+                cell=ref,
+                value=val,
+                sheet_name=sheet_name,
+            )
+        return {"ok": True, "sheet_name": str(sheet_name or "").strip(), "updated_cells": len(pairs)}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "ExcelOnlineSheet",
+        inputList=[
+            atomicMg.param("excel_sheet_obj", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("source_sheet", types="Str", required=False, formType=_INPUT_FORM),
+            atomicMg.param("new_sheet_name", types="Str", required=False, formType=_INPUT_FORM),
+        ],
+        outputList=[atomicMg.param("result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def web_duplicate_sheet(
+        excel_sheet_obj: Any,
+        source_sheet: str = "",
+        new_sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """拷贝指定或当前 Excel 在线表格 Sheet 页的数据并新建工作表。"""
+        src = str(source_sheet or "").strip()
+        data = ExcelOnlineSheet.web_read_range(
+            excel_sheet_obj=excel_sheet_obj,
+            cell_range="",
+            sheet_name=src,
+            value_type="value",
+        )
+        dst = str(new_sheet_name or "").strip() or (f"{src}_copy" if src else "")
+        created = ExcelOnlineSheet.web_add_sheet(excel_sheet_obj=excel_sheet_obj, sheet_name=dst)
+        target_name = str(created.get("sheet_name") or created.get("active_sheet") or dst).strip()
+        if data:
+            ExcelOnlineSheet.web_write_range(
+                excel_sheet_obj=excel_sheet_obj,
+                cell_range="A1",
+                values=data,
+                sheet_name=target_name,
+            )
+        return {
+            "ok": True,
+            "source_sheet": src,
+            "new_sheet_name": target_name,
+            "rows": len(data),
+        }
+
+    @staticmethod
+    @atomicMg.atomic(
+        "ExcelOnlineSheet",
+        inputList=[
+            atomicMg.param("excel_sheet_obj", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("source_range", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("target_cell", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("source_sheet", types="Str", required=False, formType=_INPUT_FORM),
+            atomicMg.param("target_sheet", types="Str", required=False, formType=_INPUT_FORM),
+        ],
+        outputList=[atomicMg.param("result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def web_copy_and_paste_range(
+        excel_sheet_obj: Any,
+        source_range: str,
+        target_cell: str,
+        source_sheet: str = "",
+        target_sheet: str = "",
+    ) -> dict[str, Any]:
+        """一步将源区域复制并粘贴至目标单元格（支持跨 Sheet 页操作）。"""
+        ExcelOnlineSheet.web_copy_range(
+            excel_sheet_obj=excel_sheet_obj,
+            cell_range=source_range,
+            sheet_name=source_sheet,
+        )
+        pasted = ExcelOnlineSheet.web_paste_range(
+            excel_sheet_obj=excel_sheet_obj,
+            target_cell=target_cell,
+            sheet_name=target_sheet or source_sheet,
+        )
+        return {
+            "ok": True,
+            "source_range": source_range,
+            "target_cell": target_cell,
+            "pasted_cells": int(pasted.get("written_cells", pasted.get("pasted_cells", 0))),
+        }

@@ -2012,3 +2012,105 @@ class ShimoOnlineSheet:
         target_map = state["row_heights"] if k == "row" else state["col_widths"]
         target_map[(sname, idx)] = px
         return {"ok": True, "sheet_name": sname, "kind": k, "index": idx, "size": px}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "ShimoOnlineSheet",
+        inputList=[
+            atomicMg.param("sheet_obj", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("cell_values", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("sheet_name", types="Str", required=False, formType=_INPUT_FORM),
+        ],
+        outputList=[atomicMg.param("result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def web_batch_write_cells(
+        sheet_obj: Any,
+        cell_values: dict[str, Any] | list[dict[str, Any]],
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """Batch write multiple non-contiguous cells given a dict or ``[{"cell", "value"}]`` list."""
+        pairs: list[tuple[str, Any]] = []
+        if isinstance(cell_values, dict):
+            pairs = list(cell_values.items())
+        elif isinstance(cell_values, list):
+            for item in cell_values:
+                if isinstance(item, dict) and "cell" in item:
+                    pairs.append((str(item["cell"]), item.get("value", "")))
+        for ref, val in pairs:
+            ShimoOnlineSheet.web_write_cell(sheet_obj, cell=ref, value=val, sheet_name=sheet_name)
+        return {"ok": True, "sheet_name": str(sheet_name or "").strip(), "updated_cells": len(pairs)}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "ShimoOnlineSheet",
+        inputList=[
+            atomicMg.param("sheet_obj", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("source_sheet", types="Str", required=False, formType=_INPUT_FORM),
+            atomicMg.param("new_sheet_name", types="Str", required=False, formType=_INPUT_FORM),
+        ],
+        outputList=[atomicMg.param("result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def web_duplicate_sheet(
+        sheet_obj: Any,
+        source_sheet: str = "",
+        new_sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """Duplicate an existing Shimo worksheet into a new sheet."""
+        src = str(source_sheet or "").strip()
+        if not _is_web_target(sheet_obj):
+            state = _resolve_memory_session(sheet_obj)
+            src_name, src_grid = _get_mem_sheet(state, src)
+            dst_name = str(new_sheet_name or "").strip()
+            if not dst_name:
+                base = f"{src_name}_copy"
+                dst_name = base
+                i = 2
+                while dst_name in state["sheets"]:
+                    dst_name = f"{base}_{i}"
+                    i += 1
+            if dst_name in state["sheets"]:
+                raise ValueError(f"Sheet '{dst_name}' already exists.")
+            state["sheets"][dst_name] = copy.deepcopy(src_grid)
+            state["sheet_order"].append(dst_name)
+            state["active_sheet"] = dst_name
+            return {"ok": True, "source_sheet": src_name, "new_sheet_name": dst_name, "active_sheet": dst_name}
+        data = ShimoOnlineSheet.web_read_range(sheet_obj, cell_range="", sheet_name=src)
+        dst = str(new_sheet_name or "").strip() or (f"{src}_copy" if src else "")
+        created = ShimoOnlineSheet.web_add_sheet(sheet_obj, sheet_name=dst)
+        target_name = str(created.get("sheet_name") or created.get("active_sheet") or dst).strip()
+        if data:
+            ShimoOnlineSheet.web_write_range(sheet_obj, data=data, start_cell="A1", sheet_name=target_name)
+        return {"ok": True, "source_sheet": src, "new_sheet_name": target_name, "rows": len(data)}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "ShimoOnlineSheet",
+        inputList=[
+            atomicMg.param("sheet_obj", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("source_range", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("target_cell", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("source_sheet", types="Str", required=False, formType=_INPUT_FORM),
+            atomicMg.param("target_sheet", types="Str", required=False, formType=_INPUT_FORM),
+        ],
+        outputList=[atomicMg.param("result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def web_copy_and_paste_range(
+        sheet_obj: Any,
+        source_range: str,
+        target_cell: str,
+        source_sheet: str = "",
+        target_sheet: str = "",
+    ) -> dict[str, Any]:
+        """Copy ``source_range`` and paste directly into ``target_cell`` (supports cross-sheet copy/paste)."""
+        ShimoOnlineSheet.web_copy_range(sheet_obj, cell_range=source_range, sheet_name=source_sheet)
+        pasted = ShimoOnlineSheet.web_paste_range(
+            sheet_obj,
+            target_cell=target_cell,
+            sheet_name=target_sheet or source_sheet,
+        )
+        return {
+            "ok": True,
+            "source_range": source_range,
+            "target_cell": target_cell,
+            "pasted_cells": int(pasted.get("pasted_cells", 0)),
+        }

@@ -102,7 +102,7 @@ class _FakeBrowserExt:
 
 
 class TestExcelOnlineSheet(unittest.TestCase):
-    def test_38_atomic_commands_parity(self):
+    def test_41_atomic_commands_parity(self):
         src = (SRC_DIR / "astronverse/cloudsheet/excel_online_sheet.py").read_text(encoding="utf-8")
         tree = ast.parse(src)
         methods = []
@@ -113,7 +113,9 @@ class TestExcelOnlineSheet(unittest.TestCase):
                         "atomic" in ast.unparse(d).lower() for d in item.decorator_list
                     ):
                         methods.append(item.name)
-        self.assertEqual(len(methods), 38)
+        self.assertEqual(len(methods), 41)
+        for extra in ("web_batch_write_cells", "web_duplicate_sheet", "web_copy_and_paste_range"):
+            self.assertIn(extra, methods)
         self.assertIn("web_init_sheet", methods)
         self.assertIn("web_set_row_col_size", methods)
 
