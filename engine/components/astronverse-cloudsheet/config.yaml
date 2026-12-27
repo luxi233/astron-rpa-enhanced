@@ -907,3 +907,269 @@ atomic:
     icon: "connect-to-multi-sheet"
     path:
       - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_init_sheet:
+    title: "石墨表格初始化(Web)"
+    comment: "与已打开的石墨文档在线表格建立网页端 API 交互连接"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_check_connection:
+    title: "检查石墨表格连接(Web)"
+    comment: "检查已初始化的石墨在线表格网页连接是否有效"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_list_sheets:
+    title: "获取石墨表格Sheet列表(Web)"
+    comment: "获取石墨在线表格所有工作表信息列表"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_select_cell:
+    title: "选中石墨表格单元格(Web)"
+    comment: "选中石墨在线表格指定单元格（如 A1）"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_select_range:
+    title: "选中石墨表格区域(Web)"
+    comment: "选中石墨在线表格指定区域（如 A1:D10）"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_get_row_col_count:
+    title: "读取石墨表格总行列数(Web)"
+    comment: "读取石墨在线表格已使用的总行数与总列数"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_read_range:
+    title: "读取石墨表格区域(Web)"
+    comment: "读取石墨在线表格指定区域或整个已使用区域的二维数据"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_read_cell:
+    title: "读取石墨表格单元格(Web)"
+    comment: "读取石墨在线表格指定单元格的内容"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_write_range:
+    title: "写入石墨表格区域(Web)"
+    comment: "向石墨在线表格指定区域批量写入一维或二维数据"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_write_cell:
+    title: "写入石墨表格单元格(Web)"
+    comment: "向石墨在线表格指定单元格写入内容"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_switch_sheet:
+    title: "切换石墨表格Sheet页(Web)"
+    comment: "切换并激活指定名称的石墨在线表格工作表"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_add_sheet:
+    title: "添加石墨表格Sheet页(Web)"
+    comment: "在石墨在线表格中添加新的工作表（可选指定名称）"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_rename_sheet:
+    title: "重命名石墨表格Sheet页(Web)"
+    comment: "重命名石墨在线表格指定或当前激活的工作表"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_delete_sheet:
+    title: "删除石墨表格Sheet页(Web)"
+    comment: "删除指定名称的石墨在线表格工作表"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_clear_range:
+    title: "清空石墨表格区域(Web)"
+    comment: "清空石墨在线表格指定区域的内容"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_insert_row_col:
+    title: "插入石墨表格行/列(Web)"
+    comment: "在石墨在线表格指定位置插入行或列"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_delete_row_col:
+    title: "删除石墨表格行/列(Web)"
+    comment: "删除石墨在线表格指定位置的行或列"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_append_data:
+    title: "追加数据到石墨表格(Web)"
+    comment: "向石墨在线表格末尾第一个可用空行追加一行或多行数据"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_read_row:
+    title: "按行读取石墨表格(Web)"
+    comment: "读取石墨在线表格指定行的一维数据列表"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_read_column:
+    title: "按列读取石墨表格(Web)"
+    comment: "读取石墨在线表格指定列的一维数据列表"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_write_row:
+    title: "按行写入石墨表格(Web)"
+    comment: "向石墨在线表格指定行按行写入一维数据列表"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_write_column:
+    title: "按列写入石墨表格(Web)"
+    comment: "向石墨在线表格指定列按列写入一维数据列表"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_get_first_free_row_col:
+    title: "获取石墨表格首个空行空列(Web)"
+    comment: "获取石墨在线表格第一个可用行号和列号"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_get_first_free_row:
+    title: "获取石墨表格首个空行(Web)"
+    comment: "获取石墨在线表格或指定列的第一个可用空行行号"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_copy_range:
+    title: "拷贝石墨表格区域(Web)"
+    comment: "拷贝石墨在线表格指定区域数据到内置剪切板缓存"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_paste_range:
+    title: "粘贴石墨表格区域(Web)"
+    comment: "将最近拷贝的数据粘贴到石墨在线表格指定起始单元格"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_find_cells:
+    title: "查找石墨表格单元格(Web)"
+    comment: "按包含/精确匹配查找石墨在线表格单元格位置"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_replace_text:
+    title: "查找并替换石墨表格文本(Web)"
+    comment: "在石墨在线表格指定区域或全表中批量查找并替换文本"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_filter_rows:
+    title: "按条件筛选石墨表格行(Web)"
+    comment: "按指定列条件筛选石墨在线表格匹配行"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_delete_rows_by_condition:
+    title: "按条件删除石墨表格行(Web)"
+    comment: "按指定列条件批量倒序删除石墨在线表格匹配行"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_export_csv:
+    title: "导出石墨表格为CSV(Web)"
+    comment: "将石墨在线表格指定区域或整表导出为本地 CSV 文件"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_import_csv:
+    title: "导入CSV到石墨表格(Web)"
+    comment: "将本地 CSV 文件批量导入写入到石墨在线表格"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_set_cell_style:
+    title: "设置石墨表格单元格样式(Web)"
+    comment: "设置石墨在线表格指定区域的字体、字号、颜色与背景色"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_merge_cells:
+    title: "合并石墨表格单元格(Web)"
+    comment: "合并石墨在线表格指定单元格区域"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_unmerge_cells:
+    title: "取消合并石墨表格单元格(Web)"
+    comment: "取消合并石墨在线表格指定单元格区域"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_hide_row_col:
+    title: "隐藏石墨表格行/列(Web)"
+    comment: "隐藏石墨在线表格指定的行或列"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_show_row_col:
+    title: "取消隐藏石墨表格行/列(Web)"
+    comment: "取消隐藏（显示）石墨在线表格指定的行或列"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  ShimoOnlineSheet.web_set_row_col_size:
+    title: "设置石墨表格行高/列宽(Web)"
+    comment: "设置石墨在线表格指定行高或列宽"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
