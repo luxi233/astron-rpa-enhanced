@@ -420,5 +420,11 @@
     "comment": "Close SSH Tunnel",
     "inputList": {},
     "outputList": {}
+  },
+  "PushExt.push_bark_ios": {
+    "title": "Push Notification to iOS (Bark)",
+    "comment": "Push notification to iOS device via Bark API",
+    "inputList": {},
+    "outputList": {}
   }
 }

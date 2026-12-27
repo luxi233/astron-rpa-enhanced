@@ -65,3 +65,9 @@ atomic:
     icon: network-http
     path:
     - /atomicTree/network/http
+  PushExt.push_bark_ios:
+    title: 推送通知到 iOS（Bark）
+    comment: 通过 Bark 推送服务（官方 api.day.app 或自建服务）向 iOS 设备发送实时通知
+    icon: network-http
+    path:
+    - /atomicTree/network/http

@@ -420,5 +420,11 @@
     "comment": "关闭指定的 SSH 隧道或全部活动 SSH 隧道并释放本地端口",
     "inputList": {},
     "outputList": {}
+  },
+  "PushExt.push_bark_ios": {
+    "title": "推送通知到 iOS（Bark）",
+    "comment": "通过 Bark 向设备 @{device_key} 推送通知 @{title} / @{body}，输出 @{result}",
+    "inputList": {},
+    "outputList": {}
   }
 }
