@@ -35,6 +35,34 @@
             }
         }
     },
+    "DataConvertProcess.json_extract": {
+        "title": "Extract JSON Data",
+        "comment": "Recursively extract all values for key @{key_name} from @{input_data} into @{extracted_values}",
+        "inputList": {
+            "input_data": {
+                "title": "Input Data",
+                "tip": "Dict, list, JSON string, or structure containing nested JSON strings"
+            },
+            "key_name": {
+                "title": "Key Name",
+                "tip": "Target key name or dot-separated path (e.g. user.email)"
+            },
+            "parse_nested_json": {
+                "title": "Parse Nested JSON Strings",
+                "tip": "Automatically parse JSON strings embedded inside string fields"
+            },
+            "exact_match": {
+                "title": "Exact Key Match",
+                "tip": "Case-sensitive exact match when enabled, case-insensitive when disabled"
+            }
+        },
+        "outputList": {
+            "extracted_values": {
+                "title": "Extracted Values",
+                "tip": "List of all matched values (empty list [] if none found)"
+            }
+        }
+    },
     "DataConvertProcess.other_to_str": {
         "title": "Other Format to Text",
         "comment": "Convert input content @{input_data} (e.g. numbers, lists, dictionaries) to string format, return converted result @{other_convert_str}",

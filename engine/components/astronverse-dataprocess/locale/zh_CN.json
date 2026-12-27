@@ -35,6 +35,34 @@
             }
         }
     },
+    "DataConvertProcess.json_extract": {
+        "title": "JSON数据提取",
+        "comment": "从数据 @{input_data} 中提取键名 @{key_name} 对应的所有值，返回列表 @{extracted_values}",
+        "inputList": {
+            "input_data": {
+                "title": "数据",
+                "tip": "支持字典、列表、JSON 字符串或包含嵌套 JSON 字符串的数据"
+            },
+            "key_name": {
+                "title": "待提取键名",
+                "tip": "要提取的键名（支持普通键名或点路径，如 user.email）"
+            },
+            "parse_nested_json": {
+                "title": "解析嵌套JSON字符串",
+                "tip": "开启后会自动解析字段值中嵌套的 JSON 字符串并继续递归提取"
+            },
+            "exact_match": {
+                "title": "键名精确匹配",
+                "tip": "开启区分大小写精确匹配，关闭则忽略键名大小写"
+            }
+        },
+        "outputList": {
+            "extracted_values": {
+                "title": "提取结果列表",
+                "tip": "包含所有匹配键名的值的列表，未匹配时返回空列表 []"
+            }
+        }
+    },
     "DataConvertProcess.other_to_str": {
         "title": "其他格式转文本",
         "comment": "将输入内容 @{input_data}（如数字、列表、字典等）转换为字符串格式，返回转换后的结果 @{other_convert_str}",

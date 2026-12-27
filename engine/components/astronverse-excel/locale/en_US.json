@@ -1845,5 +1845,133 @@
         "tip": "Output result"
       }
     }
+  },
+  "ExcelOps.merge_excel_files": {
+    "title": "Merge Multiple Excel Files",
+    "comment": "Merge Excel files from @{source_paths} into @{output_path}",
+    "inputList": {
+      "source_paths": {
+        "title": "Source Files / Folder",
+        "tip": "Directory path, list of file paths, or comma/newline-separated paths"
+      },
+      "output_path": {
+        "title": "Output File Path",
+        "tip": "Destination .xlsx file path"
+      },
+      "merge_mode": {
+        "title": "Merge Mode",
+        "tip": "append_rows (vertical append into one sheet) or separate_sheets (one sheet per file)"
+      },
+      "sheet_name": {
+        "title": "Source Sheet Name",
+        "tip": "Specific source sheet name (active sheet if blank)"
+      },
+      "target_sheet_name": {
+        "title": "Target Sheet Name",
+        "tip": "Target sheet name for append_rows mode"
+      },
+      "has_header": {
+        "title": "Has Header Row",
+        "tip": "Keep header row only once when appending rows"
+      },
+      "add_source_column": {
+        "title": "Add Source File Column",
+        "tip": "Append source filename column in append_rows mode"
+      },
+      "include_all_sheets": {
+        "title": "Include All Sheets",
+        "tip": "Include every worksheet from each source workbook"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Merge Result",
+        "tip": "Dict with output path, merged count, rows, or created sheets"
+      }
+    }
+  },
+  "ExcelOps.merge_sheets": {
+    "title": "Merge Sheets",
+    "comment": "Merge worksheets @{sheet_names} in @{excel} into @{target_sheet_name}",
+    "inputList": {
+      "excel": {
+        "title": "Excel File / Object",
+        "tip": "Excel file path or opened Excel object"
+      },
+      "sheet_names": {
+        "title": "Sheet Names",
+        "tip": "List or comma-separated sheet names (all except target if blank)"
+      },
+      "target_sheet_name": {
+        "title": "Target Sheet Name",
+        "tip": "Destination worksheet name for merged rows"
+      },
+      "output_path": {
+        "title": "Output File Path",
+        "tip": "Optional destination path (saves in-place if blank)"
+      },
+      "has_header": {
+        "title": "Has Header Row",
+        "tip": "Keep header row only once from the first sheet"
+      },
+      "add_source_sheet_column": {
+        "title": "Add Source Sheet Column",
+        "tip": "Append source worksheet name column"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Merge Result",
+        "tip": "Dict with output path, merged sheet names, and total rows"
+      }
+    }
+  },
+  "ExcelOps.split_sheet": {
+    "title": "Split Sheet",
+    "comment": "Split worksheet @{sheet_name} in @{excel} by @{split_mode} into @{output_mode}",
+    "inputList": {
+      "excel": {
+        "title": "Excel File / Object",
+        "tip": "Excel file path or opened Excel object"
+      },
+      "sheet_name": {
+        "title": "Source Sheet Name",
+        "tip": "Worksheet to split (active sheet if blank)"
+      },
+      "split_mode": {
+        "title": "Split Mode",
+        "tip": "by_column (group by column value) or by_rows (fixed row chunks)"
+      },
+      "split_column": {
+        "title": "Split Column",
+        "tip": "Column letter, 1-based index, or header name (for by_column mode)"
+      },
+      "rows_per_chunk": {
+        "title": "Rows Per Chunk",
+        "tip": "Number of data rows per split chunk (for by_rows mode)"
+      },
+      "output_mode": {
+        "title": "Output Mode",
+        "tip": "sheets (multiple worksheets in workbook) or files (separate .xlsx files)"
+      },
+      "output_dir": {
+        "title": "Output Directory",
+        "tip": "Destination folder for files mode (defaults to source folder)"
+      },
+      "has_header": {
+        "title": "Keep Header Row",
+        "tip": "Include original header row in every split output"
+      },
+      "output_path": {
+        "title": "Output File Path",
+        "tip": "Destination workbook path for sheets mode (saves in-place if blank)"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Split Result",
+        "tip": "Dict with group count and created sheet names or file paths"
+      }
+    }
   }
 }

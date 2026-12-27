@@ -230,3 +230,21 @@ atomic:
     icon: excel-set-cell-format
     path:
     - /atomicTree/document/document.Excel
+  ExcelOps.merge_excel_files:
+    title: 合并多个Excel文件
+    comment: 将多个 Excel 文件按行纵向合并到单表或按独立工作表合并到同一工作簿
+    icon: excel-copy-sheet
+    path:
+    - /atomicTree/document/document.Excel
+  ExcelOps.merge_sheets:
+    title: 合并Sheet表格
+    comment: 将同一 Excel 工作簿中的多个工作表纵向合并到一个目标工作表
+    icon: excel-copy-sheet
+    path:
+    - /atomicTree/document/document.Excel
+  ExcelOps.split_sheet:
+    title: 拆分Sheet表格
+    comment: 按指定列值或固定行数将工作表拆分为多个工作表或多个独立 Excel 文件
+    icon: excel-split-cell
+    path:
+    - /atomicTree/document/document.Excel

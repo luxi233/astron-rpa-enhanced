@@ -7,6 +7,12 @@ atomic:
     icon: json-string-convert
     path:
     - /atomicTree/data/data.String
+  DataConvertProcess.json_extract:
+    title: JSON数据提取
+    comment: 从 JSON 字符串或嵌套字典/列表对象中递归提取指定键名的所有值
+    icon: json-string-convert
+    path:
+    - /atomicTree/data/data.String
   DataConvertProcess.other_to_str:
     icon: format-to-text
     path:

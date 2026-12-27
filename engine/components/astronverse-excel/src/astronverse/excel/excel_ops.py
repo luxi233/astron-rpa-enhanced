@@ -832,3 +832,418 @@ class ExcelOps:
             }
         finally:
             wb.close()
+
+    @staticmethod
+    def _sanitize_sheet_name(name: str, fallback: str = "Sheet") -> str:
+        cleaned = re.sub(r"[:\\/?*\[\]]+", "_", str(name or "").strip()).strip("'")
+        if not cleaned:
+            cleaned = fallback
+        return cleaned[:31]
+
+    @staticmethod
+    def _unique_sheet_name(base_name: str, existing: set[str], fallback: str = "Sheet") -> str:
+        candidate = ExcelOps._sanitize_sheet_name(base_name, fallback=fallback)
+        if candidate not in existing:
+            existing.add(candidate)
+            return candidate
+        idx = 2
+        while True:
+            suffix = f"_{idx}"
+            trimmed = candidate[: 31 - len(suffix)] + suffix
+            if trimmed not in existing:
+                existing.add(trimmed)
+                return trimmed
+            idx += 1
+
+    @staticmethod
+    def _resolve_workbook_path(excel: Any) -> Path:
+        if _is_com_excel(excel):
+            wb = _get_com_wb(excel)
+            full_name = getattr(wb, "FullName", "")
+            if not full_name:
+                raise ValueError("COM workbook must be saved to disk before merge/split operations")
+            path = Path(str(full_name)).expanduser().resolve()
+        else:
+            path = Path(str(excel)).expanduser().resolve()
+        if not path.is_file():
+            raise FileNotFoundError(f"Excel file not found: {path}")
+        return path
+
+    @staticmethod
+    def _resolve_source_excel_files(source_paths: str | Path | list[str | Path]) -> list[Path]:
+        candidates: list[Path] = []
+        if isinstance(source_paths, (list, tuple)):
+            raw_items = [str(p).strip() for p in source_paths if str(p).strip()]
+        else:
+            raw_text = str(source_paths or "").strip()
+            if not raw_text:
+                raise ValueError("source_paths must not be empty")
+            single = Path(raw_text).expanduser()
+            if single.is_dir():
+                files = sorted(
+                    p
+                    for p in single.iterdir()
+                    if p.is_file()
+                    and p.suffix.lower() in {".xlsx", ".xlsm"}
+                    and not p.name.startswith("~$")
+                )
+                if not files:
+                    raise FileNotFoundError(f"No .xlsx/.xlsm files found in directory: {single}")
+                return [p.resolve() for p in files]
+            raw_items = [part.strip() for part in re.split(r"[\r\n,;]+", raw_text) if part.strip()]
+
+        for item in raw_items:
+            p = Path(item).expanduser()
+            if p.is_dir():
+                for child in sorted(p.iterdir()):
+                    if (
+                        child.is_file()
+                        and child.suffix.lower() in {".xlsx", ".xlsm"}
+                        and not child.name.startswith("~$")
+                    ):
+                        candidates.append(child.resolve())
+            elif p.is_file():
+                candidates.append(p.resolve())
+            else:
+                raise FileNotFoundError(f"Excel file or directory not found: {item}")
+
+        if not candidates:
+            raise ValueError("No valid Excel files resolved from source_paths")
+        return candidates
+
+    @staticmethod
+    def _parse_sheet_names(sheet_names: str | list[str] | None) -> list[str]:
+        if sheet_names is None:
+            return []
+        if isinstance(sheet_names, (list, tuple)):
+            return [str(s).strip() for s in sheet_names if str(s).strip()]
+        text = str(sheet_names).strip()
+        if not text:
+            return []
+        return [part.strip() for part in re.split(r"[\r\n,，;；]+", text) if part.strip()]
+
+    @staticmethod
+    @atomicMg.atomic("ExcelOps", inputList=[], outputList=[atomicMg.param("result", types="Dict")])
+    def merge_excel_files(
+        source_paths: str | list[str],
+        output_path: str,
+        merge_mode: str = "append_rows",
+        sheet_name: str = "",
+        target_sheet_name: str = "Merged",
+        has_header: bool = True,
+        add_source_column: bool = False,
+        include_all_sheets: bool = False,
+    ) -> dict[str, Any]:
+        """合并多个 Excel 文件（支持按行纵向追加到单表，或按独立工作表合并到同一工作簿）。"""
+        mode = str(merge_mode or "append_rows").strip().lower()
+        if mode not in {"append_rows", "separate_sheets"}:
+            raise ValueError("merge_mode must be 'append_rows' or 'separate_sheets'")
+
+        files = ExcelOps._resolve_source_excel_files(source_paths)
+        out_path = Path(str(output_path)).expanduser().resolve()
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+
+        openpyxl = _load_openpyxl()
+        out_wb = openpyxl.Workbook()
+        default_ws = out_wb.active
+
+        if mode == "append_rows":
+            ws_title = ExcelOps._sanitize_sheet_name(target_sheet_name or "Merged", fallback="Merged")
+            default_ws.title = ws_title
+            header_written = False
+            total_data_rows = 0
+            merged_sources: list[str] = []
+
+            for fpath in files:
+                src_wb = openpyxl.load_workbook(str(fpath), data_only=True)
+                try:
+                    if include_all_sheets:
+                        target_sheets = [src_wb[name] for name in src_wb.sheetnames]
+                    elif sheet_name:
+                        if sheet_name not in src_wb.sheetnames:
+                            continue
+                        target_sheets = [src_wb[sheet_name]]
+                    else:
+                        target_sheets = [src_wb.active]
+
+                    for ws in target_sheets:
+                        rows = [list(r) for r in ws.iter_rows(values_only=True)]
+                        rows = [r for r in rows if any(cell is not None and cell != "" for cell in r)]
+                        if not rows:
+                            continue
+                        if has_header:
+                            hdr = rows[0]
+                            data_rows = rows[1:]
+                            if not header_written:
+                                out_hdr = hdr + (["来源文件"] if add_source_column else [])
+                                default_ws.append(out_hdr)
+                                header_written = True
+                        else:
+                            data_rows = rows
+                        for row in data_rows:
+                            out_row = row + ([fpath.name] if add_source_column else [])
+                            default_ws.append(out_row)
+                            total_data_rows += 1
+                    merged_sources.append(str(fpath))
+                finally:
+                    src_wb.close()
+
+            out_wb.save(str(out_path))
+            out_wb.close()
+            return {
+                "ok": True,
+                "merge_mode": mode,
+                "output_path": str(out_path),
+                "target_sheet_name": ws_title,
+                "file_count": len(merged_sources),
+                "total_rows": total_data_rows,
+                "header_written": header_written,
+                "source_files": merged_sources,
+            }
+
+        # separate_sheets mode
+        out_wb.remove(default_ws)
+        used_names: set[str] = set()
+        created_sheets: list[str] = []
+        total_rows = 0
+
+        for fpath in files:
+            src_wb = openpyxl.load_workbook(str(fpath), data_only=True)
+            try:
+                if include_all_sheets:
+                    sheet_objs = [src_wb[name] for name in src_wb.sheetnames]
+                elif sheet_name:
+                    if sheet_name not in src_wb.sheetnames:
+                        continue
+                    sheet_objs = [src_wb[sheet_name]]
+                else:
+                    sheet_objs = [src_wb.active]
+
+                for ws in sheet_objs:
+                    base = f"{fpath.stem}_{ws.title}" if include_all_sheets and len(sheet_objs) > 1 else fpath.stem
+                    new_title = ExcelOps._unique_sheet_name(base, used_names, fallback="Sheet")
+                    dst_ws = out_wb.create_sheet(title=new_title)
+                    for row in ws.iter_rows(values_only=True):
+                        dst_ws.append(list(row))
+                        total_rows += 1
+                    created_sheets.append(new_title)
+            finally:
+                src_wb.close()
+
+        if not created_sheets:
+            out_wb.create_sheet(title="Merged")
+
+        out_wb.save(str(out_path))
+        out_wb.close()
+        return {
+            "ok": True,
+            "merge_mode": mode,
+            "output_path": str(out_path),
+            "file_count": len(files),
+            "created_sheets": created_sheets,
+            "total_rows": total_rows,
+        }
+
+    @staticmethod
+    @atomicMg.atomic("ExcelOps", inputList=[], outputList=[atomicMg.param("result", types="Dict")])
+    def merge_sheets(
+        excel: Any,
+        sheet_names: str | list[str] = "",
+        target_sheet_name: str = "合并结果",
+        output_path: str = "",
+        has_header: bool = True,
+        add_source_sheet_column: bool = False,
+    ) -> dict[str, Any]:
+        """将同一个 Excel 工作簿中的多个工作表纵向合并到一个目标工作表。"""
+        src_path = ExcelOps._resolve_workbook_path(excel)
+        save_path = Path(output_path).expanduser().resolve() if str(output_path or "").strip() else src_path
+        save_path.parent.mkdir(parents=True, exist_ok=True)
+
+        openpyxl = _load_openpyxl()
+        wb = openpyxl.load_workbook(str(src_path))
+        try:
+            target_title = ExcelOps._sanitize_sheet_name(target_sheet_name or "合并结果", fallback="合并结果")
+            requested = ExcelOps._parse_sheet_names(sheet_names)
+            if requested:
+                missing = [name for name in requested if name not in wb.sheetnames]
+                if missing:
+                    raise ValueError(f"Worksheets not found: {missing}")
+                source_names = [name for name in requested if name != target_title]
+            else:
+                source_names = [name for name in wb.sheetnames if name != target_title]
+
+            if not source_names:
+                raise ValueError("No source worksheets available to merge")
+
+            merged_rows: list[list[Any]] = []
+            header_written = False
+            data_row_count = 0
+
+            for sname in source_names:
+                ws = wb[sname]
+                rows = [list(r) for r in ws.iter_rows(values_only=True)]
+                rows = [r for r in rows if any(cell is not None and cell != "" for cell in r)]
+                if not rows:
+                    continue
+                if has_header:
+                    hdr = rows[0]
+                    data_rows = rows[1:]
+                    if not header_written:
+                        merged_rows.append(hdr + (["来源工作表"] if add_source_sheet_column else []))
+                        header_written = True
+                else:
+                    data_rows = rows
+                for row in data_rows:
+                    merged_rows.append(row + ([sname] if add_source_sheet_column else []))
+                    data_row_count += 1
+
+            if target_title in wb.sheetnames:
+                del wb[target_title]
+            dst_ws = wb.create_sheet(title=target_title)
+            for row in merged_rows:
+                dst_ws.append(row)
+
+            wb.save(str(save_path))
+            return {
+                "ok": True,
+                "output_path": str(save_path),
+                "target_sheet_name": target_title,
+                "merged_sheets": source_names,
+                "sheet_count": len(source_names),
+                "total_rows": data_row_count,
+                "header_written": header_written,
+            }
+        finally:
+            wb.close()
+
+    @staticmethod
+    @atomicMg.atomic("ExcelOps", inputList=[], outputList=[atomicMg.param("result", types="Dict")])
+    def split_sheet(
+        excel: Any,
+        sheet_name: str = "",
+        split_mode: str = "by_column",
+        split_column: str | int = "A",
+        rows_per_chunk: int = 100,
+        output_mode: str = "sheets",
+        output_dir: str = "",
+        has_header: bool = True,
+        output_path: str = "",
+    ) -> dict[str, Any]:
+        """按指定列的值或按固定行数将工作表拆分为多个工作表或多个独立 Excel 文件。"""
+        mode = str(split_mode or "by_column").strip().lower()
+        if mode not in {"by_column", "by_rows"}:
+            raise ValueError("split_mode must be 'by_column' or 'by_rows'")
+        out_mode = str(output_mode or "sheets").strip().lower()
+        if out_mode not in {"sheets", "files"}:
+            raise ValueError("output_mode must be 'sheets' or 'files'")
+
+        src_path = ExcelOps._resolve_workbook_path(excel)
+        openpyxl = _load_openpyxl()
+        wb = openpyxl.load_workbook(str(src_path))
+        try:
+            if sheet_name:
+                if sheet_name not in wb.sheetnames:
+                    raise ValueError(f"Worksheet not found: {sheet_name}")
+                ws = wb[sheet_name]
+            else:
+                ws = wb.active
+
+            all_rows = [list(r) for r in ws.iter_rows(values_only=True)]
+            all_rows = [r for r in all_rows if any(cell is not None and cell != "" for cell in r)]
+            if not all_rows:
+                return {
+                    "ok": True,
+                    "split_mode": mode,
+                    "output_mode": out_mode,
+                    "group_count": 0,
+                    "outputs": [],
+                }
+
+            header_row = all_rows[0] if has_header else None
+            data_rows = all_rows[1:] if has_header else all_rows
+
+            groups: list[tuple[str, list[list[Any]]]] = []
+            if mode == "by_column":
+                col_idx: int | None = None
+                if has_header and header_row is not None and isinstance(split_column, str):
+                    stripped = split_column.strip()
+                    for idx, h in enumerate(header_row):
+                        if str(h or "").strip() == stripped:
+                            col_idx = idx
+                            break
+                if col_idx is None:
+                    col_idx = _col_to_index(split_column) - 1
+
+                grouped: dict[str, list[list[Any]]] = {}
+                for row in data_rows:
+                    raw_val = row[col_idx] if col_idx < len(row) else None
+                    key = str(raw_val).strip() if raw_val not in (None, "") else "空值"
+                    grouped.setdefault(key, []).append(row)
+                groups = list(grouped.items())
+            else:
+                chunk_size = int(rows_per_chunk)
+                if chunk_size < 1:
+                    raise ValueError("rows_per_chunk must be >= 1")
+                for part_idx, start in enumerate(range(0, len(data_rows), chunk_size), start=1):
+                    groups.append((f"Part{part_idx}", data_rows[start : start + chunk_size]))
+
+            if out_mode == "sheets":
+                save_path = Path(output_path).expanduser().resolve() if str(output_path or "").strip() else src_path
+                save_path.parent.mkdir(parents=True, exist_ok=True)
+                existing_names = set(wb.sheetnames)
+                created_sheets: list[str] = []
+                for gname, grows in groups:
+                    new_title = ExcelOps._unique_sheet_name(gname, existing_names, fallback="Split")
+                    dst_ws = wb.create_sheet(title=new_title)
+                    if header_row is not None:
+                        dst_ws.append(header_row)
+                    for row in grows:
+                        dst_ws.append(row)
+                    created_sheets.append(new_title)
+                wb.save(str(save_path))
+                return {
+                    "ok": True,
+                    "split_mode": mode,
+                    "output_mode": out_mode,
+                    "output_path": str(save_path),
+                    "group_count": len(created_sheets),
+                    "outputs": created_sheets,
+                }
+
+            # output_mode == "files"
+            out_folder = Path(output_dir).expanduser().resolve() if str(output_dir or "").strip() else src_path.parent
+            out_folder.mkdir(parents=True, exist_ok=True)
+            created_files: list[str] = []
+            used_stems: set[str] = set()
+            for gname, grows in groups:
+                safe_group = re.sub(r'[<>:"/\\|?*]+', "_", gname).strip(" .") or "Split"
+                stem = f"{src_path.stem}_{safe_group}"
+                final_stem = stem
+                suffix_idx = 2
+                while final_stem.lower() in used_stems:
+                    final_stem = f"{stem}_{suffix_idx}"
+                    suffix_idx += 1
+                used_stems.add(final_stem.lower())
+
+                out_file = out_folder / f"{final_stem}.xlsx"
+                new_wb = openpyxl.Workbook()
+                new_ws = new_wb.active
+                new_ws.title = ExcelOps._sanitize_sheet_name(gname, fallback="Sheet1")
+                if header_row is not None:
+                    new_ws.append(header_row)
+                for row in grows:
+                    new_ws.append(row)
+                new_wb.save(str(out_file))
+                new_wb.close()
+                created_files.append(str(out_file))
+
+            return {
+                "ok": True,
+                "split_mode": mode,
+                "output_mode": out_mode,
+                "output_dir": str(out_folder),
+                "group_count": len(created_files),
+                "outputs": created_files,
+            }
+        finally:
+            wb.close()

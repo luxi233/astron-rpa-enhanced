@@ -1845,5 +1845,133 @@
         "tip": "操作执行结果字典"
       }
     }
+  },
+  "ExcelOps.merge_excel_files": {
+    "title": "合并多个Excel文件",
+    "comment": "将 @{source_paths} 中的多个 Excel 文件合并保存至 @{output_path}",
+    "inputList": {
+      "source_paths": {
+        "title": "源文件路径/文件夹",
+        "tip": "支持文件夹路径、文件路径列表，或逗号/换行分隔的多个文件路径"
+      },
+      "output_path": {
+        "title": "输出文件路径",
+        "tip": "合并后的目标 .xlsx 文件保存路径"
+      },
+      "merge_mode": {
+        "title": "合并方式",
+        "tip": "append_rows（按行纵向追加到单表）或 separate_sheets（每个文件作为独立工作表）"
+      },
+      "sheet_name": {
+        "title": "源工作表名称",
+        "tip": "指定读取的源工作表名称，留空则读取首个活动表"
+      },
+      "target_sheet_name": {
+        "title": "目标工作表名称",
+        "tip": "按行合并模式下的目标工作表名称"
+      },
+      "has_header": {
+        "title": "包含表头行",
+        "tip": "开启后仅保留首个文件的表头，跳过后续文件首行"
+      },
+      "add_source_column": {
+        "title": "添加来源文件列",
+        "tip": "按行合并时在末列追加来源文件名"
+      },
+      "include_all_sheets": {
+        "title": "合并全部工作表",
+        "tip": "开启后读取每个源文件的所有工作表"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "合并结果",
+        "tip": "包含输出路径、合并文件数、总行数或工作表列表的字典"
+      }
+    }
+  },
+  "ExcelOps.merge_sheets": {
+    "title": "合并Sheet表格",
+    "comment": "将 @{excel} 中的工作表 @{sheet_names} 合并至 @{target_sheet_name}",
+    "inputList": {
+      "excel": {
+        "title": "Excel 文件/对象",
+        "tip": "Excel 文件路径或已打开的 Excel 对象"
+      },
+      "sheet_names": {
+        "title": "待合并工作表列表",
+        "tip": "工作表名称列表或逗号分隔字符串，留空则合并除目标表外的全部工作表"
+      },
+      "target_sheet_name": {
+        "title": "目标工作表名称",
+        "tip": "合并结果写入的工作表名称"
+      },
+      "output_path": {
+        "title": "输出文件路径",
+        "tip": "留空则在原文件保存，填写则另存为新文件"
+      },
+      "has_header": {
+        "title": "包含表头行",
+        "tip": "开启后仅保留首张表的表头行"
+      },
+      "add_source_sheet_column": {
+        "title": "添加来源工作表列",
+        "tip": "开启后在末列追加来源工作表名称"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "合并结果",
+        "tip": "包含输出路径、合并表名列表与总行数的字典"
+      }
+    }
+  },
+  "ExcelOps.split_sheet": {
+    "title": "拆分Sheet表格",
+    "comment": "将 @{excel} 中工作表 @{sheet_name} 按 @{split_mode} 拆分为多个 @{output_mode}",
+    "inputList": {
+      "excel": {
+        "title": "Excel 文件/对象",
+        "tip": "Excel 文件路径或已打开的 Excel 对象"
+      },
+      "sheet_name": {
+        "title": "源工作表名称",
+        "tip": "待拆分工作表名称，留空使用当前活动表"
+      },
+      "split_mode": {
+        "title": "拆分方式",
+        "tip": "by_column（按列值分组拆分）或 by_rows（按固定行数拆分）"
+      },
+      "split_column": {
+        "title": "拆分依据列",
+        "tip": "列字母（如 A）、1-based 列号或表头列名（by_column 模式生效）"
+      },
+      "rows_per_chunk": {
+        "title": "每份行数",
+        "tip": "按固定行数拆分时每份包含的数据行数（by_rows 模式生效）"
+      },
+      "output_mode": {
+        "title": "输出形式",
+        "tip": "sheets（拆分为同工作簿多个工作表）或 files（拆分为多个独立 Excel 文件）"
+      },
+      "output_dir": {
+        "title": "输出文件夹",
+        "tip": "拆分为独立文件时的保存目录，留空默认使用源文件所在目录"
+      },
+      "has_header": {
+        "title": "保留表头行",
+        "tip": "开启后每份拆分结果均保留原表首行表头"
+      },
+      "output_path": {
+        "title": "输出文件路径",
+        "tip": "拆分为工作表时的保存路径，留空则在原文件保存"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "拆分结果",
+        "tip": "包含分组数及生成的工作表名或文件路径列表的字典"
+      }
+    }
   }
 }

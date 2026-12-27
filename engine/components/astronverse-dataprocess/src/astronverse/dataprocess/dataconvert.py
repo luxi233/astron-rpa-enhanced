@@ -28,6 +28,88 @@ class DataConvertProcess:
     @staticmethod
     @atomicMg.atomic(
         "DataConvertProcess",
+        outputList=[atomicMg.param("extracted_values", types="List")],
+    )
+    def json_extract(
+        input_data: Any,
+        key_name: str,
+        parse_nested_json: bool = True,
+        exact_match: bool = True,
+    ) -> list[Any]:
+        """从 JSON 字符串或嵌套字典/列表对象中递归提取指定键名的所有值。"""
+        if input_data is None:
+            return []
+        target_key = str(key_name or "").strip()
+        if not target_key:
+            raise ValueError("key_name must not be empty")
+
+        def _maybe_parse_json(value: Any) -> Any:
+            if not isinstance(value, str):
+                return value
+            text = value.strip()
+            if not text or text[0] not in "{[":
+                return value
+            try:
+                return json.loads(text)
+            except Exception:
+                return value
+
+        def _key_matches(candidate: Any, expected: str) -> bool:
+            cand_str = str(candidate)
+            return cand_str == expected if exact_match else cand_str.lower() == expected.lower()
+
+        def _extract_by_path(node: Any, parts: list[str], out: list[Any]) -> None:
+            if parse_nested_json and isinstance(node, str):
+                parsed = _maybe_parse_json(node)
+                if parsed is not node:
+                    node = parsed
+            if not parts:
+                out.append(node)
+                return
+            head, tail = parts[0], parts[1:]
+            if isinstance(node, dict):
+                for k, v in node.items():
+                    if _key_matches(k, head):
+                        _extract_by_path(v, tail, out)
+            elif isinstance(node, (list, tuple)):
+                for item in node:
+                    _extract_by_path(item, parts, out)
+
+        root = _maybe_parse_json(input_data) if isinstance(input_data, str) else input_data
+        results: list[Any] = []
+        dot_parts = target_key.split(".") if "." in target_key else []
+
+        def _walk(node: Any) -> None:
+            if parse_nested_json and isinstance(node, str):
+                parsed = _maybe_parse_json(node)
+                if parsed is not node:
+                    _walk(parsed)
+                    return
+
+            if isinstance(node, dict):
+                has_literal_key = any(_key_matches(k, target_key) for k in node)
+                for k, v in node.items():
+                    if _key_matches(k, target_key):
+                        results.append(v)
+                    elif dot_parts and not has_literal_key and _key_matches(k, dot_parts[0]):
+                        _extract_by_path(v, dot_parts[1:], results)
+                    if parse_nested_json and isinstance(v, str):
+                        parsed_v = _maybe_parse_json(v)
+                        if parsed_v is not v:
+                            _walk(parsed_v)
+                            continue
+                    if isinstance(v, (dict, list, tuple)):
+                        _walk(v)
+            elif isinstance(node, (list, tuple)):
+                for item in node:
+                    _walk(item)
+
+        _walk(root)
+        return results
+
+    @staticmethod
+    @atomicMg.atomic(
+        "DataConvertProcess",
         outputList=[atomicMg.param("other_convert_str", types="Any")],
     )
     def other_to_str(input_data: Any):
