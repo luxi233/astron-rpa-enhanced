@@ -167,7 +167,7 @@ atomic:
     - /atomicTree/data/data.String
   TimeProcess.get_current_time:
     icon: get-current-time
-    path:
+    path: &id003
     - /atomicTree/data/data.Time
   TimeProcess.set_time:
     icon: set-time
@@ -719,3 +719,23 @@ atomic:
     title: DictExt.format_dict_to_text
     icon: create-new-dict
     path: *id002
+  DateTimeExt.date_to_chinese:
+    title: DateTimeExt.date_to_chinese
+    icon: get-current-time
+    path: *id003
+  DateTimeExt.get_common_date:
+    title: DateTimeExt.get_common_date
+    icon: get-current-time
+    path: *id003
+  DateTimeExt.get_datetime_list:
+    title: DateTimeExt.get_datetime_list
+    icon: get-current-time
+    path: *id003
+  DateTimeExt.modify_datetime:
+    title: DateTimeExt.modify_datetime
+    icon: get-current-time
+    path: *id003
+  DateTimeExt.is_holiday:
+    title: DateTimeExt.is_holiday
+    icon: get-current-time
+    path: *id003

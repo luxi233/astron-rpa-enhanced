@@ -1800,5 +1800,10 @@
   "DictExt.strip_dict_keys": "Strip Dictionary Keys",
   "DictExt.strip_dict_values": "Strip Dictionary Values",
   "DictExt.has_key": "Check Dictionary Key Exists",
-  "DictExt.format_dict_to_text": "Format Dictionary to Text"
+  "DictExt.format_dict_to_text": "Format Dictionary to Text",
+  "DateTimeExt.date_to_chinese": "Date to Chinese Characters",
+  "DateTimeExt.get_common_date": "Get Common Date",
+  "DateTimeExt.get_datetime_list": "Get DateTime List",
+  "DateTimeExt.modify_datetime": "Modify DateTime",
+  "DateTimeExt.is_holiday": "Check Is Holiday"
 }

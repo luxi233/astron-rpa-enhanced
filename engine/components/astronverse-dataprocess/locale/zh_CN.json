@@ -1800,5 +1800,10 @@
   "DictExt.strip_dict_keys": "删除字典键两端空格",
   "DictExt.strip_dict_values": "删除字典值两端空格",
   "DictExt.has_key": "字典指定键是否存在",
-  "DictExt.format_dict_to_text": "字典格式成文本"
+  "DictExt.format_dict_to_text": "字典格式成文本",
+  "DateTimeExt.date_to_chinese": "汉字表示日期",
+  "DateTimeExt.get_common_date": "常用日期",
+  "DateTimeExt.get_datetime_list": "获取日期时间列表",
+  "DateTimeExt.modify_datetime": "修改日期时间",
+  "DateTimeExt.is_holiday": "是否放假"
 }
