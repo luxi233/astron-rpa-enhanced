@@ -99,7 +99,7 @@ atomic:
     - /atomicTree/data/data.PostgreSQL
   SQLite3.connect:
     title: 连接 Sqlite3 数据库
-    comment: "连接 Sqlite3 数据库文件（支持 :memory: 内存库）"
+    comment: '连接 Sqlite3 数据库文件（支持 :memory: 内存库）'
     icon: connect-table
     path:
     - /atomicTree/data/data.SQLite3
@@ -385,3 +385,9 @@ atomic:
     icon: connect-table
     path:
     - /atomicTree/data/data.Hana
+  SQLServer.bulk_import:
+    title: SQLServer 批量导入数据
+    comment: 支持从 CSV/TSV、Excel 或内存列表向 SQL Server 数据表高速分批导入数据
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.SQLServer

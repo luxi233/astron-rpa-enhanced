@@ -1,1852 +1,1853 @@
 {
-    "Database.connect_database": {
-        "title": "连接数据库",
-        "comment": "连接 @{db_type} 数据库并保存连接对象至 @{database_obj}",
-        "inputList": {
-            "connect_info": {
-                "title": "连接配置",
-                "tip": "包含主机、端口、用户名、密码、库名等连接参数的字典"
-            },
-            "db_type": {
-                "title": "数据库类型",
-                "tip": "选择目标数据库类型（MySQL / PostgreSQL / SQLite / Oracle / SQL Server 等）"
-            }
-        },
-        "outputList": {
-            "database_obj": {
-                "title": "数据库连接对象",
-                "tip": "输出已建立的数据库连接句柄，供后续 SQL 执行与批量插入使用"
-            },
-            "connect_db_obj": {
-                "title": "数据库连接对象"
-            }
-        }
-    },
-    "Database.disconnect_database": {
-        "title": "关闭数据库",
-        "comment": "关闭数据库连接 @{database_obj}",
-        "inputList": {
-            "database_obj": {
-                "title": "数据库连接对象",
-                "tip": "传入由「连接数据库」返回的连接对象"
-            }
-        }
-    },
-    "Database.execute_sql": {
-        "title": "执行SQL语句",
-        "comment": "在数据库 @{database_obj} 中执行 SQL 语句",
-        "inputList": {
-            "database_obj": {
-                "title": "数据库连接对象",
-                "tip": "传入已建立的数据库连接对象"
-            },
-            "sql": {
-                "title": "SQL 语句",
-                "tip": "输入待执行的 INSERT / UPDATE / DELETE / DDL 等 SQL 语句"
-            }
-        }
-    },
-    "Database.query_sql": {
-        "title": "查询SQL数据",
-        "comment": "在数据库 @{database_obj} 中执行查询并保存结果至 @{query_result}",
-        "inputList": {
-            "database_obj": {
-                "title": "数据库连接对象",
-                "tip": "传入已建立的数据库连接对象"
-            },
-            "sql": {
-                "title": "查询 SQL",
-                "tip": "输入 SELECT 查询语句"
-            }
-        },
-        "outputList": {
-            "query_result": {
-                "title": "查询结果",
-                "tip": "返回查询记录列表"
-            },
-            "query_db_result": {
-                "title": "查询结果"
-            }
-        }
-    },
-    "Database.batch_insert": {
-        "title": "数据库批量插入数据",
-        "comment": "向表 @{table_name} 批量插入 @{rows}，结果保存至 @{insert_result}",
-        "inputList": {
-            "database_obj": {
-                "title": "数据库连接对象",
-                "tip": "传入由「连接数据库」返回的连接对象或 DB-API 连接句柄"
-            },
-            "table_name": {
-                "title": "目标数据表名",
-                "tip": "输入要插入数据的表名（支持 schema.table 格式）"
-            },
-            "rows": {
-                "title": "待插入数据",
-                "tip": "支持字典列表（如 [{\"col\": val}]）或二维列表（需配合「目标列名列表」）"
-            },
-            "columns": {
-                "title": "目标列名列表",
-                "tip": "可选：二维列表时必填，指定每列对应的数据库字段名；字典列表时自动推断"
-            },
-            "batch_size": {
-                "title": "单批提交行数",
-                "tip": "每次 executemany 提交的最大行数，默认 500"
-            }
-        },
-        "outputList": {
-            "insert_result": {
-                "title": "批量插入结果",
-                "tip": "包含插入总行数、表名、列名列表与执行状态的字典"
-            }
-        }
-    },
-    "Oracle.create_pool": {
-        "title": "创建连接池",
-        "comment": "连接 Oracle @{host}:@{port} 并创建连接池至 @{oracle_pool}",
-        "inputList": {
-            "host": {
-                "title": "主机地址",
-                "tip": "Oracle 数据库主机 IP 或域名"
-            },
-            "port": {
-                "title": "端口号",
-                "tip": "默认 1521"
-            },
-            "user": {
-                "title": "用户名",
-                "tip": "Oracle 登录用户名"
-            },
-            "password": {
-                "title": "密码",
-                "tip": "Oracle 登录密码"
-            },
-            "service_name": {
-                "title": "服务名 (Service Name)",
-                "tip": "PDB/服务名，与 SID 或 DSN 三选一"
-            },
-            "sid": {
-                "title": "实例名 (SID)",
-                "tip": "可选，传统 SID 连接方式"
-            },
-            "dsn": {
-                "title": "完整 DSN",
-                "tip": "可选，如 host:1521/orclpdb1 或 TNS 串，填写时优先使用"
-            },
-            "min_size": {
-                "title": "最小连接数",
-                "tip": "连接池初始最小连接数，默认 1"
-            },
-            "max_size": {
-                "title": "最大连接数",
-                "tip": "连接池允许的最大连接数，默认 10"
-            },
-            "increment": {
-                "title": "扩容步长",
-                "tip": "连接池不足时每次新增的连接数，默认 1"
-            },
-            "thick_lib_dir": {
-                "title": "Instant Client 目录",
-                "tip": "可选，留空使用 Thin 纯 Python 模式；连接 Oracle 11g 等旧库时可填客户端目录"
-            },
-            "timeout": {
-                "title": "空闲超时(秒)",
-                "tip": "连接空闲回收超时秒数，默认 60"
-            }
-        },
-        "outputList": {
-            "oracle_pool": {
-                "title": "Oracle 连接池对象",
-                "tip": "供后续 Oracle 指令复用的连接池句柄"
-            }
-        }
-    },
-    "Oracle.execute_sql": {
-        "title": "执行sql语句",
-        "comment": "在 Oracle 连接池 @{oracle_pool} 中执行 SQL 语句",
-        "inputList": {
-            "oracle_pool": {
-                "title": "Oracle 连接池对象",
-                "tip": "由「创建连接池」返回的连接池对象"
-            },
-            "sql": {
-                "title": "SQL 语句",
-                "tip": "支持 SELECT 查询与 INSERT/UPDATE/DELETE/DDL，支持 :1 / :name 绑定参数"
-            },
-            "params": {
-                "title": "绑定参数",
-                "tip": "可选，支持列表、字典或 JSON 字符串"
-            },
-            "return_dict": {
-                "title": "以字典列表返回",
-                "tip": "True 返回字典列表，False 返回二维列表"
-            },
-            "fetch_size": {
-                "title": "最大返回行数",
-                "tip": "0 表示返回全部查询结果"
-            },
-            "auto_commit": {
-                "title": "自动提交",
-                "tip": "非查询语句执行后是否自动 commit"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "执行结果",
-                "tip": "包含 is_query、columns、rows、rowcount 的字典"
-            }
-        }
-    },
-    "Oracle.batch_insert": {
-        "title": "批量插入",
-        "comment": "向 Oracle 表 @{table_name} 批量插入数据至 @{insert_result}",
-        "inputList": {
-            "oracle_pool": {
-                "title": "Oracle 连接池对象"
-            },
-            "table_name": {
-                "title": "目标表名",
-                "tip": "支持 SCHEMA.TABLE 格式"
-            },
-            "rows": {
-                "title": "待插入数据",
-                "tip": "支持字典列表或二维列表"
-            },
-            "columns": {
-                "title": "目标列名列表",
-                "tip": "二维列表时必填，字典列表时自动推断"
-            },
-            "batch_size": {
-                "title": "单批行数",
-                "tip": "每次 executemany 的最大行数，默认 1000"
-            },
-            "auto_commit": {
-                "title": "自动提交"
-            }
-        },
-        "outputList": {
-            "insert_result": {
-                "title": "批量插入结果",
-                "tip": "包含表名、列名、插入总行数与批次数"
-            }
-        }
-    },
-    "Oracle.upsert": {
-        "title": "更新插入",
-        "comment": "按主键 @{key_columns} 向 Oracle 表 @{table_name} 执行 MERGE INTO 更新插入",
-        "inputList": {
-            "oracle_pool": {
-                "title": "Oracle 连接池对象"
-            },
-            "table_name": {
-                "title": "目标表名",
-                "tip": "支持 SCHEMA.TABLE 格式"
-            },
-            "rows": {
-                "title": "待更新/插入数据",
-                "tip": "支持字典列表或二维列表"
-            },
-            "key_columns": {
-                "title": "主键/匹配列",
-                "tip": "用于 ON 匹配的主键列名列表或逗号分隔字符串"
-            },
-            "columns": {
-                "title": "目标列名列表",
-                "tip": "二维列表时必填，字典列表时自动推断"
-            },
-            "update_columns": {
-                "title": "更新列名列表",
-                "tip": "可选，留空默认更新除主键外的全部列"
-            },
-            "batch_size": {
-                "title": "单批行数",
-                "tip": "默认 500"
-            },
-            "auto_commit": {
-                "title": "自动提交"
-            }
-        },
-        "outputList": {
-            "upsert_result": {
-                "title": "更新插入结果",
-                "tip": "包含表名、主键列、更新列、影响行数与批次数"
-            }
-        }
-    },
-    "Oracle.execute_transaction": {
-        "title": "执行事务",
-        "comment": "在 Oracle 连接池 @{oracle_pool} 中原子执行 @{statements}",
-        "inputList": {
-            "oracle_pool": {
-                "title": "Oracle 连接池对象"
-            },
-            "statements": {
-                "title": "事务 SQL 列表",
-                "tip": "支持纯 SQL 字符串、{\"sql\":..., \"params\":...} 或 (sql, params) 列表"
-            },
-            "return_dict": {
-                "title": "查询以字典列表返回"
-            }
-        },
-        "outputList": {
-            "tx_result": {
-                "title": "事务执行结果",
-                "tip": "包含 committed、statement_count 与每条语句的执行结果"
-            }
-        }
-    },
-    "Oracle.close_pool": {
-        "title": "关闭连接池",
-        "comment": "关闭 Oracle 连接池 @{oracle_pool}",
-        "inputList": {
-            "oracle_pool": {
-                "title": "Oracle 连接池对象"
-            },
-            "force": {
-                "title": "强制关闭",
-                "tip": "为 True 时强制关闭仍在使用的连接"
-            }
-        },
-        "outputList": {
-            "close_result": {
-                "title": "关闭结果"
-            }
-        }
-    },
-    "Oracle.call_procedure": {
-        "title": "运行存储过程",
-        "comment": "调用 Oracle 存储过程 @{proc_name} 并保存结果至 @{proc_result}",
-        "inputList": {
-            "oracle_pool": {
-                "title": "Oracle 连接池对象"
-            },
-            "proc_name": {
-                "title": "存储过程名",
-                "tip": "支持 PKG.PROC_NAME 格式"
-            },
-            "in_params": {
-                "title": "输入参数",
-                "tip": "可选，位置参数列表或命名参数字典"
-            },
-            "out_param_types": {
-                "title": "输出参数类型列表",
-                "tip": "可选，如 [\"str\", \"int\", \"cursor\"]，REF CURSOR 将自动解包为结果集"
-            },
-            "return_dict": {
-                "title": "游标结果以字典列表返回"
-            },
-            "auto_commit": {
-                "title": "自动提交"
-            }
-        },
-        "outputList": {
-            "proc_result": {
-                "title": "存储过程结果",
-                "tip": "包含 proc_name、out_params 与 committed"
-            }
-        }
-    },
-    "PostgreSQL.connect": {
-        "title": "建立连接",
-        "comment": "连接 PostgreSQL @{host}:@{port}/@{database} 至 @{pg_conn}",
-        "inputList": {
-            "host": {
-                "title": "主机地址",
-                "tip": "PostgreSQL 服务器 IP 或域名"
-            },
-            "port": {
-                "title": "端口号",
-                "tip": "默认 5432"
-            },
-            "database": {
-                "title": "数据库名",
-                "tip": "目标数据库名称，默认 postgres"
-            },
-            "user": {
-                "title": "用户名",
-                "tip": "登录用户名"
-            },
-            "password": {
-                "title": "密码",
-                "tip": "登录密码"
-            },
-            "schema": {
-                "title": "默认模式 (Schema)",
-                "tip": "可选，默认 public"
-            },
-            "sslmode": {
-                "title": "SSL 模式",
-                "tip": "prefer / disable / require / verify-ca / verify-full"
-            },
-            "connect_timeout": {
-                "title": "连接超时(秒)",
-                "tip": "默认 15 秒"
-            }
-        },
-        "outputList": {
-            "pg_conn": {
-                "title": "PostgreSQL 连接对象"
-            }
-        }
-    },
-    "PostgreSQL.execute_sql": {
-        "title": "执行sql语句",
-        "comment": "在 PostgreSQL @{pg_conn} 中执行 SQL 语句",
-        "inputList": {
-            "pg_conn": {
-                "title": "PostgreSQL 连接对象"
-            },
-            "sql": {
-                "title": "SQL 语句",
-                "tip": "支持 INSERT / UPDATE / DELETE / DDL 及 RETURNING"
-            },
-            "params": {
-                "title": "绑定参数",
-                "tip": "可选，列表、字典或 JSON 字符串"
-            },
-            "auto_commit": {
-                "title": "自动提交"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "执行结果",
-                "tip": "包含 rowcount、committed 与 returning"
-            }
-        }
-    },
-    "PostgreSQL.insert_record": {
-        "title": "添加数据记录",
-        "comment": "向 PostgreSQL 表 @{table_name} 添加单条记录",
-        "inputList": {
-            "pg_conn": {
-                "title": "PostgreSQL 连接对象"
-            },
-            "table_name": {
-                "title": "目标表名",
-                "tip": "支持 schema.table 格式"
-            },
-            "record": {
-                "title": "记录数据",
-                "tip": "键为列名、值为写入内容的字典"
-            },
-            "returning_columns": {
-                "title": "RETURNING 返回列",
-                "tip": "可选，如 id 或 [\"id\", \"created_at\"]"
-            },
-            "on_conflict_do_nothing": {
-                "title": "冲突时忽略 (ON CONFLICT DO NOTHING)"
-            },
-            "auto_commit": {
-                "title": "自动提交"
-            }
-        },
-        "outputList": {
-            "insert_result": {
-                "title": "添加结果"
-            }
-        }
-    },
-    "PostgreSQL.batch_insert": {
-        "title": "批量添加记录",
-        "comment": "向 PostgreSQL 表 @{table_name} 批量添加记录",
-        "inputList": {
-            "pg_conn": {
-                "title": "PostgreSQL 连接对象"
-            },
-            "table_name": {
-                "title": "目标表名",
-                "tip": "支持 schema.table 格式"
-            },
-            "rows": {
-                "title": "待添加记录列表",
-                "tip": "支持字典列表或二维列表"
-            },
-            "columns": {
-                "title": "目标列名列表",
-                "tip": "二维列表时必填，字典列表时自动推断"
-            },
-            "batch_size": {
-                "title": "单批行数",
-                "tip": "默认 1000"
-            },
-            "on_conflict_do_nothing": {
-                "title": "冲突时忽略 (ON CONFLICT DO NOTHING)"
-            },
-            "auto_commit": {
-                "title": "自动提交"
-            }
-        },
-        "outputList": {
-            "batch_result": {
-                "title": "批量添加结果"
-            }
-        }
-    },
-    "PostgreSQL.query_sql": {
-        "title": "执行sql查询",
-        "comment": "在 PostgreSQL @{pg_conn} 中执行查询并保存至 @{query_result}",
-        "inputList": {
-            "pg_conn": {
-                "title": "PostgreSQL 连接对象"
-            },
-            "sql": {
-                "title": "查询 SQL"
-            },
-            "params": {
-                "title": "绑定参数"
-            },
-            "return_dict": {
-                "title": "以字典列表返回"
-            },
-            "fetch_size": {
-                "title": "最大返回行数",
-                "tip": "0 表示全部返回"
-            }
-        },
-        "outputList": {
-            "query_result": {
-                "title": "查询结果",
-                "tip": "包含 columns、rows 与 rowcount"
-            }
-        }
-    },
-    "PostgreSQL.close": {
-        "title": "关闭数据库",
-        "comment": "关闭 PostgreSQL 连接 @{pg_conn}",
-        "inputList": {
-            "pg_conn": {
-                "title": "PostgreSQL 连接对象"
-            }
-        },
-        "outputList": {
-            "close_result": {
-                "title": "关闭结果"
-            }
-        }
-    },
-    "SQLite3.connect": {
-        "title": "连接 Sqlite3 数据库",
-        "comment": "连接 Sqlite3 数据库 @{db_path} 至 @{sqlite_conn}",
-        "inputList": {
-            "db_path": {
-                "title": "数据库文件路径",
-                "tip": "本地 .db/.sqlite 文件路径或 :memory: 内存库"
-            },
-            "timeout": {
-                "title": "锁等待超时(秒)",
-                "tip": "默认 15 秒"
-            },
-            "enable_wal": {
-                "title": "启用 WAL 日志模式",
-                "tip": "文件数据库开启 WAL 可提升并发读写稳定性"
-            },
-            "check_same_thread": {
-                "title": "限制同线程访问",
-                "tip": "默认 False，允许跨线程复用连接"
-            }
-        },
-        "outputList": {
-            "sqlite_conn": {
-                "title": "Sqlite3 连接对象"
-            }
-        }
-    },
-    "SQLite3.close": {
-        "title": "关闭 Sqlite3 数据库",
-        "comment": "关闭 Sqlite3 数据库连接 @{sqlite_conn}",
-        "inputList": {
-            "sqlite_conn": {
-                "title": "Sqlite3 连接对象"
-            }
-        },
-        "outputList": {
-            "close_result": {
-                "title": "关闭结果"
-            }
-        }
-    },
-    "SQLite3.execute_sql": {
-        "title": "执行 SQL 语句",
-        "comment": "在 Sqlite3 @{sqlite_conn} 中执行 SQL 语句",
-        "inputList": {
-            "sqlite_conn": {
-                "title": "Sqlite3 连接对象"
-            },
-            "sql": {
-                "title": "SQL 语句",
-                "tip": "支持 SELECT / INSERT / UPDATE / DELETE / DDL"
-            },
-            "params": {
-                "title": "绑定参数",
-                "tip": "可选，? 位置参数列表或 :name 命名参数字典"
-            },
-            "return_dict": {
-                "title": "查询以字典列表返回"
-            },
-            "fetch_size": {
-                "title": "最大返回行数",
-                "tip": "0 表示全部返回"
-            },
-            "auto_commit": {
-                "title": "自动提交"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "执行结果"
-            }
-        }
-    },
-    "SQLite3.query_table": {
-        "title": "查询数据表",
-        "comment": "查询 Sqlite3 表 @{table_name} 并保存结果至 @{query_result}",
-        "inputList": {
-            "sqlite_conn": {
-                "title": "Sqlite3 连接对象"
-            },
-            "table_name": {
-                "title": "数据表名"
-            },
-            "columns": {
-                "title": "查询列名",
-                "tip": "可选，留空查询全部列"
-            },
-            "where": {
-                "title": "WHERE 条件",
-                "tip": "可选，如 amount >= ?"
-            },
-            "params": {
-                "title": "条件绑定参数"
-            },
-            "order_by": {
-                "title": "排序规则 (ORDER BY)",
-                "tip": "可选，如 id DESC"
-            },
-            "limit": {
-                "title": "返回条数上限 (LIMIT)",
-                "tip": "0 表示不限制"
-            },
-            "offset": {
-                "title": "跳过条数 (OFFSET)"
-            },
-            "return_dict": {
-                "title": "以字典列表返回"
-            }
-        },
-        "outputList": {
-            "query_result": {
-                "title": "查询结果"
-            }
-        }
-    },
-    "SQLite3.batch_insert": {
-        "title": "批量插入数据",
-        "comment": "向 Sqlite3 表 @{table_name} 批量插入数据",
-        "inputList": {
-            "sqlite_conn": {
-                "title": "Sqlite3 连接对象"
-            },
-            "table_name": {
-                "title": "目标数据表名"
-            },
-            "rows": {
-                "title": "待插入数据",
-                "tip": "支持字典列表或二维列表"
-            },
-            "columns": {
-                "title": "目标列名列表",
-                "tip": "二维列表时必填，字典列表时自动推断"
-            },
-            "conflict_policy": {
-                "title": "主键冲突策略",
-                "tip": "abort（报错）/ ignore（忽略）/ replace（替换）"
-            },
-            "batch_size": {
-                "title": "单批行数",
-                "tip": "默认 1000"
-            },
-            "auto_commit": {
-                "title": "自动提交"
-            }
-        },
-        "outputList": {
-            "insert_result": {
-                "title": "批量插入结果"
-            }
-        }
-    },
-    "SQLite3.export_to_csv": {
-        "title": "导出数据至 CSV",
-        "comment": "将 Sqlite3 数据导出至 @{csv_path}",
-        "inputList": {
-            "sqlite_conn": {
-                "title": "Sqlite3 连接对象"
-            },
-            "csv_path": {
-                "title": "CSV 文件路径"
-            },
-            "table_name": {
-                "title": "数据表名",
-                "tip": "与自定义 SQL 二选一"
-            },
-            "sql": {
-                "title": "自定义查询 SQL",
-                "tip": "填写时优先于数据表名"
-            },
-            "params": {
-                "title": "查询绑定参数"
-            },
-            "include_header": {
-                "title": "写入表头行"
-            },
-            "encoding": {
-                "title": "文件编码",
-                "tip": "默认 utf-8-sig（兼容 Excel 中文）"
-            },
-            "delimiter": {
-                "title": "列分隔符",
-                "tip": "默认英文逗号"
-            }
-        },
-        "outputList": {
-            "export_result": {
-                "title": "导出结果"
-            }
-        }
-    },
-    "MySQL.connect": {
-        "title": "连接数据库",
-        "comment": "连接 MySQL @{host}:@{port}/@{database} 至 @{mysql_conn}",
-        "inputList": {
-            "host": {
-                "title": "主机地址",
-                "tip": "MySQL 服务器 IP 或域名"
-            },
-            "port": {
-                "title": "端口号",
-                "tip": "默认 3306"
-            },
-            "user": {
-                "title": "用户名",
-                "tip": "MySQL 登录用户名"
-            },
-            "password": {
-                "title": "密码",
-                "tip": "MySQL 登录密码"
-            },
-            "database": {
-                "title": "数据库名",
-                "tip": "目标数据库名称"
-            },
-            "charset": {
-                "title": "字符集",
-                "tip": "默认 utf8mb4"
-            },
-            "connect_timeout": {
-                "title": "连接超时(秒)",
-                "tip": "默认 15 秒"
-            },
-            "autocommit": {
-                "title": "连接级自动提交",
-                "tip": "默认 False，由写操作指令控制事务提交"
-            }
-        },
-        "outputList": {
-            "mysql_conn": {
-                "title": "MySQL 连接对象"
-            }
-        }
-    },
-    "MySQL.close": {
-        "title": "关闭数据库连接",
-        "comment": "关闭 MySQL 连接 @{mysql_conn}",
-        "inputList": {
-            "mysql_conn": {
-                "title": "MySQL 连接对象"
-            }
-        },
-        "outputList": {
-            "close_result": {
-                "title": "关闭结果"
-            }
-        }
-    },
-    "MySQL.query_data": {
-        "title": "查询数据",
-        "comment": "从 MySQL 查询数据并保存至 @{query_result}",
-        "inputList": {
-            "mysql_conn": {
-                "title": "MySQL 连接对象"
-            },
-            "table_name": {
-                "title": "数据表名",
-                "tip": "支持 db.table 格式；填写自定义 SQL 时可留空"
-            },
-            "columns": {
-                "title": "查询列名",
-                "tip": "可选，留空查询全部列（*）"
-            },
-            "where": {
-                "title": "WHERE 条件",
-                "tip": "支持条件字典（如 {\"status\": 1}）或原生条件表达式（如 age >= %s）"
-            },
-            "params": {
-                "title": "条件绑定参数",
-                "tip": "可选，原生 WHERE 或自定义 SQL 使用 %s 占位符时传入"
-            },
-            "order_by": {
-                "title": "排序规则 (ORDER BY)",
-                "tip": "可选，如 id DESC"
-            },
-            "limit": {
-                "title": "返回条数上限 (LIMIT)",
-                "tip": "0 表示不限制"
-            },
-            "offset": {
-                "title": "跳过条数 (OFFSET)"
-            },
-            "sql": {
-                "title": "自定义查询 SQL",
-                "tip": "可选，填写时优先于按表查询"
-            },
-            "return_dict": {
-                "title": "以字典列表返回"
-            },
-            "fetch_size": {
-                "title": "最大提取行数",
-                "tip": "0 表示全部返回"
-            }
-        },
-        "outputList": {
-            "query_result": {
-                "title": "查询结果",
-                "tip": "包含 columns、rows 与 rowcount"
-            }
-        }
-    },
-    "MySQL.insert_data": {
-        "title": "插入数据",
-        "comment": "向 MySQL 表 @{table_name} 插入数据",
-        "inputList": {
-            "mysql_conn": {
-                "title": "MySQL 连接对象"
-            },
-            "table_name": {
-                "title": "目标数据表名"
-            },
-            "data": {
-                "title": "待插入数据",
-                "tip": "支持单条字典、字典列表或二维列表"
-            },
-            "columns": {
-                "title": "目标列名列表",
-                "tip": "二维列表时必填，字典或字典列表时自动推断"
-            },
-            "ignore_duplicates": {
-                "title": "冲突时忽略 (INSERT IGNORE)"
-            },
-            "batch_size": {
-                "title": "单批行数",
-                "tip": "默认 1000"
-            },
-            "auto_commit": {
-                "title": "自动提交"
-            }
-        },
-        "outputList": {
-            "insert_result": {
-                "title": "插入结果"
-            }
-        }
-    },
-    "MySQL.update_data": {
-        "title": "更新数据",
-        "comment": "更新 MySQL 表 @{table_name} 的数据",
-        "inputList": {
-            "mysql_conn": {
-                "title": "MySQL 连接对象"
-            },
-            "table_name": {
-                "title": "目标数据表名"
-            },
-            "data": {
-                "title": "待更新字段",
-                "tip": "键为列名、值为新内容的字典"
-            },
-            "where": {
-                "title": "WHERE 条件",
-                "tip": "支持条件字典（如 {\"id\": 1}）或原生条件表达式"
-            },
-            "params": {
-                "title": "条件绑定参数"
-            },
-            "allow_update_all": {
-                "title": "允许无条件全表更新",
-                "tip": "默认 False，防止误更新整张表"
-            },
-            "auto_commit": {
-                "title": "自动提交"
-            }
-        },
-        "outputList": {
-            "update_result": {
-                "title": "更新结果"
-            }
-        }
-    },
-    "MySQL.delete_data": {
-        "title": "删除数据",
-        "comment": "删除 MySQL 表 @{table_name} 中符合条件的记录",
-        "inputList": {
-            "mysql_conn": {
-                "title": "MySQL 连接对象"
-            },
-            "table_name": {
-                "title": "目标数据表名"
-            },
-            "where": {
-                "title": "WHERE 条件",
-                "tip": "支持条件字典（如 {\"id\": 1}）或原生条件表达式"
-            },
-            "params": {
-                "title": "条件绑定参数"
-            },
-            "allow_delete_all": {
-                "title": "允许无条件清空全表",
-                "tip": "默认 False，防止误删整张表"
-            },
-            "auto_commit": {
-                "title": "自动提交"
-            }
-        },
-        "outputList": {
-            "delete_result": {
-                "title": "删除结果"
-            }
-        }
-    },
-    "MySQL.upsert_data": {
-        "title": "更新插入数据",
-        "comment": "向 MySQL 表 @{table_name} 执行 ON DUPLICATE KEY UPDATE 更新插入",
-        "inputList": {
-            "mysql_conn": {
-                "title": "MySQL 连接对象"
-            },
-            "table_name": {
-                "title": "目标数据表名"
-            },
-            "data": {
-                "title": "待更新/插入数据",
-                "tip": "支持单条字典、字典列表或二维列表"
-            },
-            "columns": {
-                "title": "目标列名列表",
-                "tip": "二维列表时必填，字典或字典列表时自动推断"
-            },
-            "key_columns": {
-                "title": "主键/唯一键列",
-                "tip": "可选，留空 update_columns 时将自动排除这些键列"
-            },
-            "update_columns": {
-                "title": "冲突时更新列名列表",
-                "tip": "可选，留空默认更新除 key_columns 外的全部列"
-            },
-            "batch_size": {
-                "title": "单批行数",
-                "tip": "默认 500"
-            },
-            "auto_commit": {
-                "title": "自动提交"
-            }
-        },
-        "outputList": {
-            "upsert_result": {
-                "title": "更新插入结果"
-            }
-        }
-    },
-    "MySQL.open_transaction": {
-        "title": "开启事务",
-        "comment": "在 MySQL 连接 @{mysql_conn} 上开启事务至 @{tx_obj}",
-        "inputList": {
-            "mysql_conn": {
-                "title": "MySQL 连接对象"
-            },
-            "isolation_level": {
-                "title": "事务隔离级别",
-                "tip": "可选，留空使用数据库默认级别（支持 READ COMMITTED / REPEATABLE READ / SERIALIZABLE / READ UNCOMMITTED）"
-            }
-        },
-        "outputList": {
-            "tx_obj": {
-                "title": "MySQL 事务对象",
-                "tip": "传入后续插入/更新/删除/查询指令即可在同一事务中执行"
-            }
-        }
-    },
-    "MySQL.commit": {
-        "title": "提交",
-        "comment": "提交 MySQL 事务 @{tx_obj}",
-        "inputList": {
-            "tx_obj": {
-                "title": "MySQL 事务或连接对象"
-            }
-        },
-        "outputList": {
-            "commit_result": {
-                "title": "提交结果"
-            }
-        }
-    },
-    "MySQL.rollback": {
-        "title": "回滚",
-        "comment": "回滚 MySQL 事务 @{tx_obj}",
-        "inputList": {
-            "tx_obj": {
-                "title": "MySQL 事务或连接对象"
-            }
-        },
-        "outputList": {
-            "rollback_result": {
-                "title": "回滚结果"
-            }
-        }
-    },
-    "MySQL.close_transaction": {
-        "title": "关闭事务对象",
-        "comment": "关闭 MySQL 事务对象 @{tx_obj}",
-        "inputList": {
-            "tx_obj": {
-                "title": "MySQL 事务对象"
-            },
-            "rollback_uncommitted": {
-                "title": "存在未提交变更时自动回滚",
-                "tip": "默认 True，避免残留未提交事务与锁"
-            }
-        },
-        "outputList": {
-            "close_result": {
-                "title": "关闭结果"
-            }
-        }
-    },
-    "Redis.connect": {
-        "title": "建立Redis连接",
-        "comment": "连接 Redis @{host}:@{port} (DB @{db}) 至 @{redis_conn}",
-        "inputList": {
-            "host": {
-                "title": "主机地址",
-                "tip": "Redis 服务器 IP 或域名，默认 127.0.0.1"
-            },
-            "port": {
-                "title": "端口号",
-                "tip": "默认 6379"
-            },
-            "db": {
-                "title": "数据库编号 (DB)",
-                "tip": "默认 0"
-            },
-            "password": {
-                "title": "密码",
-                "tip": "可选，未设置密码时留空"
-            },
-            "username": {
-                "title": "用户名 (ACL)",
-                "tip": "可选，Redis 6+ ACL 认证用户名"
-            },
-            "ssl": {
-                "title": "启用 SSL/TLS"
-            },
-            "socket_timeout": {
-                "title": "超时时间(秒)",
-                "tip": "默认 10 秒"
-            },
-            "decode_responses": {
-                "title": "自动解码为字符串",
-                "tip": "默认 True，直接返回字符串而非 bytes"
-            },
-            "test_connection": {
-                "title": "连接时执行 PING 校验"
-            }
-        },
-        "outputList": {
-            "redis_conn": {
-                "title": "Redis 连接对象"
-            }
-        }
-    },
-    "Redis.close": {
-        "title": "关闭redis连接",
-        "comment": "关闭 Redis 连接 @{redis_conn}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis 连接对象"
-            }
-        },
-        "outputList": {
-            "close_result": {
-                "title": "关闭结果"
-            }
-        }
-    },
-    "Redis.set_string": {
-        "title": "设置字符串的键值",
-        "comment": "在 Redis @{redis_conn} 中设置键 @{key}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis 连接对象"
-            },
-            "key": {
-                "title": "键名 (Key)"
-            },
-            "value": {
-                "title": "键值 (Value)"
-            },
-            "ex": {
-                "title": "过期时间(秒)",
-                "tip": "可选，0 表示永不过期"
-            },
-            "nx": {
-                "title": "仅键不存在时设置 (NX)"
-            },
-            "xx": {
-                "title": "仅键已存在时更新 (XX)"
-            }
-        },
-        "outputList": {
-            "set_result": {
-                "title": "设置结果"
-            }
-        }
-    },
-    "Redis.get_string": {
-        "title": "获取字符串指定键的值",
-        "comment": "获取 Redis 键 @{key} 的值至 @{value}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis 连接对象"
-            },
-            "key": {
-                "title": "键名 (Key)"
-            }
-        },
-        "outputList": {
-            "value": {
-                "title": "键值"
-            }
-        }
-    },
-    "Redis.list_rpush": {
-        "title": "将值插入到列表尾部",
-        "comment": "向 Redis 列表 @{key} 尾部追加 @{values}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis 连接对象"
-            },
-            "key": {
-                "title": "列表键名"
-            },
-            "values": {
-                "title": "待插入值",
-                "tip": "支持单个值或值列表"
-            }
-        },
-        "outputList": {
-            "list_length": {
-                "title": "插入后列表长度"
-            }
-        }
-    },
-    "Redis.list_lpush": {
-        "title": "将值插入到列表头部",
-        "comment": "向 Redis 列表 @{key} 头部插入 @{values}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis 连接对象"
-            },
-            "key": {
-                "title": "列表键名"
-            },
-            "values": {
-                "title": "待插入值",
-                "tip": "支持单个值或值列表"
-            }
-        },
-        "outputList": {
-            "list_length": {
-                "title": "插入后列表长度"
-            }
-        }
-    },
-    "Redis.list_rpop": {
-        "title": "移除列表的最后一个元素",
-        "comment": "移除 Redis 列表 @{key} 尾部元素至 @{removed_value}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis 连接对象"
-            },
-            "key": {
-                "title": "列表键名"
-            }
-        },
-        "outputList": {
-            "removed_value": {
-                "title": "被移除的元素"
-            }
-        }
-    },
-    "Redis.list_lpop": {
-        "title": "移除列表的第一个元素",
-        "comment": "移除 Redis 列表 @{key} 头部元素至 @{removed_value}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis 连接对象"
-            },
-            "key": {
-                "title": "列表键名"
-            }
-        },
-        "outputList": {
-            "removed_value": {
-                "title": "被移除的元素"
-            }
-        }
-    },
-    "Redis.list_range": {
-        "title": "获取列表指定范围内的元素",
-        "comment": "获取 Redis 列表 @{key}[@{start}:@{end}] 至 @{items}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis 连接对象"
-            },
-            "key": {
-                "title": "列表键名"
-            },
-            "start": {
-                "title": "起始索引",
-                "tip": "默认 0"
-            },
-            "end": {
-                "title": "结束索引",
-                "tip": "默认 -1（表示最后一个元素）"
-            }
-        },
-        "outputList": {
-            "items": {
-                "title": "元素列表"
-            }
-        }
-    },
-    "Redis.list_len": {
-        "title": "获取列表长度",
-        "comment": "获取 Redis 列表 @{key} 的长度至 @{list_length}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis 连接对象"
-            },
-            "key": {
-                "title": "列表键名"
-            }
-        },
-        "outputList": {
-            "list_length": {
-                "title": "列表长度"
-            }
-        }
-    },
-    "Redis.list_index": {
-        "title": "获取列表的值",
-        "comment": "获取 Redis 列表 @{key} 的值至 @{value}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis 连接对象"
-            },
-            "key": {
-                "title": "列表键名"
-            },
-            "index": {
-                "title": "元素索引",
-                "tip": "可选，填写时返回指定索引元素（支持负索引），留空返回整个列表"
-            }
-        },
-        "outputList": {
-            "value": {
-                "title": "获取结果"
-            }
-        }
-    },
-    "Redis.hash_keys": {
-        "title": "获取哈希表所有的字段",
-        "comment": "获取 Redis 哈希表 @{key} 的全部字段名至 @{fields}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis 连接对象"
-            },
-            "key": {
-                "title": "哈希表键名"
-            }
-        },
-        "outputList": {
-            "fields": {
-                "title": "字段名列表"
-            }
-        }
-    },
-    "Redis.hash_get_all": {
-        "title": "获取哈希表所有的字段和值",
-        "comment": "获取 Redis 哈希表 @{key} 的全部键值至 @{hash_data}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis 连接对象"
-            },
-            "key": {
-                "title": "哈希表键名"
-            }
-        },
-        "outputList": {
-            "hash_data": {
-                "title": "哈希表字典"
-            }
-        }
-    },
-    "Redis.hash_get": {
-        "title": "获取哈希表字段的值",
-        "comment": "获取 Redis 哈希表 @{key}.@{field} 的值至 @{value}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis 连接对象"
-            },
-            "key": {
-                "title": "哈希表键名"
-            },
-            "field": {
-                "title": "字段名"
-            }
-        },
-        "outputList": {
-            "value": {
-                "title": "字段值"
-            }
-        }
-    },
-    "Redis.hash_set": {
-        "title": "设置哈希表的键值",
-        "comment": "设置 Redis 哈希表 @{key} 的字段值",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis 连接对象"
-            },
-            "key": {
-                "title": "哈希表键名"
-            },
-            "field": {
-                "title": "字段名",
-                "tip": "设置单个字段时填写"
-            },
-            "value": {
-                "title": "字段值",
-                "tip": "设置单个字段时填写"
-            },
-            "mapping": {
-                "title": "批量字段字典",
-                "tip": "可选，传入字典时批量写入多个字段"
-            }
-        },
-        "outputList": {
-            "added_count": {
-                "title": "新增字段数"
-            }
-        }
-    },
-    "Redis.expire": {
-        "title": "设置键值过期时间",
-        "comment": "设置 Redis 键 @{key} 在 @{seconds} 秒后过期",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis 连接对象"
-            },
-            "key": {
-                "title": "键名 (Key)"
-            },
-            "seconds": {
-                "title": "过期时间(秒)"
-            }
-        },
-        "outputList": {
-            "expire_result": {
-                "title": "设置结果"
-            }
-        }
-    },
-    "Redis.set_members": {
-        "title": "获取集合成员",
-        "comment": "获取 Redis 集合 @{key} 的全部成员至 @{members}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis 连接对象"
-            },
-            "key": {
-                "title": "集合键名"
-            }
-        },
-        "outputList": {
-            "members": {
-                "title": "集合成员列表"
-            }
-        }
-    },
-    "Redis.set_add": {
-        "title": "添加集合成员",
-        "comment": "向 Redis 集合 @{key} 添加成员 @{values}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis 连接对象"
-            },
-            "key": {
-                "title": "集合键名"
-            },
-            "values": {
-                "title": "待添加成员",
-                "tip": "支持单个值或值列表"
-            }
-        },
-        "outputList": {
-            "added_count": {
-                "title": "新增成员数"
-            }
-        }
-    },
-    "Redis.set_remove": {
-        "title": "移除集合成员",
-        "comment": "从 Redis 集合 @{key} 移除成员 @{values}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis 连接对象"
-            },
-            "key": {
-                "title": "集合键名"
-            },
-            "values": {
-                "title": "待移除成员",
-                "tip": "支持单个值或值列表"
-            }
-        },
-        "outputList": {
-            "removed_count": {
-                "title": "移除成员数"
-            }
-        }
-    },
-    "SQLServer.connect": {
-        "title": "连接数据库",
-        "comment": "连接 SQL Server @{host}:@{port}/@{database} 至 @{mssql_conn}",
-        "inputList": {
-            "host": {
-                "title": "主机地址",
-                "tip": "SQL Server 服务器 IP 或域名"
-            },
-            "port": {
-                "title": "端口号",
-                "tip": "默认 1433"
-            },
-            "database": {
-                "title": "数据库名",
-                "tip": "目标数据库名称，默认 master"
-            },
-            "user": {
-                "title": "用户名",
-                "tip": "SQL Server 登录账号（启用集成认证时可留空）"
-            },
-            "password": {
-                "title": "密码"
-            },
-            "odbc_driver": {
-                "title": "ODBC 驱动名",
-                "tip": "pyodbc 模式使用，默认 ODBC Driver 17 for SQL Server"
-            },
-            "trusted_connection": {
-                "title": "Windows 集成认证 (Trusted Connection)"
-            },
-            "encrypt": {
-                "title": "启用连接加密 (Encrypt)"
-            },
-            "trust_server_certificate": {
-                "title": "信任服务器证书 (TrustServerCertificate)"
-            },
-            "connect_timeout": {
-                "title": "连接超时(秒)",
-                "tip": "默认 15 秒"
-            }
-        },
-        "outputList": {
-            "mssql_conn": {
-                "title": "SQL Server 连接对象"
-            }
-        }
-    },
-    "SQLServer.close": {
-        "title": "关闭数据库连接",
-        "comment": "关闭 SQL Server 连接 @{mssql_conn}",
-        "inputList": {
-            "mssql_conn": {
-                "title": "SQL Server 连接对象"
-            }
-        },
-        "outputList": {
-            "close_result": {
-                "title": "关闭结果"
-            }
-        }
-    },
-    "SQLServer.execute_sql": {
-        "title": "执行SQL指令",
-        "comment": "在 SQL Server @{mssql_conn} 中执行 T-SQL 语句",
-        "inputList": {
-            "mssql_conn": {
-                "title": "SQL Server 连接对象"
-            },
-            "sql": {
-                "title": "SQL 语句",
-                "tip": "支持 SELECT / INSERT / UPDATE / DELETE / DDL / 存储过程"
-            },
-            "params": {
-                "title": "绑定参数",
-                "tip": "可选，列表或元组（pyodbc 用 ?，pymssql 用 %s）"
-            },
-            "return_dict": {
-                "title": "查询以字典列表返回"
-            },
-            "fetch_size": {
-                "title": "最大返回行数",
-                "tip": "0 表示全部返回"
-            },
-            "auto_commit": {
-                "title": "自动提交"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "执行结果"
-            }
-        }
-    },
-    "SQLServer.query_data": {
-        "title": "查询数据",
-        "comment": "从 SQL Server 查询数据并保存至 @{query_result}",
-        "inputList": {
-            "mssql_conn": {
-                "title": "SQL Server 连接对象"
-            },
-            "table_name": {
-                "title": "数据表名",
-                "tip": "支持 dbo.table 格式；填写自定义 SQL 时可留空"
-            },
-            "columns": {
-                "title": "查询列名",
-                "tip": "可选，留空查询全部列（*）"
-            },
-            "where": {
-                "title": "WHERE 条件",
-                "tip": "支持条件字典或原生条件表达式"
-            },
-            "params": {
-                "title": "条件绑定参数"
-            },
-            "order_by": {
-                "title": "排序规则 (ORDER BY)",
-                "tip": "可选，如 id DESC"
-            },
-            "limit": {
-                "title": "返回条数上限 (TOP / FETCH)",
-                "tip": "0 表示不限制"
-            },
-            "offset": {
-                "title": "跳过条数 (OFFSET)"
-            },
-            "sql": {
-                "title": "自定义查询 SQL",
-                "tip": "可选，填写时优先于按表查询"
-            },
-            "return_dict": {
-                "title": "以字典列表返回"
-            },
-            "fetch_size": {
-                "title": "最大提取行数",
-                "tip": "0 表示全部返回"
-            }
-        },
-        "outputList": {
-            "query_result": {
-                "title": "查询结果"
-            }
-        }
-    },
-    "SQLServer.insert_data": {
-        "title": "插入数据",
-        "comment": "向 SQL Server 表 @{table_name} 插入数据",
-        "inputList": {
-            "mssql_conn": {
-                "title": "SQL Server 连接对象"
-            },
-            "table_name": {
-                "title": "目标数据表名",
-                "tip": "支持 dbo.table 格式"
-            },
-            "data": {
-                "title": "待插入数据",
-                "tip": "支持单条字典、字典列表或二维列表"
-            },
-            "columns": {
-                "title": "目标列名列表",
-                "tip": "二维列表时必填，字典或字典列表时自动推断"
-            },
-            "batch_size": {
-                "title": "单批行数",
-                "tip": "默认 1000"
-            },
-            "fast_executemany": {
-                "title": "启用快速批量写入 (fast_executemany)",
-                "tip": "pyodbc 驱动下批量插入性能提升显著"
-            },
-            "auto_commit": {
-                "title": "自动提交"
-            }
-        },
-        "outputList": {
-            "insert_result": {
-                "title": "插入结果"
-            }
-        }
-    },
-    "SQLServer.update_data": {
-        "title": "更新数据",
-        "comment": "更新 SQL Server 表 @{table_name} 的数据",
-        "inputList": {
-            "mssql_conn": {
-                "title": "SQL Server 连接对象"
-            },
-            "table_name": {
-                "title": "目标数据表名"
-            },
-            "data": {
-                "title": "待更新字段",
-                "tip": "键为列名、值为新内容的字典"
-            },
-            "where": {
-                "title": "WHERE 条件",
-                "tip": "支持条件字典或原生条件表达式"
-            },
-            "params": {
-                "title": "条件绑定参数"
-            },
-            "allow_update_all": {
-                "title": "允许无条件全表更新",
-                "tip": "默认 False，防止误更新整张表"
-            },
-            "auto_commit": {
-                "title": "自动提交"
-            }
-        },
-        "outputList": {
-            "update_result": {
-                "title": "更新结果"
-            }
-        }
-    },
-    "SQLServer.delete_data": {
-        "title": "删除数据",
-        "comment": "删除 SQL Server 表 @{table_name} 中符合条件的记录",
-        "inputList": {
-            "mssql_conn": {
-                "title": "SQL Server 连接对象"
-            },
-            "table_name": {
-                "title": "目标数据表名"
-            },
-            "where": {
-                "title": "WHERE 条件",
-                "tip": "支持条件字典或原生条件表达式"
-            },
-            "params": {
-                "title": "条件绑定参数"
-            },
-            "allow_delete_all": {
-                "title": "允许无条件清空全表",
-                "tip": "默认 False，防止误删整张表"
-            },
-            "auto_commit": {
-                "title": "自动提交"
-            }
-        },
-        "outputList": {
-            "delete_result": {
-                "title": "删除结果"
-            }
-        }
-    },
-    "SQLServer.upsert_data": {
-        "title": "更新插入数据",
-        "comment": "按主键 @{key_columns} 向 SQL Server 表 @{table_name} 执行 MERGE INTO 更新插入",
-        "inputList": {
-            "mssql_conn": {
-                "title": "SQL Server 连接对象"
-            },
-            "table_name": {
-                "title": "目标数据表名"
-            },
-            "data": {
-                "title": "待更新/插入数据",
-                "tip": "支持单条字典、字典列表或二维列表"
-            },
-            "key_columns": {
-                "title": "主键/匹配列",
-                "tip": "用于 MERGE ON 匹配的主键列名列表或逗号分隔字符串"
-            },
-            "columns": {
-                "title": "目标列名列表",
-                "tip": "二维列表时必填，字典或字典列表时自动推断"
-            },
-            "update_columns": {
-                "title": "匹配时更新列名列表",
-                "tip": "可选，留空默认更新除 key_columns 外的全部列"
-            },
-            "batch_size": {
-                "title": "单批行数",
-                "tip": "默认 500"
-            },
-            "auto_commit": {
-                "title": "自动提交"
-            }
-        },
-        "outputList": {
-            "upsert_result": {
-                "title": "更新插入结果"
-            }
-        }
-    },
-    "Hana.connect": {
-        "title": "连接数据库",
-        "comment": "连接 SAP HANA @{host}:@{port} 至 @{hana_conn}",
-        "inputList": {
-            "host": {
-                "title": "主机地址",
-                "tip": "SAP HANA 服务器 IP 或域名"
-            },
-            "port": {
-                "title": "端口号",
-                "tip": "默认 30015（租户库常见为 3<实例号>15 / 3<实例号>41）"
-            },
-            "user": {
-                "title": "用户名"
-            },
-            "password": {
-                "title": "密码"
-            },
-            "schema": {
-                "title": "默认 Schema",
-                "tip": "可选，连接后默认切换的 Schema"
-            },
-            "encrypt": {
-                "title": "启用 TLS 加密"
-            },
-            "ssl_validate_certificate": {
-                "title": "校验 SSL 证书"
-            },
-            "autocommit": {
-                "title": "连接级自动提交"
-            },
-            "connect_timeout": {
-                "title": "连接超时(秒)",
-                "tip": "默认 15 秒"
-            }
-        },
-        "outputList": {
-            "hana_conn": {
-                "title": "SAP HANA 连接对象"
-            }
-        }
-    },
-    "Hana.batch_insert": {
-        "title": "批量插入指令",
-        "comment": "向 SAP HANA 表 @{table_name} 批量写入数据",
-        "inputList": {
-            "hana_conn": {
-                "title": "SAP HANA 连接对象"
-            },
-            "table_name": {
-                "title": "目标数据表名",
-                "tip": "支持 SCHEMA.TABLE 格式"
-            },
-            "rows": {
-                "title": "待写入数据",
-                "tip": "支持单条字典、字典列表或二维列表"
-            },
-            "columns": {
-                "title": "目标列名列表",
-                "tip": "二维列表时必填，字典或字典列表时自动推断"
-            },
-            "upsert": {
-                "title": "按主键更新插入 (UPSERT WITH PRIMARY KEY)"
-            },
-            "batch_size": {
-                "title": "单批行数",
-                "tip": "默认 1000"
-            },
-            "auto_commit": {
-                "title": "自动提交"
-            }
-        },
-        "outputList": {
-            "insert_result": {
-                "title": "批量插入结果"
-            }
-        }
-    },
-    "Hana.execute_sql": {
-        "title": "执行SQL指令",
-        "comment": "在 SAP HANA @{hana_conn} 中执行 SQL 语句",
-        "inputList": {
-            "hana_conn": {
-                "title": "SAP HANA 连接对象"
-            },
-            "sql": {
-                "title": "SQL 语句",
-                "tip": "支持 SELECT / INSERT / UPDATE / DELETE / UPSERT / DDL / CALL"
-            },
-            "params": {
-                "title": "绑定参数",
-                "tip": "可选，列表或元组（hdbcli 用 ?，pyhdb 用 %s）"
-            },
-            "return_dict": {
-                "title": "查询以字典列表返回"
-            },
-            "fetch_size": {
-                "title": "最大返回行数",
-                "tip": "0 表示全部返回"
-            },
-            "auto_commit": {
-                "title": "自动提交"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "执行结果"
-            }
-        }
-    },
-    "Hana.close": {
-        "title": "关闭连接",
-        "comment": "关闭 SAP HANA 连接 @{hana_conn}",
-        "inputList": {
-            "hana_conn": {
-                "title": "SAP HANA 连接对象"
-            }
-        },
-        "outputList": {
-            "close_result": {
-                "title": "关闭结果"
-            }
-        }
+  "Database.connect_database": {
+    "title": "连接数据库",
+    "comment": "连接 @{db_type} 数据库并保存连接对象至 @{database_obj}",
+    "inputList": {
+      "connect_info": {
+        "title": "连接配置",
+        "tip": "包含主机、端口、用户名、密码、库名等连接参数的字典"
+      },
+      "db_type": {
+        "title": "数据库类型",
+        "tip": "选择目标数据库类型（MySQL / PostgreSQL / SQLite / Oracle / SQL Server 等）"
+      }
+    },
+    "outputList": {
+      "database_obj": {
+        "title": "数据库连接对象",
+        "tip": "输出已建立的数据库连接句柄，供后续 SQL 执行与批量插入使用"
+      },
+      "connect_db_obj": {
+        "title": "数据库连接对象"
+      }
     }
+  },
+  "Database.disconnect_database": {
+    "title": "关闭数据库",
+    "comment": "关闭数据库连接 @{database_obj}",
+    "inputList": {
+      "database_obj": {
+        "title": "数据库连接对象",
+        "tip": "传入由「连接数据库」返回的连接对象"
+      }
+    }
+  },
+  "Database.execute_sql": {
+    "title": "执行SQL语句",
+    "comment": "在数据库 @{database_obj} 中执行 SQL 语句",
+    "inputList": {
+      "database_obj": {
+        "title": "数据库连接对象",
+        "tip": "传入已建立的数据库连接对象"
+      },
+      "sql": {
+        "title": "SQL 语句",
+        "tip": "输入待执行的 INSERT / UPDATE / DELETE / DDL 等 SQL 语句"
+      }
+    }
+  },
+  "Database.query_sql": {
+    "title": "查询SQL数据",
+    "comment": "在数据库 @{database_obj} 中执行查询并保存结果至 @{query_result}",
+    "inputList": {
+      "database_obj": {
+        "title": "数据库连接对象",
+        "tip": "传入已建立的数据库连接对象"
+      },
+      "sql": {
+        "title": "查询 SQL",
+        "tip": "输入 SELECT 查询语句"
+      }
+    },
+    "outputList": {
+      "query_result": {
+        "title": "查询结果",
+        "tip": "返回查询记录列表"
+      },
+      "query_db_result": {
+        "title": "查询结果"
+      }
+    }
+  },
+  "Database.batch_insert": {
+    "title": "数据库批量插入数据",
+    "comment": "向表 @{table_name} 批量插入 @{rows}，结果保存至 @{insert_result}",
+    "inputList": {
+      "database_obj": {
+        "title": "数据库连接对象",
+        "tip": "传入由「连接数据库」返回的连接对象或 DB-API 连接句柄"
+      },
+      "table_name": {
+        "title": "目标数据表名",
+        "tip": "输入要插入数据的表名（支持 schema.table 格式）"
+      },
+      "rows": {
+        "title": "待插入数据",
+        "tip": "支持字典列表（如 [{\"col\": val}]）或二维列表（需配合「目标列名列表」）"
+      },
+      "columns": {
+        "title": "目标列名列表",
+        "tip": "可选：二维列表时必填，指定每列对应的数据库字段名；字典列表时自动推断"
+      },
+      "batch_size": {
+        "title": "单批提交行数",
+        "tip": "每次 executemany 提交的最大行数，默认 500"
+      }
+    },
+    "outputList": {
+      "insert_result": {
+        "title": "批量插入结果",
+        "tip": "包含插入总行数、表名、列名列表与执行状态的字典"
+      }
+    }
+  },
+  "Oracle.create_pool": {
+    "title": "创建连接池",
+    "comment": "连接 Oracle @{host}:@{port} 并创建连接池至 @{oracle_pool}",
+    "inputList": {
+      "host": {
+        "title": "主机地址",
+        "tip": "Oracle 数据库主机 IP 或域名"
+      },
+      "port": {
+        "title": "端口号",
+        "tip": "默认 1521"
+      },
+      "user": {
+        "title": "用户名",
+        "tip": "Oracle 登录用户名"
+      },
+      "password": {
+        "title": "密码",
+        "tip": "Oracle 登录密码"
+      },
+      "service_name": {
+        "title": "服务名 (Service Name)",
+        "tip": "PDB/服务名，与 SID 或 DSN 三选一"
+      },
+      "sid": {
+        "title": "实例名 (SID)",
+        "tip": "可选，传统 SID 连接方式"
+      },
+      "dsn": {
+        "title": "完整 DSN",
+        "tip": "可选，如 host:1521/orclpdb1 或 TNS 串，填写时优先使用"
+      },
+      "min_size": {
+        "title": "最小连接数",
+        "tip": "连接池初始最小连接数，默认 1"
+      },
+      "max_size": {
+        "title": "最大连接数",
+        "tip": "连接池允许的最大连接数，默认 10"
+      },
+      "increment": {
+        "title": "扩容步长",
+        "tip": "连接池不足时每次新增的连接数，默认 1"
+      },
+      "thick_lib_dir": {
+        "title": "Instant Client 目录",
+        "tip": "可选，留空使用 Thin 纯 Python 模式；连接 Oracle 11g 等旧库时可填客户端目录"
+      },
+      "timeout": {
+        "title": "空闲超时(秒)",
+        "tip": "连接空闲回收超时秒数，默认 60"
+      }
+    },
+    "outputList": {
+      "oracle_pool": {
+        "title": "Oracle 连接池对象",
+        "tip": "供后续 Oracle 指令复用的连接池句柄"
+      }
+    }
+  },
+  "Oracle.execute_sql": {
+    "title": "执行sql语句",
+    "comment": "在 Oracle 连接池 @{oracle_pool} 中执行 SQL 语句",
+    "inputList": {
+      "oracle_pool": {
+        "title": "Oracle 连接池对象",
+        "tip": "由「创建连接池」返回的连接池对象"
+      },
+      "sql": {
+        "title": "SQL 语句",
+        "tip": "支持 SELECT 查询与 INSERT/UPDATE/DELETE/DDL，支持 :1 / :name 绑定参数"
+      },
+      "params": {
+        "title": "绑定参数",
+        "tip": "可选，支持列表、字典或 JSON 字符串"
+      },
+      "return_dict": {
+        "title": "以字典列表返回",
+        "tip": "True 返回字典列表，False 返回二维列表"
+      },
+      "fetch_size": {
+        "title": "最大返回行数",
+        "tip": "0 表示返回全部查询结果"
+      },
+      "auto_commit": {
+        "title": "自动提交",
+        "tip": "非查询语句执行后是否自动 commit"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "包含 is_query、columns、rows、rowcount 的字典"
+      }
+    }
+  },
+  "Oracle.batch_insert": {
+    "title": "批量插入",
+    "comment": "向 Oracle 表 @{table_name} 批量插入数据至 @{insert_result}",
+    "inputList": {
+      "oracle_pool": {
+        "title": "Oracle 连接池对象"
+      },
+      "table_name": {
+        "title": "目标表名",
+        "tip": "支持 SCHEMA.TABLE 格式"
+      },
+      "rows": {
+        "title": "待插入数据",
+        "tip": "支持字典列表或二维列表"
+      },
+      "columns": {
+        "title": "目标列名列表",
+        "tip": "二维列表时必填，字典列表时自动推断"
+      },
+      "batch_size": {
+        "title": "单批行数",
+        "tip": "每次 executemany 的最大行数，默认 1000"
+      },
+      "auto_commit": {
+        "title": "自动提交"
+      }
+    },
+    "outputList": {
+      "insert_result": {
+        "title": "批量插入结果",
+        "tip": "包含表名、列名、插入总行数与批次数"
+      }
+    }
+  },
+  "Oracle.upsert": {
+    "title": "更新插入",
+    "comment": "按主键 @{key_columns} 向 Oracle 表 @{table_name} 执行 MERGE INTO 更新插入",
+    "inputList": {
+      "oracle_pool": {
+        "title": "Oracle 连接池对象"
+      },
+      "table_name": {
+        "title": "目标表名",
+        "tip": "支持 SCHEMA.TABLE 格式"
+      },
+      "rows": {
+        "title": "待更新/插入数据",
+        "tip": "支持字典列表或二维列表"
+      },
+      "key_columns": {
+        "title": "主键/匹配列",
+        "tip": "用于 ON 匹配的主键列名列表或逗号分隔字符串"
+      },
+      "columns": {
+        "title": "目标列名列表",
+        "tip": "二维列表时必填，字典列表时自动推断"
+      },
+      "update_columns": {
+        "title": "更新列名列表",
+        "tip": "可选，留空默认更新除主键外的全部列"
+      },
+      "batch_size": {
+        "title": "单批行数",
+        "tip": "默认 500"
+      },
+      "auto_commit": {
+        "title": "自动提交"
+      }
+    },
+    "outputList": {
+      "upsert_result": {
+        "title": "更新插入结果",
+        "tip": "包含表名、主键列、更新列、影响行数与批次数"
+      }
+    }
+  },
+  "Oracle.execute_transaction": {
+    "title": "执行事务",
+    "comment": "在 Oracle 连接池 @{oracle_pool} 中原子执行 @{statements}",
+    "inputList": {
+      "oracle_pool": {
+        "title": "Oracle 连接池对象"
+      },
+      "statements": {
+        "title": "事务 SQL 列表",
+        "tip": "支持纯 SQL 字符串、{\"sql\":..., \"params\":...} 或 (sql, params) 列表"
+      },
+      "return_dict": {
+        "title": "查询以字典列表返回"
+      }
+    },
+    "outputList": {
+      "tx_result": {
+        "title": "事务执行结果",
+        "tip": "包含 committed、statement_count 与每条语句的执行结果"
+      }
+    }
+  },
+  "Oracle.close_pool": {
+    "title": "关闭连接池",
+    "comment": "关闭 Oracle 连接池 @{oracle_pool}",
+    "inputList": {
+      "oracle_pool": {
+        "title": "Oracle 连接池对象"
+      },
+      "force": {
+        "title": "强制关闭",
+        "tip": "为 True 时强制关闭仍在使用的连接"
+      }
+    },
+    "outputList": {
+      "close_result": {
+        "title": "关闭结果"
+      }
+    }
+  },
+  "Oracle.call_procedure": {
+    "title": "运行存储过程",
+    "comment": "调用 Oracle 存储过程 @{proc_name} 并保存结果至 @{proc_result}",
+    "inputList": {
+      "oracle_pool": {
+        "title": "Oracle 连接池对象"
+      },
+      "proc_name": {
+        "title": "存储过程名",
+        "tip": "支持 PKG.PROC_NAME 格式"
+      },
+      "in_params": {
+        "title": "输入参数",
+        "tip": "可选，位置参数列表或命名参数字典"
+      },
+      "out_param_types": {
+        "title": "输出参数类型列表",
+        "tip": "可选，如 [\"str\", \"int\", \"cursor\"]，REF CURSOR 将自动解包为结果集"
+      },
+      "return_dict": {
+        "title": "游标结果以字典列表返回"
+      },
+      "auto_commit": {
+        "title": "自动提交"
+      }
+    },
+    "outputList": {
+      "proc_result": {
+        "title": "存储过程结果",
+        "tip": "包含 proc_name、out_params 与 committed"
+      }
+    }
+  },
+  "PostgreSQL.connect": {
+    "title": "建立连接",
+    "comment": "连接 PostgreSQL @{host}:@{port}/@{database} 至 @{pg_conn}",
+    "inputList": {
+      "host": {
+        "title": "主机地址",
+        "tip": "PostgreSQL 服务器 IP 或域名"
+      },
+      "port": {
+        "title": "端口号",
+        "tip": "默认 5432"
+      },
+      "database": {
+        "title": "数据库名",
+        "tip": "目标数据库名称，默认 postgres"
+      },
+      "user": {
+        "title": "用户名",
+        "tip": "登录用户名"
+      },
+      "password": {
+        "title": "密码",
+        "tip": "登录密码"
+      },
+      "schema": {
+        "title": "默认模式 (Schema)",
+        "tip": "可选，默认 public"
+      },
+      "sslmode": {
+        "title": "SSL 模式",
+        "tip": "prefer / disable / require / verify-ca / verify-full"
+      },
+      "connect_timeout": {
+        "title": "连接超时(秒)",
+        "tip": "默认 15 秒"
+      }
+    },
+    "outputList": {
+      "pg_conn": {
+        "title": "PostgreSQL 连接对象"
+      }
+    }
+  },
+  "PostgreSQL.execute_sql": {
+    "title": "执行sql语句",
+    "comment": "在 PostgreSQL @{pg_conn} 中执行 SQL 语句",
+    "inputList": {
+      "pg_conn": {
+        "title": "PostgreSQL 连接对象"
+      },
+      "sql": {
+        "title": "SQL 语句",
+        "tip": "支持 INSERT / UPDATE / DELETE / DDL 及 RETURNING"
+      },
+      "params": {
+        "title": "绑定参数",
+        "tip": "可选，列表、字典或 JSON 字符串"
+      },
+      "auto_commit": {
+        "title": "自动提交"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "包含 rowcount、committed 与 returning"
+      }
+    }
+  },
+  "PostgreSQL.insert_record": {
+    "title": "添加数据记录",
+    "comment": "向 PostgreSQL 表 @{table_name} 添加单条记录",
+    "inputList": {
+      "pg_conn": {
+        "title": "PostgreSQL 连接对象"
+      },
+      "table_name": {
+        "title": "目标表名",
+        "tip": "支持 schema.table 格式"
+      },
+      "record": {
+        "title": "记录数据",
+        "tip": "键为列名、值为写入内容的字典"
+      },
+      "returning_columns": {
+        "title": "RETURNING 返回列",
+        "tip": "可选，如 id 或 [\"id\", \"created_at\"]"
+      },
+      "on_conflict_do_nothing": {
+        "title": "冲突时忽略 (ON CONFLICT DO NOTHING)"
+      },
+      "auto_commit": {
+        "title": "自动提交"
+      }
+    },
+    "outputList": {
+      "insert_result": {
+        "title": "添加结果"
+      }
+    }
+  },
+  "PostgreSQL.batch_insert": {
+    "title": "批量添加记录",
+    "comment": "向 PostgreSQL 表 @{table_name} 批量添加记录",
+    "inputList": {
+      "pg_conn": {
+        "title": "PostgreSQL 连接对象"
+      },
+      "table_name": {
+        "title": "目标表名",
+        "tip": "支持 schema.table 格式"
+      },
+      "rows": {
+        "title": "待添加记录列表",
+        "tip": "支持字典列表或二维列表"
+      },
+      "columns": {
+        "title": "目标列名列表",
+        "tip": "二维列表时必填，字典列表时自动推断"
+      },
+      "batch_size": {
+        "title": "单批行数",
+        "tip": "默认 1000"
+      },
+      "on_conflict_do_nothing": {
+        "title": "冲突时忽略 (ON CONFLICT DO NOTHING)"
+      },
+      "auto_commit": {
+        "title": "自动提交"
+      }
+    },
+    "outputList": {
+      "batch_result": {
+        "title": "批量添加结果"
+      }
+    }
+  },
+  "PostgreSQL.query_sql": {
+    "title": "执行sql查询",
+    "comment": "在 PostgreSQL @{pg_conn} 中执行查询并保存至 @{query_result}",
+    "inputList": {
+      "pg_conn": {
+        "title": "PostgreSQL 连接对象"
+      },
+      "sql": {
+        "title": "查询 SQL"
+      },
+      "params": {
+        "title": "绑定参数"
+      },
+      "return_dict": {
+        "title": "以字典列表返回"
+      },
+      "fetch_size": {
+        "title": "最大返回行数",
+        "tip": "0 表示全部返回"
+      }
+    },
+    "outputList": {
+      "query_result": {
+        "title": "查询结果",
+        "tip": "包含 columns、rows 与 rowcount"
+      }
+    }
+  },
+  "PostgreSQL.close": {
+    "title": "关闭数据库",
+    "comment": "关闭 PostgreSQL 连接 @{pg_conn}",
+    "inputList": {
+      "pg_conn": {
+        "title": "PostgreSQL 连接对象"
+      }
+    },
+    "outputList": {
+      "close_result": {
+        "title": "关闭结果"
+      }
+    }
+  },
+  "SQLite3.connect": {
+    "title": "连接 Sqlite3 数据库",
+    "comment": "连接 Sqlite3 数据库 @{db_path} 至 @{sqlite_conn}",
+    "inputList": {
+      "db_path": {
+        "title": "数据库文件路径",
+        "tip": "本地 .db/.sqlite 文件路径或 :memory: 内存库"
+      },
+      "timeout": {
+        "title": "锁等待超时(秒)",
+        "tip": "默认 15 秒"
+      },
+      "enable_wal": {
+        "title": "启用 WAL 日志模式",
+        "tip": "文件数据库开启 WAL 可提升并发读写稳定性"
+      },
+      "check_same_thread": {
+        "title": "限制同线程访问",
+        "tip": "默认 False，允许跨线程复用连接"
+      }
+    },
+    "outputList": {
+      "sqlite_conn": {
+        "title": "Sqlite3 连接对象"
+      }
+    }
+  },
+  "SQLite3.close": {
+    "title": "关闭 Sqlite3 数据库",
+    "comment": "关闭 Sqlite3 数据库连接 @{sqlite_conn}",
+    "inputList": {
+      "sqlite_conn": {
+        "title": "Sqlite3 连接对象"
+      }
+    },
+    "outputList": {
+      "close_result": {
+        "title": "关闭结果"
+      }
+    }
+  },
+  "SQLite3.execute_sql": {
+    "title": "执行 SQL 语句",
+    "comment": "在 Sqlite3 @{sqlite_conn} 中执行 SQL 语句",
+    "inputList": {
+      "sqlite_conn": {
+        "title": "Sqlite3 连接对象"
+      },
+      "sql": {
+        "title": "SQL 语句",
+        "tip": "支持 SELECT / INSERT / UPDATE / DELETE / DDL"
+      },
+      "params": {
+        "title": "绑定参数",
+        "tip": "可选，? 位置参数列表或 :name 命名参数字典"
+      },
+      "return_dict": {
+        "title": "查询以字典列表返回"
+      },
+      "fetch_size": {
+        "title": "最大返回行数",
+        "tip": "0 表示全部返回"
+      },
+      "auto_commit": {
+        "title": "自动提交"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果"
+      }
+    }
+  },
+  "SQLite3.query_table": {
+    "title": "查询数据表",
+    "comment": "查询 Sqlite3 表 @{table_name} 并保存结果至 @{query_result}",
+    "inputList": {
+      "sqlite_conn": {
+        "title": "Sqlite3 连接对象"
+      },
+      "table_name": {
+        "title": "数据表名"
+      },
+      "columns": {
+        "title": "查询列名",
+        "tip": "可选，留空查询全部列"
+      },
+      "where": {
+        "title": "WHERE 条件",
+        "tip": "可选，如 amount >= ?"
+      },
+      "params": {
+        "title": "条件绑定参数"
+      },
+      "order_by": {
+        "title": "排序规则 (ORDER BY)",
+        "tip": "可选，如 id DESC"
+      },
+      "limit": {
+        "title": "返回条数上限 (LIMIT)",
+        "tip": "0 表示不限制"
+      },
+      "offset": {
+        "title": "跳过条数 (OFFSET)"
+      },
+      "return_dict": {
+        "title": "以字典列表返回"
+      }
+    },
+    "outputList": {
+      "query_result": {
+        "title": "查询结果"
+      }
+    }
+  },
+  "SQLite3.batch_insert": {
+    "title": "批量插入数据",
+    "comment": "向 Sqlite3 表 @{table_name} 批量插入数据",
+    "inputList": {
+      "sqlite_conn": {
+        "title": "Sqlite3 连接对象"
+      },
+      "table_name": {
+        "title": "目标数据表名"
+      },
+      "rows": {
+        "title": "待插入数据",
+        "tip": "支持字典列表或二维列表"
+      },
+      "columns": {
+        "title": "目标列名列表",
+        "tip": "二维列表时必填，字典列表时自动推断"
+      },
+      "conflict_policy": {
+        "title": "主键冲突策略",
+        "tip": "abort（报错）/ ignore（忽略）/ replace（替换）"
+      },
+      "batch_size": {
+        "title": "单批行数",
+        "tip": "默认 1000"
+      },
+      "auto_commit": {
+        "title": "自动提交"
+      }
+    },
+    "outputList": {
+      "insert_result": {
+        "title": "批量插入结果"
+      }
+    }
+  },
+  "SQLite3.export_to_csv": {
+    "title": "导出数据至 CSV",
+    "comment": "将 Sqlite3 数据导出至 @{csv_path}",
+    "inputList": {
+      "sqlite_conn": {
+        "title": "Sqlite3 连接对象"
+      },
+      "csv_path": {
+        "title": "CSV 文件路径"
+      },
+      "table_name": {
+        "title": "数据表名",
+        "tip": "与自定义 SQL 二选一"
+      },
+      "sql": {
+        "title": "自定义查询 SQL",
+        "tip": "填写时优先于数据表名"
+      },
+      "params": {
+        "title": "查询绑定参数"
+      },
+      "include_header": {
+        "title": "写入表头行"
+      },
+      "encoding": {
+        "title": "文件编码",
+        "tip": "默认 utf-8-sig（兼容 Excel 中文）"
+      },
+      "delimiter": {
+        "title": "列分隔符",
+        "tip": "默认英文逗号"
+      }
+    },
+    "outputList": {
+      "export_result": {
+        "title": "导出结果"
+      }
+    }
+  },
+  "MySQL.connect": {
+    "title": "连接数据库",
+    "comment": "连接 MySQL @{host}:@{port}/@{database} 至 @{mysql_conn}",
+    "inputList": {
+      "host": {
+        "title": "主机地址",
+        "tip": "MySQL 服务器 IP 或域名"
+      },
+      "port": {
+        "title": "端口号",
+        "tip": "默认 3306"
+      },
+      "user": {
+        "title": "用户名",
+        "tip": "MySQL 登录用户名"
+      },
+      "password": {
+        "title": "密码",
+        "tip": "MySQL 登录密码"
+      },
+      "database": {
+        "title": "数据库名",
+        "tip": "目标数据库名称"
+      },
+      "charset": {
+        "title": "字符集",
+        "tip": "默认 utf8mb4"
+      },
+      "connect_timeout": {
+        "title": "连接超时(秒)",
+        "tip": "默认 15 秒"
+      },
+      "autocommit": {
+        "title": "连接级自动提交",
+        "tip": "默认 False，由写操作指令控制事务提交"
+      }
+    },
+    "outputList": {
+      "mysql_conn": {
+        "title": "MySQL 连接对象"
+      }
+    }
+  },
+  "MySQL.close": {
+    "title": "关闭数据库连接",
+    "comment": "关闭 MySQL 连接 @{mysql_conn}",
+    "inputList": {
+      "mysql_conn": {
+        "title": "MySQL 连接对象"
+      }
+    },
+    "outputList": {
+      "close_result": {
+        "title": "关闭结果"
+      }
+    }
+  },
+  "MySQL.query_data": {
+    "title": "查询数据",
+    "comment": "从 MySQL 查询数据并保存至 @{query_result}",
+    "inputList": {
+      "mysql_conn": {
+        "title": "MySQL 连接对象"
+      },
+      "table_name": {
+        "title": "数据表名",
+        "tip": "支持 db.table 格式；填写自定义 SQL 时可留空"
+      },
+      "columns": {
+        "title": "查询列名",
+        "tip": "可选，留空查询全部列（*）"
+      },
+      "where": {
+        "title": "WHERE 条件",
+        "tip": "支持条件字典（如 {\"status\": 1}）或原生条件表达式（如 age >= %s）"
+      },
+      "params": {
+        "title": "条件绑定参数",
+        "tip": "可选，原生 WHERE 或自定义 SQL 使用 %s 占位符时传入"
+      },
+      "order_by": {
+        "title": "排序规则 (ORDER BY)",
+        "tip": "可选，如 id DESC"
+      },
+      "limit": {
+        "title": "返回条数上限 (LIMIT)",
+        "tip": "0 表示不限制"
+      },
+      "offset": {
+        "title": "跳过条数 (OFFSET)"
+      },
+      "sql": {
+        "title": "自定义查询 SQL",
+        "tip": "可选，填写时优先于按表查询"
+      },
+      "return_dict": {
+        "title": "以字典列表返回"
+      },
+      "fetch_size": {
+        "title": "最大提取行数",
+        "tip": "0 表示全部返回"
+      }
+    },
+    "outputList": {
+      "query_result": {
+        "title": "查询结果",
+        "tip": "包含 columns、rows 与 rowcount"
+      }
+    }
+  },
+  "MySQL.insert_data": {
+    "title": "插入数据",
+    "comment": "向 MySQL 表 @{table_name} 插入数据",
+    "inputList": {
+      "mysql_conn": {
+        "title": "MySQL 连接对象"
+      },
+      "table_name": {
+        "title": "目标数据表名"
+      },
+      "data": {
+        "title": "待插入数据",
+        "tip": "支持单条字典、字典列表或二维列表"
+      },
+      "columns": {
+        "title": "目标列名列表",
+        "tip": "二维列表时必填，字典或字典列表时自动推断"
+      },
+      "ignore_duplicates": {
+        "title": "冲突时忽略 (INSERT IGNORE)"
+      },
+      "batch_size": {
+        "title": "单批行数",
+        "tip": "默认 1000"
+      },
+      "auto_commit": {
+        "title": "自动提交"
+      }
+    },
+    "outputList": {
+      "insert_result": {
+        "title": "插入结果"
+      }
+    }
+  },
+  "MySQL.update_data": {
+    "title": "更新数据",
+    "comment": "更新 MySQL 表 @{table_name} 的数据",
+    "inputList": {
+      "mysql_conn": {
+        "title": "MySQL 连接对象"
+      },
+      "table_name": {
+        "title": "目标数据表名"
+      },
+      "data": {
+        "title": "待更新字段",
+        "tip": "键为列名、值为新内容的字典"
+      },
+      "where": {
+        "title": "WHERE 条件",
+        "tip": "支持条件字典（如 {\"id\": 1}）或原生条件表达式"
+      },
+      "params": {
+        "title": "条件绑定参数"
+      },
+      "allow_update_all": {
+        "title": "允许无条件全表更新",
+        "tip": "默认 False，防止误更新整张表"
+      },
+      "auto_commit": {
+        "title": "自动提交"
+      }
+    },
+    "outputList": {
+      "update_result": {
+        "title": "更新结果"
+      }
+    }
+  },
+  "MySQL.delete_data": {
+    "title": "删除数据",
+    "comment": "删除 MySQL 表 @{table_name} 中符合条件的记录",
+    "inputList": {
+      "mysql_conn": {
+        "title": "MySQL 连接对象"
+      },
+      "table_name": {
+        "title": "目标数据表名"
+      },
+      "where": {
+        "title": "WHERE 条件",
+        "tip": "支持条件字典（如 {\"id\": 1}）或原生条件表达式"
+      },
+      "params": {
+        "title": "条件绑定参数"
+      },
+      "allow_delete_all": {
+        "title": "允许无条件清空全表",
+        "tip": "默认 False，防止误删整张表"
+      },
+      "auto_commit": {
+        "title": "自动提交"
+      }
+    },
+    "outputList": {
+      "delete_result": {
+        "title": "删除结果"
+      }
+    }
+  },
+  "MySQL.upsert_data": {
+    "title": "更新插入数据",
+    "comment": "向 MySQL 表 @{table_name} 执行 ON DUPLICATE KEY UPDATE 更新插入",
+    "inputList": {
+      "mysql_conn": {
+        "title": "MySQL 连接对象"
+      },
+      "table_name": {
+        "title": "目标数据表名"
+      },
+      "data": {
+        "title": "待更新/插入数据",
+        "tip": "支持单条字典、字典列表或二维列表"
+      },
+      "columns": {
+        "title": "目标列名列表",
+        "tip": "二维列表时必填，字典或字典列表时自动推断"
+      },
+      "key_columns": {
+        "title": "主键/唯一键列",
+        "tip": "可选，留空 update_columns 时将自动排除这些键列"
+      },
+      "update_columns": {
+        "title": "冲突时更新列名列表",
+        "tip": "可选，留空默认更新除 key_columns 外的全部列"
+      },
+      "batch_size": {
+        "title": "单批行数",
+        "tip": "默认 500"
+      },
+      "auto_commit": {
+        "title": "自动提交"
+      }
+    },
+    "outputList": {
+      "upsert_result": {
+        "title": "更新插入结果"
+      }
+    }
+  },
+  "MySQL.open_transaction": {
+    "title": "开启事务",
+    "comment": "在 MySQL 连接 @{mysql_conn} 上开启事务至 @{tx_obj}",
+    "inputList": {
+      "mysql_conn": {
+        "title": "MySQL 连接对象"
+      },
+      "isolation_level": {
+        "title": "事务隔离级别",
+        "tip": "可选，留空使用数据库默认级别（支持 READ COMMITTED / REPEATABLE READ / SERIALIZABLE / READ UNCOMMITTED）"
+      }
+    },
+    "outputList": {
+      "tx_obj": {
+        "title": "MySQL 事务对象",
+        "tip": "传入后续插入/更新/删除/查询指令即可在同一事务中执行"
+      }
+    }
+  },
+  "MySQL.commit": {
+    "title": "提交",
+    "comment": "提交 MySQL 事务 @{tx_obj}",
+    "inputList": {
+      "tx_obj": {
+        "title": "MySQL 事务或连接对象"
+      }
+    },
+    "outputList": {
+      "commit_result": {
+        "title": "提交结果"
+      }
+    }
+  },
+  "MySQL.rollback": {
+    "title": "回滚",
+    "comment": "回滚 MySQL 事务 @{tx_obj}",
+    "inputList": {
+      "tx_obj": {
+        "title": "MySQL 事务或连接对象"
+      }
+    },
+    "outputList": {
+      "rollback_result": {
+        "title": "回滚结果"
+      }
+    }
+  },
+  "MySQL.close_transaction": {
+    "title": "关闭事务对象",
+    "comment": "关闭 MySQL 事务对象 @{tx_obj}",
+    "inputList": {
+      "tx_obj": {
+        "title": "MySQL 事务对象"
+      },
+      "rollback_uncommitted": {
+        "title": "存在未提交变更时自动回滚",
+        "tip": "默认 True，避免残留未提交事务与锁"
+      }
+    },
+    "outputList": {
+      "close_result": {
+        "title": "关闭结果"
+      }
+    }
+  },
+  "Redis.connect": {
+    "title": "建立Redis连接",
+    "comment": "连接 Redis @{host}:@{port} (DB @{db}) 至 @{redis_conn}",
+    "inputList": {
+      "host": {
+        "title": "主机地址",
+        "tip": "Redis 服务器 IP 或域名，默认 127.0.0.1"
+      },
+      "port": {
+        "title": "端口号",
+        "tip": "默认 6379"
+      },
+      "db": {
+        "title": "数据库编号 (DB)",
+        "tip": "默认 0"
+      },
+      "password": {
+        "title": "密码",
+        "tip": "可选，未设置密码时留空"
+      },
+      "username": {
+        "title": "用户名 (ACL)",
+        "tip": "可选，Redis 6+ ACL 认证用户名"
+      },
+      "ssl": {
+        "title": "启用 SSL/TLS"
+      },
+      "socket_timeout": {
+        "title": "超时时间(秒)",
+        "tip": "默认 10 秒"
+      },
+      "decode_responses": {
+        "title": "自动解码为字符串",
+        "tip": "默认 True，直接返回字符串而非 bytes"
+      },
+      "test_connection": {
+        "title": "连接时执行 PING 校验"
+      }
+    },
+    "outputList": {
+      "redis_conn": {
+        "title": "Redis 连接对象"
+      }
+    }
+  },
+  "Redis.close": {
+    "title": "关闭redis连接",
+    "comment": "关闭 Redis 连接 @{redis_conn}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis 连接对象"
+      }
+    },
+    "outputList": {
+      "close_result": {
+        "title": "关闭结果"
+      }
+    }
+  },
+  "Redis.set_string": {
+    "title": "设置字符串的键值",
+    "comment": "在 Redis @{redis_conn} 中设置键 @{key}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis 连接对象"
+      },
+      "key": {
+        "title": "键名 (Key)"
+      },
+      "value": {
+        "title": "键值 (Value)"
+      },
+      "ex": {
+        "title": "过期时间(秒)",
+        "tip": "可选，0 表示永不过期"
+      },
+      "nx": {
+        "title": "仅键不存在时设置 (NX)"
+      },
+      "xx": {
+        "title": "仅键已存在时更新 (XX)"
+      }
+    },
+    "outputList": {
+      "set_result": {
+        "title": "设置结果"
+      }
+    }
+  },
+  "Redis.get_string": {
+    "title": "获取字符串指定键的值",
+    "comment": "获取 Redis 键 @{key} 的值至 @{value}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis 连接对象"
+      },
+      "key": {
+        "title": "键名 (Key)"
+      }
+    },
+    "outputList": {
+      "value": {
+        "title": "键值"
+      }
+    }
+  },
+  "Redis.list_rpush": {
+    "title": "将值插入到列表尾部",
+    "comment": "向 Redis 列表 @{key} 尾部追加 @{values}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis 连接对象"
+      },
+      "key": {
+        "title": "列表键名"
+      },
+      "values": {
+        "title": "待插入值",
+        "tip": "支持单个值或值列表"
+      }
+    },
+    "outputList": {
+      "list_length": {
+        "title": "插入后列表长度"
+      }
+    }
+  },
+  "Redis.list_lpush": {
+    "title": "将值插入到列表头部",
+    "comment": "向 Redis 列表 @{key} 头部插入 @{values}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis 连接对象"
+      },
+      "key": {
+        "title": "列表键名"
+      },
+      "values": {
+        "title": "待插入值",
+        "tip": "支持单个值或值列表"
+      }
+    },
+    "outputList": {
+      "list_length": {
+        "title": "插入后列表长度"
+      }
+    }
+  },
+  "Redis.list_rpop": {
+    "title": "移除列表的最后一个元素",
+    "comment": "移除 Redis 列表 @{key} 尾部元素至 @{removed_value}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis 连接对象"
+      },
+      "key": {
+        "title": "列表键名"
+      }
+    },
+    "outputList": {
+      "removed_value": {
+        "title": "被移除的元素"
+      }
+    }
+  },
+  "Redis.list_lpop": {
+    "title": "移除列表的第一个元素",
+    "comment": "移除 Redis 列表 @{key} 头部元素至 @{removed_value}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis 连接对象"
+      },
+      "key": {
+        "title": "列表键名"
+      }
+    },
+    "outputList": {
+      "removed_value": {
+        "title": "被移除的元素"
+      }
+    }
+  },
+  "Redis.list_range": {
+    "title": "获取列表指定范围内的元素",
+    "comment": "获取 Redis 列表 @{key}[@{start}:@{end}] 至 @{items}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis 连接对象"
+      },
+      "key": {
+        "title": "列表键名"
+      },
+      "start": {
+        "title": "起始索引",
+        "tip": "默认 0"
+      },
+      "end": {
+        "title": "结束索引",
+        "tip": "默认 -1（表示最后一个元素）"
+      }
+    },
+    "outputList": {
+      "items": {
+        "title": "元素列表"
+      }
+    }
+  },
+  "Redis.list_len": {
+    "title": "获取列表长度",
+    "comment": "获取 Redis 列表 @{key} 的长度至 @{list_length}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis 连接对象"
+      },
+      "key": {
+        "title": "列表键名"
+      }
+    },
+    "outputList": {
+      "list_length": {
+        "title": "列表长度"
+      }
+    }
+  },
+  "Redis.list_index": {
+    "title": "获取列表的值",
+    "comment": "获取 Redis 列表 @{key} 的值至 @{value}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis 连接对象"
+      },
+      "key": {
+        "title": "列表键名"
+      },
+      "index": {
+        "title": "元素索引",
+        "tip": "可选，填写时返回指定索引元素（支持负索引），留空返回整个列表"
+      }
+    },
+    "outputList": {
+      "value": {
+        "title": "获取结果"
+      }
+    }
+  },
+  "Redis.hash_keys": {
+    "title": "获取哈希表所有的字段",
+    "comment": "获取 Redis 哈希表 @{key} 的全部字段名至 @{fields}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis 连接对象"
+      },
+      "key": {
+        "title": "哈希表键名"
+      }
+    },
+    "outputList": {
+      "fields": {
+        "title": "字段名列表"
+      }
+    }
+  },
+  "Redis.hash_get_all": {
+    "title": "获取哈希表所有的字段和值",
+    "comment": "获取 Redis 哈希表 @{key} 的全部键值至 @{hash_data}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis 连接对象"
+      },
+      "key": {
+        "title": "哈希表键名"
+      }
+    },
+    "outputList": {
+      "hash_data": {
+        "title": "哈希表字典"
+      }
+    }
+  },
+  "Redis.hash_get": {
+    "title": "获取哈希表字段的值",
+    "comment": "获取 Redis 哈希表 @{key}.@{field} 的值至 @{value}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis 连接对象"
+      },
+      "key": {
+        "title": "哈希表键名"
+      },
+      "field": {
+        "title": "字段名"
+      }
+    },
+    "outputList": {
+      "value": {
+        "title": "字段值"
+      }
+    }
+  },
+  "Redis.hash_set": {
+    "title": "设置哈希表的键值",
+    "comment": "设置 Redis 哈希表 @{key} 的字段值",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis 连接对象"
+      },
+      "key": {
+        "title": "哈希表键名"
+      },
+      "field": {
+        "title": "字段名",
+        "tip": "设置单个字段时填写"
+      },
+      "value": {
+        "title": "字段值",
+        "tip": "设置单个字段时填写"
+      },
+      "mapping": {
+        "title": "批量字段字典",
+        "tip": "可选，传入字典时批量写入多个字段"
+      }
+    },
+    "outputList": {
+      "added_count": {
+        "title": "新增字段数"
+      }
+    }
+  },
+  "Redis.expire": {
+    "title": "设置键值过期时间",
+    "comment": "设置 Redis 键 @{key} 在 @{seconds} 秒后过期",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis 连接对象"
+      },
+      "key": {
+        "title": "键名 (Key)"
+      },
+      "seconds": {
+        "title": "过期时间(秒)"
+      }
+    },
+    "outputList": {
+      "expire_result": {
+        "title": "设置结果"
+      }
+    }
+  },
+  "Redis.set_members": {
+    "title": "获取集合成员",
+    "comment": "获取 Redis 集合 @{key} 的全部成员至 @{members}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis 连接对象"
+      },
+      "key": {
+        "title": "集合键名"
+      }
+    },
+    "outputList": {
+      "members": {
+        "title": "集合成员列表"
+      }
+    }
+  },
+  "Redis.set_add": {
+    "title": "添加集合成员",
+    "comment": "向 Redis 集合 @{key} 添加成员 @{values}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis 连接对象"
+      },
+      "key": {
+        "title": "集合键名"
+      },
+      "values": {
+        "title": "待添加成员",
+        "tip": "支持单个值或值列表"
+      }
+    },
+    "outputList": {
+      "added_count": {
+        "title": "新增成员数"
+      }
+    }
+  },
+  "Redis.set_remove": {
+    "title": "移除集合成员",
+    "comment": "从 Redis 集合 @{key} 移除成员 @{values}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis 连接对象"
+      },
+      "key": {
+        "title": "集合键名"
+      },
+      "values": {
+        "title": "待移除成员",
+        "tip": "支持单个值或值列表"
+      }
+    },
+    "outputList": {
+      "removed_count": {
+        "title": "移除成员数"
+      }
+    }
+  },
+  "SQLServer.connect": {
+    "title": "连接数据库",
+    "comment": "连接 SQL Server @{host}:@{port}/@{database} 至 @{mssql_conn}",
+    "inputList": {
+      "host": {
+        "title": "主机地址",
+        "tip": "SQL Server 服务器 IP 或域名"
+      },
+      "port": {
+        "title": "端口号",
+        "tip": "默认 1433"
+      },
+      "database": {
+        "title": "数据库名",
+        "tip": "目标数据库名称，默认 master"
+      },
+      "user": {
+        "title": "用户名",
+        "tip": "SQL Server 登录账号（启用集成认证时可留空）"
+      },
+      "password": {
+        "title": "密码"
+      },
+      "odbc_driver": {
+        "title": "ODBC 驱动名",
+        "tip": "pyodbc 模式使用，默认 ODBC Driver 17 for SQL Server"
+      },
+      "trusted_connection": {
+        "title": "Windows 集成认证 (Trusted Connection)"
+      },
+      "encrypt": {
+        "title": "启用连接加密 (Encrypt)"
+      },
+      "trust_server_certificate": {
+        "title": "信任服务器证书 (TrustServerCertificate)"
+      },
+      "connect_timeout": {
+        "title": "连接超时(秒)",
+        "tip": "默认 15 秒"
+      }
+    },
+    "outputList": {
+      "mssql_conn": {
+        "title": "SQL Server 连接对象"
+      }
+    }
+  },
+  "SQLServer.close": {
+    "title": "关闭数据库连接",
+    "comment": "关闭 SQL Server 连接 @{mssql_conn}",
+    "inputList": {
+      "mssql_conn": {
+        "title": "SQL Server 连接对象"
+      }
+    },
+    "outputList": {
+      "close_result": {
+        "title": "关闭结果"
+      }
+    }
+  },
+  "SQLServer.execute_sql": {
+    "title": "执行SQL指令",
+    "comment": "在 SQL Server @{mssql_conn} 中执行 T-SQL 语句",
+    "inputList": {
+      "mssql_conn": {
+        "title": "SQL Server 连接对象"
+      },
+      "sql": {
+        "title": "SQL 语句",
+        "tip": "支持 SELECT / INSERT / UPDATE / DELETE / DDL / 存储过程"
+      },
+      "params": {
+        "title": "绑定参数",
+        "tip": "可选，列表或元组（pyodbc 用 ?，pymssql 用 %s）"
+      },
+      "return_dict": {
+        "title": "查询以字典列表返回"
+      },
+      "fetch_size": {
+        "title": "最大返回行数",
+        "tip": "0 表示全部返回"
+      },
+      "auto_commit": {
+        "title": "自动提交"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果"
+      }
+    }
+  },
+  "SQLServer.query_data": {
+    "title": "查询数据",
+    "comment": "从 SQL Server 查询数据并保存至 @{query_result}",
+    "inputList": {
+      "mssql_conn": {
+        "title": "SQL Server 连接对象"
+      },
+      "table_name": {
+        "title": "数据表名",
+        "tip": "支持 dbo.table 格式；填写自定义 SQL 时可留空"
+      },
+      "columns": {
+        "title": "查询列名",
+        "tip": "可选，留空查询全部列（*）"
+      },
+      "where": {
+        "title": "WHERE 条件",
+        "tip": "支持条件字典或原生条件表达式"
+      },
+      "params": {
+        "title": "条件绑定参数"
+      },
+      "order_by": {
+        "title": "排序规则 (ORDER BY)",
+        "tip": "可选，如 id DESC"
+      },
+      "limit": {
+        "title": "返回条数上限 (TOP / FETCH)",
+        "tip": "0 表示不限制"
+      },
+      "offset": {
+        "title": "跳过条数 (OFFSET)"
+      },
+      "sql": {
+        "title": "自定义查询 SQL",
+        "tip": "可选，填写时优先于按表查询"
+      },
+      "return_dict": {
+        "title": "以字典列表返回"
+      },
+      "fetch_size": {
+        "title": "最大提取行数",
+        "tip": "0 表示全部返回"
+      }
+    },
+    "outputList": {
+      "query_result": {
+        "title": "查询结果"
+      }
+    }
+  },
+  "SQLServer.insert_data": {
+    "title": "插入数据",
+    "comment": "向 SQL Server 表 @{table_name} 插入数据",
+    "inputList": {
+      "mssql_conn": {
+        "title": "SQL Server 连接对象"
+      },
+      "table_name": {
+        "title": "目标数据表名",
+        "tip": "支持 dbo.table 格式"
+      },
+      "data": {
+        "title": "待插入数据",
+        "tip": "支持单条字典、字典列表或二维列表"
+      },
+      "columns": {
+        "title": "目标列名列表",
+        "tip": "二维列表时必填，字典或字典列表时自动推断"
+      },
+      "batch_size": {
+        "title": "单批行数",
+        "tip": "默认 1000"
+      },
+      "fast_executemany": {
+        "title": "启用快速批量写入 (fast_executemany)",
+        "tip": "pyodbc 驱动下批量插入性能提升显著"
+      },
+      "auto_commit": {
+        "title": "自动提交"
+      }
+    },
+    "outputList": {
+      "insert_result": {
+        "title": "插入结果"
+      }
+    }
+  },
+  "SQLServer.update_data": {
+    "title": "更新数据",
+    "comment": "更新 SQL Server 表 @{table_name} 的数据",
+    "inputList": {
+      "mssql_conn": {
+        "title": "SQL Server 连接对象"
+      },
+      "table_name": {
+        "title": "目标数据表名"
+      },
+      "data": {
+        "title": "待更新字段",
+        "tip": "键为列名、值为新内容的字典"
+      },
+      "where": {
+        "title": "WHERE 条件",
+        "tip": "支持条件字典或原生条件表达式"
+      },
+      "params": {
+        "title": "条件绑定参数"
+      },
+      "allow_update_all": {
+        "title": "允许无条件全表更新",
+        "tip": "默认 False，防止误更新整张表"
+      },
+      "auto_commit": {
+        "title": "自动提交"
+      }
+    },
+    "outputList": {
+      "update_result": {
+        "title": "更新结果"
+      }
+    }
+  },
+  "SQLServer.delete_data": {
+    "title": "删除数据",
+    "comment": "删除 SQL Server 表 @{table_name} 中符合条件的记录",
+    "inputList": {
+      "mssql_conn": {
+        "title": "SQL Server 连接对象"
+      },
+      "table_name": {
+        "title": "目标数据表名"
+      },
+      "where": {
+        "title": "WHERE 条件",
+        "tip": "支持条件字典或原生条件表达式"
+      },
+      "params": {
+        "title": "条件绑定参数"
+      },
+      "allow_delete_all": {
+        "title": "允许无条件清空全表",
+        "tip": "默认 False，防止误删整张表"
+      },
+      "auto_commit": {
+        "title": "自动提交"
+      }
+    },
+    "outputList": {
+      "delete_result": {
+        "title": "删除结果"
+      }
+    }
+  },
+  "SQLServer.upsert_data": {
+    "title": "更新插入数据",
+    "comment": "按主键 @{key_columns} 向 SQL Server 表 @{table_name} 执行 MERGE INTO 更新插入",
+    "inputList": {
+      "mssql_conn": {
+        "title": "SQL Server 连接对象"
+      },
+      "table_name": {
+        "title": "目标数据表名"
+      },
+      "data": {
+        "title": "待更新/插入数据",
+        "tip": "支持单条字典、字典列表或二维列表"
+      },
+      "key_columns": {
+        "title": "主键/匹配列",
+        "tip": "用于 MERGE ON 匹配的主键列名列表或逗号分隔字符串"
+      },
+      "columns": {
+        "title": "目标列名列表",
+        "tip": "二维列表时必填，字典或字典列表时自动推断"
+      },
+      "update_columns": {
+        "title": "匹配时更新列名列表",
+        "tip": "可选，留空默认更新除 key_columns 外的全部列"
+      },
+      "batch_size": {
+        "title": "单批行数",
+        "tip": "默认 500"
+      },
+      "auto_commit": {
+        "title": "自动提交"
+      }
+    },
+    "outputList": {
+      "upsert_result": {
+        "title": "更新插入结果"
+      }
+    }
+  },
+  "Hana.connect": {
+    "title": "连接数据库",
+    "comment": "连接 SAP HANA @{host}:@{port} 至 @{hana_conn}",
+    "inputList": {
+      "host": {
+        "title": "主机地址",
+        "tip": "SAP HANA 服务器 IP 或域名"
+      },
+      "port": {
+        "title": "端口号",
+        "tip": "默认 30015（租户库常见为 3<实例号>15 / 3<实例号>41）"
+      },
+      "user": {
+        "title": "用户名"
+      },
+      "password": {
+        "title": "密码"
+      },
+      "schema": {
+        "title": "默认 Schema",
+        "tip": "可选，连接后默认切换的 Schema"
+      },
+      "encrypt": {
+        "title": "启用 TLS 加密"
+      },
+      "ssl_validate_certificate": {
+        "title": "校验 SSL 证书"
+      },
+      "autocommit": {
+        "title": "连接级自动提交"
+      },
+      "connect_timeout": {
+        "title": "连接超时(秒)",
+        "tip": "默认 15 秒"
+      }
+    },
+    "outputList": {
+      "hana_conn": {
+        "title": "SAP HANA 连接对象"
+      }
+    }
+  },
+  "Hana.batch_insert": {
+    "title": "批量插入指令",
+    "comment": "向 SAP HANA 表 @{table_name} 批量写入数据",
+    "inputList": {
+      "hana_conn": {
+        "title": "SAP HANA 连接对象"
+      },
+      "table_name": {
+        "title": "目标数据表名",
+        "tip": "支持 SCHEMA.TABLE 格式"
+      },
+      "rows": {
+        "title": "待写入数据",
+        "tip": "支持单条字典、字典列表或二维列表"
+      },
+      "columns": {
+        "title": "目标列名列表",
+        "tip": "二维列表时必填，字典或字典列表时自动推断"
+      },
+      "upsert": {
+        "title": "按主键更新插入 (UPSERT WITH PRIMARY KEY)"
+      },
+      "batch_size": {
+        "title": "单批行数",
+        "tip": "默认 1000"
+      },
+      "auto_commit": {
+        "title": "自动提交"
+      }
+    },
+    "outputList": {
+      "insert_result": {
+        "title": "批量插入结果"
+      }
+    }
+  },
+  "Hana.execute_sql": {
+    "title": "执行SQL指令",
+    "comment": "在 SAP HANA @{hana_conn} 中执行 SQL 语句",
+    "inputList": {
+      "hana_conn": {
+        "title": "SAP HANA 连接对象"
+      },
+      "sql": {
+        "title": "SQL 语句",
+        "tip": "支持 SELECT / INSERT / UPDATE / DELETE / UPSERT / DDL / CALL"
+      },
+      "params": {
+        "title": "绑定参数",
+        "tip": "可选，列表或元组（hdbcli 用 ?，pyhdb 用 %s）"
+      },
+      "return_dict": {
+        "title": "查询以字典列表返回"
+      },
+      "fetch_size": {
+        "title": "最大返回行数",
+        "tip": "0 表示全部返回"
+      },
+      "auto_commit": {
+        "title": "自动提交"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果"
+      }
+    }
+  },
+  "Hana.close": {
+    "title": "关闭连接",
+    "comment": "关闭 SAP HANA 连接 @{hana_conn}",
+    "inputList": {
+      "hana_conn": {
+        "title": "SAP HANA 连接对象"
+      }
+    },
+    "outputList": {
+      "close_result": {
+        "title": "关闭结果"
+      }
+    }
+  },
+  "SQLServer.bulk_import": "SQLServer 批量导入数据"
 }

@@ -1,1681 +1,1682 @@
 {
-    "Database.connect_database": {
-        "title": "Connect Database",
-        "comment": "Connect to @{db_type} database and save connection to @{database_obj}",
-        "inputList": {
-            "connect_info": {
-                "title": "Connection Config",
-                "tip": "Dictionary with host, port, user, password, and database name"
-            },
-            "db_type": {
-                "title": "Database Type",
-                "tip": "Select database engine type (MySQL, PostgreSQL, SQLite, Oracle, SQL Server, etc.)"
-            }
-        },
-        "outputList": {
-            "database_obj": {
-                "title": "Database Connection",
-                "tip": "Database connection handle for subsequent SQL operations"
-            },
-            "connect_db_obj": {
-                "title": "Database Connection"
-            }
-        }
-    },
-    "Database.disconnect_database": {
-        "title": "Disconnect Database",
-        "comment": "Close database connection @{database_obj}",
-        "inputList": {
-            "database_obj": {
-                "title": "Database Connection",
-                "tip": "Connection handle returned by Connect Database"
-            }
-        }
-    },
-    "Database.execute_sql": {
-        "title": "Execute SQL",
-        "comment": "Execute SQL statement on @{database_obj}",
-        "inputList": {
-            "database_obj": {
-                "title": "Database Connection",
-                "tip": "Active database connection handle"
-            },
-            "sql": {
-                "title": "SQL Statement",
-                "tip": "INSERT / UPDATE / DELETE / DDL SQL statement to execute"
-            }
-        }
-    },
-    "Database.query_sql": {
-        "title": "Query SQL",
-        "comment": "Query @{database_obj} and save rows to @{query_result}",
-        "inputList": {
-            "database_obj": {
-                "title": "Database Connection",
-                "tip": "Active database connection handle"
-            },
-            "sql": {
-                "title": "SELECT Query",
-                "tip": "SQL SELECT query to run"
-            }
-        },
-        "outputList": {
-            "query_result": {
-                "title": "Query Result",
-                "tip": "List of returned rows"
-            },
-            "query_db_result": {
-                "title": "Query Result"
-            }
-        }
-    },
-    "Database.batch_insert": {
-        "title": "Batch Insert Rows",
-        "comment": "Batch insert @{rows} into @{table_name} and save summary to @{insert_result}",
-        "inputList": {
-            "database_obj": {
-                "title": "Database Connection",
-                "tip": "Database connection handle from Connect Database or DB-API connection"
-            },
-            "table_name": {
-                "title": "Target Table Name",
-                "tip": "Destination table name (supports schema.table)"
-            },
-            "rows": {
-                "title": "Rows to Insert",
-                "tip": "List of dicts (e.g. [{\"col\": val}]) or 2D list (requires Target Columns)"
-            },
-            "columns": {
-                "title": "Target Columns",
-                "tip": "Optional for dict rows; required when rows is a 2D list"
-            },
-            "batch_size": {
-                "title": "Batch Commit Size",
-                "tip": "Maximum rows per executemany chunk (default: 500)"
-            }
-        },
-        "outputList": {
-            "insert_result": {
-                "title": "Batch Insert Result",
-                "tip": "Dictionary containing inserted row count, table name, columns, and status"
-            }
-        }
-    },
-    "Oracle.create_pool": {
-        "title": "Create Oracle Pool",
-        "comment": "Create an Oracle connection pool for @{host}:@{port}",
-        "inputList": {
-            "host": {
-                "title": "Host"
-            },
-            "port": {
-                "title": "Port"
-            },
-            "user": {
-                "title": "Username"
-            },
-            "password": {
-                "title": "Password"
-            },
-            "service_name": {
-                "title": "Service Name"
-            },
-            "sid": {
-                "title": "SID"
-            },
-            "dsn": {
-                "title": "Full DSN"
-            },
-            "min_size": {
-                "title": "Min Connections"
-            },
-            "max_size": {
-                "title": "Max Connections"
-            },
-            "increment": {
-                "title": "Increment"
-            },
-            "thick_lib_dir": {
-                "title": "Instant Client Dir"
-            },
-            "timeout": {
-                "title": "Idle Timeout (s)"
-            }
-        },
-        "outputList": {
-            "oracle_pool": {
-                "title": "Oracle Pool Handle"
-            }
-        }
-    },
-    "Oracle.execute_sql": {
-        "title": "Execute Oracle SQL",
-        "comment": "Execute SQL statement on Oracle pool @{oracle_pool}",
-        "inputList": {
-            "oracle_pool": {
-                "title": "Oracle Pool Handle"
-            },
-            "sql": {
-                "title": "SQL Statement"
-            },
-            "params": {
-                "title": "Bind Parameters"
-            },
-            "return_dict": {
-                "title": "Return Dict Rows"
-            },
-            "fetch_size": {
-                "title": "Max Fetch Rows"
-            },
-            "auto_commit": {
-                "title": "Auto Commit"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Execution Result"
-            }
-        }
-    },
-    "Oracle.batch_insert": {
-        "title": "Oracle Batch Insert",
-        "comment": "Batch insert rows into Oracle table @{table_name}",
-        "inputList": {
-            "oracle_pool": {
-                "title": "Oracle Pool Handle"
-            },
-            "table_name": {
-                "title": "Target Table"
-            },
-            "rows": {
-                "title": "Rows"
-            },
-            "columns": {
-                "title": "Columns"
-            },
-            "batch_size": {
-                "title": "Batch Size"
-            },
-            "auto_commit": {
-                "title": "Auto Commit"
-            }
-        },
-        "outputList": {
-            "insert_result": {
-                "title": "Batch Insert Result"
-            }
-        }
-    },
-    "Oracle.upsert": {
-        "title": "Oracle Upsert (MERGE INTO)",
-        "comment": "Batch upsert rows into Oracle table @{table_name} by @{key_columns}",
-        "inputList": {
-            "oracle_pool": {
-                "title": "Oracle Pool Handle"
-            },
-            "table_name": {
-                "title": "Target Table"
-            },
-            "rows": {
-                "title": "Rows"
-            },
-            "key_columns": {
-                "title": "Key Columns"
-            },
-            "columns": {
-                "title": "Columns"
-            },
-            "update_columns": {
-                "title": "Update Columns"
-            },
-            "batch_size": {
-                "title": "Batch Size"
-            },
-            "auto_commit": {
-                "title": "Auto Commit"
-            }
-        },
-        "outputList": {
-            "upsert_result": {
-                "title": "Upsert Result"
-            }
-        }
-    },
-    "Oracle.execute_transaction": {
-        "title": "Execute Oracle Transaction",
-        "comment": "Run multiple SQL statements atomically on Oracle pool @{oracle_pool}",
-        "inputList": {
-            "oracle_pool": {
-                "title": "Oracle Pool Handle"
-            },
-            "statements": {
-                "title": "SQL Statements"
-            },
-            "return_dict": {
-                "title": "Return Dict Rows"
-            }
-        },
-        "outputList": {
-            "tx_result": {
-                "title": "Transaction Result"
-            }
-        }
-    },
-    "Oracle.close_pool": {
-        "title": "Close Oracle Pool",
-        "comment": "Close Oracle connection pool @{oracle_pool}",
-        "inputList": {
-            "oracle_pool": {
-                "title": "Oracle Pool Handle"
-            },
-            "force": {
-                "title": "Force Close"
-            }
-        },
-        "outputList": {
-            "close_result": {
-                "title": "Close Result"
-            }
-        }
-    },
-    "Oracle.call_procedure": {
-        "title": "Call Oracle Stored Procedure",
-        "comment": "Call Oracle stored procedure @{proc_name}",
-        "inputList": {
-            "oracle_pool": {
-                "title": "Oracle Pool Handle"
-            },
-            "proc_name": {
-                "title": "Procedure Name"
-            },
-            "in_params": {
-                "title": "Input Parameters"
-            },
-            "out_param_types": {
-                "title": "Output Parameter Types"
-            },
-            "return_dict": {
-                "title": "Return Dict Rows for Cursors"
-            },
-            "auto_commit": {
-                "title": "Auto Commit"
-            }
-        },
-        "outputList": {
-            "proc_result": {
-                "title": "Procedure Result"
-            }
-        }
-    },
-    "PostgreSQL.connect": {
-        "title": "Connect PostgreSQL",
-        "comment": "Connect to PostgreSQL @{host}:@{port}/@{database}",
-        "inputList": {
-            "host": {
-                "title": "Host"
-            },
-            "port": {
-                "title": "Port"
-            },
-            "database": {
-                "title": "Database"
-            },
-            "user": {
-                "title": "Username"
-            },
-            "password": {
-                "title": "Password"
-            },
-            "schema": {
-                "title": "Default Schema"
-            },
-            "sslmode": {
-                "title": "SSL Mode"
-            },
-            "connect_timeout": {
-                "title": "Connect Timeout (s)"
-            }
-        },
-        "outputList": {
-            "pg_conn": {
-                "title": "PostgreSQL Connection"
-            }
-        }
-    },
-    "PostgreSQL.execute_sql": {
-        "title": "Execute PostgreSQL SQL",
-        "comment": "Execute SQL statement on PostgreSQL @{pg_conn}",
-        "inputList": {
-            "pg_conn": {
-                "title": "PostgreSQL Connection"
-            },
-            "sql": {
-                "title": "SQL Statement"
-            },
-            "params": {
-                "title": "Bind Parameters"
-            },
-            "auto_commit": {
-                "title": "Auto Commit"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Execution Result"
-            }
-        }
-    },
-    "PostgreSQL.insert_record": {
-        "title": "Insert PostgreSQL Record",
-        "comment": "Insert a single record into PostgreSQL table @{table_name}",
-        "inputList": {
-            "pg_conn": {
-                "title": "PostgreSQL Connection"
-            },
-            "table_name": {
-                "title": "Target Table"
-            },
-            "record": {
-                "title": "Record Dict"
-            },
-            "returning_columns": {
-                "title": "RETURNING Columns"
-            },
-            "on_conflict_do_nothing": {
-                "title": "ON CONFLICT DO NOTHING"
-            },
-            "auto_commit": {
-                "title": "Auto Commit"
-            }
-        },
-        "outputList": {
-            "insert_result": {
-                "title": "Insert Result"
-            }
-        }
-    },
-    "PostgreSQL.batch_insert": {
-        "title": "Batch Insert PostgreSQL Records",
-        "comment": "Batch insert rows into PostgreSQL table @{table_name}",
-        "inputList": {
-            "pg_conn": {
-                "title": "PostgreSQL Connection"
-            },
-            "table_name": {
-                "title": "Target Table"
-            },
-            "rows": {
-                "title": "Rows"
-            },
-            "columns": {
-                "title": "Columns"
-            },
-            "batch_size": {
-                "title": "Batch Size"
-            },
-            "on_conflict_do_nothing": {
-                "title": "ON CONFLICT DO NOTHING"
-            },
-            "auto_commit": {
-                "title": "Auto Commit"
-            }
-        },
-        "outputList": {
-            "batch_result": {
-                "title": "Batch Insert Result"
-            }
-        }
-    },
-    "PostgreSQL.query_sql": {
-        "title": "Query PostgreSQL SQL",
-        "comment": "Run SELECT query on PostgreSQL @{pg_conn}",
-        "inputList": {
-            "pg_conn": {
-                "title": "PostgreSQL Connection"
-            },
-            "sql": {
-                "title": "SELECT Query"
-            },
-            "params": {
-                "title": "Bind Parameters"
-            },
-            "return_dict": {
-                "title": "Return Dict Rows"
-            },
-            "fetch_size": {
-                "title": "Max Fetch Rows"
-            }
-        },
-        "outputList": {
-            "query_result": {
-                "title": "Query Result"
-            }
-        }
-    },
-    "PostgreSQL.close": {
-        "title": "Close PostgreSQL Connection",
-        "comment": "Close PostgreSQL connection @{pg_conn}",
-        "inputList": {
-            "pg_conn": {
-                "title": "PostgreSQL Connection"
-            }
-        },
-        "outputList": {
-            "close_result": {
-                "title": "Close Result"
-            }
-        }
-    },
-    "SQLite3.connect": {
-        "title": "Connect SQLite3 Database",
-        "comment": "Connect to SQLite3 database @{db_path}",
-        "inputList": {
-            "db_path": {
-                "title": "Database File Path"
-            },
-            "timeout": {
-                "title": "Lock Timeout (s)"
-            },
-            "enable_wal": {
-                "title": "Enable WAL Mode"
-            },
-            "check_same_thread": {
-                "title": "Check Same Thread"
-            }
-        },
-        "outputList": {
-            "sqlite_conn": {
-                "title": "SQLite3 Connection"
-            }
-        }
-    },
-    "SQLite3.close": {
-        "title": "Close SQLite3 Database",
-        "comment": "Close SQLite3 connection @{sqlite_conn}",
-        "inputList": {
-            "sqlite_conn": {
-                "title": "SQLite3 Connection"
-            }
-        },
-        "outputList": {
-            "close_result": {
-                "title": "Close Result"
-            }
-        }
-    },
-    "SQLite3.execute_sql": {
-        "title": "Execute SQLite3 SQL",
-        "comment": "Execute SQL statement on SQLite3 @{sqlite_conn}",
-        "inputList": {
-            "sqlite_conn": {
-                "title": "SQLite3 Connection"
-            },
-            "sql": {
-                "title": "SQL Statement"
-            },
-            "params": {
-                "title": "Bind Parameters"
-            },
-            "return_dict": {
-                "title": "Return Dict Rows"
-            },
-            "fetch_size": {
-                "title": "Max Fetch Rows"
-            },
-            "auto_commit": {
-                "title": "Auto Commit"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Execution Result"
-            }
-        }
-    },
-    "SQLite3.query_table": {
-        "title": "Query SQLite3 Table",
-        "comment": "Query SQLite3 table @{table_name}",
-        "inputList": {
-            "sqlite_conn": {
-                "title": "SQLite3 Connection"
-            },
-            "table_name": {
-                "title": "Table Name"
-            },
-            "columns": {
-                "title": "Columns"
-            },
-            "where": {
-                "title": "WHERE Clause"
-            },
-            "params": {
-                "title": "Bind Parameters"
-            },
-            "order_by": {
-                "title": "ORDER BY"
-            },
-            "limit": {
-                "title": "LIMIT"
-            },
-            "offset": {
-                "title": "OFFSET"
-            },
-            "return_dict": {
-                "title": "Return Dict Rows"
-            }
-        },
-        "outputList": {
-            "query_result": {
-                "title": "Query Result"
-            }
-        }
-    },
-    "SQLite3.batch_insert": {
-        "title": "SQLite3 Batch Insert",
-        "comment": "Batch insert rows into SQLite3 table @{table_name}",
-        "inputList": {
-            "sqlite_conn": {
-                "title": "SQLite3 Connection"
-            },
-            "table_name": {
-                "title": "Table Name"
-            },
-            "rows": {
-                "title": "Rows"
-            },
-            "columns": {
-                "title": "Columns"
-            },
-            "conflict_policy": {
-                "title": "Conflict Policy"
-            },
-            "batch_size": {
-                "title": "Batch Size"
-            },
-            "auto_commit": {
-                "title": "Auto Commit"
-            }
-        },
-        "outputList": {
-            "insert_result": {
-                "title": "Batch Insert Result"
-            }
-        }
-    },
-    "SQLite3.export_to_csv": {
-        "title": "Export SQLite3 Data to CSV",
-        "comment": "Export SQLite3 data to @{csv_path}",
-        "inputList": {
-            "sqlite_conn": {
-                "title": "SQLite3 Connection"
-            },
-            "csv_path": {
-                "title": "CSV File Path"
-            },
-            "table_name": {
-                "title": "Table Name"
-            },
-            "sql": {
-                "title": "Custom SQL Query"
-            },
-            "params": {
-                "title": "Bind Parameters"
-            },
-            "include_header": {
-                "title": "Include Header"
-            },
-            "encoding": {
-                "title": "Encoding"
-            },
-            "delimiter": {
-                "title": "Delimiter"
-            }
-        },
-        "outputList": {
-            "export_result": {
-                "title": "Export Result"
-            }
-        }
-    },
-    "MySQL.connect": {
-        "title": "Connect MySQL Database",
-        "comment": "Connect to MySQL @{host}:@{port}/@{database}",
-        "inputList": {
-            "host": {
-                "title": "Host"
-            },
-            "port": {
-                "title": "Port"
-            },
-            "user": {
-                "title": "Username"
-            },
-            "password": {
-                "title": "Password"
-            },
-            "database": {
-                "title": "Database"
-            },
-            "charset": {
-                "title": "Charset"
-            },
-            "connect_timeout": {
-                "title": "Connect Timeout (s)"
-            },
-            "autocommit": {
-                "title": "Autocommit"
-            }
-        },
-        "outputList": {
-            "mysql_conn": {
-                "title": "MySQL Connection"
-            }
-        }
-    },
-    "MySQL.close": {
-        "title": "Close MySQL Connection",
-        "comment": "Close MySQL connection @{mysql_conn}",
-        "inputList": {
-            "mysql_conn": {
-                "title": "MySQL Connection"
-            }
-        },
-        "outputList": {
-            "close_result": {
-                "title": "Close Result"
-            }
-        }
-    },
-    "MySQL.query_data": {
-        "title": "Query MySQL Data",
-        "comment": "Query data from MySQL and save to @{query_result}",
-        "inputList": {
-            "mysql_conn": {
-                "title": "MySQL Connection"
-            },
-            "table_name": {
-                "title": "Table Name"
-            },
-            "columns": {
-                "title": "Columns"
-            },
-            "where": {
-                "title": "WHERE Clause"
-            },
-            "params": {
-                "title": "Bind Parameters"
-            },
-            "order_by": {
-                "title": "ORDER BY"
-            },
-            "limit": {
-                "title": "LIMIT"
-            },
-            "offset": {
-                "title": "OFFSET"
-            },
-            "sql": {
-                "title": "Custom SELECT SQL"
-            },
-            "return_dict": {
-                "title": "Return Dict Rows"
-            },
-            "fetch_size": {
-                "title": "Max Fetch Rows"
-            }
-        },
-        "outputList": {
-            "query_result": {
-                "title": "Query Result"
-            }
-        }
-    },
-    "MySQL.insert_data": {
-        "title": "Insert MySQL Data",
-        "comment": "Insert rows into MySQL table @{table_name}",
-        "inputList": {
-            "mysql_conn": {
-                "title": "MySQL Connection"
-            },
-            "table_name": {
-                "title": "Table Name"
-            },
-            "data": {
-                "title": "Data"
-            },
-            "columns": {
-                "title": "Columns"
-            },
-            "ignore_duplicates": {
-                "title": "INSERT IGNORE"
-            },
-            "batch_size": {
-                "title": "Batch Size"
-            },
-            "auto_commit": {
-                "title": "Auto Commit"
-            }
-        },
-        "outputList": {
-            "insert_result": {
-                "title": "Insert Result"
-            }
-        }
-    },
-    "MySQL.update_data": {
-        "title": "Update MySQL Data",
-        "comment": "Update rows in MySQL table @{table_name}",
-        "inputList": {
-            "mysql_conn": {
-                "title": "MySQL Connection"
-            },
-            "table_name": {
-                "title": "Table Name"
-            },
-            "data": {
-                "title": "Fields to Update"
-            },
-            "where": {
-                "title": "WHERE Clause"
-            },
-            "params": {
-                "title": "Bind Parameters"
-            },
-            "allow_update_all": {
-                "title": "Allow Full-Table Update"
-            },
-            "auto_commit": {
-                "title": "Auto Commit"
-            }
-        },
-        "outputList": {
-            "update_result": {
-                "title": "Update Result"
-            }
-        }
-    },
-    "MySQL.delete_data": {
-        "title": "Delete MySQL Data",
-        "comment": "Delete rows from MySQL table @{table_name}",
-        "inputList": {
-            "mysql_conn": {
-                "title": "MySQL Connection"
-            },
-            "table_name": {
-                "title": "Table Name"
-            },
-            "where": {
-                "title": "WHERE Clause"
-            },
-            "params": {
-                "title": "Bind Parameters"
-            },
-            "allow_delete_all": {
-                "title": "Allow Full-Table Delete"
-            },
-            "auto_commit": {
-                "title": "Auto Commit"
-            }
-        },
-        "outputList": {
-            "delete_result": {
-                "title": "Delete Result"
-            }
-        }
-    },
-    "MySQL.upsert_data": {
-        "title": "Upsert MySQL Data",
-        "comment": "Upsert rows into MySQL table @{table_name} via ON DUPLICATE KEY UPDATE",
-        "inputList": {
-            "mysql_conn": {
-                "title": "MySQL Connection"
-            },
-            "table_name": {
-                "title": "Table Name"
-            },
-            "data": {
-                "title": "Data"
-            },
-            "columns": {
-                "title": "Columns"
-            },
-            "key_columns": {
-                "title": "Key Columns"
-            },
-            "update_columns": {
-                "title": "Update Columns"
-            },
-            "batch_size": {
-                "title": "Batch Size"
-            },
-            "auto_commit": {
-                "title": "Auto Commit"
-            }
-        },
-        "outputList": {
-            "upsert_result": {
-                "title": "Upsert Result"
-            }
-        }
-    },
-    "MySQL.open_transaction": {
-        "title": "Open MySQL Transaction",
-        "comment": "Start an explicit transaction on @{mysql_conn}",
-        "inputList": {
-            "mysql_conn": {
-                "title": "MySQL Connection"
-            },
-            "isolation_level": {
-                "title": "Isolation Level"
-            }
-        },
-        "outputList": {
-            "tx_obj": {
-                "title": "MySQL Transaction Handle"
-            }
-        }
-    },
-    "MySQL.commit": {
-        "title": "Commit MySQL Transaction",
-        "comment": "Commit active MySQL transaction @{tx_obj}",
-        "inputList": {
-            "tx_obj": {
-                "title": "MySQL Transaction or Connection"
-            }
-        },
-        "outputList": {
-            "commit_result": {
-                "title": "Commit Result"
-            }
-        }
-    },
-    "MySQL.rollback": {
-        "title": "Rollback MySQL Transaction",
-        "comment": "Rollback active MySQL transaction @{tx_obj}",
-        "inputList": {
-            "tx_obj": {
-                "title": "MySQL Transaction or Connection"
-            }
-        },
-        "outputList": {
-            "rollback_result": {
-                "title": "Rollback Result"
-            }
-        }
-    },
-    "MySQL.close_transaction": {
-        "title": "Close MySQL Transaction",
-        "comment": "Close MySQL transaction handle @{tx_obj}",
-        "inputList": {
-            "tx_obj": {
-                "title": "MySQL Transaction Handle"
-            },
-            "rollback_uncommitted": {
-                "title": "Auto-Rollback Uncommitted Changes"
-            }
-        },
-        "outputList": {
-            "close_result": {
-                "title": "Close Result"
-            }
-        }
-    },
-    "Redis.connect": {
-        "title": "Connect Redis",
-        "comment": "Connect to Redis @{host}:@{port} (DB @{db})",
-        "inputList": {
-            "host": {
-                "title": "Host"
-            },
-            "port": {
-                "title": "Port"
-            },
-            "db": {
-                "title": "Database Index"
-            },
-            "password": {
-                "title": "Password"
-            },
-            "username": {
-                "title": "Username (ACL)"
-            },
-            "ssl": {
-                "title": "Use SSL/TLS"
-            },
-            "socket_timeout": {
-                "title": "Socket Timeout (s)"
-            },
-            "decode_responses": {
-                "title": "Decode Responses"
-            },
-            "test_connection": {
-                "title": "Verify with PING"
-            }
-        },
-        "outputList": {
-            "redis_conn": {
-                "title": "Redis Connection"
-            }
-        }
-    },
-    "Redis.close": {
-        "title": "Close Redis Connection",
-        "comment": "Close Redis connection @{redis_conn}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis Connection"
-            }
-        },
-        "outputList": {
-            "close_result": {
-                "title": "Close Result"
-            }
-        }
-    },
-    "Redis.set_string": {
-        "title": "Set Redis String",
-        "comment": "Set string key @{key} in Redis",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis Connection"
-            },
-            "key": {
-                "title": "Key"
-            },
-            "value": {
-                "title": "Value"
-            },
-            "ex": {
-                "title": "Expire (s)"
-            },
-            "nx": {
-                "title": "Only If Not Exists (NX)"
-            },
-            "xx": {
-                "title": "Only If Exists (XX)"
-            }
-        },
-        "outputList": {
-            "set_result": {
-                "title": "Set Result"
-            }
-        }
-    },
-    "Redis.get_string": {
-        "title": "Get Redis String",
-        "comment": "Get string value for key @{key}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis Connection"
-            },
-            "key": {
-                "title": "Key"
-            }
-        },
-        "outputList": {
-            "value": {
-                "title": "Value"
-            }
-        }
-    },
-    "Redis.list_rpush": {
-        "title": "Redis List Right Push",
-        "comment": "Append @{values} to tail of Redis list @{key}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis Connection"
-            },
-            "key": {
-                "title": "List Key"
-            },
-            "values": {
-                "title": "Values"
-            }
-        },
-        "outputList": {
-            "list_length": {
-                "title": "List Length"
-            }
-        }
-    },
-    "Redis.list_lpush": {
-        "title": "Redis List Left Push",
-        "comment": "Prepend @{values} to head of Redis list @{key}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis Connection"
-            },
-            "key": {
-                "title": "List Key"
-            },
-            "values": {
-                "title": "Values"
-            }
-        },
-        "outputList": {
-            "list_length": {
-                "title": "List Length"
-            }
-        }
-    },
-    "Redis.list_rpop": {
-        "title": "Redis List Right Pop",
-        "comment": "Remove and return last item from Redis list @{key}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis Connection"
-            },
-            "key": {
-                "title": "List Key"
-            }
-        },
-        "outputList": {
-            "removed_value": {
-                "title": "Removed Value"
-            }
-        }
-    },
-    "Redis.list_lpop": {
-        "title": "Redis List Left Pop",
-        "comment": "Remove and return first item from Redis list @{key}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis Connection"
-            },
-            "key": {
-                "title": "List Key"
-            }
-        },
-        "outputList": {
-            "removed_value": {
-                "title": "Removed Value"
-            }
-        }
-    },
-    "Redis.list_range": {
-        "title": "Redis List Range",
-        "comment": "Get elements @{start}..@{end} from Redis list @{key}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis Connection"
-            },
-            "key": {
-                "title": "List Key"
-            },
-            "start": {
-                "title": "Start Index"
-            },
-            "end": {
-                "title": "End Index"
-            }
-        },
-        "outputList": {
-            "items": {
-                "title": "Items"
-            }
-        }
-    },
-    "Redis.list_len": {
-        "title": "Redis List Length",
-        "comment": "Get length of Redis list @{key}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis Connection"
-            },
-            "key": {
-                "title": "List Key"
-            }
-        },
-        "outputList": {
-            "list_length": {
-                "title": "List Length"
-            }
-        }
-    },
-    "Redis.list_index": {
-        "title": "Get Redis List Value",
-        "comment": "Get element or full list from Redis list @{key}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis Connection"
-            },
-            "key": {
-                "title": "List Key"
-            },
-            "index": {
-                "title": "Index"
-            }
-        },
-        "outputList": {
-            "value": {
-                "title": "Value"
-            }
-        }
-    },
-    "Redis.hash_keys": {
-        "title": "Redis Hash Keys",
-        "comment": "Get all field names from Redis hash @{key}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis Connection"
-            },
-            "key": {
-                "title": "Hash Key"
-            }
-        },
-        "outputList": {
-            "fields": {
-                "title": "Fields"
-            }
-        }
-    },
-    "Redis.hash_get_all": {
-        "title": "Redis Hash Get All",
-        "comment": "Get all fields and values from Redis hash @{key}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis Connection"
-            },
-            "key": {
-                "title": "Hash Key"
-            }
-        },
-        "outputList": {
-            "hash_data": {
-                "title": "Hash Dict"
-            }
-        }
-    },
-    "Redis.hash_get": {
-        "title": "Redis Hash Get Field",
-        "comment": "Get field @{field} from Redis hash @{key}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis Connection"
-            },
-            "key": {
-                "title": "Hash Key"
-            },
-            "field": {
-                "title": "Field"
-            }
-        },
-        "outputList": {
-            "value": {
-                "title": "Value"
-            }
-        }
-    },
-    "Redis.hash_set": {
-        "title": "Redis Hash Set",
-        "comment": "Set field or mapping in Redis hash @{key}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis Connection"
-            },
-            "key": {
-                "title": "Hash Key"
-            },
-            "field": {
-                "title": "Field"
-            },
-            "value": {
-                "title": "Value"
-            },
-            "mapping": {
-                "title": "Mapping Dict"
-            }
-        },
-        "outputList": {
-            "added_count": {
-                "title": "Added Fields Count"
-            }
-        }
-    },
-    "Redis.expire": {
-        "title": "Set Redis Key Expiration",
-        "comment": "Set TTL of @{seconds}s on Redis key @{key}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis Connection"
-            },
-            "key": {
-                "title": "Key"
-            },
-            "seconds": {
-                "title": "Seconds"
-            }
-        },
-        "outputList": {
-            "expire_result": {
-                "title": "Expire Result"
-            }
-        }
-    },
-    "Redis.set_members": {
-        "title": "Redis Set Members",
-        "comment": "Get all members of Redis set @{key}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis Connection"
-            },
-            "key": {
-                "title": "Set Key"
-            }
-        },
-        "outputList": {
-            "members": {
-                "title": "Members"
-            }
-        }
-    },
-    "Redis.set_add": {
-        "title": "Redis Set Add",
-        "comment": "Add @{values} to Redis set @{key}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis Connection"
-            },
-            "key": {
-                "title": "Set Key"
-            },
-            "values": {
-                "title": "Values"
-            }
-        },
-        "outputList": {
-            "added_count": {
-                "title": "Added Count"
-            }
-        }
-    },
-    "Redis.set_remove": {
-        "title": "Redis Set Remove",
-        "comment": "Remove @{values} from Redis set @{key}",
-        "inputList": {
-            "redis_conn": {
-                "title": "Redis Connection"
-            },
-            "key": {
-                "title": "Set Key"
-            },
-            "values": {
-                "title": "Values"
-            }
-        },
-        "outputList": {
-            "removed_count": {
-                "title": "Removed Count"
-            }
-        }
-    },
-    "SQLServer.connect": {
-        "title": "Connect SQL Server",
-        "comment": "Connect to SQL Server @{host}:@{port}/@{database}",
-        "inputList": {
-            "host": {
-                "title": "Host"
-            },
-            "port": {
-                "title": "Port"
-            },
-            "database": {
-                "title": "Database"
-            },
-            "user": {
-                "title": "Username"
-            },
-            "password": {
-                "title": "Password"
-            },
-            "odbc_driver": {
-                "title": "ODBC Driver"
-            },
-            "trusted_connection": {
-                "title": "Trusted Connection"
-            },
-            "encrypt": {
-                "title": "Encrypt"
-            },
-            "trust_server_certificate": {
-                "title": "Trust Server Certificate"
-            },
-            "connect_timeout": {
-                "title": "Connect Timeout (s)"
-            }
-        },
-        "outputList": {
-            "mssql_conn": {
-                "title": "SQL Server Connection"
-            }
-        }
-    },
-    "SQLServer.close": {
-        "title": "Close SQL Server Connection",
-        "comment": "Close SQL Server connection @{mssql_conn}",
-        "inputList": {
-            "mssql_conn": {
-                "title": "SQL Server Connection"
-            }
-        },
-        "outputList": {
-            "close_result": {
-                "title": "Close Result"
-            }
-        }
-    },
-    "SQLServer.execute_sql": {
-        "title": "Execute SQL Server SQL",
-        "comment": "Execute T-SQL statement on @{mssql_conn}",
-        "inputList": {
-            "mssql_conn": {
-                "title": "SQL Server Connection"
-            },
-            "sql": {
-                "title": "SQL Statement"
-            },
-            "params": {
-                "title": "Bind Parameters"
-            },
-            "return_dict": {
-                "title": "Return Dict Rows"
-            },
-            "fetch_size": {
-                "title": "Max Fetch Rows"
-            },
-            "auto_commit": {
-                "title": "Auto Commit"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Execution Result"
-            }
-        }
-    },
-    "SQLServer.query_data": {
-        "title": "Query SQL Server Data",
-        "comment": "Query data from SQL Server and save to @{query_result}",
-        "inputList": {
-            "mssql_conn": {
-                "title": "SQL Server Connection"
-            },
-            "table_name": {
-                "title": "Table Name"
-            },
-            "columns": {
-                "title": "Columns"
-            },
-            "where": {
-                "title": "WHERE Clause"
-            },
-            "params": {
-                "title": "Bind Parameters"
-            },
-            "order_by": {
-                "title": "ORDER BY"
-            },
-            "limit": {
-                "title": "TOP / FETCH Limit"
-            },
-            "offset": {
-                "title": "OFFSET"
-            },
-            "sql": {
-                "title": "Custom SELECT SQL"
-            },
-            "return_dict": {
-                "title": "Return Dict Rows"
-            },
-            "fetch_size": {
-                "title": "Max Fetch Rows"
-            }
-        },
-        "outputList": {
-            "query_result": {
-                "title": "Query Result"
-            }
-        }
-    },
-    "SQLServer.insert_data": {
-        "title": "Insert SQL Server Data",
-        "comment": "Insert single or batch rows into SQL Server table @{table_name}",
-        "inputList": {
-            "mssql_conn": {
-                "title": "SQL Server Connection"
-            },
-            "table_name": {
-                "title": "Table Name"
-            },
-            "data": {
-                "title": "Data"
-            },
-            "columns": {
-                "title": "Columns"
-            },
-            "batch_size": {
-                "title": "Batch Size"
-            },
-            "fast_executemany": {
-                "title": "Use fast_executemany"
-            },
-            "auto_commit": {
-                "title": "Auto Commit"
-            }
-        },
-        "outputList": {
-            "insert_result": {
-                "title": "Insert Result"
-            }
-        }
-    },
-    "SQLServer.update_data": {
-        "title": "Update SQL Server Data",
-        "comment": "Update rows in SQL Server table @{table_name}",
-        "inputList": {
-            "mssql_conn": {
-                "title": "SQL Server Connection"
-            },
-            "table_name": {
-                "title": "Table Name"
-            },
-            "data": {
-                "title": "Fields to Update"
-            },
-            "where": {
-                "title": "WHERE Clause"
-            },
-            "params": {
-                "title": "Bind Parameters"
-            },
-            "allow_update_all": {
-                "title": "Allow Full-Table Update"
-            },
-            "auto_commit": {
-                "title": "Auto Commit"
-            }
-        },
-        "outputList": {
-            "update_result": {
-                "title": "Update Result"
-            }
-        }
-    },
-    "SQLServer.delete_data": {
-        "title": "Delete SQL Server Data",
-        "comment": "Delete rows from SQL Server table @{table_name}",
-        "inputList": {
-            "mssql_conn": {
-                "title": "SQL Server Connection"
-            },
-            "table_name": {
-                "title": "Table Name"
-            },
-            "where": {
-                "title": "WHERE Clause"
-            },
-            "params": {
-                "title": "Bind Parameters"
-            },
-            "allow_delete_all": {
-                "title": "Allow Full-Table Delete"
-            },
-            "auto_commit": {
-                "title": "Auto Commit"
-            }
-        },
-        "outputList": {
-            "delete_result": {
-                "title": "Delete Result"
-            }
-        }
-    },
-    "SQLServer.upsert_data": {
-        "title": "Upsert SQL Server Data (MERGE INTO)",
-        "comment": "Upsert rows into SQL Server table @{table_name} by @{key_columns}",
-        "inputList": {
-            "mssql_conn": {
-                "title": "SQL Server Connection"
-            },
-            "table_name": {
-                "title": "Table Name"
-            },
-            "data": {
-                "title": "Data"
-            },
-            "key_columns": {
-                "title": "Key Columns"
-            },
-            "columns": {
-                "title": "Columns"
-            },
-            "update_columns": {
-                "title": "Update Columns"
-            },
-            "batch_size": {
-                "title": "Batch Size"
-            },
-            "auto_commit": {
-                "title": "Auto Commit"
-            }
-        },
-        "outputList": {
-            "upsert_result": {
-                "title": "Upsert Result"
-            }
-        }
-    },
-    "Hana.connect": {
-        "title": "Connect SAP HANA",
-        "comment": "Connect to SAP HANA @{host}:@{port}",
-        "inputList": {
-            "host": {
-                "title": "Host"
-            },
-            "port": {
-                "title": "Port"
-            },
-            "user": {
-                "title": "Username"
-            },
-            "password": {
-                "title": "Password"
-            },
-            "schema": {
-                "title": "Default Schema"
-            },
-            "encrypt": {
-                "title": "Enable TLS Encryption"
-            },
-            "ssl_validate_certificate": {
-                "title": "Validate SSL Certificate"
-            },
-            "autocommit": {
-                "title": "Autocommit"
-            },
-            "connect_timeout": {
-                "title": "Connect Timeout (s)"
-            }
-        },
-        "outputList": {
-            "hana_conn": {
-                "title": "SAP HANA Connection"
-            }
-        }
-    },
-    "Hana.batch_insert": {
-        "title": "SAP HANA Batch Insert",
-        "comment": "Batch insert rows into SAP HANA table @{table_name}",
-        "inputList": {
-            "hana_conn": {
-                "title": "SAP HANA Connection"
-            },
-            "table_name": {
-                "title": "Table Name"
-            },
-            "rows": {
-                "title": "Rows"
-            },
-            "columns": {
-                "title": "Columns"
-            },
-            "upsert": {
-                "title": "UPSERT WITH PRIMARY KEY"
-            },
-            "batch_size": {
-                "title": "Batch Size"
-            },
-            "auto_commit": {
-                "title": "Auto Commit"
-            }
-        },
-        "outputList": {
-            "insert_result": {
-                "title": "Batch Insert Result"
-            }
-        }
-    },
-    "Hana.execute_sql": {
-        "title": "Execute SAP HANA SQL",
-        "comment": "Execute SQL statement on SAP HANA @{hana_conn}",
-        "inputList": {
-            "hana_conn": {
-                "title": "SAP HANA Connection"
-            },
-            "sql": {
-                "title": "SQL Statement"
-            },
-            "params": {
-                "title": "Bind Parameters"
-            },
-            "return_dict": {
-                "title": "Return Dict Rows"
-            },
-            "fetch_size": {
-                "title": "Max Fetch Rows"
-            },
-            "auto_commit": {
-                "title": "Auto Commit"
-            }
-        },
-        "outputList": {
-            "result": {
-                "title": "Execution Result"
-            }
-        }
-    },
-    "Hana.close": {
-        "title": "Close SAP HANA Connection",
-        "comment": "Close SAP HANA connection @{hana_conn}",
-        "inputList": {
-            "hana_conn": {
-                "title": "SAP HANA Connection"
-            }
-        },
-        "outputList": {
-            "close_result": {
-                "title": "Close Result"
-            }
-        }
+  "Database.connect_database": {
+    "title": "Connect Database",
+    "comment": "Connect to @{db_type} database and save connection to @{database_obj}",
+    "inputList": {
+      "connect_info": {
+        "title": "Connection Config",
+        "tip": "Dictionary with host, port, user, password, and database name"
+      },
+      "db_type": {
+        "title": "Database Type",
+        "tip": "Select database engine type (MySQL, PostgreSQL, SQLite, Oracle, SQL Server, etc.)"
+      }
+    },
+    "outputList": {
+      "database_obj": {
+        "title": "Database Connection",
+        "tip": "Database connection handle for subsequent SQL operations"
+      },
+      "connect_db_obj": {
+        "title": "Database Connection"
+      }
     }
+  },
+  "Database.disconnect_database": {
+    "title": "Disconnect Database",
+    "comment": "Close database connection @{database_obj}",
+    "inputList": {
+      "database_obj": {
+        "title": "Database Connection",
+        "tip": "Connection handle returned by Connect Database"
+      }
+    }
+  },
+  "Database.execute_sql": {
+    "title": "Execute SQL",
+    "comment": "Execute SQL statement on @{database_obj}",
+    "inputList": {
+      "database_obj": {
+        "title": "Database Connection",
+        "tip": "Active database connection handle"
+      },
+      "sql": {
+        "title": "SQL Statement",
+        "tip": "INSERT / UPDATE / DELETE / DDL SQL statement to execute"
+      }
+    }
+  },
+  "Database.query_sql": {
+    "title": "Query SQL",
+    "comment": "Query @{database_obj} and save rows to @{query_result}",
+    "inputList": {
+      "database_obj": {
+        "title": "Database Connection",
+        "tip": "Active database connection handle"
+      },
+      "sql": {
+        "title": "SELECT Query",
+        "tip": "SQL SELECT query to run"
+      }
+    },
+    "outputList": {
+      "query_result": {
+        "title": "Query Result",
+        "tip": "List of returned rows"
+      },
+      "query_db_result": {
+        "title": "Query Result"
+      }
+    }
+  },
+  "Database.batch_insert": {
+    "title": "Batch Insert Rows",
+    "comment": "Batch insert @{rows} into @{table_name} and save summary to @{insert_result}",
+    "inputList": {
+      "database_obj": {
+        "title": "Database Connection",
+        "tip": "Database connection handle from Connect Database or DB-API connection"
+      },
+      "table_name": {
+        "title": "Target Table Name",
+        "tip": "Destination table name (supports schema.table)"
+      },
+      "rows": {
+        "title": "Rows to Insert",
+        "tip": "List of dicts (e.g. [{\"col\": val}]) or 2D list (requires Target Columns)"
+      },
+      "columns": {
+        "title": "Target Columns",
+        "tip": "Optional for dict rows; required when rows is a 2D list"
+      },
+      "batch_size": {
+        "title": "Batch Commit Size",
+        "tip": "Maximum rows per executemany chunk (default: 500)"
+      }
+    },
+    "outputList": {
+      "insert_result": {
+        "title": "Batch Insert Result",
+        "tip": "Dictionary containing inserted row count, table name, columns, and status"
+      }
+    }
+  },
+  "Oracle.create_pool": {
+    "title": "Create Oracle Pool",
+    "comment": "Create an Oracle connection pool for @{host}:@{port}",
+    "inputList": {
+      "host": {
+        "title": "Host"
+      },
+      "port": {
+        "title": "Port"
+      },
+      "user": {
+        "title": "Username"
+      },
+      "password": {
+        "title": "Password"
+      },
+      "service_name": {
+        "title": "Service Name"
+      },
+      "sid": {
+        "title": "SID"
+      },
+      "dsn": {
+        "title": "Full DSN"
+      },
+      "min_size": {
+        "title": "Min Connections"
+      },
+      "max_size": {
+        "title": "Max Connections"
+      },
+      "increment": {
+        "title": "Increment"
+      },
+      "thick_lib_dir": {
+        "title": "Instant Client Dir"
+      },
+      "timeout": {
+        "title": "Idle Timeout (s)"
+      }
+    },
+    "outputList": {
+      "oracle_pool": {
+        "title": "Oracle Pool Handle"
+      }
+    }
+  },
+  "Oracle.execute_sql": {
+    "title": "Execute Oracle SQL",
+    "comment": "Execute SQL statement on Oracle pool @{oracle_pool}",
+    "inputList": {
+      "oracle_pool": {
+        "title": "Oracle Pool Handle"
+      },
+      "sql": {
+        "title": "SQL Statement"
+      },
+      "params": {
+        "title": "Bind Parameters"
+      },
+      "return_dict": {
+        "title": "Return Dict Rows"
+      },
+      "fetch_size": {
+        "title": "Max Fetch Rows"
+      },
+      "auto_commit": {
+        "title": "Auto Commit"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Execution Result"
+      }
+    }
+  },
+  "Oracle.batch_insert": {
+    "title": "Oracle Batch Insert",
+    "comment": "Batch insert rows into Oracle table @{table_name}",
+    "inputList": {
+      "oracle_pool": {
+        "title": "Oracle Pool Handle"
+      },
+      "table_name": {
+        "title": "Target Table"
+      },
+      "rows": {
+        "title": "Rows"
+      },
+      "columns": {
+        "title": "Columns"
+      },
+      "batch_size": {
+        "title": "Batch Size"
+      },
+      "auto_commit": {
+        "title": "Auto Commit"
+      }
+    },
+    "outputList": {
+      "insert_result": {
+        "title": "Batch Insert Result"
+      }
+    }
+  },
+  "Oracle.upsert": {
+    "title": "Oracle Upsert (MERGE INTO)",
+    "comment": "Batch upsert rows into Oracle table @{table_name} by @{key_columns}",
+    "inputList": {
+      "oracle_pool": {
+        "title": "Oracle Pool Handle"
+      },
+      "table_name": {
+        "title": "Target Table"
+      },
+      "rows": {
+        "title": "Rows"
+      },
+      "key_columns": {
+        "title": "Key Columns"
+      },
+      "columns": {
+        "title": "Columns"
+      },
+      "update_columns": {
+        "title": "Update Columns"
+      },
+      "batch_size": {
+        "title": "Batch Size"
+      },
+      "auto_commit": {
+        "title": "Auto Commit"
+      }
+    },
+    "outputList": {
+      "upsert_result": {
+        "title": "Upsert Result"
+      }
+    }
+  },
+  "Oracle.execute_transaction": {
+    "title": "Execute Oracle Transaction",
+    "comment": "Run multiple SQL statements atomically on Oracle pool @{oracle_pool}",
+    "inputList": {
+      "oracle_pool": {
+        "title": "Oracle Pool Handle"
+      },
+      "statements": {
+        "title": "SQL Statements"
+      },
+      "return_dict": {
+        "title": "Return Dict Rows"
+      }
+    },
+    "outputList": {
+      "tx_result": {
+        "title": "Transaction Result"
+      }
+    }
+  },
+  "Oracle.close_pool": {
+    "title": "Close Oracle Pool",
+    "comment": "Close Oracle connection pool @{oracle_pool}",
+    "inputList": {
+      "oracle_pool": {
+        "title": "Oracle Pool Handle"
+      },
+      "force": {
+        "title": "Force Close"
+      }
+    },
+    "outputList": {
+      "close_result": {
+        "title": "Close Result"
+      }
+    }
+  },
+  "Oracle.call_procedure": {
+    "title": "Call Oracle Stored Procedure",
+    "comment": "Call Oracle stored procedure @{proc_name}",
+    "inputList": {
+      "oracle_pool": {
+        "title": "Oracle Pool Handle"
+      },
+      "proc_name": {
+        "title": "Procedure Name"
+      },
+      "in_params": {
+        "title": "Input Parameters"
+      },
+      "out_param_types": {
+        "title": "Output Parameter Types"
+      },
+      "return_dict": {
+        "title": "Return Dict Rows for Cursors"
+      },
+      "auto_commit": {
+        "title": "Auto Commit"
+      }
+    },
+    "outputList": {
+      "proc_result": {
+        "title": "Procedure Result"
+      }
+    }
+  },
+  "PostgreSQL.connect": {
+    "title": "Connect PostgreSQL",
+    "comment": "Connect to PostgreSQL @{host}:@{port}/@{database}",
+    "inputList": {
+      "host": {
+        "title": "Host"
+      },
+      "port": {
+        "title": "Port"
+      },
+      "database": {
+        "title": "Database"
+      },
+      "user": {
+        "title": "Username"
+      },
+      "password": {
+        "title": "Password"
+      },
+      "schema": {
+        "title": "Default Schema"
+      },
+      "sslmode": {
+        "title": "SSL Mode"
+      },
+      "connect_timeout": {
+        "title": "Connect Timeout (s)"
+      }
+    },
+    "outputList": {
+      "pg_conn": {
+        "title": "PostgreSQL Connection"
+      }
+    }
+  },
+  "PostgreSQL.execute_sql": {
+    "title": "Execute PostgreSQL SQL",
+    "comment": "Execute SQL statement on PostgreSQL @{pg_conn}",
+    "inputList": {
+      "pg_conn": {
+        "title": "PostgreSQL Connection"
+      },
+      "sql": {
+        "title": "SQL Statement"
+      },
+      "params": {
+        "title": "Bind Parameters"
+      },
+      "auto_commit": {
+        "title": "Auto Commit"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Execution Result"
+      }
+    }
+  },
+  "PostgreSQL.insert_record": {
+    "title": "Insert PostgreSQL Record",
+    "comment": "Insert a single record into PostgreSQL table @{table_name}",
+    "inputList": {
+      "pg_conn": {
+        "title": "PostgreSQL Connection"
+      },
+      "table_name": {
+        "title": "Target Table"
+      },
+      "record": {
+        "title": "Record Dict"
+      },
+      "returning_columns": {
+        "title": "RETURNING Columns"
+      },
+      "on_conflict_do_nothing": {
+        "title": "ON CONFLICT DO NOTHING"
+      },
+      "auto_commit": {
+        "title": "Auto Commit"
+      }
+    },
+    "outputList": {
+      "insert_result": {
+        "title": "Insert Result"
+      }
+    }
+  },
+  "PostgreSQL.batch_insert": {
+    "title": "Batch Insert PostgreSQL Records",
+    "comment": "Batch insert rows into PostgreSQL table @{table_name}",
+    "inputList": {
+      "pg_conn": {
+        "title": "PostgreSQL Connection"
+      },
+      "table_name": {
+        "title": "Target Table"
+      },
+      "rows": {
+        "title": "Rows"
+      },
+      "columns": {
+        "title": "Columns"
+      },
+      "batch_size": {
+        "title": "Batch Size"
+      },
+      "on_conflict_do_nothing": {
+        "title": "ON CONFLICT DO NOTHING"
+      },
+      "auto_commit": {
+        "title": "Auto Commit"
+      }
+    },
+    "outputList": {
+      "batch_result": {
+        "title": "Batch Insert Result"
+      }
+    }
+  },
+  "PostgreSQL.query_sql": {
+    "title": "Query PostgreSQL SQL",
+    "comment": "Run SELECT query on PostgreSQL @{pg_conn}",
+    "inputList": {
+      "pg_conn": {
+        "title": "PostgreSQL Connection"
+      },
+      "sql": {
+        "title": "SELECT Query"
+      },
+      "params": {
+        "title": "Bind Parameters"
+      },
+      "return_dict": {
+        "title": "Return Dict Rows"
+      },
+      "fetch_size": {
+        "title": "Max Fetch Rows"
+      }
+    },
+    "outputList": {
+      "query_result": {
+        "title": "Query Result"
+      }
+    }
+  },
+  "PostgreSQL.close": {
+    "title": "Close PostgreSQL Connection",
+    "comment": "Close PostgreSQL connection @{pg_conn}",
+    "inputList": {
+      "pg_conn": {
+        "title": "PostgreSQL Connection"
+      }
+    },
+    "outputList": {
+      "close_result": {
+        "title": "Close Result"
+      }
+    }
+  },
+  "SQLite3.connect": {
+    "title": "Connect SQLite3 Database",
+    "comment": "Connect to SQLite3 database @{db_path}",
+    "inputList": {
+      "db_path": {
+        "title": "Database File Path"
+      },
+      "timeout": {
+        "title": "Lock Timeout (s)"
+      },
+      "enable_wal": {
+        "title": "Enable WAL Mode"
+      },
+      "check_same_thread": {
+        "title": "Check Same Thread"
+      }
+    },
+    "outputList": {
+      "sqlite_conn": {
+        "title": "SQLite3 Connection"
+      }
+    }
+  },
+  "SQLite3.close": {
+    "title": "Close SQLite3 Database",
+    "comment": "Close SQLite3 connection @{sqlite_conn}",
+    "inputList": {
+      "sqlite_conn": {
+        "title": "SQLite3 Connection"
+      }
+    },
+    "outputList": {
+      "close_result": {
+        "title": "Close Result"
+      }
+    }
+  },
+  "SQLite3.execute_sql": {
+    "title": "Execute SQLite3 SQL",
+    "comment": "Execute SQL statement on SQLite3 @{sqlite_conn}",
+    "inputList": {
+      "sqlite_conn": {
+        "title": "SQLite3 Connection"
+      },
+      "sql": {
+        "title": "SQL Statement"
+      },
+      "params": {
+        "title": "Bind Parameters"
+      },
+      "return_dict": {
+        "title": "Return Dict Rows"
+      },
+      "fetch_size": {
+        "title": "Max Fetch Rows"
+      },
+      "auto_commit": {
+        "title": "Auto Commit"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Execution Result"
+      }
+    }
+  },
+  "SQLite3.query_table": {
+    "title": "Query SQLite3 Table",
+    "comment": "Query SQLite3 table @{table_name}",
+    "inputList": {
+      "sqlite_conn": {
+        "title": "SQLite3 Connection"
+      },
+      "table_name": {
+        "title": "Table Name"
+      },
+      "columns": {
+        "title": "Columns"
+      },
+      "where": {
+        "title": "WHERE Clause"
+      },
+      "params": {
+        "title": "Bind Parameters"
+      },
+      "order_by": {
+        "title": "ORDER BY"
+      },
+      "limit": {
+        "title": "LIMIT"
+      },
+      "offset": {
+        "title": "OFFSET"
+      },
+      "return_dict": {
+        "title": "Return Dict Rows"
+      }
+    },
+    "outputList": {
+      "query_result": {
+        "title": "Query Result"
+      }
+    }
+  },
+  "SQLite3.batch_insert": {
+    "title": "SQLite3 Batch Insert",
+    "comment": "Batch insert rows into SQLite3 table @{table_name}",
+    "inputList": {
+      "sqlite_conn": {
+        "title": "SQLite3 Connection"
+      },
+      "table_name": {
+        "title": "Table Name"
+      },
+      "rows": {
+        "title": "Rows"
+      },
+      "columns": {
+        "title": "Columns"
+      },
+      "conflict_policy": {
+        "title": "Conflict Policy"
+      },
+      "batch_size": {
+        "title": "Batch Size"
+      },
+      "auto_commit": {
+        "title": "Auto Commit"
+      }
+    },
+    "outputList": {
+      "insert_result": {
+        "title": "Batch Insert Result"
+      }
+    }
+  },
+  "SQLite3.export_to_csv": {
+    "title": "Export SQLite3 Data to CSV",
+    "comment": "Export SQLite3 data to @{csv_path}",
+    "inputList": {
+      "sqlite_conn": {
+        "title": "SQLite3 Connection"
+      },
+      "csv_path": {
+        "title": "CSV File Path"
+      },
+      "table_name": {
+        "title": "Table Name"
+      },
+      "sql": {
+        "title": "Custom SQL Query"
+      },
+      "params": {
+        "title": "Bind Parameters"
+      },
+      "include_header": {
+        "title": "Include Header"
+      },
+      "encoding": {
+        "title": "Encoding"
+      },
+      "delimiter": {
+        "title": "Delimiter"
+      }
+    },
+    "outputList": {
+      "export_result": {
+        "title": "Export Result"
+      }
+    }
+  },
+  "MySQL.connect": {
+    "title": "Connect MySQL Database",
+    "comment": "Connect to MySQL @{host}:@{port}/@{database}",
+    "inputList": {
+      "host": {
+        "title": "Host"
+      },
+      "port": {
+        "title": "Port"
+      },
+      "user": {
+        "title": "Username"
+      },
+      "password": {
+        "title": "Password"
+      },
+      "database": {
+        "title": "Database"
+      },
+      "charset": {
+        "title": "Charset"
+      },
+      "connect_timeout": {
+        "title": "Connect Timeout (s)"
+      },
+      "autocommit": {
+        "title": "Autocommit"
+      }
+    },
+    "outputList": {
+      "mysql_conn": {
+        "title": "MySQL Connection"
+      }
+    }
+  },
+  "MySQL.close": {
+    "title": "Close MySQL Connection",
+    "comment": "Close MySQL connection @{mysql_conn}",
+    "inputList": {
+      "mysql_conn": {
+        "title": "MySQL Connection"
+      }
+    },
+    "outputList": {
+      "close_result": {
+        "title": "Close Result"
+      }
+    }
+  },
+  "MySQL.query_data": {
+    "title": "Query MySQL Data",
+    "comment": "Query data from MySQL and save to @{query_result}",
+    "inputList": {
+      "mysql_conn": {
+        "title": "MySQL Connection"
+      },
+      "table_name": {
+        "title": "Table Name"
+      },
+      "columns": {
+        "title": "Columns"
+      },
+      "where": {
+        "title": "WHERE Clause"
+      },
+      "params": {
+        "title": "Bind Parameters"
+      },
+      "order_by": {
+        "title": "ORDER BY"
+      },
+      "limit": {
+        "title": "LIMIT"
+      },
+      "offset": {
+        "title": "OFFSET"
+      },
+      "sql": {
+        "title": "Custom SELECT SQL"
+      },
+      "return_dict": {
+        "title": "Return Dict Rows"
+      },
+      "fetch_size": {
+        "title": "Max Fetch Rows"
+      }
+    },
+    "outputList": {
+      "query_result": {
+        "title": "Query Result"
+      }
+    }
+  },
+  "MySQL.insert_data": {
+    "title": "Insert MySQL Data",
+    "comment": "Insert rows into MySQL table @{table_name}",
+    "inputList": {
+      "mysql_conn": {
+        "title": "MySQL Connection"
+      },
+      "table_name": {
+        "title": "Table Name"
+      },
+      "data": {
+        "title": "Data"
+      },
+      "columns": {
+        "title": "Columns"
+      },
+      "ignore_duplicates": {
+        "title": "INSERT IGNORE"
+      },
+      "batch_size": {
+        "title": "Batch Size"
+      },
+      "auto_commit": {
+        "title": "Auto Commit"
+      }
+    },
+    "outputList": {
+      "insert_result": {
+        "title": "Insert Result"
+      }
+    }
+  },
+  "MySQL.update_data": {
+    "title": "Update MySQL Data",
+    "comment": "Update rows in MySQL table @{table_name}",
+    "inputList": {
+      "mysql_conn": {
+        "title": "MySQL Connection"
+      },
+      "table_name": {
+        "title": "Table Name"
+      },
+      "data": {
+        "title": "Fields to Update"
+      },
+      "where": {
+        "title": "WHERE Clause"
+      },
+      "params": {
+        "title": "Bind Parameters"
+      },
+      "allow_update_all": {
+        "title": "Allow Full-Table Update"
+      },
+      "auto_commit": {
+        "title": "Auto Commit"
+      }
+    },
+    "outputList": {
+      "update_result": {
+        "title": "Update Result"
+      }
+    }
+  },
+  "MySQL.delete_data": {
+    "title": "Delete MySQL Data",
+    "comment": "Delete rows from MySQL table @{table_name}",
+    "inputList": {
+      "mysql_conn": {
+        "title": "MySQL Connection"
+      },
+      "table_name": {
+        "title": "Table Name"
+      },
+      "where": {
+        "title": "WHERE Clause"
+      },
+      "params": {
+        "title": "Bind Parameters"
+      },
+      "allow_delete_all": {
+        "title": "Allow Full-Table Delete"
+      },
+      "auto_commit": {
+        "title": "Auto Commit"
+      }
+    },
+    "outputList": {
+      "delete_result": {
+        "title": "Delete Result"
+      }
+    }
+  },
+  "MySQL.upsert_data": {
+    "title": "Upsert MySQL Data",
+    "comment": "Upsert rows into MySQL table @{table_name} via ON DUPLICATE KEY UPDATE",
+    "inputList": {
+      "mysql_conn": {
+        "title": "MySQL Connection"
+      },
+      "table_name": {
+        "title": "Table Name"
+      },
+      "data": {
+        "title": "Data"
+      },
+      "columns": {
+        "title": "Columns"
+      },
+      "key_columns": {
+        "title": "Key Columns"
+      },
+      "update_columns": {
+        "title": "Update Columns"
+      },
+      "batch_size": {
+        "title": "Batch Size"
+      },
+      "auto_commit": {
+        "title": "Auto Commit"
+      }
+    },
+    "outputList": {
+      "upsert_result": {
+        "title": "Upsert Result"
+      }
+    }
+  },
+  "MySQL.open_transaction": {
+    "title": "Open MySQL Transaction",
+    "comment": "Start an explicit transaction on @{mysql_conn}",
+    "inputList": {
+      "mysql_conn": {
+        "title": "MySQL Connection"
+      },
+      "isolation_level": {
+        "title": "Isolation Level"
+      }
+    },
+    "outputList": {
+      "tx_obj": {
+        "title": "MySQL Transaction Handle"
+      }
+    }
+  },
+  "MySQL.commit": {
+    "title": "Commit MySQL Transaction",
+    "comment": "Commit active MySQL transaction @{tx_obj}",
+    "inputList": {
+      "tx_obj": {
+        "title": "MySQL Transaction or Connection"
+      }
+    },
+    "outputList": {
+      "commit_result": {
+        "title": "Commit Result"
+      }
+    }
+  },
+  "MySQL.rollback": {
+    "title": "Rollback MySQL Transaction",
+    "comment": "Rollback active MySQL transaction @{tx_obj}",
+    "inputList": {
+      "tx_obj": {
+        "title": "MySQL Transaction or Connection"
+      }
+    },
+    "outputList": {
+      "rollback_result": {
+        "title": "Rollback Result"
+      }
+    }
+  },
+  "MySQL.close_transaction": {
+    "title": "Close MySQL Transaction",
+    "comment": "Close MySQL transaction handle @{tx_obj}",
+    "inputList": {
+      "tx_obj": {
+        "title": "MySQL Transaction Handle"
+      },
+      "rollback_uncommitted": {
+        "title": "Auto-Rollback Uncommitted Changes"
+      }
+    },
+    "outputList": {
+      "close_result": {
+        "title": "Close Result"
+      }
+    }
+  },
+  "Redis.connect": {
+    "title": "Connect Redis",
+    "comment": "Connect to Redis @{host}:@{port} (DB @{db})",
+    "inputList": {
+      "host": {
+        "title": "Host"
+      },
+      "port": {
+        "title": "Port"
+      },
+      "db": {
+        "title": "Database Index"
+      },
+      "password": {
+        "title": "Password"
+      },
+      "username": {
+        "title": "Username (ACL)"
+      },
+      "ssl": {
+        "title": "Use SSL/TLS"
+      },
+      "socket_timeout": {
+        "title": "Socket Timeout (s)"
+      },
+      "decode_responses": {
+        "title": "Decode Responses"
+      },
+      "test_connection": {
+        "title": "Verify with PING"
+      }
+    },
+    "outputList": {
+      "redis_conn": {
+        "title": "Redis Connection"
+      }
+    }
+  },
+  "Redis.close": {
+    "title": "Close Redis Connection",
+    "comment": "Close Redis connection @{redis_conn}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis Connection"
+      }
+    },
+    "outputList": {
+      "close_result": {
+        "title": "Close Result"
+      }
+    }
+  },
+  "Redis.set_string": {
+    "title": "Set Redis String",
+    "comment": "Set string key @{key} in Redis",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis Connection"
+      },
+      "key": {
+        "title": "Key"
+      },
+      "value": {
+        "title": "Value"
+      },
+      "ex": {
+        "title": "Expire (s)"
+      },
+      "nx": {
+        "title": "Only If Not Exists (NX)"
+      },
+      "xx": {
+        "title": "Only If Exists (XX)"
+      }
+    },
+    "outputList": {
+      "set_result": {
+        "title": "Set Result"
+      }
+    }
+  },
+  "Redis.get_string": {
+    "title": "Get Redis String",
+    "comment": "Get string value for key @{key}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis Connection"
+      },
+      "key": {
+        "title": "Key"
+      }
+    },
+    "outputList": {
+      "value": {
+        "title": "Value"
+      }
+    }
+  },
+  "Redis.list_rpush": {
+    "title": "Redis List Right Push",
+    "comment": "Append @{values} to tail of Redis list @{key}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis Connection"
+      },
+      "key": {
+        "title": "List Key"
+      },
+      "values": {
+        "title": "Values"
+      }
+    },
+    "outputList": {
+      "list_length": {
+        "title": "List Length"
+      }
+    }
+  },
+  "Redis.list_lpush": {
+    "title": "Redis List Left Push",
+    "comment": "Prepend @{values} to head of Redis list @{key}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis Connection"
+      },
+      "key": {
+        "title": "List Key"
+      },
+      "values": {
+        "title": "Values"
+      }
+    },
+    "outputList": {
+      "list_length": {
+        "title": "List Length"
+      }
+    }
+  },
+  "Redis.list_rpop": {
+    "title": "Redis List Right Pop",
+    "comment": "Remove and return last item from Redis list @{key}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis Connection"
+      },
+      "key": {
+        "title": "List Key"
+      }
+    },
+    "outputList": {
+      "removed_value": {
+        "title": "Removed Value"
+      }
+    }
+  },
+  "Redis.list_lpop": {
+    "title": "Redis List Left Pop",
+    "comment": "Remove and return first item from Redis list @{key}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis Connection"
+      },
+      "key": {
+        "title": "List Key"
+      }
+    },
+    "outputList": {
+      "removed_value": {
+        "title": "Removed Value"
+      }
+    }
+  },
+  "Redis.list_range": {
+    "title": "Redis List Range",
+    "comment": "Get elements @{start}..@{end} from Redis list @{key}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis Connection"
+      },
+      "key": {
+        "title": "List Key"
+      },
+      "start": {
+        "title": "Start Index"
+      },
+      "end": {
+        "title": "End Index"
+      }
+    },
+    "outputList": {
+      "items": {
+        "title": "Items"
+      }
+    }
+  },
+  "Redis.list_len": {
+    "title": "Redis List Length",
+    "comment": "Get length of Redis list @{key}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis Connection"
+      },
+      "key": {
+        "title": "List Key"
+      }
+    },
+    "outputList": {
+      "list_length": {
+        "title": "List Length"
+      }
+    }
+  },
+  "Redis.list_index": {
+    "title": "Get Redis List Value",
+    "comment": "Get element or full list from Redis list @{key}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis Connection"
+      },
+      "key": {
+        "title": "List Key"
+      },
+      "index": {
+        "title": "Index"
+      }
+    },
+    "outputList": {
+      "value": {
+        "title": "Value"
+      }
+    }
+  },
+  "Redis.hash_keys": {
+    "title": "Redis Hash Keys",
+    "comment": "Get all field names from Redis hash @{key}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis Connection"
+      },
+      "key": {
+        "title": "Hash Key"
+      }
+    },
+    "outputList": {
+      "fields": {
+        "title": "Fields"
+      }
+    }
+  },
+  "Redis.hash_get_all": {
+    "title": "Redis Hash Get All",
+    "comment": "Get all fields and values from Redis hash @{key}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis Connection"
+      },
+      "key": {
+        "title": "Hash Key"
+      }
+    },
+    "outputList": {
+      "hash_data": {
+        "title": "Hash Dict"
+      }
+    }
+  },
+  "Redis.hash_get": {
+    "title": "Redis Hash Get Field",
+    "comment": "Get field @{field} from Redis hash @{key}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis Connection"
+      },
+      "key": {
+        "title": "Hash Key"
+      },
+      "field": {
+        "title": "Field"
+      }
+    },
+    "outputList": {
+      "value": {
+        "title": "Value"
+      }
+    }
+  },
+  "Redis.hash_set": {
+    "title": "Redis Hash Set",
+    "comment": "Set field or mapping in Redis hash @{key}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis Connection"
+      },
+      "key": {
+        "title": "Hash Key"
+      },
+      "field": {
+        "title": "Field"
+      },
+      "value": {
+        "title": "Value"
+      },
+      "mapping": {
+        "title": "Mapping Dict"
+      }
+    },
+    "outputList": {
+      "added_count": {
+        "title": "Added Fields Count"
+      }
+    }
+  },
+  "Redis.expire": {
+    "title": "Set Redis Key Expiration",
+    "comment": "Set TTL of @{seconds}s on Redis key @{key}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis Connection"
+      },
+      "key": {
+        "title": "Key"
+      },
+      "seconds": {
+        "title": "Seconds"
+      }
+    },
+    "outputList": {
+      "expire_result": {
+        "title": "Expire Result"
+      }
+    }
+  },
+  "Redis.set_members": {
+    "title": "Redis Set Members",
+    "comment": "Get all members of Redis set @{key}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis Connection"
+      },
+      "key": {
+        "title": "Set Key"
+      }
+    },
+    "outputList": {
+      "members": {
+        "title": "Members"
+      }
+    }
+  },
+  "Redis.set_add": {
+    "title": "Redis Set Add",
+    "comment": "Add @{values} to Redis set @{key}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis Connection"
+      },
+      "key": {
+        "title": "Set Key"
+      },
+      "values": {
+        "title": "Values"
+      }
+    },
+    "outputList": {
+      "added_count": {
+        "title": "Added Count"
+      }
+    }
+  },
+  "Redis.set_remove": {
+    "title": "Redis Set Remove",
+    "comment": "Remove @{values} from Redis set @{key}",
+    "inputList": {
+      "redis_conn": {
+        "title": "Redis Connection"
+      },
+      "key": {
+        "title": "Set Key"
+      },
+      "values": {
+        "title": "Values"
+      }
+    },
+    "outputList": {
+      "removed_count": {
+        "title": "Removed Count"
+      }
+    }
+  },
+  "SQLServer.connect": {
+    "title": "Connect SQL Server",
+    "comment": "Connect to SQL Server @{host}:@{port}/@{database}",
+    "inputList": {
+      "host": {
+        "title": "Host"
+      },
+      "port": {
+        "title": "Port"
+      },
+      "database": {
+        "title": "Database"
+      },
+      "user": {
+        "title": "Username"
+      },
+      "password": {
+        "title": "Password"
+      },
+      "odbc_driver": {
+        "title": "ODBC Driver"
+      },
+      "trusted_connection": {
+        "title": "Trusted Connection"
+      },
+      "encrypt": {
+        "title": "Encrypt"
+      },
+      "trust_server_certificate": {
+        "title": "Trust Server Certificate"
+      },
+      "connect_timeout": {
+        "title": "Connect Timeout (s)"
+      }
+    },
+    "outputList": {
+      "mssql_conn": {
+        "title": "SQL Server Connection"
+      }
+    }
+  },
+  "SQLServer.close": {
+    "title": "Close SQL Server Connection",
+    "comment": "Close SQL Server connection @{mssql_conn}",
+    "inputList": {
+      "mssql_conn": {
+        "title": "SQL Server Connection"
+      }
+    },
+    "outputList": {
+      "close_result": {
+        "title": "Close Result"
+      }
+    }
+  },
+  "SQLServer.execute_sql": {
+    "title": "Execute SQL Server SQL",
+    "comment": "Execute T-SQL statement on @{mssql_conn}",
+    "inputList": {
+      "mssql_conn": {
+        "title": "SQL Server Connection"
+      },
+      "sql": {
+        "title": "SQL Statement"
+      },
+      "params": {
+        "title": "Bind Parameters"
+      },
+      "return_dict": {
+        "title": "Return Dict Rows"
+      },
+      "fetch_size": {
+        "title": "Max Fetch Rows"
+      },
+      "auto_commit": {
+        "title": "Auto Commit"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Execution Result"
+      }
+    }
+  },
+  "SQLServer.query_data": {
+    "title": "Query SQL Server Data",
+    "comment": "Query data from SQL Server and save to @{query_result}",
+    "inputList": {
+      "mssql_conn": {
+        "title": "SQL Server Connection"
+      },
+      "table_name": {
+        "title": "Table Name"
+      },
+      "columns": {
+        "title": "Columns"
+      },
+      "where": {
+        "title": "WHERE Clause"
+      },
+      "params": {
+        "title": "Bind Parameters"
+      },
+      "order_by": {
+        "title": "ORDER BY"
+      },
+      "limit": {
+        "title": "TOP / FETCH Limit"
+      },
+      "offset": {
+        "title": "OFFSET"
+      },
+      "sql": {
+        "title": "Custom SELECT SQL"
+      },
+      "return_dict": {
+        "title": "Return Dict Rows"
+      },
+      "fetch_size": {
+        "title": "Max Fetch Rows"
+      }
+    },
+    "outputList": {
+      "query_result": {
+        "title": "Query Result"
+      }
+    }
+  },
+  "SQLServer.insert_data": {
+    "title": "Insert SQL Server Data",
+    "comment": "Insert single or batch rows into SQL Server table @{table_name}",
+    "inputList": {
+      "mssql_conn": {
+        "title": "SQL Server Connection"
+      },
+      "table_name": {
+        "title": "Table Name"
+      },
+      "data": {
+        "title": "Data"
+      },
+      "columns": {
+        "title": "Columns"
+      },
+      "batch_size": {
+        "title": "Batch Size"
+      },
+      "fast_executemany": {
+        "title": "Use fast_executemany"
+      },
+      "auto_commit": {
+        "title": "Auto Commit"
+      }
+    },
+    "outputList": {
+      "insert_result": {
+        "title": "Insert Result"
+      }
+    }
+  },
+  "SQLServer.update_data": {
+    "title": "Update SQL Server Data",
+    "comment": "Update rows in SQL Server table @{table_name}",
+    "inputList": {
+      "mssql_conn": {
+        "title": "SQL Server Connection"
+      },
+      "table_name": {
+        "title": "Table Name"
+      },
+      "data": {
+        "title": "Fields to Update"
+      },
+      "where": {
+        "title": "WHERE Clause"
+      },
+      "params": {
+        "title": "Bind Parameters"
+      },
+      "allow_update_all": {
+        "title": "Allow Full-Table Update"
+      },
+      "auto_commit": {
+        "title": "Auto Commit"
+      }
+    },
+    "outputList": {
+      "update_result": {
+        "title": "Update Result"
+      }
+    }
+  },
+  "SQLServer.delete_data": {
+    "title": "Delete SQL Server Data",
+    "comment": "Delete rows from SQL Server table @{table_name}",
+    "inputList": {
+      "mssql_conn": {
+        "title": "SQL Server Connection"
+      },
+      "table_name": {
+        "title": "Table Name"
+      },
+      "where": {
+        "title": "WHERE Clause"
+      },
+      "params": {
+        "title": "Bind Parameters"
+      },
+      "allow_delete_all": {
+        "title": "Allow Full-Table Delete"
+      },
+      "auto_commit": {
+        "title": "Auto Commit"
+      }
+    },
+    "outputList": {
+      "delete_result": {
+        "title": "Delete Result"
+      }
+    }
+  },
+  "SQLServer.upsert_data": {
+    "title": "Upsert SQL Server Data (MERGE INTO)",
+    "comment": "Upsert rows into SQL Server table @{table_name} by @{key_columns}",
+    "inputList": {
+      "mssql_conn": {
+        "title": "SQL Server Connection"
+      },
+      "table_name": {
+        "title": "Table Name"
+      },
+      "data": {
+        "title": "Data"
+      },
+      "key_columns": {
+        "title": "Key Columns"
+      },
+      "columns": {
+        "title": "Columns"
+      },
+      "update_columns": {
+        "title": "Update Columns"
+      },
+      "batch_size": {
+        "title": "Batch Size"
+      },
+      "auto_commit": {
+        "title": "Auto Commit"
+      }
+    },
+    "outputList": {
+      "upsert_result": {
+        "title": "Upsert Result"
+      }
+    }
+  },
+  "Hana.connect": {
+    "title": "Connect SAP HANA",
+    "comment": "Connect to SAP HANA @{host}:@{port}",
+    "inputList": {
+      "host": {
+        "title": "Host"
+      },
+      "port": {
+        "title": "Port"
+      },
+      "user": {
+        "title": "Username"
+      },
+      "password": {
+        "title": "Password"
+      },
+      "schema": {
+        "title": "Default Schema"
+      },
+      "encrypt": {
+        "title": "Enable TLS Encryption"
+      },
+      "ssl_validate_certificate": {
+        "title": "Validate SSL Certificate"
+      },
+      "autocommit": {
+        "title": "Autocommit"
+      },
+      "connect_timeout": {
+        "title": "Connect Timeout (s)"
+      }
+    },
+    "outputList": {
+      "hana_conn": {
+        "title": "SAP HANA Connection"
+      }
+    }
+  },
+  "Hana.batch_insert": {
+    "title": "SAP HANA Batch Insert",
+    "comment": "Batch insert rows into SAP HANA table @{table_name}",
+    "inputList": {
+      "hana_conn": {
+        "title": "SAP HANA Connection"
+      },
+      "table_name": {
+        "title": "Table Name"
+      },
+      "rows": {
+        "title": "Rows"
+      },
+      "columns": {
+        "title": "Columns"
+      },
+      "upsert": {
+        "title": "UPSERT WITH PRIMARY KEY"
+      },
+      "batch_size": {
+        "title": "Batch Size"
+      },
+      "auto_commit": {
+        "title": "Auto Commit"
+      }
+    },
+    "outputList": {
+      "insert_result": {
+        "title": "Batch Insert Result"
+      }
+    }
+  },
+  "Hana.execute_sql": {
+    "title": "Execute SAP HANA SQL",
+    "comment": "Execute SQL statement on SAP HANA @{hana_conn}",
+    "inputList": {
+      "hana_conn": {
+        "title": "SAP HANA Connection"
+      },
+      "sql": {
+        "title": "SQL Statement"
+      },
+      "params": {
+        "title": "Bind Parameters"
+      },
+      "return_dict": {
+        "title": "Return Dict Rows"
+      },
+      "fetch_size": {
+        "title": "Max Fetch Rows"
+      },
+      "auto_commit": {
+        "title": "Auto Commit"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Execution Result"
+      }
+    }
+  },
+  "Hana.close": {
+    "title": "Close SAP HANA Connection",
+    "comment": "Close SAP HANA connection @{hana_conn}",
+    "inputList": {
+      "hana_conn": {
+        "title": "SAP HANA Connection"
+      }
+    },
+    "outputList": {
+      "close_result": {
+        "title": "Close Result"
+      }
+    }
+  },
+  "SQLServer.bulk_import": "SQLServer Bulk Import"
 }

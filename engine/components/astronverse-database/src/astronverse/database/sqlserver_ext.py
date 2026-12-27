@@ -13,8 +13,10 @@
 
 from __future__ import annotations
 
+import csv
 import importlib
 import json
+import os
 import re
 from typing import Any
 
@@ -798,4 +800,122 @@ class SQLServer:
             "update_columns": upd_cols,
             "affected_rows": len(tuple_rows),
             "batches": batches,
+        }
+
+    @staticmethod
+    @atomicMg.atomic(
+        "SQLServer",
+        inputList=[
+            atomicMg.param("mssql_conn", types="Any"),
+            atomicMg.param("table_name", types="Str"),
+            atomicMg.param("source", types="Any"),
+            atomicMg.param("columns", types="Any", required=False),
+            atomicMg.param("sheet_name", types="Str", required=False),
+            atomicMg.param("delimiter", types="Str", required=False),
+            atomicMg.param("encoding", types="Str", required=False),
+            atomicMg.param("has_header", types="Bool", required=False),
+            atomicMg.param("truncate_before", types="Bool", required=False),
+            atomicMg.param("batch_size", types="Int", required=False),
+            atomicMg.param("fast_executemany", types="Bool", required=False),
+            atomicMg.param("auto_commit", types="Bool", required=False),
+        ],
+        outputList=[atomicMg.param("import_result", types="Dict")],
+    )
+    def bulk_import(
+        mssql_conn: Any,
+        table_name: str,
+        source: Any,
+        columns: Any = None,
+        sheet_name: str = "",
+        delimiter: str = ",",
+        encoding: str = "utf-8-sig",
+        has_header: bool = True,
+        truncate_before: bool = False,
+        batch_size: int = 1000,
+        fast_executemany: bool = True,
+        auto_commit: bool = True,
+    ) -> dict[str, Any]:
+        """SQLServer 批量导入数据（支持 CSV/TSV、Excel .xlsx 文件或内存列表/字典列表分批导入）。"""
+        safe_table = _quote_tsql_ident(table_name, allow_qualified=True, label="表名")
+        source_type = "memory"
+        rows_data: Any = source
+        inferred_cols: Any = columns
+
+        if isinstance(source, str) and os.path.isfile(source):
+            ext = os.path.splitext(source)[1].lower()
+            if ext in (".csv", ".tsv", ".txt"):
+                source_type = "csv"
+                sep = "\t" if ext == ".tsv" and delimiter == "," else str(delimiter or ",")
+                with open(source, "r", encoding=encoding or "utf-8-sig", newline="") as f:
+                    reader = list(csv.reader(f, delimiter=sep))
+                if not reader:
+                    rows_data = []
+                elif has_header:
+                    if not inferred_cols:
+                        inferred_cols = reader[0]
+                    rows_data = reader[1:]
+                else:
+                    rows_data = reader
+            elif ext in (".xlsx", ".xlsm"):
+                source_type = "excel"
+                import openpyxl
+
+                wb = openpyxl.load_workbook(source, read_only=True, data_only=True)
+                try:
+                    ws = wb[sheet_name] if (sheet_name and sheet_name in wb.sheetnames) else wb.active
+                    all_rows = [list(r) for r in ws.iter_rows(values_only=True)]
+                finally:
+                    wb.close()
+                if not all_rows:
+                    rows_data = []
+                elif has_header:
+                    if not inferred_cols:
+                        inferred_cols = [str(c) for c in all_rows[0]]
+                    rows_data = all_rows[1:]
+                else:
+                    rows_data = all_rows
+            else:
+                raise ValueError(f"Unsupported bulk import file format: {ext}")
+
+        cols, tuple_rows = _normalize_rows(rows_data, inferred_cols)
+        conn, driver_name = _unwrap_conn(mssql_conn)
+        ph = _placeholder_for_driver(driver_name)
+
+        cursor = conn.cursor()
+        batches = 0
+        try:
+            if truncate_before:
+                cursor.execute(f"TRUNCATE TABLE {safe_table}")
+            if tuple_rows:
+                quoted_cols = ", ".join(f"[{c}]" for c in cols)
+                placeholders = ", ".join([ph] * len(cols))
+                sql = f"INSERT INTO {safe_table} ({quoted_cols}) VALUES ({placeholders})"
+                chunk_size = max(1, int(batch_size or 1000))
+                if fast_executemany and len(tuple_rows) > 1 and hasattr(cursor, "fast_executemany"):
+                    cursor.fast_executemany = True
+                for start in range(0, len(tuple_rows), chunk_size):
+                    chunk = tuple_rows[start : start + chunk_size]
+                    if len(chunk) == 1:
+                        cursor.execute(sql, chunk[0])
+                    else:
+                        cursor.executemany(sql, chunk)
+                    batches += 1
+            if auto_commit:
+                conn.commit()
+        except Exception:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
+            raise
+        finally:
+            cursor.close()
+
+        return {
+            "table": table_name,
+            "source_type": source_type,
+            "columns": cols,
+            "imported_rows": len(tuple_rows),
+            "batches": batches,
+            "truncated": bool(truncate_before),
         }
