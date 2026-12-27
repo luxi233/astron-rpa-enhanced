@@ -676,3 +676,38 @@ atomic:
     icon: click-element-web
     path:
     - /atomicTree/web/web.extend
+  DatePickerExt.select_date_web_v2:
+    title: 通用日期选择二(web)
+    icon: click-element-web
+    path:
+    - /atomicTree/web/web.extend
+  DatePickerExt.select_date_web:
+    title: 通用日期选择(web)
+    icon: click-element-web
+    path:
+    - /atomicTree/web/web.extend
+  DatePickerExt.select_date_win:
+    title: 通用日期选择(win)
+    icon: click-element-web
+    path:
+    - /atomicTree/web/web.extend
+  DatePickerExt.calendar_picker_v1_web:
+    title: 日历日期选择器一(web)
+    icon: click-element-web
+    path:
+    - /atomicTree/web/web.extend
+  DatePickerExt.calendar_picker_v2_web:
+    title: 日历日期选择器二(web)
+    icon: click-element-web
+    path:
+    - /atomicTree/web/web.extend
+  DatePickerExt.switch_by_button_web:
+    title: 按钮切换至指定内容(web)
+    icon: click-element-web
+    path:
+    - /atomicTree/web/web.extend
+  DatePickerExt.click_element_by_text_web:
+    title: 点击指定内容的元素(web)
+    icon: click-element-web
+    path:
+    - /atomicTree/web/web.extend
