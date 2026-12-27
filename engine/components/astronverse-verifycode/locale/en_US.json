@@ -319,5 +319,13 @@
       "360": 360,
       "180": 180
     }
-  }
+  },
+  "CaptchaExt.recognize_local_chaojiying": "Recognize Local Captcha (Chaojiying)",
+  "CaptchaExt.solve_slider_puzzle": "Solve Slider Puzzle Captcha",
+  "CaptchaExt.solve_click_captcha": "Solve Click Captcha",
+  "CaptchaExt.solve_rotate_captcha": "Solve Rotate Captcha",
+  "CaptchaExt.solve_reasoning_puzzle": "Solve Reasoning Puzzle Captcha",
+  "CaptchaExt.get_screen_scale": "Get Current Screen Scale",
+  "CaptchaExt.highlight_captcha_color": "Highlight Captcha Color",
+  "CaptchaExt.recognize_chaojiying": "Recognize Captcha (Chaojiying)"
 }

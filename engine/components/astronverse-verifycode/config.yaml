@@ -11,3 +11,43 @@ atomic:
     icon: captcha-click
     path:
     - /atomicTreeExtend/ai/verify
+  CaptchaExt.recognize_local_chaojiying:
+    title: 本地验证码识别(超级鹰)
+    icon: captcha-text
+    path:
+    - /atomicTreeExtend/ai/verify
+  CaptchaExt.solve_slider_puzzle:
+    title: 滑动拼图验证
+    icon: captcha-text
+    path:
+    - /atomicTreeExtend/ai/verify
+  CaptchaExt.solve_click_captcha:
+    title: 坐标点选验证
+    icon: captcha-text
+    path:
+    - /atomicTreeExtend/ai/verify
+  CaptchaExt.solve_rotate_captcha:
+    title: 图片旋转验证
+    icon: captcha-text
+    path:
+    - /atomicTreeExtend/ai/verify
+  CaptchaExt.solve_reasoning_puzzle:
+    title: 推理拼图验证
+    icon: captcha-text
+    path:
+    - /atomicTreeExtend/ai/verify
+  CaptchaExt.get_screen_scale:
+    title: 获取当前屏幕缩放比例
+    icon: captcha-text
+    path:
+    - /atomicTreeExtend/ai/verify
+  CaptchaExt.highlight_captcha_color:
+    title: 突出验证码颜色
+    icon: captcha-text
+    path:
+    - /atomicTreeExtend/ai/verify
+  CaptchaExt.recognize_chaojiying:
+    title: 验证码识别(超级鹰)
+    icon: captcha-text
+    path:
+    - /atomicTreeExtend/ai/verify
