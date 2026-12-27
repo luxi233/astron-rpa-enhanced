@@ -408,5 +408,17 @@
         "tip": "包含输出路径、状态码与字节数的结果字典"
       }
     }
+  },
+  "SshTunnel.open_ssh_tunnel": {
+    "title": "开启 SSH 隧道",
+    "comment": "建立本地端口到远程主机的 SSH 加密转发隧道并返回隧道句柄与本地端口",
+    "inputList": {},
+    "outputList": {}
+  },
+  "SshTunnel.close_ssh_tunnel": {
+    "title": "关闭 SSH 隧道",
+    "comment": "关闭指定的 SSH 隧道或全部活动 SSH 隧道并释放本地端口",
+    "inputList": {},
+    "outputList": {}
   }
 }

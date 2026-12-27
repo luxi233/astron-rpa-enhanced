@@ -367,3 +367,21 @@ atomic:
     icon: printer-print
     path:
     - /atomicTree/os/os.printer
+  CredentialExt.delete_windows_credential:
+    title: 删除凭据
+    comment: 从 Windows 凭据管理器中删除指定目标名称的通用凭据
+    icon: system-setting
+    path:
+    - /atomicTree/os/os.system
+  CredentialExt.add_windows_credential:
+    title: 添加Windows凭据
+    comment: 向 Windows 凭据管理器添加或更新指定目标名称的用户名与密码凭据
+    icon: system-setting
+    path:
+    - /atomicTree/os/os.system
+  CredentialExt.get_windows_credential:
+    title: 获取Windows凭据
+    comment: 从 Windows 凭据管理器读取指定目标名称的用户名与密码凭据
+    icon: system-setting
+    path:
+    - /atomicTree/os/os.system

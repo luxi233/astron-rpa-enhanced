@@ -40,3 +40,9 @@ atomic:
     outputList: []
     path:
     - /atomicTree/keyboard
+  SliderExt.slider_drag:
+    title: 滑块拖动
+    comment: 按拟人化加速/减速/贝塞尔/回弹轨迹执行滑块拖动操作
+    icon: mouse-drag
+    path:
+    - /atomicTree/keyboard

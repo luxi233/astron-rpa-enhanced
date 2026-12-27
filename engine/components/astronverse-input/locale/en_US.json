@@ -238,5 +238,11 @@
       "normal": "Normal",
       "fast": "Fast"
     }
+  },
+  "SliderExt.slider_drag": {
+    "title": "Slider Drag",
+    "comment": "Slider Drag",
+    "inputList": {},
+    "outputList": {}
   }
 }

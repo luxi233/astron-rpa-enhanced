@@ -238,5 +238,11 @@
       "normal": "正常",
       "fast": "快速"
     }
+  },
+  "SliderExt.slider_drag": {
+    "title": "滑块拖动",
+    "comment": "按拟人化加速/减速/贝塞尔/回弹轨迹执行滑块拖动操作",
+    "inputList": {},
+    "outputList": {}
   }
 }

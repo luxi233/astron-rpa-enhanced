@@ -408,5 +408,17 @@
         "tip": "Dict with output path, status code, and byte size"
       }
     }
+  },
+  "SshTunnel.open_ssh_tunnel": {
+    "title": "Open SSH Tunnel",
+    "comment": "Open SSH Tunnel",
+    "inputList": {},
+    "outputList": {}
+  },
+  "SshTunnel.close_ssh_tunnel": {
+    "title": "Close SSH Tunnel",
+    "comment": "Close SSH Tunnel",
+    "inputList": {},
+    "outputList": {}
   }
 }
