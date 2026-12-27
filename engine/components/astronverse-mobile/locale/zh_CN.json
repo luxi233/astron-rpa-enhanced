@@ -1059,5 +1059,281 @@
                 "tip": "包含执行状态、刷新路径、file URI 与广播返回信息的字典"
             }
         }
+    },
+    "MobileDevice.run_adb_command": {
+        "title": "运行ADB命令",
+        "comment": "执行 ADB 命令 @{command} 并将结果保存至 @{adb_result}",
+        "inputList": {
+            "command": {
+                "title": "ADB 命令",
+                "tip": "输入待执行的 ADB 命令（如 shell getprop ro.product.model，可带或不带开头的 adb）"
+            },
+            "serial": {
+                "title": "手机设备序列号",
+                "tip": "可选：指定目标 Android 设备序列号；留空则对默认设备执行"
+            },
+            "timeout": {
+                "title": "超时时间（秒）",
+                "tip": "命令执行最长等待秒数，默认 30 秒"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径"
+            }
+        },
+        "outputList": {
+            "adb_result": {
+                "title": "命令执行结果",
+                "tip": "包含 ok、returncode、stdout、stderr 与完整 command 的字典"
+            }
+        }
+    },
+    "MobileDevice.wake_screen": {
+        "title": "亮屏(手机)",
+        "comment": "唤醒设备 @{serial} 屏幕并保存状态至 @{wake_result}",
+        "inputList": {
+            "serial": {
+                "title": "手机设备序列号",
+                "tip": "输入或引用目标 Android 设备的序列号"
+            },
+            "unlock": {
+                "title": "亮屏后自动解锁",
+                "tip": "开启时尝试解除锁屏界面（wm dismiss-keyguard）"
+            },
+            "pin": {
+                "title": "解锁密码 / PIN",
+                "tip": "仅开启自动解锁时显示：若设备设置了 PIN 锁屏，输入后自动键入解锁"
+            },
+            "keep_awake": {
+                "title": "保持屏幕常亮",
+                "tip": "开启时执行 svc power stayon usb 保持连接充电时常亮"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径"
+            }
+        },
+        "outputList": {
+            "wake_result": {
+                "title": "亮屏结果",
+                "tip": "包含原亮屏状态、是否执行唤醒与解锁状态的字典"
+            }
+        }
+    },
+    "MobileDevice.lazy_load_xpath": {
+        "title": "手机懒加载_xpath",
+        "comment": "在设备 @{serial} 上按 XPath @{xpath} 滚动懒加载元素并保存至 @{elements}",
+        "inputList": {
+            "serial": {
+                "title": "手机设备序列号",
+                "tip": "输入或引用目标 Android 设备的序列号"
+            },
+            "xpath": {
+                "title": "XPath 表达式",
+                "tip": "如 //node[@resource-id='com.app:id/title'] 或 //android.widget.TextView[contains(@text,'价格')]"
+            },
+            "direction": {
+                "title": "滑动方向",
+                "tip": "选择滑动方向（默认向上滑动，即自下而上加载更多）"
+            },
+            "speed_ms": {
+                "title": "滑动速度（毫秒）",
+                "tip": "单次滑动持续时长（毫秒），默认 500"
+            },
+            "max_scrolls": {
+                "title": "最大滑动次数",
+                "tip": "最多执行的滚动次数，无新增元素时会自动提前结束，默认 10"
+            },
+            "occlusion_elements": {
+                "title": "遮挡元素",
+                "tip": "可选：顶部/底部悬浮遮挡控件列表（含 bbox），滑动起止点会自动避让"
+            },
+            "wait_ms": {
+                "title": "滚动后等待（毫秒）",
+                "tip": "每次滑动后等待界面加载的毫秒数，默认 300"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径"
+            }
+        },
+        "outputList": {
+            "elements": {
+                "title": "获取到的元素列表",
+                "tip": "去重后的匹配控件节点字典列表"
+            }
+        }
+    },
+    "MobileDevice.lazy_load_elements": {
+        "title": "手机懒加载",
+        "comment": "在设备 @{serial} 上滚动懒加载目标元素并保存至 @{elements}",
+        "inputList": {
+            "serial": {
+                "title": "手机设备序列号",
+                "tip": "输入或引用目标 Android 设备的序列号"
+            },
+            "text": {
+                "title": "元素文本",
+                "tip": "按控件 text 或 content-desc 过滤"
+            },
+            "resource_id": {
+                "title": "资源 ID",
+                "tip": "按 Android 控件 resource-id 过滤"
+            },
+            "class_name": {
+                "title": "控件类名",
+                "tip": "按 Android 控件类名过滤（如 android.widget.TextView）"
+            },
+            "direction": {
+                "title": "滑动方向",
+                "tip": "选择滑动方向（默认向上滑动，即自下而上加载更多）"
+            },
+            "content_desc": {
+                "title": "无障碍描述",
+                "tip": "可选：按 content-desc 额外过滤"
+            },
+            "exact": {
+                "title": "文本精确匹配",
+                "tip": "开启时要求文本完全一致，关闭时为包含匹配"
+            },
+            "speed_ms": {
+                "title": "滑动速度（毫秒）",
+                "tip": "单次滑动持续时长（毫秒），默认 500"
+            },
+            "max_scrolls": {
+                "title": "最大滑动次数",
+                "tip": "最多执行的滚动次数，无新增元素时会自动提前结束，默认 10"
+            },
+            "occlusion_elements": {
+                "title": "遮挡元素",
+                "tip": "可选：顶部/底部悬浮遮挡控件列表（含 bbox），滑动起止点会自动避让"
+            },
+            "wait_ms": {
+                "title": "滚动后等待（毫秒）",
+                "tip": "每次滑动后等待界面加载的毫秒数，默认 300"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径"
+            }
+        },
+        "outputList": {
+            "elements": {
+                "title": "获取到的元素列表",
+                "tip": "去重后的匹配控件节点字典列表"
+            }
+        }
+    },
+    "MobileDevice.click": {
+        "title": "点击",
+        "comment": "在设备 @{serial} 上执行 @{click_type} 操作，结果保存至 @{click_result}",
+        "inputList": {
+            "serial": {
+                "title": "手机设备序列号",
+                "tip": "输入或引用目标 Android 设备的序列号"
+            },
+            "click_type": {
+                "title": "点击方式",
+                "tip": "选择单击、双击或长按"
+            },
+            "element": {
+                "title": "目标元素对象",
+                "tip": "可选：传入已获取的手机元素字典，优先点击其中心点"
+            },
+            "text": {
+                "title": "元素文本",
+                "tip": "可选：按文本查找并点击目标控件"
+            },
+            "resource_id": {
+                "title": "资源 ID",
+                "tip": "可选：按 resource-id 查找并点击目标控件"
+            },
+            "xpath": {
+                "title": "XPath 表达式",
+                "tip": "可选：按 XPath 查找并点击首个匹配控件"
+            },
+            "x": {
+                "title": "X 坐标",
+                "tip": "可选：直接指定屏幕点击 X 坐标"
+            },
+            "y": {
+                "title": "Y 坐标",
+                "tip": "可选：直接指定屏幕点击 Y 坐标"
+            },
+            "offset_x": {
+                "title": "水平偏移 (px)",
+                "tip": "在目标坐标基础上的 X 轴偏移量，默认 0"
+            },
+            "offset_y": {
+                "title": "垂直偏移 (px)",
+                "tip": "在目标坐标基础上的 Y 轴偏移量，默认 0"
+            },
+            "duration_ms": {
+                "title": "长按时长（毫秒）",
+                "tip": "仅长按模式生效，默认 800 毫秒"
+            },
+            "exact": {
+                "title": "文本精确匹配",
+                "tip": "开启时按文本精确匹配控件"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径"
+            }
+        },
+        "outputList": {
+            "click_result": {
+                "title": "点击结果",
+                "tip": "包含点击方式、实际点击坐标与命中元素信息的字典"
+            }
+        }
+    },
+    "MobileDevice.scroll_long_screenshot": {
+        "title": "手机滚动长截屏",
+        "comment": "滚动截取设备 @{serial} 长图并保存至 @{output_path}",
+        "inputList": {
+            "serial": {
+                "title": "手机设备序列号",
+                "tip": "输入或引用目标 Android 设备的序列号"
+            },
+            "output_path": {
+                "title": "文件保存路径",
+                "tip": "选择或输入最终长截屏 PNG 的保存路径"
+            },
+            "scroll_count": {
+                "title": "滚动次数",
+                "tip": "留空或填 0 表示自动滚动至页面底部；填正整数则按指定次数滚动"
+            },
+            "stitch_algorithm": {
+                "title": "拼接算法",
+                "tip": "0=智能重叠拼接（推荐），1=高精度行特征拼接，2=固定比例裁剪拼接"
+            },
+            "direction": {
+                "title": "滑动方向",
+                "tip": "默认向上滑动（自下而上滚动页面）"
+            },
+            "swipe_duration_ms": {
+                "title": "滑动时长（毫秒）",
+                "tip": "每次滚动的滑动持续时间，默认 500 毫秒"
+            },
+            "wait_ms": {
+                "title": "滚动后等待（毫秒）",
+                "tip": "每次滚动后等待画面稳定的毫秒数，默认 300 毫秒"
+            },
+            "max_scrolls": {
+                "title": "最大滚动上限",
+                "tip": "自动滚动到底部时的最大滚动页数保护上限，默认 20"
+            },
+            "adb_path": {
+                "title": "ADB 可执行路径",
+                "tip": "可选：自定义 adb 可执行文件路径"
+            }
+        },
+        "outputList": {
+            "screenshot_result": {
+                "title": "长截屏保存结果",
+                "tip": "包含输出路径、拼接帧数、最终宽高与所用拼接算法的字典"
+            }
+        }
     }
 }

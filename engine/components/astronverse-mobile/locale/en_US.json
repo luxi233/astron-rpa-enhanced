@@ -1059,5 +1059,281 @@
                 "tip": "Dictionary with status, remote_path, file URI, and broadcast output"
             }
         }
+    },
+    "MobileDevice.run_adb_command": {
+        "title": "Run ADB Command",
+        "comment": "Run ADB command @{command} and save output to @{adb_result}",
+        "inputList": {
+            "command": {
+                "title": "ADB Command",
+                "tip": "ADB command string (e.g. shell getprop ro.product.model; optional leading adb)"
+            },
+            "serial": {
+                "title": "Device Serial",
+                "tip": "Optional target Android device serial"
+            },
+            "timeout": {
+                "title": "Timeout (Seconds)",
+                "tip": "Command timeout in seconds (default: 30)"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary"
+            }
+        },
+        "outputList": {
+            "adb_result": {
+                "title": "ADB Result",
+                "tip": "Dictionary with ok, returncode, stdout, stderr, and executed command"
+            }
+        }
+    },
+    "MobileDevice.wake_screen": {
+        "title": "Wake Screen (Mobile)",
+        "comment": "Wake screen on device @{serial} and save status to @{wake_result}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial",
+                "tip": "Target Android device serial"
+            },
+            "unlock": {
+                "title": "Unlock After Wake",
+                "tip": "Enable to dismiss keyguard after waking screen"
+            },
+            "pin": {
+                "title": "Unlock PIN / Password",
+                "tip": "Shown when unlock is enabled: optional PIN to enter"
+            },
+            "keep_awake": {
+                "title": "Keep Screen Awake",
+                "tip": "Enable to run svc power stayon usb"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary"
+            }
+        },
+        "outputList": {
+            "wake_result": {
+                "title": "Wake Result",
+                "tip": "Dictionary with previous wake state, wake action, and unlock status"
+            }
+        }
+    },
+    "MobileDevice.lazy_load_xpath": {
+        "title": "Mobile Lazy Load (XPath)",
+        "comment": "Scroll device @{serial} to collect lazy-loaded elements matching @{xpath}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial",
+                "tip": "Target Android device serial"
+            },
+            "xpath": {
+                "title": "XPath Expression",
+                "tip": "e.g. //node[@resource-id='com.app:id/title'] or //android.widget.TextView[contains(@text,'Price')]"
+            },
+            "direction": {
+                "title": "Swipe Direction",
+                "tip": "Swipe direction (default: up, scrolling bottom-to-top)"
+            },
+            "speed_ms": {
+                "title": "Swipe Speed (ms)",
+                "tip": "Swipe duration in milliseconds (default: 500)"
+            },
+            "max_scrolls": {
+                "title": "Max Scrolls",
+                "tip": "Maximum scroll rounds; stops early when no new elements appear (default: 10)"
+            },
+            "occlusion_elements": {
+                "title": "Occlusion Elements",
+                "tip": "Optional list of fixed overlay elements (with bbox) to avoid when swiping"
+            },
+            "wait_ms": {
+                "title": "Post-Scroll Wait (ms)",
+                "tip": "Milliseconds to wait after each swipe (default: 300)"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary"
+            }
+        },
+        "outputList": {
+            "elements": {
+                "title": "Collected Elements",
+                "tip": "Deduplicated list of matched UI node dictionaries"
+            }
+        }
+    },
+    "MobileDevice.lazy_load_elements": {
+        "title": "Mobile Lazy Load",
+        "comment": "Scroll device @{serial} to collect lazy-loaded UI elements into @{elements}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial",
+                "tip": "Target Android device serial"
+            },
+            "text": {
+                "title": "Element Text",
+                "tip": "Filter by node text or content-desc"
+            },
+            "resource_id": {
+                "title": "Resource ID",
+                "tip": "Filter by Android resource-id"
+            },
+            "class_name": {
+                "title": "Class Name",
+                "tip": "Filter by Android widget class"
+            },
+            "direction": {
+                "title": "Swipe Direction",
+                "tip": "Swipe direction (default: up, scrolling bottom-to-top)"
+            },
+            "content_desc": {
+                "title": "Content Description",
+                "tip": "Optional filter by content-desc"
+            },
+            "exact": {
+                "title": "Exact Text Match",
+                "tip": "Require exact text match instead of substring match"
+            },
+            "speed_ms": {
+                "title": "Swipe Speed (ms)",
+                "tip": "Swipe duration in milliseconds (default: 500)"
+            },
+            "max_scrolls": {
+                "title": "Max Scrolls",
+                "tip": "Maximum scroll rounds; stops early when no new elements appear (default: 10)"
+            },
+            "occlusion_elements": {
+                "title": "Occlusion Elements",
+                "tip": "Optional list of fixed overlay elements (with bbox) to avoid when swiping"
+            },
+            "wait_ms": {
+                "title": "Post-Scroll Wait (ms)",
+                "tip": "Milliseconds to wait after each swipe (default: 300)"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary"
+            }
+        },
+        "outputList": {
+            "elements": {
+                "title": "Collected Elements",
+                "tip": "Deduplicated list of matched UI node dictionaries"
+            }
+        }
+    },
+    "MobileDevice.click": {
+        "title": "Click (Mobile)",
+        "comment": "Perform @{click_type} click on device @{serial} and save result to @{click_result}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial",
+                "tip": "Target Android device serial"
+            },
+            "click_type": {
+                "title": "Click Type",
+                "tip": "Choose single tap, double tap, or long press"
+            },
+            "element": {
+                "title": "Target Element",
+                "tip": "Optional mobile element dictionary; taps its center coordinates"
+            },
+            "text": {
+                "title": "Element Text",
+                "tip": "Optional text selector to locate and click"
+            },
+            "resource_id": {
+                "title": "Resource ID",
+                "tip": "Optional resource-id selector to locate and click"
+            },
+            "xpath": {
+                "title": "XPath Expression",
+                "tip": "Optional XPath selector to locate and click"
+            },
+            "x": {
+                "title": "X Coordinate",
+                "tip": "Optional direct X screen coordinate"
+            },
+            "y": {
+                "title": "Y Coordinate",
+                "tip": "Optional direct Y screen coordinate"
+            },
+            "offset_x": {
+                "title": "X Offset (px)",
+                "tip": "Horizontal offset from target point (default: 0)"
+            },
+            "offset_y": {
+                "title": "Y Offset (px)",
+                "tip": "Vertical offset from target point (default: 0)"
+            },
+            "duration_ms": {
+                "title": "Long Press Duration (ms)",
+                "tip": "Duration in milliseconds for long_press mode (default: 800)"
+            },
+            "exact": {
+                "title": "Exact Text Match",
+                "tip": "Require exact text match when searching by text"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary"
+            }
+        },
+        "outputList": {
+            "click_result": {
+                "title": "Click Result",
+                "tip": "Dictionary with click_type, tapped point, and matched node"
+            }
+        }
+    },
+    "MobileDevice.scroll_long_screenshot": {
+        "title": "Scroll Long Screenshot (Mobile)",
+        "comment": "Capture scrolling long screenshot on device @{serial} and save to @{output_path}",
+        "inputList": {
+            "serial": {
+                "title": "Device Serial",
+                "tip": "Target Android device serial"
+            },
+            "output_path": {
+                "title": "Output File Path",
+                "tip": "Destination path for the stitched long screenshot PNG"
+            },
+            "scroll_count": {
+                "title": "Scroll Count",
+                "tip": "Leave empty or 0 to scroll until bottom; positive integer for fixed scrolls"
+            },
+            "stitch_algorithm": {
+                "title": "Stitch Algorithm",
+                "tip": "0=Smart Overlap (Recommended), 1=High-Precision Row Match, 2=Fixed Ratio Crop"
+            },
+            "direction": {
+                "title": "Swipe Direction",
+                "tip": "Swipe direction (default: up)"
+            },
+            "swipe_duration_ms": {
+                "title": "Swipe Duration (ms)",
+                "tip": "Swipe duration in milliseconds (default: 500)"
+            },
+            "wait_ms": {
+                "title": "Post-Scroll Wait (ms)",
+                "tip": "Milliseconds to wait after each scroll (default: 300)"
+            },
+            "max_scrolls": {
+                "title": "Max Scrolls Limit",
+                "tip": "Safety limit when auto-scrolling to bottom (default: 20)"
+            },
+            "adb_path": {
+                "title": "ADB Executable Path",
+                "tip": "Optional path to adb binary"
+            }
+        },
+        "outputList": {
+            "screenshot_result": {
+                "title": "Long Screenshot Result",
+                "tip": "Dictionary with output_path, frames, width, height, and stitch_algorithm"
+            }
+        }
     }
 }

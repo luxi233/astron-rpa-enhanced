@@ -67,16 +67,36 @@ _ELEMENT_ATTR_OPTIONS = [
     AtomicOption(label="是否可点击 (clickable)", value="clickable"),
     AtomicOption(label="是否可用 (enabled)", value="enabled"),
 ]
+_SWIPE_DIRECTION_OPTIONS = [
+    AtomicOption(label="向上滑动 (自下而上)", value="up"),
+    AtomicOption(label="向下滑动 (自上而下)", value="down"),
+    AtomicOption(label="向左滑动 (自右而左)", value="left"),
+    AtomicOption(label="向右滑动 (自左而右)", value="right"),
+]
+_CLICK_TYPE_OPTIONS = [
+    AtomicOption(label="单击", value="single"),
+    AtomicOption(label="双击", value="double"),
+    AtomicOption(label="长按", value="long_press"),
+]
+_STITCH_ALGORITHM_OPTIONS = [
+    AtomicOption(label="智能重叠拼接 (推荐)", value="0"),
+    AtomicOption(label="高精度行特征拼接", value="1"),
+    AtomicOption(label="固定比例裁剪拼接", value="2"),
+]
 
 
 def _run_adb(
-    args: list[str], adb_path: str = "adb", serial: str = "", timeout: int = 30
+    args: list[str],
+    adb_path: str = "adb",
+    serial: str = "",
+    timeout: int = 30,
+    check: bool = True,
 ) -> subprocess.CompletedProcess:
     cmd = [adb_path]
     if serial:
         cmd.extend(["-s", serial])
     cmd.extend(args)
-    return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, check=True)
+    return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, check=check)
 
 
 def parse_adb_devices(output: str) -> list[dict[str, str]]:
@@ -98,35 +118,302 @@ def parse_adb_devices(output: str) -> list[dict[str, str]]:
     return devices
 
 
+def _elem_to_node_dict(elem: Any) -> dict[str, Any]:
+    bounds_raw = elem.attrib.get("bounds", "")
+    m = _BOUNDS_RE.search(bounds_raw)
+    bbox: list[int] | None = None
+    center: list[int] | None = None
+    if m:
+        x1, y1, x2, y2 = (int(m.group(i)) for i in range(1, 5))
+        bbox = [x1, y1, x2 - x1, y2 - y1]
+        center = [(x1 + x2) // 2, (y1 + y2) // 2]
+    return {
+        "text": elem.attrib.get("text", ""),
+        "content_desc": elem.attrib.get("content-desc", ""),
+        "resource_id": elem.attrib.get("resource-id", ""),
+        "class_name": elem.attrib.get("class", ""),
+        "clickable": elem.attrib.get("clickable", "false") == "true",
+        "enabled": elem.attrib.get("enabled", "true") == "true",
+        "bounds": bounds_raw,
+        "bbox": bbox,
+        "center": center,
+    }
+
+
 def parse_ui_hierarchy_xml(xml_text: str) -> list[dict[str, Any]]:
     """Parse Android ``uiautomator dump`` XML into flat UI nodes with bounding-box centers."""
     if not xml_text or not xml_text.strip():
         return []
     root = ET.fromstring(xml_text)
-    nodes: list[dict[str, Any]] = []
-    for elem in root.iter("node"):
-        bounds_raw = elem.attrib.get("bounds", "")
-        m = _BOUNDS_RE.search(bounds_raw)
-        bbox: list[int] | None = None
-        center: list[int] | None = None
+    return [_elem_to_node_dict(elem) for elem in root.iter("node")]
+
+
+def _dump_ui_hierarchy_xml(serial: str, adb_path: str = "adb") -> str:
+    _run_adb(["shell", "uiautomator", "dump", "/sdcard/astron_ui.xml"], adb_path=adb_path, serial=serial)
+    proc = _run_adb(["shell", "cat", "/sdcard/astron_ui.xml"], adb_path=adb_path, serial=serial)
+    return proc.stdout or ""
+
+
+def _normalize_swipe_direction(direction: str) -> str:
+    raw = str(direction or "up").strip().lower()
+    mapping = {
+        "up": "up",
+        "上": "up",
+        "向上": "up",
+        "down": "down",
+        "下": "down",
+        "向下": "down",
+        "left": "left",
+        "左": "left",
+        "向左": "left",
+        "right": "right",
+        "右": "right",
+        "向右": "right",
+    }
+    if raw not in mapping:
+        raise ValueError(f"Unsupported swipe direction '{direction}'. Expected up/down/left/right or 上/下/左/右.")
+    return mapping[raw]
+
+
+def _get_screen_size(serial: str, adb_path: str = "adb") -> tuple[int, int]:
+    try:
+        wm = _run_adb(["shell", "wm", "size"], adb_path=adb_path, serial=serial)
+        m = re.search(r"(\d+)x(\d+)", wm.stdout or "")
         if m:
-            x1, y1, x2, y2 = (int(m.group(i)) for i in range(1, 5))
-            bbox = [x1, y1, x2 - x1, y2 - y1]
-            center = [(x1 + x2) // 2, (y1 + y2) // 2]
-        nodes.append(
-            {
-                "text": elem.attrib.get("text", ""),
-                "content_desc": elem.attrib.get("content-desc", ""),
-                "resource_id": elem.attrib.get("resource-id", ""),
-                "class_name": elem.attrib.get("class", ""),
-                "clickable": elem.attrib.get("clickable", "false") == "true",
-                "enabled": elem.attrib.get("enabled", "true") == "true",
-                "bounds": bounds_raw,
-                "bbox": bbox,
-                "center": center,
-            }
+            return int(m.group(1)), int(m.group(2))
+    except Exception:
+        pass
+    return 1080, 1920
+
+
+def _extract_occlusion_bboxes(occlusion_elements: list[Any] | None) -> list[tuple[int, int, int, int]]:
+    bboxes: list[tuple[int, int, int, int]] = []
+    if not occlusion_elements:
+        return bboxes
+    for item in occlusion_elements:
+        if isinstance(item, dict):
+            bbox = item.get("bbox")
+            if bbox and len(bbox) == 4:
+                x, y, w, h = (int(v) for v in bbox)
+                bboxes.append((x, y, x + w, y + h))
+            elif item.get("bounds"):
+                m = _BOUNDS_RE.search(str(item["bounds"]))
+                if m:
+                    bboxes.append((int(m.group(1)), int(m.group(2)), int(m.group(3)), int(m.group(4))))
+        elif isinstance(item, (list, tuple)) and len(item) == 4:
+            x, y, w, h = (int(v) for v in item)
+            bboxes.append((x, y, x + w, y + h))
+    return bboxes
+
+
+def _compute_safe_swipe_coords(
+    width: int,
+    height: int,
+    direction: str,
+    occlusion_elements: list[Any] | None = None,
+) -> tuple[int, int, int, int]:
+    """Compute swipe ``(x1, y1, x2, y2)`` avoiding any top/bottom/side occlusion regions."""
+    dir_norm = _normalize_swipe_direction(direction)
+    min_x, max_x = int(width * 0.15), int(width * 0.85)
+    min_y, max_y = int(height * 0.20), int(height * 0.80)
+
+    mid_x = width // 2
+    mid_y = height // 2
+    for ox1, oy1, ox2, oy2 in _extract_occlusion_bboxes(occlusion_elements):
+        if dir_norm in ("up", "down"):
+            if oy2 <= mid_y:
+                min_y = max(min_y, oy2 + 12)
+            elif oy1 >= mid_y:
+                max_y = min(max_y, oy1 - 12)
+        else:
+            if ox2 <= mid_x:
+                min_x = max(min_x, ox2 + 12)
+            elif ox1 >= mid_x:
+                max_x = min(max_x, ox1 - 12)
+
+    if max_y - min_y < 40:
+        min_y, max_y = int(height * 0.25), int(height * 0.75)
+    if max_x - min_x < 40:
+        min_x, max_x = int(width * 0.20), int(width * 0.80)
+
+    if dir_norm == "up":
+        return mid_x, max_y, mid_x, min_y
+    if dir_norm == "down":
+        return mid_x, min_y, mid_x, max_y
+    if dir_norm == "left":
+        return max_x, mid_y, min_x, mid_y
+    return min_x, mid_y, max_x, mid_y
+
+
+def _match_xpath_predicate_atom(elem: Any, atom: str) -> bool:
+    expr = atom.strip()
+    if not expr:
+        return True
+    if expr.startswith("not(") and expr.endswith(")"):
+        return not _match_xpath_predicate_atom(elem, expr[4:-1])
+
+    m_contains = re.match(r"^contains\(\s*@([\w\-:]+)\s*,\s*(['\"])(.*?)\2\s*\)$", expr)
+    if m_contains:
+        attr_val = elem.attrib.get(m_contains.group(1), "")
+        return m_contains.group(3) in attr_val
+
+    m_starts = re.match(r"^starts-with\(\s*@([\w\-:]+)\s*,\s*(['\"])(.*?)\2\s*\)$", expr)
+    if m_starts:
+        attr_val = elem.attrib.get(m_starts.group(1), "")
+        return attr_val.startswith(m_starts.group(3))
+
+    m_eq = re.match(r"^@([\w\-:]+)\s*(=|!=)\s*(['\"])(.*?)\3$", expr)
+    if m_eq:
+        attr_val = elem.attrib.get(m_eq.group(1), "")
+        return (attr_val == m_eq.group(4)) if m_eq.group(2) == "=" else (attr_val != m_eq.group(4))
+
+    m_exists = re.match(r"^@([\w\-:]+)$", expr)
+    if m_exists:
+        return m_exists.group(1) in elem.attrib
+
+    return False
+
+
+def _match_xpath_predicate(elem: Any, predicate: str) -> bool:
+    or_parts = re.split(r"\s+or\s+", predicate.strip())
+    for or_part in or_parts:
+        and_parts = re.split(r"\s+and\s+", or_part.strip())
+        if all(_match_xpath_predicate_atom(elem, atom) for atom in and_parts):
+            return True
+    return False
+
+
+def evaluate_ui_xpath(xml_text: str, xpath: str) -> list[dict[str, Any]]:
+    """Evaluate an Android UIAutomator XPath expression against hierarchy XML."""
+    expr = str(xpath or "").strip()
+    if not xml_text or not xml_text.strip() or not expr:
+        return []
+
+    try:
+        from lxml import etree as lxml_etree  # type: ignore
+
+        root = lxml_etree.fromstring(xml_text.encode("utf-8"))
+        # Android UIAutomator XML uses <node class="android.widget.TextView" .../>.
+        # If user writes //android.widget.TextView[...], rewrite tag to node[@class='...'].
+        normalized_expr = re.sub(
+            r"(//|/)([A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*)+)",
+            lambda m: f"{m.group(1)}node[@class='{m.group(2)}']",
+            expr,
         )
-    return nodes
+        matched = root.xpath(normalized_expr)
+        return [_elem_to_node_dict(e) for e in matched if hasattr(e, "attrib")]
+    except Exception:
+        pass
+
+    root = ET.fromstring(xml_text)
+    # Fallback pure-Python evaluator for standard //node[...] / //*[...] / //ClassName[...]
+    clean = expr
+    if clean.startswith("(") and clean.endswith(")"):
+        clean = clean[1:-1].strip()
+    m_step = re.match(r"^/{1,2}([\w.*\-]+)((?:\[[^\]]+\])*)$", clean)
+    if not m_step:
+        return []
+    tag_or_class = m_step.group(1)
+    pred_block = m_step.group(2) or ""
+    predicates = re.findall(r"\[([^\]]+)\]", pred_block)
+
+    candidates: list[Any] = []
+    for elem in root.iter("node"):
+        if tag_or_class not in ("*", "node"):
+            if elem.attrib.get("class", "") != tag_or_class and elem.tag != tag_or_class:
+                continue
+        candidates.append(elem)
+
+    for pred in predicates:
+        pred_s = pred.strip()
+        if pred_s.isdigit():
+            idx = int(pred_s) - 1
+            candidates = [candidates[idx]] if 0 <= idx < len(candidates) else []
+        else:
+            candidates = [e for e in candidates if _match_xpath_predicate(e, pred_s)]
+
+    return [_elem_to_node_dict(e) for e in candidates]
+
+
+def _node_fingerprint(node: dict[str, Any]) -> tuple[Any, ...]:
+    text = str(node.get("text") or "")
+    desc = str(node.get("content_desc") or "")
+    rid = str(node.get("resource_id") or "")
+    cls = str(node.get("class_name") or "")
+    if text or desc or rid:
+        return (text, desc, rid, cls)
+    return (text, desc, rid, cls, str(node.get("bounds") or ""))
+
+
+def _stitch_vertical_images(images: list[Any], algorithm: int = 0) -> Any:
+    """Stitch sequential vertical mobile screenshots into one long RGB image."""
+    from PIL import Image
+
+    if not images:
+        raise ValueError("No screenshots captured to stitch.")
+    rgb_frames = [img.convert("RGB") for img in images]
+    if len(rgb_frames) == 1:
+        return rgb_frames[0]
+
+    width = rgb_frames[0].size[0]
+    alg = int(algorithm)
+
+    try:
+        import numpy as np
+    except Exception:
+        np = None
+
+    stitched = rgb_frames[0]
+    for nxt in rgb_frames[1:]:
+        if nxt.size[0] != width:
+            nxt = nxt.resize((width, int(nxt.size[1] * width / max(1, nxt.size[0]))))
+
+        prev_h = stitched.size[1]
+        nxt_h = nxt.size[1]
+        header_skip = max(0, int(nxt_h * 0.10))
+        footer_skip = max(0, int(nxt_h * 0.10))
+
+        if alg == 2 or np is None:
+            crop_top = min(nxt_h - 1, max(header_skip, int(nxt_h * 0.20)))
+            append_part = nxt.crop((0, crop_top, width, nxt_h))
+        else:
+            # Template-match a horizontal strip near the bottom of `stitched` (above fixed footer)
+            # against the upper/middle region of `nxt` (below fixed status/header bar).
+            strip_h = max(16, min(48, int(nxt_h * (0.08 if alg == 1 else 0.05))))
+            prev_anchor_y = max(0, prev_h - footer_skip - strip_h)
+            prev_arr = np.asarray(stitched, dtype=np.int16)
+            nxt_arr = np.asarray(nxt, dtype=np.int16)
+
+            step_x = 1 if alg == 1 else max(1, width // 120)
+            template = prev_arr[prev_anchor_y : prev_anchor_y + strip_h, ::step_x, :]
+
+            search_start = header_skip
+            search_end = max(search_start + 1, nxt_h - footer_skip - strip_h)
+            best_y = None
+            best_score = float("inf")
+            step_y = 1 if alg == 1 else 2
+
+            for cand_y in range(search_start, search_end, step_y):
+                window = nxt_arr[cand_y : cand_y + strip_h, ::step_x, :]
+                score = float(np.mean(np.abs(window - template)))
+                if score < best_score:
+                    best_score = score
+                    best_y = cand_y
+
+            if best_y is not None and best_score <= (18.0 if alg == 1 else 22.0):
+                # Keep `stitched` up to `prev_anchor_y`, then append `nxt` starting from `best_y`
+                stitched = stitched.crop((0, 0, width, prev_anchor_y))
+                append_part = nxt.crop((0, best_y, width, nxt_h))
+            else:
+                crop_top = min(nxt_h - 1, max(header_skip, int(nxt_h * 0.15)))
+                append_part = nxt.crop((0, crop_top, width, nxt_h))
+
+        combined = Image.new("RGB", (width, stitched.size[1] + append_part.size[1]))
+        combined.paste(stitched, (0, 0))
+        combined.paste(append_part, (0, stitched.size[1]))
+        stitched = combined
+
+    return stitched
 
 
 class MobileDevice:
@@ -1528,3 +1815,626 @@ class MobileDevice:
             serial=serial,
         )
         return {"ok": True, "remote_path": normalized, "uri": uri, "message": proc.stdout.strip()}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "MobileDevice",
+        inputList=[
+            atomicMg.param("command", types="Str", formType=_TEXTAREA_FORM),
+            atomicMg.param("serial", types="Str", required=False, formType=_INPUT_FORM),
+            atomicMg.param(
+                "timeout",
+                types="Int",
+                required=False,
+                formType=_INPUT_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "adb_path",
+                types="Str",
+                required=False,
+                formType=_ADB_PATH_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[atomicMg.param("adb_result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def run_adb_command(
+        command: str,
+        serial: str = "",
+        timeout: int = 30,
+        adb_path: str = "adb",
+    ) -> dict[str, Any]:
+        """Execute an arbitrary ADB command string and return structured stdout/stderr/returncode."""
+        raw = str(command or "").strip()
+        if not raw:
+            raise ValueError("ADB command must not be empty.")
+        tokens = shlex.split(raw)
+        if tokens and Path(tokens[0]).name.lower() in ("adb", "adb.exe"):
+            tokens = tokens[1:]
+        if not tokens:
+            raise ValueError("ADB command arguments must not be empty.")
+        effective_serial = "" if "-s" in tokens else str(serial or "").strip()
+        proc = _run_adb(
+            tokens,
+            adb_path=adb_path,
+            serial=effective_serial,
+            timeout=max(1, int(timeout)),
+            check=False,
+        )
+        full_cmd = [adb_path] + (["-s", effective_serial] if effective_serial else []) + tokens
+        return {
+            "ok": proc.returncode == 0,
+            "returncode": proc.returncode,
+            "stdout": (proc.stdout or "").strip(),
+            "stderr": (proc.stderr or "").strip(),
+            "command": full_cmd,
+        }
+
+    @staticmethod
+    @atomicMg.atomic(
+        "MobileDevice",
+        inputList=[
+            atomicMg.param("serial", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("unlock", types="Bool", required=False, formType=_SWITCH_FORM),
+            atomicMg.param(
+                "pin",
+                types="Str",
+                required=False,
+                formType=_PASSWORD_FORM,
+                dynamics=[
+                    DynamicsItem(
+                        key="$this.pin.show",
+                        expression="return $this.unlock.value == true",
+                    )
+                ],
+            ),
+            atomicMg.param(
+                "keep_awake",
+                types="Bool",
+                required=False,
+                formType=_SWITCH_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "adb_path",
+                types="Str",
+                required=False,
+                formType=_ADB_PATH_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[atomicMg.param("wake_result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def wake_screen(
+        serial: str,
+        unlock: bool = False,
+        pin: str = "",
+        keep_awake: bool = False,
+        adb_path: str = "adb",
+    ) -> dict[str, Any]:
+        """Wake up the Android device screen, optionally unlocking keyguard and keeping awake."""
+        power_proc = _run_adb(["shell", "dumpsys", "power"], adb_path=adb_path, serial=serial, check=False)
+        power_out = power_proc.stdout or ""
+        was_awake = bool(
+            re.search(r"mWakefulness\s*=\s*Awake", power_out, re.IGNORECASE)
+            or re.search(r"Display Power:\s*state\s*=\s*ON", power_out, re.IGNORECASE)
+        )
+        woke_up = False
+        if not was_awake:
+            _run_adb(["shell", "input", "keyevent", "KEYCODE_WAKEUP"], adb_path=adb_path, serial=serial)
+            woke_up = True
+
+        unlocked = False
+        if unlock:
+            _run_adb(["shell", "wm", "dismiss-keyguard"], adb_path=adb_path, serial=serial)
+            if pin:
+                _run_adb(["shell", "input", "text", pin], adb_path=adb_path, serial=serial)
+                _run_adb(["shell", "input", "keyevent", "KEYCODE_ENTER"], adb_path=adb_path, serial=serial)
+            unlocked = True
+
+        if keep_awake:
+            _run_adb(["shell", "svc", "power", "stayon", "usb"], adb_path=adb_path, serial=serial)
+
+        return {
+            "ok": True,
+            "was_awake": was_awake,
+            "is_awake": True,
+            "woke_up": woke_up,
+            "unlocked": unlocked,
+            "keep_awake": bool(keep_awake),
+        }
+
+    @staticmethod
+    @atomicMg.atomic(
+        "MobileDevice",
+        inputList=[
+            atomicMg.param("serial", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("xpath", types="Str", formType=_INPUT_FORM),
+            atomicMg.param(
+                "direction",
+                types="Str",
+                required=False,
+                formType=_SELECT_FORM,
+                options=_SWIPE_DIRECTION_OPTIONS,
+            ),
+            atomicMg.param(
+                "speed_ms",
+                types="Int",
+                required=False,
+                formType=_INPUT_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "max_scrolls",
+                types="Int",
+                required=False,
+                formType=_INPUT_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "occlusion_elements",
+                types="List",
+                required=False,
+                formType=_INPUT_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "wait_ms",
+                types="Int",
+                required=False,
+                formType=_INPUT_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "adb_path",
+                types="Str",
+                required=False,
+                formType=_ADB_PATH_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[atomicMg.param("elements", types="List", formType=_RESULT_FORM)],
+    )
+    def lazy_load_xpath(
+        serial: str,
+        xpath: str,
+        direction: str = "up",
+        speed_ms: int = 500,
+        max_scrolls: int = 10,
+        occlusion_elements: list[Any] | None = None,
+        wait_ms: int = 300,
+        adb_path: str = "adb",
+    ) -> list[dict[str, Any]]:
+        """Scroll the mobile screen repeatedly to collect lazy-loaded UI elements matching ``xpath``."""
+        import time
+
+        expr = str(xpath or "").strip()
+        if not expr:
+            raise ValueError("xpath must not be empty.")
+
+        width, height = _get_screen_size(serial=serial, adb_path=adb_path)
+        x1, y1, x2, y2 = _compute_safe_swipe_coords(width, height, direction, occlusion_elements)
+
+        collected: list[dict[str, Any]] = []
+        seen: set[tuple[Any, ...]] = set()
+        prev_xml = ""
+        stagnant_rounds = 0
+        scroll_limit = max(0, int(max_scrolls))
+        dur = max(50, int(speed_ms))
+        pause_sec = max(0.0, float(wait_ms) / 1000.0)
+
+        for step in range(scroll_limit + 1):
+            xml_text = _dump_ui_hierarchy_xml(serial=serial, adb_path=adb_path)
+            matched = evaluate_ui_xpath(xml_text, expr)
+            added = 0
+            for node in matched:
+                fp = _node_fingerprint(node)
+                if fp not in seen:
+                    seen.add(fp)
+                    collected.append(node)
+                    added += 1
+
+            if step > 0 and (xml_text == prev_xml or added == 0):
+                stagnant_rounds += 1
+                if xml_text == prev_xml or stagnant_rounds >= 2:
+                    break
+            else:
+                stagnant_rounds = 0
+            prev_xml = xml_text
+
+            if step < scroll_limit:
+                MobileDevice.swipe(serial=serial, x1=x1, y1=y1, x2=x2, y2=y2, duration_ms=dur, adb_path=adb_path)
+                if pause_sec > 0:
+                    time.sleep(pause_sec)
+
+        return collected
+
+    @staticmethod
+    @atomicMg.atomic(
+        "MobileDevice",
+        inputList=[
+            atomicMg.param("serial", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("text", types="Str", required=False, formType=_INPUT_FORM),
+            atomicMg.param("resource_id", types="Str", required=False, formType=_INPUT_FORM),
+            atomicMg.param("class_name", types="Str", required=False, formType=_INPUT_FORM),
+            atomicMg.param(
+                "direction",
+                types="Str",
+                required=False,
+                formType=_SELECT_FORM,
+                options=_SWIPE_DIRECTION_OPTIONS,
+            ),
+            atomicMg.param(
+                "content_desc",
+                types="Str",
+                required=False,
+                formType=_INPUT_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "exact",
+                types="Bool",
+                required=False,
+                formType=_SWITCH_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "speed_ms",
+                types="Int",
+                required=False,
+                formType=_INPUT_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "max_scrolls",
+                types="Int",
+                required=False,
+                formType=_INPUT_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "occlusion_elements",
+                types="List",
+                required=False,
+                formType=_INPUT_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "wait_ms",
+                types="Int",
+                required=False,
+                formType=_INPUT_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "adb_path",
+                types="Str",
+                required=False,
+                formType=_ADB_PATH_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[atomicMg.param("elements", types="List", formType=_RESULT_FORM)],
+    )
+    def lazy_load_elements(
+        serial: str,
+        text: str = "",
+        resource_id: str = "",
+        class_name: str = "",
+        direction: str = "up",
+        content_desc: str = "",
+        exact: bool = False,
+        speed_ms: int = 500,
+        max_scrolls: int = 10,
+        occlusion_elements: list[Any] | None = None,
+        wait_ms: int = 300,
+        adb_path: str = "adb",
+    ) -> list[dict[str, Any]]:
+        """Scroll the mobile screen repeatedly to collect lazy-loaded UI elements matching attribute filters."""
+        import time
+
+        width, height = _get_screen_size(serial=serial, adb_path=adb_path)
+        x1, y1, x2, y2 = _compute_safe_swipe_coords(width, height, direction, occlusion_elements)
+
+        collected: list[dict[str, Any]] = []
+        seen: set[tuple[Any, ...]] = set()
+        prev_xml = ""
+        stagnant_rounds = 0
+        scroll_limit = max(0, int(max_scrolls))
+        dur = max(50, int(speed_ms))
+        pause_sec = max(0.0, float(wait_ms) / 1000.0)
+        needle_text = str(text or "").strip()
+        needle_desc = str(content_desc or "").strip()
+
+        for step in range(scroll_limit + 1):
+            xml_text = _dump_ui_hierarchy_xml(serial=serial, adb_path=adb_path)
+            nodes = parse_ui_hierarchy_xml(xml_text)
+            added = 0
+            for node in nodes:
+                if resource_id and str(node.get("resource_id") or "") != resource_id:
+                    continue
+                if class_name and str(node.get("class_name") or "") != class_name:
+                    continue
+                if needle_text:
+                    hay = [str(node.get("text") or ""), str(node.get("content_desc") or "")]
+                    if not any((h == needle_text if exact else needle_text in h) for h in hay):
+                        continue
+                if needle_desc:
+                    desc_val = str(node.get("content_desc") or "")
+                    if not (desc_val == needle_desc if exact else needle_desc in desc_val):
+                        continue
+                fp = _node_fingerprint(node)
+                if fp not in seen:
+                    seen.add(fp)
+                    collected.append(node)
+                    added += 1
+
+            if step > 0 and (xml_text == prev_xml or added == 0):
+                stagnant_rounds += 1
+                if xml_text == prev_xml or stagnant_rounds >= 2:
+                    break
+            else:
+                stagnant_rounds = 0
+            prev_xml = xml_text
+
+            if step < scroll_limit:
+                MobileDevice.swipe(serial=serial, x1=x1, y1=y1, x2=x2, y2=y2, duration_ms=dur, adb_path=adb_path)
+                if pause_sec > 0:
+                    time.sleep(pause_sec)
+
+        return collected
+
+    @staticmethod
+    @atomicMg.atomic(
+        "MobileDevice",
+        inputList=[
+            atomicMg.param("serial", types="Str", formType=_INPUT_FORM),
+            atomicMg.param(
+                "click_type",
+                types="Str",
+                required=False,
+                formType=_SELECT_FORM,
+                options=_CLICK_TYPE_OPTIONS,
+            ),
+            atomicMg.param("element", types="Dict", required=False, formType=_INPUT_FORM),
+            atomicMg.param("text", types="Str", required=False, formType=_INPUT_FORM),
+            atomicMg.param("resource_id", types="Str", required=False, formType=_INPUT_FORM),
+            atomicMg.param("xpath", types="Str", required=False, formType=_INPUT_FORM),
+            atomicMg.param("x", types="Int", required=False, formType=_INPUT_FORM),
+            atomicMg.param("y", types="Int", required=False, formType=_INPUT_FORM),
+            atomicMg.param(
+                "offset_x",
+                types="Int",
+                required=False,
+                formType=_INPUT_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "offset_y",
+                types="Int",
+                required=False,
+                formType=_INPUT_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "duration_ms",
+                types="Int",
+                required=False,
+                formType=_INPUT_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "exact",
+                types="Bool",
+                required=False,
+                formType=_SWITCH_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "adb_path",
+                types="Str",
+                required=False,
+                formType=_ADB_PATH_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[atomicMg.param("click_result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def click(
+        serial: str,
+        click_type: str = "single",
+        element: dict[str, Any] | None = None,
+        text: str = "",
+        resource_id: str = "",
+        xpath: str = "",
+        x: int | None = None,
+        y: int | None = None,
+        offset_x: int = 0,
+        offset_y: int = 0,
+        duration_ms: int = 800,
+        exact: bool = False,
+        adb_path: str = "adb",
+    ) -> dict[str, Any]:
+        """Unified mobile click (single, double, or long press) by element, XPath, selector, or coordinates."""
+        import time
+
+        mode = str(click_type or "single").strip().lower()
+        if mode not in ("single", "double", "long_press"):
+            raise ValueError(f"Unsupported click_type '{click_type}'. Expected single, double, or long_press.")
+
+        matched_node: dict[str, Any] | None = None
+        tx: int | None = None
+        ty: int | None = None
+
+        if element and isinstance(element, dict):
+            matched_node = element
+            if element.get("center") and len(element["center"]) == 2:
+                tx, ty = int(element["center"][0]), int(element["center"][1])
+            elif element.get("bbox") and len(element["bbox"]) == 4:
+                bx, by, bw, bh = (int(v) for v in element["bbox"])
+                tx, ty = bx + bw // 2, by + bh // 2
+        elif xpath and str(xpath).strip():
+            xml_text = _dump_ui_hierarchy_xml(serial=serial, adb_path=adb_path)
+            matches = evaluate_ui_xpath(xml_text, str(xpath).strip())
+            if not matches or not matches[0].get("center"):
+                raise LookupError(f"Mobile UI element matching xpath '{xpath}' not found on device '{serial}'.")
+            matched_node = matches[0]
+            tx, ty = int(matched_node["center"][0]), int(matched_node["center"][1])
+        elif text or resource_id:
+            matched_node = MobileDevice.get_element(
+                serial=serial,
+                text=text,
+                resource_id=resource_id,
+                exact=exact,
+                adb_path=adb_path,
+            )
+            if not matched_node.get("center"):
+                raise LookupError("Matched mobile UI element does not have valid center coordinates.")
+            tx, ty = int(matched_node["center"][0]), int(matched_node["center"][1])
+        elif x is not None and y is not None:
+            tx, ty = int(x), int(y)
+
+        if tx is None or ty is None:
+            raise ValueError("Provide element, xpath, text/resource_id, or both x and y coordinates to click.")
+
+        tx += int(offset_x)
+        ty += int(offset_y)
+
+        if mode == "single":
+            MobileDevice.tap(serial=serial, x=tx, y=ty, adb_path=adb_path)
+        elif mode == "double":
+            MobileDevice.tap(serial=serial, x=tx, y=ty, adb_path=adb_path)
+            time.sleep(0.08)
+            MobileDevice.tap(serial=serial, x=tx, y=ty, adb_path=adb_path)
+        else:
+            MobileDevice.swipe(
+                serial=serial,
+                x1=tx,
+                y1=ty,
+                x2=tx,
+                y2=ty,
+                duration_ms=max(200, int(duration_ms)),
+                adb_path=adb_path,
+            )
+
+        return {"ok": True, "click_type": mode, "point": [tx, ty], "node": matched_node}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "MobileDevice",
+        inputList=[
+            atomicMg.param("serial", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("output_path", types="Str", formType=_IMAGE_FILE_FORM),
+            atomicMg.param("scroll_count", types="Str", required=False, formType=_INPUT_FORM),
+            atomicMg.param(
+                "stitch_algorithm",
+                types="Str",
+                required=False,
+                formType=_SELECT_FORM,
+                options=_STITCH_ALGORITHM_OPTIONS,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "direction",
+                types="Str",
+                required=False,
+                formType=_SELECT_FORM,
+                options=_SWIPE_DIRECTION_OPTIONS,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "swipe_duration_ms",
+                types="Int",
+                required=False,
+                formType=_INPUT_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "wait_ms",
+                types="Int",
+                required=False,
+                formType=_INPUT_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "max_scrolls",
+                types="Int",
+                required=False,
+                formType=_INPUT_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "adb_path",
+                types="Str",
+                required=False,
+                formType=_ADB_PATH_FORM,
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[atomicMg.param("screenshot_result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def scroll_long_screenshot(
+        serial: str,
+        output_path: str,
+        scroll_count: str | int = "",
+        stitch_algorithm: int | str = 0,
+        direction: str = "up",
+        swipe_duration_ms: int = 500,
+        wait_ms: int = 300,
+        max_scrolls: int = 20,
+        adb_path: str = "adb",
+    ) -> dict[str, Any]:
+        """Scroll the mobile screen via ADB, capture sequential screenshots, and stitch into a long image."""
+        import tempfile
+        import time
+
+        from PIL import Image, ImageChops
+
+        raw_count = str(scroll_count if scroll_count is not None else "").strip()
+        if raw_count == "" or raw_count == "0":
+            target_scrolls = max(1, int(max_scrolls))
+            stop_when_unchanged = True
+        else:
+            target_scrolls = max(0, int(raw_count))
+            stop_when_unchanged = True
+
+        alg = int(str(stitch_algorithm or "0").strip() or "0")
+        width, height = _get_screen_size(serial=serial, adb_path=adb_path)
+        x1, y1, x2, y2 = _compute_safe_swipe_coords(width, height, direction)
+        dur = max(100, int(swipe_duration_ms))
+        pause_sec = max(0.0, float(wait_ms) / 1000.0)
+
+        frames: list[Any] = []
+        with tempfile.TemporaryDirectory(prefix="astron_longshot_") as tmpdir:
+            for idx in range(target_scrolls + 1):
+                frame_path = Path(tmpdir) / f"frame_{idx}.png"
+                MobileDevice.take_screenshot(serial=serial, output_path=str(frame_path), adb_path=adb_path)
+                with Image.open(frame_path) as im:
+                    cur = im.convert("RGB").copy()
+
+                if frames and stop_when_unchanged:
+                    prev = frames[-1]
+                    if prev.size == cur.size:
+                        diff = ImageChops.difference(prev, cur)
+                        if diff.getbbox() is None:
+                            break
+                frames.append(cur)
+
+                if idx < target_scrolls:
+                    MobileDevice.swipe(serial=serial, x1=x1, y1=y1, x2=x2, y2=y2, duration_ms=dur, adb_path=adb_path)
+                    if pause_sec > 0:
+                        time.sleep(pause_sec)
+
+        stitched = _stitch_vertical_images(frames, algorithm=alg)
+        target = Path(output_path).expanduser().resolve()
+        target.parent.mkdir(parents=True, exist_ok=True)
+        stitched.save(target)
+        return {
+            "ok": True,
+            "output_path": str(target),
+            "frames": len(frames),
+            "width": stitched.size[0],
+            "height": stitched.size[1],
+            "stitch_algorithm": alg,
+        }

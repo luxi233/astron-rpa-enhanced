@@ -163,3 +163,27 @@ atomic:
     icon: avatar-telecom
     path:
     - /atomicTreeExtend/industry/mobile
+  MobileDevice.run_adb_command:
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
+  MobileDevice.wake_screen:
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
+  MobileDevice.lazy_load_xpath:
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
+  MobileDevice.lazy_load_elements:
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
+  MobileDevice.click:
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
+  MobileDevice.scroll_long_screenshot:
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile
