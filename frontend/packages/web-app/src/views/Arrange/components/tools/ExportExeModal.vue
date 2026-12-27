@@ -5,6 +5,7 @@ import { reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { getBaseURL } from '@/api/http/env'
+import { utilsManager } from '@/platform'
 import { useProcessStore } from '@/stores/useProcessStore'
 
 const props = defineProps<{ open: boolean }>()
@@ -15,8 +16,10 @@ const processStore = useProcessStore()
 
 const loading = ref(false)
 const resultPath = ref('')
+const resultWarning = ref('')
 const form = reactive({
   appName: '',
+  outputDir: '',
   compileExe: true,
   autoRun: true,
   finishExit: false,
@@ -27,9 +30,25 @@ const form = reactive({
 watch(() => props.open, (v) => {
   if (v) {
     resultPath.value = ''
+    resultWarning.value = ''
     form.appName = String((processStore as any)?.project?.name || route.query?.projectName || 'AstronFlow')
   }
 })
+
+async function handleSelectOutputDir() {
+  try {
+    const res = await utilsManager.showDialog({ file_type: 'folder' })
+    if (Array.isArray(res) && res[0]) {
+      form.outputDir = String(res[0])
+    }
+    else if (typeof res === 'string' && res) {
+      form.outputDir = res
+    }
+  }
+  catch {
+    message.info('当前环境不支持系统文件夹弹窗，可直接手动输入保存路径（留空则使用默认目录）')
+  }
+}
 
 async function handleExport() {
   const projectId = String(route.query?.projectId || (processStore as any)?.project?.id || '')
@@ -39,12 +58,14 @@ async function handleExport() {
   }
   loading.value = true
   resultPath.value = ''
+  resultWarning.value = ''
   try {
     const base = getBaseURL()
     const res = await axios.post(
       `${base}/scheduler/local-api/v1/offline/projects/${encodeURIComponent(projectId)}/package-exe`,
       {
         appName: form.appName.trim() || projectId,
+        outputDir: form.outputDir.trim() || undefined,
         port: form.port,
         compileExe: form.compileExe,
         runAsAdmin: form.runAsAdmin,
@@ -54,8 +75,14 @@ async function handleExport() {
       { timeout: 120000 },
     )
     const pkg = res.data?.package || res.data?.data || {}
-    resultPath.value = pkg.exe_path || pkg.output_dir || pkg.bundle_dir || JSON.stringify(pkg)
-    message.success('独立 EXE 导出成功！')
+    resultPath.value = pkg.compiled_output || pkg.exe_path || pkg.bundle_dir || pkg.output_dir || JSON.stringify(pkg)
+    resultWarning.value = pkg.warning || ''
+    if (pkg.warning) {
+      message.warning('已生成独立打包工程（未检测到 PyInstaller）')
+    }
+    else {
+      message.success('独立 EXE 导出成功！')
+    }
   }
   catch (err: any) {
     const detail = err?.response?.data?.detail || err?.message || '导出失败'
@@ -81,6 +108,18 @@ async function handleExport() {
       <a-form-item label="导出应用名称">
         <a-input v-model:value="form.appName" placeholder="例如：日报自动汇总" />
       </a-form-item>
+      <a-form-item label="保存位置（留空则保存到默认 packages 目录）">
+        <a-input-group compact class="flex">
+          <a-input
+            v-model:value="form.outputDir"
+            placeholder="点击右侧选择保存文件夹，或手动输入路径"
+            allow-clear
+          />
+          <a-button @click="handleSelectOutputDir">
+            选择文件夹
+          </a-button>
+        </a-input-group>
+      </a-form-item>
       <div class="grid grid-cols-2 gap-3">
         <a-checkbox v-model:checked="form.compileExe">
           编译为独立 .exe 文件
@@ -97,11 +136,11 @@ async function handleExport() {
       </div>
       <a-alert
         v-if="resultPath"
-        type="success"
+        :type="resultWarning ? 'warning' : 'success'"
         show-icon
         class="mt-4"
-        message="导出完成"
-        :description="`输出路径：${resultPath}`"
+        :message="resultWarning ? '已生成独立打包工程' : '导出完成'"
+        :description="resultWarning ? `${resultWarning} 输出路径：${resultPath}` : `输出路径：${resultPath}`"
       />
     </a-form>
   </a-modal>

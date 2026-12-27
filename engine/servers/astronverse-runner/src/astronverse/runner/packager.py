@@ -8,6 +8,7 @@ fast prebuilt host-reuse packaging, and PyInstaller `.spec` / `build_exe.bat` ge
 from __future__ import annotations
 
 import importlib.metadata
+import importlib.util
 import json
 import py_compile
 import re
@@ -145,6 +146,18 @@ def build_standalone_exe_bundle(
     (out_dir / "package_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
     uac_flag = "True" if run_as_admin else "False"
+    data_entries = [
+        ("meta.json", "."),
+        ("main.py", "."),
+        ("requirements.txt", "."),
+        ("start.ini", "."),
+        ("package_manifest.json", "."),
+    ]
+    for opt_name in ("project_meta.json", "processes.json", "flow.json"):
+        if (out_dir / opt_name).is_file():
+            data_entries.append((opt_name, "."))
+    if (out_dir / "modules").is_dir():
+        data_entries.append(("modules", "modules"))
     spec_text = (
         "# -*- mode: python ; coding: utf-8 -*-\n"
         "block_cipher = None\n\n"
@@ -152,8 +165,7 @@ def build_standalone_exe_bundle(
         "    ['serve.py'],\n"
         "    pathex=['.'],\n"
         "    binaries=[],\n"
-        "    datas=[('meta.json', '.'), ('main.py', '.'), ('requirements.txt', '.'), "
-        "('start.ini', '.'), ('package_manifest.json', '.')],\n"
+        f"    datas={data_entries!r},\n"
         "    hiddenimports=['uvicorn', 'fastapi', 'pydantic'],\n"
         "    hookspath=[],\n"
         "    runtime_hooks=[],\n"
@@ -198,6 +210,7 @@ def build_standalone_exe_bundle(
     compiled = False
     compiled_output: str | None = None
     packaging_mode = "pyinstaller_project"
+    warning_msg: str | None = None
 
     # Fast host-reuse mode: copy precompiled standalone runner host directly without PyInstaller
     if prebuilt_host_exe is not None:
@@ -210,17 +223,26 @@ def build_standalone_exe_bundle(
         compiled_output = str(host_dst)
         packaging_mode = "prebuilt_host_reuse"
     elif compile_exe:
-        pyinstaller = shutil.which("pyinstaller")
-        if pyinstaller is None:
-            raise RuntimeError("PyInstaller is not installed. Run `pip install pyinstaller` or execute build_exe.bat.")
-        subprocess.run(
-            [sys.executable, "-m", "PyInstaller", "--clean", "--noconfirm", str(spec_path)],
-            cwd=str(out_dir),
-            check=True,
-        )
-        compiled = True
-        compiled_output = str(out_dir / "dist" / exe_name)
-        packaging_mode = "pyinstaller_compiled"
+        has_mod = importlib.util.find_spec("PyInstaller") is not None
+        pyinstaller_bin = shutil.which("pyinstaller")
+        if not has_mod and pyinstaller_bin is None:
+            warning_msg = (
+                "当前运行环境未安装 PyInstaller，已生成完整独立打包工程与 build_exe.bat；"
+                "安装 pyinstaller 后运行 build_exe.bat 即可编译为独立 .exe。"
+            )
+        else:
+            cmd = (
+                [sys.executable, "-m", "PyInstaller", "--clean", "--noconfirm", str(spec_path)]
+                if has_mod
+                else [pyinstaller_bin, "--clean", "--noconfirm", str(spec_path)]
+            )
+            proc = subprocess.run(cmd, cwd=str(out_dir), capture_output=True, text=True)
+            if proc.returncode != 0:
+                err_tail = (proc.stderr or proc.stdout or "").strip()[-600:]
+                raise RuntimeError(f"PyInstaller 编译失败（退出码 {proc.returncode}）: {err_tail}")
+            compiled = True
+            compiled_output = str(out_dir / "dist" / exe_name)
+            packaging_mode = "pyinstaller_compiled"
 
     return {
         **info,
@@ -235,6 +257,7 @@ def build_standalone_exe_bundle(
         "preflight": preflight,
         "compiled": compiled,
         "compiled_output": compiled_output,
+        "warning": warning_msg,
     }
 
 

@@ -617,20 +617,48 @@ def pack_standalone_bundle(
 
     spec_file = src_dir / "flow.json"
     py_file = src_dir / "main.py"
+    used_declarative = False
     if spec_file.is_file():
-        flow = FlowSpec.model_validate_json(spec_file.read_text(encoding="utf-8"))
-        code = builder.build_python(flow)
-        (out_dir / "flow.json").write_text(flow.model_dump_json(indent=2), encoding="utf-8")
-        (out_dir / "main.py").write_text(code, encoding="utf-8")
-        flow_id = flow.id
-        flow_name = flow.name
-    elif py_file.is_file():
+        raw_spec = spec_file.read_text(encoding="utf-8")
+        try:
+            parsed_spec = json.loads(raw_spec)
+        except Exception:
+            parsed_spec = {}
+        if isinstance(parsed_spec, dict) and "id" in parsed_spec and parsed_spec.get("source") != "offline_designer":
+            flow = FlowSpec.model_validate(parsed_spec)
+            code = builder.build_python(flow)
+            (out_dir / "flow.json").write_text(flow.model_dump_json(indent=2), encoding="utf-8")
+            (out_dir / "main.py").write_text(code, encoding="utf-8")
+            flow_id = flow.id
+            flow_name = flow.name
+            used_declarative = True
+
+    if not used_declarative:
+        if not py_file.is_file():
+            raise FileNotFoundError(f"Neither valid FlowSpec flow.json nor main.py found in {src_dir}")
+        import shutil
+
         code = py_file.read_text(encoding="utf-8")
         (out_dir / "main.py").write_text(code, encoding="utf-8")
         flow_id = src_dir.name
         flow_name = src_dir.name
-    else:
-        raise FileNotFoundError(f"Neither flow.json nor main.py found in {src_dir}")
+        for extra_name in ("project_meta.json", "processes.json"):
+            extra_src = src_dir / extra_name
+            if extra_src.is_file():
+                shutil.copy2(extra_src, out_dir / extra_name)
+                if extra_name == "project_meta.json":
+                    try:
+                        pmeta = json.loads(extra_src.read_text(encoding="utf-8"))
+                        flow_id = str(pmeta.get("flow_id") or flow_id)
+                        flow_name = str(pmeta.get("name") or flow_name)
+                    except Exception:
+                        pass
+        mod_src = src_dir / "modules"
+        if mod_src.is_dir():
+            mod_dst = out_dir / "modules"
+            if mod_dst.exists():
+                shutil.rmtree(mod_dst)
+            shutil.copytree(mod_src, mod_dst)
 
     meta = {"id": flow_id, "name": flow_name, "kind": "python", "bundled_at": time.time()}
     (out_dir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")

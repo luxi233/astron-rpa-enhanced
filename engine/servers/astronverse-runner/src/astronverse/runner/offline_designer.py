@@ -94,6 +94,7 @@ class OfflineProcessSaveRequest(BaseModel):
 
 class OfflinePackageExeRequest(BaseModel):
     appName: str | None = None
+    outputDir: str | None = None
     port: int = Field(default=18080, ge=1024, le=65535)
     compileExe: bool = True
     runAsAdmin: bool = False
@@ -2100,7 +2101,7 @@ class OfflineDesignerStore:
             "params": params_list,
             "requires": requires_list,
         }
-        (target_dir / "flow.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+        (target_dir / "project_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
         (target_dir / "processes.json").write_text(json.dumps(processes, ensure_ascii=False, indent=2), encoding="utf-8")
 
         if modules:
@@ -2114,17 +2115,21 @@ class OfflineDesignerStore:
             "\"\"\"Auto-exported AstronRPA Offline Standalone Flow.\"\"\"\n"
             "import json\n"
             "from pathlib import Path\n\n"
-            "def main(init_params=None):\n"
+            "def run_flow(init_params=None, step_hook=None):\n"
             "    root = Path(__file__).resolve().parent\n"
-            "    meta = json.loads((root / 'flow.json').read_text(encoding='utf-8'))\n"
-            "    procs = json.loads((root / 'processes.json').read_text(encoding='utf-8'))\n"
+            "    meta_file = root / 'project_meta.json'\n"
+            "    meta = json.loads(meta_file.read_text(encoding='utf-8')) if meta_file.is_file() else {}\n"
+            "    procs_file = root / 'processes.json'\n"
+            "    procs = json.loads(procs_file.read_text(encoding='utf-8')) if procs_file.is_file() else []\n"
             "    return {\n"
             "        'ok': True,\n"
-            "        'flow_id': meta['flow_id'],\n"
-            "        'name': meta['name'],\n"
+            "        'flow_id': meta.get('flow_id', root.name),\n"
+            "        'name': meta.get('name', root.name),\n"
             "        'process_count': len(procs),\n"
             "        'init_params': init_params or {},\n"
             "    }\n\n"
+            "def main(init_params=None):\n"
+            "    return run_flow(init_params=init_params)\n\n"
             "if __name__ == '__main__':\n"
             "    print(json.dumps(main(), ensure_ascii=False))\n"
         )
@@ -2662,7 +2667,11 @@ def create_offline_designer_router(
         staging_dir = root_dir / "exported_flows" / robot_id
         flow_dir = store.materialize_flow_dir(robot_id, staging_dir)
         safe_name = re.sub(r"[\\/:*?\"<>|]+", "_", (req.appName or proj["name"] or robot_id).strip()) or robot_id
-        out_dir = root_dir / "packages" / safe_name
+        if req.outputDir and req.outputDir.strip():
+            base_out = Path(req.outputDir.strip()).expanduser().resolve()
+            out_dir = base_out if base_out.name == safe_name else (base_out / safe_name)
+        else:
+            out_dir = root_dir / "packages" / safe_name
         try:
             result = build_standalone_exe_bundle(
                 flow_dir=flow_dir,
@@ -2677,8 +2686,10 @@ def create_offline_designer_router(
                 include_browser=req.includeBrowser,
             )
             return {"code": "0000", "ok": True, "data": result, "package": result}
-        except RuntimeError as exc:
+        except (RuntimeError, ValueError, FileNotFoundError, PermissionError, OSError) as exc:
             raise HTTPException(status_code=400, detail=str(exc))
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail=f"导出失败（{type(exc).__name__}）: {exc}")
 
     # ---- 14. Execution Record Overview Stats ----
     @router.post("/records/overview")
