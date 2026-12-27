@@ -92,8 +92,8 @@ class ContractAI:
 
         try:
             custom_factors = ast.literal_eval(custom_factors)
-        except:
-            raise ValueError("custom_factors 格式错误，请检查")
+        except Exception as exc:
+            raise ValueError("custom_factors 格式错误，请检查") from exc
         preset_factors = custom_factors.get("preset", [])  # type: ignore
         custom_factors = custom_factors.get("custom", [])  # type: ignore
 

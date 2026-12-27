@@ -324,10 +324,11 @@ class Dialog:
     def select_box(
         box_title: str = "选择对话框",
         select_type: SelectType = SelectType.SINGLE,
-        options: list = [],
+        options: list | None = None,
         options_title: str = "",
         preview_button=None,
     ):
+        options = list(options) if options is not None else []
         if managed.enabled():
             return managed.show(
                 "select", title=box_title, prompt=options_title, items=options, multiple=select_type == SelectType.MULTI
@@ -417,10 +418,11 @@ class Dialog:
         time_type: TimeType = TimeType.TIME,
         time_format: TimeFormat = TimeFormat.YEAR_MONTH_DAY,
         default_time: str = "",
-        default_time_range: list = ["", ""],
+        default_time_range: list | None = None,
         input_title: str = "输入框标题",
         preview_button: bool = None,
     ):
+        default_time_range = list(default_time_range) if default_time_range is not None else ["", ""]
         if managed.enabled():
             return managed.show(
                 "time",

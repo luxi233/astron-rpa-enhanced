@@ -186,7 +186,7 @@ class GuiMouse:
     )
     def mouse_move(
         window_type: WindowType = WindowType.FULL_SCREEN,
-        window_position: list = [],
+        window_position: list | None = None,
         get_mouse_position: str = "",
         position_x: int = 0,
         position_y: int = 0,
@@ -201,7 +201,7 @@ class GuiMouse:
         :param move_speed: 移动速度    高/中/低
         :param move_type: 移动方式     LINEAR:线性移动，SIMULATION:模拟移动，TELEPORTATION:瞬移
         """
-        if window_type == WindowType.ACTIVE_WINDOW and window_position is not None:
+        if window_type == WindowType.ACTIVE_WINDOW and window_position:
             position_x = window_position[0] + position_x
             position_y = window_position[1] + position_y
 

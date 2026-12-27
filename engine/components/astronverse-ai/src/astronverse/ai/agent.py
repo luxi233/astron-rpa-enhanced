@@ -229,7 +229,8 @@ class Agent:
         ],
         outputList=[atomicMg.param("astron_agent_result", types="Str")],
     )
-    def call_astron_agent(astron_workflow: dict = {}):
+    def call_astron_agent(astron_workflow: dict | None = None):
+        astron_workflow = astron_workflow or {}
         auth_id = astron_workflow.get("authId")
         workflow_id = astron_workflow.get("agentId")
         inputs = astron_workflow.get("inputs")

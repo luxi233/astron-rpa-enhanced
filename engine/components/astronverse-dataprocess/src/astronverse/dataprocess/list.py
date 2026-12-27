@@ -163,8 +163,8 @@ class ListProcess:
         elif insert_method == InsertMethodType.INDEX:  # 插入方式：指定位置
             try:
                 index_int = int(index)
-            except:
-                raise BaseException(INVALID_INDEX_ERROR_FORMAT.format(index), "需要提供整数类型的索引！")
+            except (ValueError, TypeError) as exc:
+                raise BaseException(INVALID_INDEX_ERROR_FORMAT.format(index), "需要提供整数类型的索引！") from exc
             list_data.insert(index_int, value)
         return list_data
 
@@ -281,13 +281,13 @@ class ListProcess:
         if sort_method == SortMethodType.ASC:
             try:
                 list_instance = sorted(list_data)  # 升序
-            except:
-                raise ValueError("请提供元素数据类型一致的列表进行排序!")
+            except TypeError as exc:
+                raise ValueError("请提供元素数据类型一致的列表进行排序!") from exc
         elif sort_method == SortMethodType.DESC:
             try:
                 list_instance = sorted(list_data, reverse=True)  # 默认降序
-            except:
-                raise ValueError("请提供元素数据类型一致的列表进行排序!")
+            except TypeError as exc:
+                raise ValueError("请提供元素数据类型一致的列表进行排序!") from exc
         return list_instance
 
     @staticmethod

@@ -754,3 +754,4 @@ class BrowserSoftware:
             element_timeout=10,
         )
         BrowserCore.upload_window_operate(browser_type=browser_obj.browser_type, upload_path=upload_path)
+        return upload_path
