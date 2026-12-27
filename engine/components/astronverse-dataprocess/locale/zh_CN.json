@@ -1754,5 +1754,21 @@
         "tip": "包含 translated_text、detected_source_lang、target_lang、provider 的字典"
       }
     }
-  }
+  },
+  "TextExt.arabic_to_chinese": "阿拉伯数字转汉字",
+  "TextExt.chinese_to_arabic": "汉字转阿拉伯数字",
+  "TextExt.merge_lines_to_one": "多行合并成一行",
+  "TextExt.concat_texts": "合成一个文本",
+  "TextExt.remove_blank_lines": "去除空白行",
+  "TextExt.en_to_zh_punctuation": "英文符号转中文",
+  "TextExt.zh_to_en_punctuation": "中文符号转英文",
+  "TextExt.fullwidth_to_halfwidth": "中文全角转半角",
+  "TextExt.compare_texts": "两个文本比较",
+  "TextExt.match_similar_text": "相似文本匹配",
+  "TextExt.split_china_address": "切分省市区地址",
+  "TextExt.round_number": "四舍五入",
+  "TextExt.truncate_decimal": "小数取整",
+  "TextExt.convert_number_percent": "转换数字和百分比",
+  "TextExt.zh_en_translate": "中英互译",
+  "TextExt.generate_random_string": "生成随机字符串"
 }

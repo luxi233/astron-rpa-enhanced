@@ -1754,5 +1754,21 @@
         "tip": "Dict with translated_text, detected_source_lang, target_lang, provider"
       }
     }
-  }
+  },
+  "TextExt.arabic_to_chinese": "Arabic to Chinese Number",
+  "TextExt.chinese_to_arabic": "Chinese to Arabic Number",
+  "TextExt.merge_lines_to_one": "Merge Lines to One",
+  "TextExt.concat_texts": "Concatenate Texts",
+  "TextExt.remove_blank_lines": "Remove Blank Lines",
+  "TextExt.en_to_zh_punctuation": "English to Chinese Punctuation",
+  "TextExt.zh_to_en_punctuation": "Chinese to English Punctuation",
+  "TextExt.fullwidth_to_halfwidth": "Fullwidth to Halfwidth",
+  "TextExt.compare_texts": "Compare Two Texts",
+  "TextExt.match_similar_text": "Match Similar Text",
+  "TextExt.split_china_address": "Split China Address",
+  "TextExt.round_number": "Round Number",
+  "TextExt.truncate_decimal": "Truncate Decimal",
+  "TextExt.convert_number_percent": "Convert Number and Percent",
+  "TextExt.zh_en_translate": "Chinese-English Translate",
+  "TextExt.generate_random_string": "Generate Random String"
 }

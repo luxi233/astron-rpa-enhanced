@@ -519,3 +519,83 @@ atomic:
     icon: string-convert
     path:
     - /atomicTree/data/data.String
+  TextExt.arabic_to_chinese:
+    title: TextExt.arabic_to_chinese
+    icon: string-convert
+    path:
+    - /atomicTree/data/data.String
+  TextExt.chinese_to_arabic:
+    title: TextExt.chinese_to_arabic
+    icon: string-convert
+    path:
+    - /atomicTree/data/data.String
+  TextExt.merge_lines_to_one:
+    title: TextExt.merge_lines_to_one
+    icon: string-convert
+    path:
+    - /atomicTree/data/data.String
+  TextExt.concat_texts:
+    title: TextExt.concat_texts
+    icon: string-convert
+    path:
+    - /atomicTree/data/data.String
+  TextExt.remove_blank_lines:
+    title: TextExt.remove_blank_lines
+    icon: string-convert
+    path:
+    - /atomicTree/data/data.String
+  TextExt.en_to_zh_punctuation:
+    title: TextExt.en_to_zh_punctuation
+    icon: string-convert
+    path:
+    - /atomicTree/data/data.String
+  TextExt.zh_to_en_punctuation:
+    title: TextExt.zh_to_en_punctuation
+    icon: string-convert
+    path:
+    - /atomicTree/data/data.String
+  TextExt.fullwidth_to_halfwidth:
+    title: TextExt.fullwidth_to_halfwidth
+    icon: string-convert
+    path:
+    - /atomicTree/data/data.String
+  TextExt.compare_texts:
+    title: TextExt.compare_texts
+    icon: string-convert
+    path:
+    - /atomicTree/data/data.String
+  TextExt.match_similar_text:
+    title: TextExt.match_similar_text
+    icon: string-convert
+    path:
+    - /atomicTree/data/data.String
+  TextExt.split_china_address:
+    title: TextExt.split_china_address
+    icon: string-convert
+    path:
+    - /atomicTree/data/data.String
+  TextExt.round_number:
+    title: TextExt.round_number
+    icon: string-convert
+    path:
+    - /atomicTree/data/data.String
+  TextExt.truncate_decimal:
+    title: TextExt.truncate_decimal
+    icon: string-convert
+    path:
+    - /atomicTree/data/data.String
+  TextExt.convert_number_percent:
+    title: TextExt.convert_number_percent
+    icon: string-convert
+    path:
+    - /atomicTree/data/data.String
+  TextExt.zh_en_translate:
+    title: TextExt.zh_en_translate
+    icon: string-convert
+    path:
+    - /atomicTree/data/data.String
+  TextExt.generate_random_string:
+    title: TextExt.generate_random_string
+    icon: string-convert
+    path:
+    - /atomicTree/data/data.String
