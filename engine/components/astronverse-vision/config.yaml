@@ -214,3 +214,18 @@ atomic:
     icon: click-image
     path:
     - /atomicTree/cv
+  BarcodeExt.generate_barcode:
+    title: 生成条形码
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  BarcodeExt.decode_code:
+    title: 识别二维码/条形码
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  BarcodeExt.generate_qrcode:
+    title: 生成二维码
+    icon: click-image
+    path:
+    - /atomicTree/cv

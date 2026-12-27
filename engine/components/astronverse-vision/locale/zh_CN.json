@@ -776,5 +776,8 @@
   "ImageExt.adjust_opacity": "调整图片透明度",
   "ImageExt.fix_extension": "更正扩展名",
   "ImageExt.color_to_sketch": "彩图转线稿",
-  "ImageExt.replace_id_photo_bg": "证件照换底色"
+  "ImageExt.replace_id_photo_bg": "证件照换底色",
+  "BarcodeExt.generate_barcode": "生成条形码",
+  "BarcodeExt.decode_code": "识别二维码/条形码",
+  "BarcodeExt.generate_qrcode": "生成二维码"
 }
