@@ -47,7 +47,7 @@ atomic:
     - /atomicTree/data/data.Dict
   ListProcess.create_new_list:
     icon: create-new-list
-    path:
+    path: &id001
     - /atomicTree/data/data.List
   ListProcess.clear_list:
     icon: list-clear
@@ -599,3 +599,99 @@ atomic:
     icon: string-convert
     path:
     - /atomicTree/data/data.String
+  ListExt.get_extrema:
+    title: ListExt.get_extrema
+    icon: create-new-list
+    path: *id001
+  ListExt.list_to_dict_keys:
+    title: ListExt.list_to_dict_keys
+    icon: create-new-list
+    path: *id001
+  ListExt.filter_empty_items:
+    title: ListExt.filter_empty_items
+    icon: create-new-list
+    path: *id001
+  ListExt.strip_text_items:
+    title: ListExt.strip_text_items
+    icon: create-new-list
+    path: *id001
+  ListExt.transpose_list:
+    title: ListExt.transpose_list
+    icon: create-new-list
+    path: *id001
+  ListExt.flatten_list:
+    title: ListExt.flatten_list
+    icon: create-new-list
+    path: *id001
+  ListExt.reshape_1d_to_2d:
+    title: ListExt.reshape_1d_to_2d
+    icon: create-new-list
+    path: *id001
+  ListExt.replace_text_nested:
+    title: ListExt.replace_text_nested
+    icon: create-new-list
+    path: *id001
+  ListExt.sum_list:
+    title: ListExt.sum_list
+    icon: create-new-list
+    path: *id001
+  ListExt.count_items:
+    title: ListExt.count_items
+    icon: create-new-list
+    path: *id001
+  ListExt.zip_lists:
+    title: ListExt.zip_lists
+    icon: create-new-list
+    path: *id001
+  ListExt.delete_2d_column:
+    title: ListExt.delete_2d_column
+    icon: create-new-list
+    path: *id001
+  ListExt.get_2d_column:
+    title: ListExt.get_2d_column
+    icon: create-new-list
+    path: *id001
+  ListExt.copy_list:
+    title: ListExt.copy_list
+    icon: create-new-list
+    path: *id001
+  ListExt.average_list:
+    title: ListExt.average_list
+    icon: create-new-list
+    path: *id001
+  ListExt.deduplicate_2d_by_column:
+    title: ListExt.deduplicate_2d_by_column
+    icon: create-new-list
+    path: *id001
+  ListExt.slice_list:
+    title: ListExt.slice_list
+    icon: create-new-list
+    path: *id001
+  ListExt.add_2d_column:
+    title: ListExt.add_2d_column
+    icon: create-new-list
+    path: *id001
+  ListExt.replace_items:
+    title: ListExt.replace_items
+    icon: create-new-list
+    path: *id001
+  ListExt.filter_2d_list:
+    title: ListExt.filter_2d_list
+    icon: create-new-list
+    path: *id001
+  ListExt.group_2d_list:
+    title: ListExt.group_2d_list
+    icon: create-new-list
+    path: *id001
+  ListExt.sort_2d_list:
+    title: ListExt.sort_2d_list
+    icon: create-new-list
+    path: *id001
+  ListExt.convert_item_types:
+    title: ListExt.convert_item_types
+    icon: create-new-list
+    path: *id001
+  ListExt.contains_item:
+    title: ListExt.contains_item
+    icon: create-new-list
+    path: *id001
