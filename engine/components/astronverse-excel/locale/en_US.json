@@ -2053,5 +2053,251 @@
         "tip": "Dict with status, output, stdout, stderr, and engine"
       }
     }
+  },
+  "ExcelExt.read_cell_comment": {
+    "title": "Read Cell Comment",
+    "comment": "Read Cell Comment",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.execute_text_macro": {
+    "title": "Execute Text Macro",
+    "comment": "Execute Text Macro",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.refresh_pivot_table": {
+    "title": "Refresh Pivot Table",
+    "comment": "Refresh Pivot Table",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.fill_cell_image": {
+    "title": "Fill Cell Image",
+    "comment": "Fill Cell Image",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.filter_range": {
+    "title": "Filter Range",
+    "comment": "Filter Range",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.clear_filter": {
+    "title": "Clear Filter",
+    "comment": "Clear Filter",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.batch_fill_down_formula": {
+    "title": "Batch Fill Down Formula",
+    "comment": "Batch Fill Down Formula",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.batch_fill_right_formula": {
+    "title": "Batch Fill Right Formula",
+    "comment": "Batch Fill Right Formula",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.auto_fill_down": {
+    "title": "Auto Fill Down",
+    "comment": "Auto Fill Down",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.range_number_to_text": {
+    "title": "Range Number to Text",
+    "comment": "Range Number to Text",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.range_text_to_number": {
+    "title": "Range Text to Number",
+    "comment": "Range Text to Number",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.read_filtered_content": {
+    "title": "Read Filtered Content",
+    "comment": "Read Filtered Content",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.delete_filtered_content": {
+    "title": "Delete Filtered Content",
+    "comment": "Delete Filtered Content",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.text_to_columns": {
+    "title": "Text to Columns",
+    "comment": "Text to Columns",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.build_dict_list_concat": {
+    "title": "Build Dict (List Concat)",
+    "comment": "Build Dict (List Concat)",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.build_dict_sum": {
+    "title": "Build Dict (Numeric Sum)",
+    "comment": "Build Dict (Numeric Sum)",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.screenshot_range": {
+    "title": "Screenshot Range",
+    "comment": "Screenshot Range",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.find_data_column": {
+    "title": "Find Data Column",
+    "comment": "Find Data Column",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.find_data_row": {
+    "title": "Find Data Row",
+    "comment": "Find Data Row",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.convert_column_index_letter": {
+    "title": "Convert Column Index/Letter",
+    "comment": "Convert Column Index/Letter",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.replace_content": {
+    "title": "Replace Content",
+    "comment": "Replace Content",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.get_cell_hyperlink": {
+    "title": "Get Cell Hyperlink",
+    "comment": "Get Cell Hyperlink",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.set_cell_hyperlink": {
+    "title": "Set Cell Hyperlink",
+    "comment": "Set Cell Hyperlink",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.merge_cells_range": {
+    "title": "Merge Cells Range",
+    "comment": "Merge Cells Range",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.hide_cells": {
+    "title": "Hide Cells",
+    "comment": "Hide Cells",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.fill_blank_cells": {
+    "title": "Fill Blank Cells",
+    "comment": "Fill Blank Cells",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.filter_by_color": {
+    "title": "Filter by Color",
+    "comment": "Filter by Color",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.delete_all_images": {
+    "title": "Delete All Images",
+    "comment": "Delete All Images",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.export_cell_image": {
+    "title": "Export Cell Image",
+    "comment": "Export Cell Image",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.delete_cell_image": {
+    "title": "Delete Cell Image",
+    "comment": "Delete Cell Image",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.toggle_sheet_visibility": {
+    "title": "Toggle Sheet Visibility",
+    "comment": "Toggle Sheet Visibility",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.get_hidden_sheets": {
+    "title": "Get Hidden Sheets",
+    "comment": "Get Hidden Sheets",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.consolidate_data": {
+    "title": "Consolidate Data",
+    "comment": "Consolidate Data",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.set_password": {
+    "title": "Set Password",
+    "comment": "Set Password",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.set_wrap_text": {
+    "title": "Set Wrap Text",
+    "comment": "Set Wrap Text",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.formulas_to_values": {
+    "title": "Formulas to Values",
+    "comment": "Formulas to Values",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.new_comment": {
+    "title": "New Comment",
+    "comment": "New Comment",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.get_background_color": {
+    "title": "Get Background Color",
+    "comment": "Get Background Color",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.get_merged_cell_ranges": {
+    "title": "Get Merged Cell Ranges",
+    "comment": "Get Merged Cell Ranges",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.freeze_top_row": {
+    "title": "Freeze Top Row",
+    "comment": "Freeze Top Row",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.set_slicer": {
+    "title": "Set Slicer",
+    "comment": "Set Slicer",
+    "inputList": {},
+    "outputList": {}
   }
 }

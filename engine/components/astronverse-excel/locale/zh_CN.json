@@ -2053,5 +2053,251 @@
         "tip": "包含 status、output、stdout、stderr、engine 的字典"
       }
     }
+  },
+  "ExcelExt.read_cell_comment": {
+    "title": "读取单元格注释",
+    "comment": "读取指定单元格的批注文本与作者",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.execute_text_macro": {
+    "title": "执行文本宏",
+    "comment": "向工作簿动态注入 VBA 文本宏并执行",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.refresh_pivot_table": {
+    "title": "刷新透视表",
+    "comment": "刷新工作簿中的数据透视表缓存",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.fill_cell_image": {
+    "title": "单元格填充图片",
+    "comment": "将本地图片按单元格宽高填充嵌入指定单元格",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.filter_range": {
+    "title": "筛选",
+    "comment": "按列条件对工作表数据区域执行自动筛选",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.clear_filter": {
+    "title": "清除筛选",
+    "comment": "清除工作表自动筛选并取消隐藏所有行",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.batch_fill_down_formula": {
+    "title": "批量向下填充(公式)",
+    "comment": "将起始单元格公式按相对引用批量向下填充至目标行",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.batch_fill_right_formula": {
+    "title": "批量向右填充(公式)",
+    "comment": "将起始单元格公式按相对引用批量向右填充至目标列",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.auto_fill_down": {
+    "title": "自动向下填充",
+    "comment": "根据参考列末行自动将公式或值向下填充",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.range_number_to_text": {
+    "title": "区域数字转文本",
+    "comment": "将指定区域内的数值单元格批量转换为文本格式",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.range_text_to_number": {
+    "title": "区域文本转数字",
+    "comment": "将指定区域内的数字文本批量转换为数值类型",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.read_filtered_content": {
+    "title": "读取筛选内容",
+    "comment": "读取筛选后可见行的单元格内容",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.delete_filtered_content": {
+    "title": "删除筛选内容",
+    "comment": "删除筛选后当前可见的数据行",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.text_to_columns": {
+    "title": "分列",
+    "comment": "按分隔符将指定列内容拆分到相邻多列",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.build_dict_list_concat": {
+    "title": "生成字典(列表拼接)",
+    "comment": "按主键列分组并将值列拼接为列表字典",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.build_dict_sum": {
+    "title": "生成字典(数值累加)",
+    "comment": "按主键列分组并对数值列进行累加汇总",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.screenshot_range": {
+    "title": "区域截图",
+    "comment": "将工作表指定单元格区域渲染保存为 PNG 图片",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.find_data_column": {
+    "title": "查找数据所在列",
+    "comment": "查找目标值所在列号与列字母",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.find_data_row": {
+    "title": "查找数据所在行",
+    "comment": "查找目标值所在行号列表",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.convert_column_index_letter": {
+    "title": "数字列名转换",
+    "comment": "在列序号（如 27）与列字母（如 AA）之间互转",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.replace_content": {
+    "title": "内容替换",
+    "comment": "在指定区域或全表执行文本内容查找替换",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.get_cell_hyperlink": {
+    "title": "获取单元格超链接",
+    "comment": "获取指定单元格的超链接地址与显示文本",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.set_cell_hyperlink": {
+    "title": "设置单元格超链接",
+    "comment": "为指定单元格设置超链接地址与显示文本",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.merge_cells_range": {
+    "title": "合并单元格",
+    "comment": "合并或取消合并指定单元格区域",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.hide_cells": {
+    "title": "隐藏单元格",
+    "comment": "通过隐藏行/列或 ;;; 格式隐藏单元格显示",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.fill_blank_cells": {
+    "title": "空白单元格填充",
+    "comment": "使用固定值或上方/左侧单元格填充区域内的空白单元格",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.filter_by_color": {
+    "title": "筛选颜色",
+    "comment": "按指定背景色十六进制值筛选匹配行",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.delete_all_images": {
+    "title": "删除所有图片",
+    "comment": "删除工作表中的全部嵌入图片",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.export_cell_image": {
+    "title": "导出单元格的图片",
+    "comment": "将锚定在指定单元格的图片导出保存到本地目录",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.delete_cell_image": {
+    "title": "删除单元格的图片",
+    "comment": "删除锚定在指定单元格的图片",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.toggle_sheet_visibility": {
+    "title": "隐藏 / 取消隐藏 Sheet 页",
+    "comment": "隐藏、深度隐藏或取消隐藏指定工作表",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.get_hidden_sheets": {
+    "title": "获取隐藏的 Sheet 页",
+    "comment": "获取工作簿中所有处于隐藏状态的工作表名称列表",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.consolidate_data": {
+    "title": "合并计算",
+    "comment": "跨多个工作表按键列进行求和/均值/计数/最值合并计算",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.set_password": {
+    "title": "设置密码",
+    "comment": "为工作表或工作簿结构设置保护密码",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.set_wrap_text": {
+    "title": "自动换行",
+    "comment": "开启或关闭指定单元格区域的自动换行属性",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.formulas_to_values": {
+    "title": "公式转换成值",
+    "comment": "将指定区域内的公式单元格替换为静态计算值",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.new_comment": {
+    "title": "新建注释",
+    "comment": "在指定单元格创建或更新批注注释",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.get_background_color": {
+    "title": "获取背景色",
+    "comment": "获取指定单元格的背景填充颜色十六进制值",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.get_merged_cell_ranges": {
+    "title": "获取合并单元格区域",
+    "comment": "获取工作表全部合并单元格区域或包含指定单元格的合并区域",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.freeze_top_row": {
+    "title": "冻结首行",
+    "comment": "冻结工作表首行（或指定行列窗格）",
+    "inputList": {},
+    "outputList": {}
+  },
+  "ExcelExt.set_slicer": {
+    "title": "设置切片器",
+    "comment": "设置切片器选中项（COM 或按列筛选兼容模式）",
+    "inputList": {},
+    "outputList": {}
   }
 }
