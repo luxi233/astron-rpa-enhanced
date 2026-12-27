@@ -1817,5 +1817,176 @@
                 "tip": "包含主机名、用户名、系统、CPU、内存、磁盘、IP 与 MAC 的字典"
             }
         }
+    },
+    "PrinterExt.clear_printer_queue": {
+        "title": "清空打印机队列",
+        "comment": "清空打印机 @{printer_name} 的打印队列（可选取消单个任务 @{job_id}），输出至 @{result}",
+        "inputList": {
+            "printer_name": {
+                "title": "打印机名称",
+                "tip": "留空则使用系统默认打印机"
+            },
+            "job_id": {
+                "title": "任务 ID",
+                "tip": "可选，指定则仅取消单个任务，留空则清空全部队列"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "执行结果",
+                "tip": "包含 ok、printer_name、cleared_jobs 的字典"
+            }
+        }
+    },
+    "PrinterExt.set_default_printer": {
+        "title": "设置默认打印机",
+        "comment": "将 @{printer_name} 设置为系统默认打印机，输出至 @{result}",
+        "inputList": {
+            "printer_name": {
+                "title": "打印机名称",
+                "tip": "要设为默认的打印机完整名称"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "设置结果",
+                "tip": "包含 ok 与 printer_name 的字典"
+            }
+        }
+    },
+    "PrinterExt.print_image": {
+        "title": "打印图片",
+        "comment": "使用打印机 @{printer_name} 打印图片 @{image_path}（@{copies} 份），输出至 @{result}",
+        "inputList": {
+            "image_path": {
+                "title": "图片路径",
+                "tip": "待打印图片文件绝对路径（支持 PNG/JPG/BMP/TIFF 等）"
+            },
+            "printer_name": {
+                "title": "打印机名称",
+                "tip": "留空则使用系统默认打印机"
+            },
+            "copies": {
+                "title": "打印份数",
+                "tip": "默认 1 份"
+            },
+            "orientation": {
+                "title": "打印方向",
+                "tip": "auto（自动）、portrait（纵向）或 landscape（横向）"
+            },
+            "paper_size": {
+                "title": "纸张尺寸",
+                "tip": "如 A4、A3、A5、Letter"
+            },
+            "fit_to_page": {
+                "title": "自适应页面",
+                "tip": "开启后自动缩放图片以适应纸张大小"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "打印结果",
+                "tip": "包含 ok、file_path、printer_name、copies 的字典"
+            }
+        }
+    },
+    "PrinterExt.print_document": {
+        "title": "打印PDF/EXCEL/WORD/TXT",
+        "comment": "使用打印机 @{printer_name} 打印文档 @{file_path}（@{copies} 份），输出至 @{result}",
+        "inputList": {
+            "file_path": {
+                "title": "文档路径",
+                "tip": "支持 PDF、Word(.doc/.docx/.wps)、Excel(.xls/.xlsx/.et)、TXT/CSV"
+            },
+            "printer_name": {
+                "title": "打印机名称",
+                "tip": "留空则使用系统默认打印机"
+            },
+            "copies": {
+                "title": "打印份数",
+                "tip": "默认 1 份"
+            },
+            "pages": {
+                "title": "页码范围",
+                "tip": "可选，如 1-3,5，留空打印全部页"
+            },
+            "orientation": {
+                "title": "打印方向",
+                "tip": "portrait（纵向）或 landscape（横向）"
+            },
+            "paper_size": {
+                "title": "纸张尺寸",
+                "tip": "如 A4、A3、A5、Letter"
+            },
+            "duplex": {
+                "title": "双面打印",
+                "tip": "none（单面）、long_edge（长边翻转）或 short_edge（短边翻转）"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "打印结果",
+                "tip": "包含 ok、file_path、file_type、printer_name 的字典"
+            }
+        }
+    },
+    "PrinterExt.get_printer_status": {
+        "title": "获取打印机状态",
+        "comment": "获取打印机 @{printer_name} 的状态信息，输出至 @{printer_status}",
+        "inputList": {
+            "printer_name": {
+                "title": "打印机名称",
+                "tip": "留空则查询系统默认打印机"
+            }
+        },
+        "outputList": {
+            "printer_status": {
+                "title": "打印机状态",
+                "tip": "包含 status、status_text、is_ready、jobs_count 的字典"
+            }
+        }
+    },
+    "PrinterExt.list_printers": {
+        "title": "获取所有打印机列表",
+        "comment": "获取当前系统所有已安装的打印机列表，输出至 @{printers}",
+        "inputList": {
+            "include_details": {
+                "title": "返回详细信息",
+                "tip": "关闭返回名称列表，开启返回含端口/状态的对象列表"
+            }
+        },
+        "outputList": {
+            "printers": {
+                "title": "打印机列表",
+                "tip": "已安装打印机名称或详情列表"
+            }
+        }
+    },
+    "PrinterExt.get_printer_queue": {
+        "title": "获取打印机工作队列",
+        "comment": "获取打印机 @{printer_name} 的当前工作队列，输出至 @{queue_jobs}",
+        "inputList": {
+            "printer_name": {
+                "title": "打印机名称",
+                "tip": "留空则查询系统默认打印机"
+            }
+        },
+        "outputList": {
+            "queue_jobs": {
+                "title": "工作队列列表",
+                "tip": "包含任务 ID、文档名、用户及状态信息的列表"
+            }
+        }
+    },
+    "PrinterExt.get_default_printer": {
+        "title": "获取默认打印机",
+        "comment": "获取系统当前默认打印机名称，输出至 @{default_printer}",
+        "inputList": {},
+        "outputList": {
+            "default_printer": {
+                "title": "默认打印机名称",
+                "tip": "当前默认打印机名称，未设置时为空字符串"
+            }
+        }
     }
 }

@@ -1817,5 +1817,176 @@
                 "tip": "Dictionary with hostname, user, OS, CPU, RAM, disk, IP, and MAC"
             }
         }
+    },
+    "PrinterExt.clear_printer_queue": {
+        "title": "Clear Printer Queue",
+        "comment": "Clear all jobs (or cancel @{job_id}) in printer @{printer_name} queue into @{result}",
+        "inputList": {
+            "printer_name": {
+                "title": "Printer Name",
+                "tip": "Target printer name (default printer if blank)"
+            },
+            "job_id": {
+                "title": "Job ID",
+                "tip": "Optional specific job ID to cancel"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result",
+                "tip": "Dict with ok, printer_name, and cleared_jobs"
+            }
+        }
+    },
+    "PrinterExt.set_default_printer": {
+        "title": "Set Default Printer",
+        "comment": "Set @{printer_name} as the system default printer into @{result}",
+        "inputList": {
+            "printer_name": {
+                "title": "Printer Name",
+                "tip": "Name of the printer to set as default"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Result",
+                "tip": "Dict with ok and printer_name"
+            }
+        }
+    },
+    "PrinterExt.print_image": {
+        "title": "Print Image",
+        "comment": "Print image @{image_path} (@{copies} copies) on @{printer_name} into @{result}",
+        "inputList": {
+            "image_path": {
+                "title": "Image Path",
+                "tip": "Absolute path to image file (PNG/JPG/BMP/TIFF, etc.)"
+            },
+            "printer_name": {
+                "title": "Printer Name",
+                "tip": "Target printer name (default printer if blank)"
+            },
+            "copies": {
+                "title": "Copies",
+                "tip": "Number of copies (default 1)"
+            },
+            "orientation": {
+                "title": "Orientation",
+                "tip": "auto, portrait, or landscape"
+            },
+            "paper_size": {
+                "title": "Paper Size",
+                "tip": "Paper size such as A4, A3, A5, Letter"
+            },
+            "fit_to_page": {
+                "title": "Fit To Page",
+                "tip": "Scale image to fit page when enabled"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Print Result",
+                "tip": "Dict with ok, file_path, printer_name, and copies"
+            }
+        }
+    },
+    "PrinterExt.print_document": {
+        "title": "Print PDF/Excel/Word/TXT",
+        "comment": "Print document @{file_path} (@{copies} copies) on @{printer_name} into @{result}",
+        "inputList": {
+            "file_path": {
+                "title": "Document Path",
+                "tip": "PDF, Word, Excel, or TXT/CSV file path"
+            },
+            "printer_name": {
+                "title": "Printer Name",
+                "tip": "Target printer name (default printer if blank)"
+            },
+            "copies": {
+                "title": "Copies",
+                "tip": "Number of copies (default 1)"
+            },
+            "pages": {
+                "title": "Page Range",
+                "tip": "Optional page range such as 1-3,5"
+            },
+            "orientation": {
+                "title": "Orientation",
+                "tip": "portrait or landscape"
+            },
+            "paper_size": {
+                "title": "Paper Size",
+                "tip": "Paper size such as A4, A3, A5, Letter"
+            },
+            "duplex": {
+                "title": "Duplex Mode",
+                "tip": "none, long_edge, or short_edge"
+            }
+        },
+        "outputList": {
+            "result": {
+                "title": "Print Result",
+                "tip": "Dict with ok, file_path, file_type, and printer_name"
+            }
+        }
+    },
+    "PrinterExt.get_printer_status": {
+        "title": "Get Printer Status",
+        "comment": "Get status of printer @{printer_name} into @{printer_status}",
+        "inputList": {
+            "printer_name": {
+                "title": "Printer Name",
+                "tip": "Target printer name (default printer if blank)"
+            }
+        },
+        "outputList": {
+            "printer_status": {
+                "title": "Printer Status",
+                "tip": "Dict with status, status_text, is_ready, and jobs_count"
+            }
+        }
+    },
+    "PrinterExt.list_printers": {
+        "title": "List All Printers",
+        "comment": "List all installed printers into @{printers}",
+        "inputList": {
+            "include_details": {
+                "title": "Include Details",
+                "tip": "Return detailed dicts instead of printer names when true"
+            }
+        },
+        "outputList": {
+            "printers": {
+                "title": "Printers",
+                "tip": "List of installed printer names or details"
+            }
+        }
+    },
+    "PrinterExt.get_printer_queue": {
+        "title": "Get Printer Queue",
+        "comment": "Get pending print jobs for @{printer_name} into @{queue_jobs}",
+        "inputList": {
+            "printer_name": {
+                "title": "Printer Name",
+                "tip": "Target printer name (default printer if blank)"
+            }
+        },
+        "outputList": {
+            "queue_jobs": {
+                "title": "Queue Jobs",
+                "tip": "List of pending print job dicts"
+            }
+        }
+    },
+    "PrinterExt.get_default_printer": {
+        "title": "Get Default Printer",
+        "comment": "Get the system default printer name into @{default_printer}",
+        "inputList": {},
+        "outputList": {
+            "default_printer": {
+                "title": "Default Printer",
+                "tip": "Current default printer name or empty string"
+            }
+        }
     }
 }

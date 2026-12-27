@@ -319,3 +319,51 @@ atomic:
     icon: cmd-command
     path:
     - /atomicTree/os/os.system
+  PrinterExt.clear_printer_queue:
+    title: 清空打印机队列
+    comment: 清空指定打印机或默认打印机的全部工作队列，或取消单个任务
+    icon: printer-print
+    path:
+    - /atomicTree/os/os.printer
+  PrinterExt.set_default_printer:
+    title: 设置默认打印机
+    comment: 将指定打印机设置为操作系统默认打印机
+    icon: printer-print
+    path:
+    - /atomicTree/os/os.printer
+  PrinterExt.print_image:
+    title: 打印图片
+    comment: 使用指定打印机或默认打印机打印图片文件
+    icon: printer-print
+    path:
+    - /atomicTree/os/os.printer
+  PrinterExt.print_document:
+    title: 打印PDF/EXCEL/WORD/TXT
+    comment: 使用指定打印机或默认打印机打印 PDF、Excel、Word 或 TXT 文档
+    icon: printer-print
+    path:
+    - /atomicTree/os/os.printer
+  PrinterExt.get_printer_status:
+    title: 获取打印机状态
+    comment: 获取指定打印机或默认打印机的当前状态与队列任务数
+    icon: printer-print
+    path:
+    - /atomicTree/os/os.printer
+  PrinterExt.list_printers:
+    title: 获取所有打印机列表
+    comment: 获取操作系统中所有已安装的本地和网络打印机列表
+    icon: printer-print
+    path:
+    - /atomicTree/os/os.printer
+  PrinterExt.get_printer_queue:
+    title: 获取打印机工作队列
+    comment: 获取指定打印机或默认打印机的当前待打印任务队列列表
+    icon: printer-print
+    path:
+    - /atomicTree/os/os.printer
+  PrinterExt.get_default_printer:
+    title: 获取默认打印机
+    comment: 获取操作系统当前的默认打印机名称
+    icon: printer-print
+    path:
+    - /atomicTree/os/os.printer
