@@ -398,5 +398,14 @@
       "True": "Yes",
       "False": "No"
     }
-  }
+  },
+  "PdfExt.extract_table_by_spacing": "Extract PDF Table by Text Spacing",
+  "PdfExt.encrypt_pdf": "Encrypt PDF",
+  "PdfExt.get_pdf_tables": "Get PDF Tables",
+  "PdfExt.extract_region_text": "Extract Text from PDF Region",
+  "PdfExt.get_typed_regions": "Get Typed PDF Regions",
+  "PdfExt.rotate_pdf": "Rotate PDF",
+  "PdfExt.get_page_size": "Get PDF Page Size",
+  "PdfExt.split_pdf": "Split PDF",
+  "PdfExt.delete_pdf_pages": "Delete PDF Pages"
 }

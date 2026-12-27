@@ -47,3 +47,48 @@ atomic:
     icon: pdf-page-to-image
     path:
     - /atomicTree/document/document.PDF
+  PdfExt.extract_table_by_spacing:
+    title: 提取表格内容(基于文本间距)
+    icon: pdf-extract-page
+    path:
+    - /atomicTree/document/document.PDF
+  PdfExt.encrypt_pdf:
+    title: 加密PDF
+    icon: pdf-extract-page
+    path:
+    - /atomicTree/document/document.PDF
+  PdfExt.get_pdf_tables:
+    title: 获取PDF表格
+    icon: pdf-extract-page
+    path:
+    - /atomicTree/document/document.PDF
+  PdfExt.extract_region_text:
+    title: 提取PDF指定区域文字
+    icon: pdf-extract-page
+    path:
+    - /atomicTree/document/document.PDF
+  PdfExt.get_typed_regions:
+    title: 获取指定类型的区域
+    icon: pdf-extract-page
+    path:
+    - /atomicTree/document/document.PDF
+  PdfExt.rotate_pdf:
+    title: 旋转PDF
+    icon: pdf-extract-page
+    path:
+    - /atomicTree/document/document.PDF
+  PdfExt.get_page_size:
+    title: 获取页面的高和宽
+    icon: pdf-extract-page
+    path:
+    - /atomicTree/document/document.PDF
+  PdfExt.split_pdf:
+    title: 分割 PDF
+    icon: pdf-extract-page
+    path:
+    - /atomicTree/document/document.PDF
+  PdfExt.delete_pdf_pages:
+    title: 删除 PDF 页
+    icon: pdf-extract-page
+    path:
+    - /atomicTree/document/document.PDF
