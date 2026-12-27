@@ -781,3 +781,129 @@ atomic:
     icon: "connect-to-multi-sheet"
     path:
       - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.init_office:
+    title: "初始化 Synology Office"
+    comment: "初始化群晖 Synology Office 表格会话并保存至 @{office_session}"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.read_cell:
+    title: "读取单元格值(群晖)"
+    comment: "读取群晖表格单元格 @{cell} 的值并保存至 @{value}"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.write_cell:
+    title: "写入单元格(群晖)"
+    comment: "向群晖表格单元格 @{cell} 写入 @{value}"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.clear_cells:
+    title: "清除单元格内容(群晖)"
+    comment: "清除群晖表格区域 @{cell_range} 内容"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.get_sheet_data:
+    title: "获取表格数据(群晖)"
+    comment: "读取群晖表格区域 @{cell_range} 二维数据并保存至 @{data}"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.set_sheet_data:
+    title: "设置表格数据(群晖)"
+    comment: "向群晖表格从 @{start_cell} 起写入二维表格数据"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.batch_write_cells:
+    title: "批量写入单元格(群晖)"
+    comment: "批量写入群晖表格多个单元格"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.get_row_col_count:
+    title: "读取总行数 / 总列数(群晖)"
+    comment: "读取群晖表格已使用总行数与总列数"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.list_sheets:
+    title: "列出当前Sheet页信息(群晖)"
+    comment: "列出群晖表格全部 Sheet 页信息并保存至 @{sheets_info}"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.append_rows:
+    title: "追加行数据(群晖)"
+    comment: "向群晖表格末尾追加行数据"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.add_sheet:
+    title: "新增Sheet页(群晖)"
+    comment: "在群晖表格中新增 Sheet 页 @{sheet_name}"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.switch_sheet:
+    title: "切换Sheet页(群晖)"
+    comment: "切换群晖表格当前激活页为 @{sheet_name}"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.delete_sheet:
+    title: "删除Sheet页(群晖)"
+    comment: "删除群晖表格 Sheet 页 @{sheet_name}"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.rename_sheet:
+    title: "重命名Sheet页(群晖)"
+    comment: "将群晖表格 Sheet 页重命名为 @{new_name}"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.duplicate_sheet:
+    title: "拷贝并新建Sheet页(群晖)"
+    comment: "拷贝群晖表格 Sheet 页并新建为 @{new_sheet_name}"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.copy_cells:
+    title: "复制单元格内容(群晖)"
+    comment: "复制群晖表格区域 @{cell_range} 到会话剪贴板"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.paste_cells:
+    title: "粘贴单元格内容(群晖)"
+    comment: "将剪贴板内容粘贴到群晖表格 @{target_cell}"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.copy_and_paste_cells:
+    title: "复制并粘贴单元格内容(群晖)"
+    comment: "将群晖表格 @{source_range} 复制并粘贴至 @{target_cell}"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
