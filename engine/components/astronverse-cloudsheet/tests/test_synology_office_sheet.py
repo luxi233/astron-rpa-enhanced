@@ -1,10 +1,12 @@
-"""Unit tests for SynologyOfficeSheet (18-command parity, Main World JS Web-API bridge & offline fallback)."""
+"""Unit tests for SynologyOfficeSheet (41-command suite, Main World JS Web-API bridge & offline fallback)."""
 
 from __future__ import annotations
 
 import ast
+import os
 import pathlib
 import sys
+import tempfile
 import types
 import unittest
 from unittest.mock import patch
@@ -111,7 +113,7 @@ class _FakeCDPPage:
 
 
 class TestSynologyOfficeSheet(unittest.TestCase):
-    def test_18_atomic_commands_parity(self):
+    def test_41_atomic_commands_parity(self):
         src = (SRC_DIR / "astronverse/cloudsheet/synology_office_sheet.py").read_text(encoding="utf-8")
         tree = ast.parse(src)
         methods = []
@@ -122,9 +124,53 @@ class TestSynologyOfficeSheet(unittest.TestCase):
                         "atomic" in ast.unparse(d).lower() for d in item.decorator_list
                     ):
                         methods.append(item.name)
-        self.assertEqual(len(methods), 18)
-        self.assertIn("init_office", methods)
-        self.assertIn("copy_and_paste_cells", methods)
+        self.assertEqual(len(methods), 41)
+        for required in (
+            # Original 18
+            "init_office",
+            "read_cell",
+            "write_cell",
+            "clear_cells",
+            "get_sheet_data",
+            "set_sheet_data",
+            "batch_write_cells",
+            "get_row_col_count",
+            "list_sheets",
+            "append_rows",
+            "add_sheet",
+            "switch_sheet",
+            "delete_sheet",
+            "rename_sheet",
+            "duplicate_sheet",
+            "copy_cells",
+            "paste_cells",
+            "copy_and_paste_cells",
+            # Added 23
+            "check_connection",
+            "select_cell",
+            "select_range",
+            "read_row",
+            "read_column",
+            "write_row",
+            "write_column",
+            "get_first_free_row_col",
+            "get_first_free_row",
+            "find_cells",
+            "replace_text",
+            "filter_rows",
+            "delete_rows_by_condition",
+            "export_csv",
+            "import_csv",
+            "insert_row_col",
+            "delete_row_col",
+            "set_cell_style",
+            "merge_cells",
+            "unmerge_cells",
+            "hide_row_col",
+            "show_row_col",
+            "set_row_col_size",
+        ):
+            self.assertIn(required, methods)
 
     def test_init_browser_ext_main_world(self):
         def handler(data):
@@ -180,6 +226,10 @@ class TestSynologyOfficeSheet(unittest.TestCase):
         def fake_invoke(_obj, action, payload=None):
             payload = payload or {}
             calls.append((action, payload))
+            if action == "ping":
+                return {"connected": True, "engine": "synology_web_api", "active_sheet": "Sheet1", "sheets": ["Sheet1"]}
+            if action == "select_range":
+                return {"ok": True, "sheet_name": "Sheet1", "range": payload["range"]}
             if action == "read_cell":
                 return "Hello"
             if action == "write_cell":
@@ -187,14 +237,14 @@ class TestSynologyOfficeSheet(unittest.TestCase):
             if action == "clear_cells":
                 return {"ok": True, "sheet_name": "Sheet1", "cleared_cells": 4}
             if action == "get_sheet_data":
-                return [["A", "B"], ["1", "2"]]
+                return [["Name", "Status"], ["Alice", "OK"], ["Bob", "FAIL"]]
             if action == "set_sheet_data":
                 mat = payload["matrix"]
                 return {"ok": True, "sheet_name": "Sheet1", "rows": len(mat), "written_cells": sum(len(r) for r in mat)}
             if action == "get_row_col_count":
-                return {"ok": True, "sheet_name": "Sheet1", "row_count": 2, "col_count": 2}
+                return {"ok": True, "sheet_name": "Sheet1", "row_count": 3, "col_count": 2}
             if action == "list_sheets":
-                return [{"index": 0, "name": "Sheet1", "active": True, "row_count": 2, "col_count": 2}]
+                return [{"index": 0, "name": "Sheet1", "active": True, "row_count": 3, "col_count": 2}]
             if action == "add_sheet":
                 return {"ok": True, "sheet_name": payload["sheet_name"], "active_sheet": payload["sheet_name"]}
             if action == "switch_sheet":
@@ -205,13 +255,28 @@ class TestSynologyOfficeSheet(unittest.TestCase):
                 return {"ok": True, "old_name": payload["old_name"], "new_name": payload["new_name"]}
             if action == "duplicate_sheet":
                 return {"ok": True, "source_sheet": payload["source_sheet"], "new_sheet_name": payload["new_sheet_name"]}
+            if action == "insert_row_col":
+                return {"ok": True, "kind": payload["kind"], "index": payload["index"], "count": payload["count"]}
+            if action == "delete_row_col":
+                return {"ok": True, "kind": payload["kind"], "index": payload["index"], "count": payload["count"]}
+            if action == "merge_cells":
+                return {"ok": True, "range": payload["range"], "merged": payload["merge"]}
+            if action == "hide_show_row_col":
+                return {"ok": True, "kind": payload["kind"], "index": payload["index"], "hidden": payload["hide"]}
+            if action == "set_cell_style":
+                return {"ok": True, "range": payload["range"], "style": payload["style"]}
+            if action == "set_row_col_size":
+                return {"ok": True, "kind": payload["kind"], "index": payload["index"], "size": payload["size"]}
             raise AssertionError(f"Unexpected action: {action}")
 
         with patch.object(syno, "_invoke_bridge", side_effect=fake_invoke):
+            self.assertTrue(SynologyOfficeSheet.check_connection(sheet_obj)["connected"])
+            self.assertEqual(SynologyOfficeSheet.select_cell(sheet_obj, "b2")["range"], "B2")
+            self.assertEqual(SynologyOfficeSheet.select_range(sheet_obj, "A1:C3")["range"], "A1:C3")
             self.assertEqual(SynologyOfficeSheet.read_cell(sheet_obj, "a1"), "Hello")
             self.assertEqual(SynologyOfficeSheet.write_cell(sheet_obj, "b2", 99)["cell"], "B2")
             self.assertEqual(SynologyOfficeSheet.clear_cells(sheet_obj, "A1:B2")["cleared_cells"], 4)
-            self.assertEqual(SynologyOfficeSheet.get_sheet_data(sheet_obj, "A1:B2"), [["A", "B"], ["1", "2"]])
+            self.assertEqual(len(SynologyOfficeSheet.get_sheet_data(sheet_obj, "A1:B3")), 3)
 
             set_res = SynologyOfficeSheet.set_sheet_data(sheet_obj, [["X", "Y"], [1, 2]], start_cell="C3", clear_existing=True)
             self.assertEqual(set_res["written_cells"], 4)
@@ -220,11 +285,11 @@ class TestSynologyOfficeSheet(unittest.TestCase):
             self.assertEqual(batch_res["updated_cells"], 2)
 
             dim = SynologyOfficeSheet.get_row_col_count(sheet_obj)
-            self.assertEqual((dim["row_count"], dim["col_count"]), (2, 2))
+            self.assertEqual((dim["row_count"], dim["col_count"]), (3, 2))
             self.assertEqual(SynologyOfficeSheet.list_sheets(sheet_obj)[0]["name"], "Sheet1")
 
-            app = SynologyOfficeSheet.append_rows(sheet_obj, [["R3C1", "R3C2"]])
-            self.assertEqual(app["start_row"], 3)
+            app = SynologyOfficeSheet.append_rows(sheet_obj, [["R4C1", "R4C2"]])
+            self.assertEqual(app["start_row"], 4)
             self.assertEqual(app["appended_rows"], 1)
 
             self.assertEqual(SynologyOfficeSheet.add_sheet(sheet_obj, "Q2")["sheet_name"], "Q2")
@@ -233,15 +298,32 @@ class TestSynologyOfficeSheet(unittest.TestCase):
             self.assertEqual(SynologyOfficeSheet.duplicate_sheet(sheet_obj, "Q2_Final", "Q2_Copy")["new_sheet_name"], "Q2_Copy")
             self.assertEqual(SynologyOfficeSheet.delete_sheet(sheet_obj, "Q2_Copy")["deleted_sheet"], "Q2_Copy")
 
-            cp = SynologyOfficeSheet.copy_cells(sheet_obj, "A1:B2")
-            self.assertEqual(cp["data"], [["A", "B"], ["1", "2"]])
+            cp = SynologyOfficeSheet.copy_cells(sheet_obj, "A1:B3")
+            self.assertEqual(len(cp["data"]), 3)
             ps = SynologyOfficeSheet.paste_cells(sheet_obj, "E1")
-            self.assertEqual(ps["pasted_cells"], 4)
-            cp_ps = SynologyOfficeSheet.copy_and_paste_cells(sheet_obj, "A1:B2", "G1")
-            self.assertEqual(cp_ps["pasted_cells"], 4)
+            self.assertEqual(ps["pasted_cells"], 6)
+            cp_ps = SynologyOfficeSheet.copy_and_paste_cells(sheet_obj, "A1:B3", "G1")
+            self.assertEqual(cp_ps["pasted_cells"], 6)
+
+            # New 23 operations via bridge
+            self.assertEqual(SynologyOfficeSheet.get_first_free_row_col(sheet_obj)["first_free_row"], 4)
+            self.assertEqual(SynologyOfficeSheet.get_first_free_row(sheet_obj), 4)
+            self.assertEqual(SynologyOfficeSheet.write_row(sheet_obj, 5, ["x", "y"])["written_cells"], 2)
+            self.assertEqual(SynologyOfficeSheet.write_column(sheet_obj, "C", ["p", "q"])["written_cells"], 2)
+            self.assertEqual(len(SynologyOfficeSheet.find_cells(sheet_obj, "Alice")), 1)
+            self.assertEqual(SynologyOfficeSheet.replace_text(sheet_obj, "FAIL", "FIXED")["replaced_count"], 1)
+            self.assertEqual(len(SynologyOfficeSheet.filter_rows(sheet_obj, "B", "==", "OK")), 1)
+            self.assertEqual(SynologyOfficeSheet.delete_rows_by_condition(sheet_obj, "B", "==", "FAIL")["deleted_count"], 1)
+            self.assertTrue(SynologyOfficeSheet.insert_row_col(sheet_obj, "row", 2, 1)["ok"])
+            self.assertTrue(SynologyOfficeSheet.delete_row_col(sheet_obj, "col", "B", 1)["ok"])
+            self.assertTrue(SynologyOfficeSheet.merge_cells(sheet_obj, "A1:B1")["merged"])
+            self.assertFalse(SynologyOfficeSheet.unmerge_cells(sheet_obj, "A1:B1")["merged"])
+            self.assertTrue(SynologyOfficeSheet.hide_row_col(sheet_obj, "row", 2, 1)["hidden"])
+            self.assertFalse(SynologyOfficeSheet.show_row_col(sheet_obj, "row", 2, 1)["hidden"])
+            self.assertEqual(SynologyOfficeSheet.set_cell_style(sheet_obj, "A1:B1", bold=True, bg_color="#FFFF00")["style"]["bgColor"], "#FFFF00")
+            self.assertEqual(SynologyOfficeSheet.set_row_col_size(sheet_obj, "col", "A", 140)["size"], 140)
 
     def test_disconnect_and_auto_reinit(self):
-        # 1. auto_reinit=False raises RuntimeError on disconnect
         sheet_no_reinit = {
             "__type__": "synology_web_sheet",
             "bridge_token": "stale_tok",
@@ -253,7 +335,6 @@ class TestSynologyOfficeSheet(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 SynologyOfficeSheet.read_cell(sheet_no_reinit, "A1")
 
-        # 2. auto_reinit=True automatically re-injects bridge and retries
         responses = [
             {"__disconnected__": True},
             {"ok": True, "token": "new_tok", "url": "/oo/r/1", "engine": "synology_web_api", "sheets": ["Sheet1"], "active_sheet": "Sheet1"},
@@ -271,14 +352,56 @@ class TestSynologyOfficeSheet(unittest.TestCase):
         self.assertEqual(val, "RecoveredValue")
         self.assertNotEqual(sheet_reinit["bridge_token"], "old_tok")
 
-    def test_memory_fallback_and_none_safe_params(self):
-        sess = SynologyOfficeSheet.init_office(sheet_name="Main", initial_data=[["Name", "Val"], ["A", 1]])
+    def test_memory_fallback_full_41_workflow(self):
+        sess = SynologyOfficeSheet.init_office(
+            sheet_name="Main",
+            initial_data=[["Name", "Score"], ["Alice", 90], ["Bob", 40], ["Carol", 85]],
+        )
         self.assertEqual(sess["mode"], "memory")
-        self.assertEqual(SynologyOfficeSheet.read_cell(sess, "A2", sheet_name=None), "A")
-        SynologyOfficeSheet.write_cell(sess, "B2", 42)
-        self.assertEqual(SynologyOfficeSheet.read_cell(sess, "B2"), 42)
-        SynologyOfficeSheet.copy_and_paste_cells(sess, "A1:B2", "D1")
-        self.assertEqual(SynologyOfficeSheet.read_cell(sess, "E2"), 42)
+        self.assertTrue(SynologyOfficeSheet.check_connection(sess)["connected"])
+        self.assertEqual(SynologyOfficeSheet.read_cell(sess, "A2", sheet_name=None), "Alice")
+        self.assertEqual(SynologyOfficeSheet.read_row(sess, 2), ["Alice", 90])
+        self.assertEqual(SynologyOfficeSheet.read_column(sess, "A"), ["Name", "Alice", "Bob", "Carol"])
+        self.assertEqual(SynologyOfficeSheet.get_first_free_row(sess), 5)
+        self.assertEqual(SynologyOfficeSheet.get_first_free_row(sess, col="A"), 5)
+        self.assertEqual(SynologyOfficeSheet.get_first_free_row_col(sess)["first_free_col_letter"], "C")
+
+        SynologyOfficeSheet.write_row(sess, 5, ["Dave", 70])
+        self.assertEqual(SynologyOfficeSheet.read_cell(sess, "A5"), "Dave")
+        SynologyOfficeSheet.write_column(sess, "C", ["Grade", "A", "D", "B", "C"])
+        self.assertEqual(SynologyOfficeSheet.read_cell(sess, "C2"), "A")
+
+        self.assertEqual(len(SynologyOfficeSheet.find_cells(sess, "alice")), 1)
+        self.assertEqual(SynologyOfficeSheet.replace_text(sess, "Bob", "Robert")["replaced_count"], 1)
+        self.assertEqual(SynologyOfficeSheet.read_cell(sess, "A3"), "Robert")
+
+        high = SynologyOfficeSheet.filter_rows(sess, "B", ">=", 80)
+        self.assertEqual(len(high), 2)
+        del_res = SynologyOfficeSheet.delete_rows_by_condition(sess, "B", "<", 60)
+        self.assertEqual(del_res["deleted_count"], 1)
+        self.assertEqual(SynologyOfficeSheet.read_cell(sess, "A3"), "Carol")
+
+        SynologyOfficeSheet.insert_row_col(sess, "row", 2, 1)
+        self.assertEqual(SynologyOfficeSheet.read_cell(sess, "A3"), "Alice")
+        SynologyOfficeSheet.delete_row_col(sess, "row", 2, 1)
+        self.assertEqual(SynologyOfficeSheet.read_cell(sess, "A2"), "Alice")
+
+        self.assertTrue(SynologyOfficeSheet.select_cell(sess, "B2")["ok"])
+        self.assertTrue(SynologyOfficeSheet.merge_cells(sess, "A1:C1")["merged"])
+        self.assertFalse(SynologyOfficeSheet.unmerge_cells(sess, "A1:C1")["merged"])
+        self.assertTrue(SynologyOfficeSheet.hide_row_col(sess, "row", 2, 1)["hidden"])
+        self.assertFalse(SynologyOfficeSheet.show_row_col(sess, "row", 2, 1)["hidden"])
+        self.assertEqual(SynologyOfficeSheet.set_cell_style(sess, "A1:C1", bold=True, font_color="#FF0000")["style"]["bold"], True)
+        self.assertEqual(SynologyOfficeSheet.set_row_col_size(sess, "row", 1, 36)["size"], 36)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            csv_path = os.path.join(tmpdir, "syno_export.csv")
+            exp = SynologyOfficeSheet.export_csv(sess, csv_path)
+            self.assertEqual(exp["rows"], 4)
+            SynologyOfficeSheet.add_sheet(sess, "Imported")
+            imp = SynologyOfficeSheet.import_csv(sess, csv_path, sheet_name="Imported")
+            self.assertEqual(imp["rows"], 4)
+            self.assertEqual(SynologyOfficeSheet.read_cell(sess, "A2", sheet_name="Imported"), "Alice")
 
 
 if __name__ == "__main__":

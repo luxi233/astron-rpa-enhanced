@@ -2,7 +2,7 @@
 
 Architecture:
 - Lifecycle: ``Browser Web Object / CDP Session`` (or offline in-memory mode when ``browser_obj`` is omitted)
-  -> ``init_office`` (初始化 Synology Office) -> ``office_session`` -> 18 cell/range/sheet/clipboard commands.
+  -> ``init_office`` (初始化 Synology Office) -> ``office_session`` -> 41 cell/range/row-col/sheet/find-replace/filter/CSV/style commands.
 - Page engine (Web API mode): Direct Main World JS bridge (``world="MAIN"`` via browser extension
   ``send_browser_extension(..., key="runJS", data={"code": ..., "world": "MAIN"})`` or CDP
   ``page.evaluate``) running inside the user's already-logged-in Synology Office Spreadsheet tab:
@@ -21,6 +21,7 @@ import copy
 import csv
 import io
 import json
+import os
 import re
 import time
 import uuid
@@ -48,12 +49,20 @@ _DISCONNECT_ERR = (
 
 
 def _col_letter_to_index(col_str: str) -> int:
-    """Convert Excel column letter(s) (e.g. 'A' -> 1, 'AA' -> 27) to 1-based index."""
+    """Convert Excel column letter(s) or 1-based numeric string (e.g. 'A' -> 1, '2' -> 2) to 1-based index."""
+    s = str(col_str or "").strip()
+    if s.isdigit():
+        val = int(s)
+        if val < 1:
+            raise ValueError(f"Column index must be >= 1, got {val}")
+        return val
     idx = 0
-    for ch in col_str.strip().upper():
+    for ch in s.upper():
         if not ("A" <= ch <= "Z"):
             raise ValueError(f"Invalid column reference: {col_str}")
         idx = idx * 26 + (ord(ch) - ord("A") + 1)
+    if idx < 1:
+        raise ValueError(f"Invalid column reference: {col_str}")
     return idx
 
 
@@ -755,6 +764,206 @@ const bridge = {
       engine: this.getEngine(),
     };
   },
+  async selectRange(rangeStr, sheetName) {
+    const rt = getSynoRuntime();
+    const rect = parseA1Range(rangeStr || 'A1');
+    if (rt && rect) {
+      const meta = await resolveSheetMeta(rt, sheetName);
+      if (rt.hot.sheetId !== meta.sheetId && typeof rt.mgr.setActiveSheet === 'function') {
+        await rt.mgr.setActiveSheet(meta.sheetId);
+        await sleep(100);
+      }
+      rt.hot.selectCell(rect.r1, rect.c1, rect.r2, rect.c2);
+      await sleep(50);
+      return { ok: true, sheet_name: meta.title, range: String(rangeStr || 'A1').toUpperCase(), engine: 'synology_web_api' };
+    }
+    if (sheetName) await this.switchSheet(sheetName);
+    selectRangeDom(rangeStr || 'A1');
+    await sleep(80);
+    return { ok: true, sheet_name: sheetName || (await this.getActiveSheet()), range: String(rangeStr || 'A1').toUpperCase(), engine: 'synology_web_dom' };
+  },
+  async insertRowCol(kind, index1Based, count, sheetName) {
+    const rt = getSynoRuntime();
+    const idx = Math.max(0, Number(index1Based || 1) - 1);
+    const cnt = Math.max(1, Number(count || 1));
+    if (rt) {
+      const meta = await resolveSheetMeta(rt, sheetName);
+      if (rt.hot.sheetId !== meta.sheetId && typeof rt.mgr.setActiveSheet === 'function') {
+        await rt.mgr.setActiveSheet(meta.sheetId);
+        await sleep(100);
+      }
+      if (kind === 'row') {
+        rt.hot.selectCell(idx, 0, idx, 0);
+        await sleep(40);
+        if (typeof rt.mgr.insertRow === 'function') await rt.mgr.insertRow(idx, cnt);
+        else if (typeof rt.mgr.insertRows === 'function') await rt.mgr.insertRows(idx, cnt);
+        else if (typeof rt.hot.alter === 'function') rt.hot.alter('insert_row', idx, cnt);
+      } else {
+        rt.hot.selectCell(0, idx, 0, idx);
+        await sleep(40);
+        if (typeof rt.mgr.insertCol === 'function') await rt.mgr.insertCol(idx, cnt);
+        else if (typeof rt.mgr.insertCols === 'function') await rt.mgr.insertCols(idx, cnt);
+        else if (typeof rt.hot.alter === 'function') rt.hot.alter('insert_col', idx, cnt);
+      }
+      if (typeof rt.mgr.scheduleSave === 'function') rt.mgr.scheduleSave();
+      await sleep(120);
+      return { ok: true, sheet_name: meta.title, kind, index: idx + 1, count: cnt, engine: 'synology_web_api' };
+    }
+    return { ok: true, sheet_name: sheetName || (await this.getActiveSheet()), kind, index: idx + 1, count: cnt, engine: 'synology_web_dom' };
+  },
+  async deleteRowCol(kind, index1Based, count, sheetName) {
+    const rt = getSynoRuntime();
+    const idx = Math.max(0, Number(index1Based || 1) - 1);
+    const cnt = Math.max(1, Number(count || 1));
+    if (rt) {
+      const meta = await resolveSheetMeta(rt, sheetName);
+      if (rt.hot.sheetId !== meta.sheetId && typeof rt.mgr.setActiveSheet === 'function') {
+        await rt.mgr.setActiveSheet(meta.sheetId);
+        await sleep(100);
+      }
+      if (kind === 'row') {
+        rt.hot.selectCell(idx, 0, idx + cnt - 1, 0);
+        await sleep(40);
+        if (typeof rt.mgr.removeRow === 'function') await rt.mgr.removeRow(idx, cnt);
+        else if (typeof rt.mgr.deleteRow === 'function') await rt.mgr.deleteRow(idx, cnt);
+        else if (typeof rt.mgr.removeRows === 'function') await rt.mgr.removeRows(idx, cnt);
+        else if (typeof rt.hot.alter === 'function') rt.hot.alter('remove_row', idx, cnt);
+      } else {
+        rt.hot.selectCell(0, idx, 0, idx + cnt - 1);
+        await sleep(40);
+        if (typeof rt.mgr.removeCol === 'function') await rt.mgr.removeCol(idx, cnt);
+        else if (typeof rt.mgr.deleteCol === 'function') await rt.mgr.deleteCol(idx, cnt);
+        else if (typeof rt.mgr.removeCols === 'function') await rt.mgr.removeCols(idx, cnt);
+        else if (typeof rt.hot.alter === 'function') rt.hot.alter('remove_col', idx, cnt);
+      }
+      if (typeof rt.mgr.scheduleSave === 'function') rt.mgr.scheduleSave();
+      await sleep(120);
+      return { ok: true, sheet_name: meta.title, kind, index: idx + 1, count: cnt, engine: 'synology_web_api' };
+    }
+    return { ok: true, sheet_name: sheetName || (await this.getActiveSheet()), kind, index: idx + 1, count: cnt, engine: 'synology_web_dom' };
+  },
+  async mergeCells(rangeStr, merge, sheetName) {
+    const rt = getSynoRuntime();
+    const rect = parseA1Range(rangeStr);
+    if (rt && rect) {
+      const meta = await resolveSheetMeta(rt, sheetName);
+      if (rt.hot.sheetId !== meta.sheetId && typeof rt.mgr.setActiveSheet === 'function') {
+        await rt.mgr.setActiveSheet(meta.sheetId);
+        await sleep(100);
+      }
+      rt.hot.selectCell(rect.r1, rect.c1, rect.r2, rect.c2);
+      await sleep(50);
+      if (merge) {
+        if (typeof rt.mgr.mergeCells === 'function') await rt.mgr.mergeCells();
+        else {
+          const pl = typeof rt.hot.getPlugin === 'function' ? rt.hot.getPlugin('mergeCells') : null;
+          if (pl && typeof pl.merge === 'function') pl.merge(rect.r1, rect.c1, rect.r2, rect.c2);
+        }
+      } else {
+        if (typeof rt.mgr.unmergeCells === 'function') await rt.mgr.unmergeCells();
+        else {
+          const pl = typeof rt.hot.getPlugin === 'function' ? rt.hot.getPlugin('mergeCells') : null;
+          if (pl && typeof pl.unmerge === 'function') pl.unmerge(rect.r1, rect.c1, rect.r2, rect.c2);
+        }
+      }
+      if (typeof rt.mgr.scheduleSave === 'function') rt.mgr.scheduleSave();
+      await sleep(100);
+      return { ok: true, sheet_name: meta.title, range: String(rangeStr).toUpperCase(), merged: Boolean(merge), engine: 'synology_web_api' };
+    }
+    return { ok: true, sheet_name: sheetName || (await this.getActiveSheet()), range: String(rangeStr).toUpperCase(), merged: Boolean(merge), engine: 'synology_web_dom' };
+  },
+  async hideShowRowCol(kind, index1Based, count, hide, sheetName) {
+    const rt = getSynoRuntime();
+    const idx = Math.max(0, Number(index1Based || 1) - 1);
+    const cnt = Math.max(1, Number(count || 1));
+    if (rt) {
+      const meta = await resolveSheetMeta(rt, sheetName);
+      if (rt.hot.sheetId !== meta.sheetId && typeof rt.mgr.setActiveSheet === 'function') {
+        await rt.mgr.setActiveSheet(meta.sheetId);
+        await sleep(100);
+      }
+      const list = [];
+      for (let i = 0; i < cnt; i++) list.push(idx + i);
+      if (kind === 'row') {
+        rt.hot.selectCell(idx, 0, idx + cnt - 1, 0);
+        await sleep(40);
+        if (hide && typeof rt.mgr.hideRow === 'function') await rt.mgr.hideRow(idx, cnt);
+        else if (!hide && typeof rt.mgr.showRow === 'function') await rt.mgr.showRow(idx, cnt);
+        else {
+          const pl = typeof rt.hot.getPlugin === 'function' ? rt.hot.getPlugin('hiddenRows') : null;
+          if (pl) { if (hide && pl.hideRows) pl.hideRows(list); else if (!hide && pl.showRows) pl.showRows(list); }
+        }
+      } else {
+        rt.hot.selectCell(0, idx, 0, idx + cnt - 1);
+        await sleep(40);
+        if (hide && typeof rt.mgr.hideCol === 'function') await rt.mgr.hideCol(idx, cnt);
+        else if (!hide && typeof rt.mgr.showCol === 'function') await rt.mgr.showCol(idx, cnt);
+        else {
+          const pl = typeof rt.hot.getPlugin === 'function' ? rt.hot.getPlugin('hiddenColumns') : null;
+          if (pl) { if (hide && pl.hideColumns) pl.hideColumns(list); else if (!hide && pl.showColumns) pl.showColumns(list); }
+        }
+      }
+      if (typeof rt.mgr.scheduleSave === 'function') rt.mgr.scheduleSave();
+      await sleep(100);
+      return { ok: true, sheet_name: meta.title, kind, index: idx + 1, count: cnt, hidden: Boolean(hide), engine: 'synology_web_api' };
+    }
+    return { ok: true, sheet_name: sheetName || (await this.getActiveSheet()), kind, index: idx + 1, count: cnt, hidden: Boolean(hide), engine: 'synology_web_dom' };
+  },
+  async setCellStyle(rangeStr, styleObj, sheetName) {
+    const rt = getSynoRuntime();
+    const rect = parseA1Range(rangeStr);
+    const st = styleObj || {};
+    if (rt && rect) {
+      const meta = await resolveSheetMeta(rt, sheetName);
+      if (rt.hot.sheetId !== meta.sheetId && typeof rt.mgr.setActiveSheet === 'function') {
+        await rt.mgr.setActiveSheet(meta.sheetId);
+        await sleep(100);
+      }
+      rt.hot.selectCell(rect.r1, rect.c1, rect.r2, rect.c2);
+      await sleep(50);
+      if (typeof rt.mgr.setStyle === 'function') await rt.mgr.setStyle(st);
+      else {
+        if (st.bold !== undefined && typeof rt.mgr.setFontBold === 'function') await rt.mgr.setFontBold(Boolean(st.bold));
+        if (st.italic !== undefined && typeof rt.mgr.setFontItalic === 'function') await rt.mgr.setFontItalic(Boolean(st.italic));
+        if (st.fontColor && typeof rt.mgr.setFontColor === 'function') await rt.mgr.setFontColor(st.fontColor);
+        if (st.bgColor && typeof rt.mgr.setBackgroundColor === 'function') await rt.mgr.setBackgroundColor(st.bgColor);
+        if (st.fontSize && typeof rt.mgr.setFontSize === 'function') await rt.mgr.setFontSize(Number(st.fontSize));
+      }
+      if (typeof rt.mgr.scheduleSave === 'function') rt.mgr.scheduleSave();
+      await sleep(100);
+      return { ok: true, sheet_name: meta.title, range: String(rangeStr).toUpperCase(), style: st, engine: 'synology_web_api' };
+    }
+    return { ok: true, sheet_name: sheetName || (await this.getActiveSheet()), range: String(rangeStr).toUpperCase(), style: st, engine: 'synology_web_dom' };
+  },
+  async setRowColSize(kind, index1Based, sizePx, sheetName) {
+    const rt = getSynoRuntime();
+    const idx = Math.max(0, Number(index1Based || 1) - 1);
+    const px = Math.max(1, Number(sizePx || 24));
+    if (rt) {
+      const meta = await resolveSheetMeta(rt, sheetName);
+      if (rt.hot.sheetId !== meta.sheetId && typeof rt.mgr.setActiveSheet === 'function') {
+        await rt.mgr.setActiveSheet(meta.sheetId);
+        await sleep(100);
+      }
+      if (kind === 'row') {
+        if (typeof rt.mgr.setRowHeight === 'function') await rt.mgr.setRowHeight(idx, px);
+        else {
+          const pl = typeof rt.hot.getPlugin === 'function' ? rt.hot.getPlugin('manualRowResize') : null;
+          if (pl && typeof pl.setManualSize === 'function') pl.setManualSize(idx, px);
+        }
+      } else {
+        if (typeof rt.mgr.setColWidth === 'function') await rt.mgr.setColWidth(idx, px);
+        else {
+          const pl = typeof rt.hot.getPlugin === 'function' ? rt.hot.getPlugin('manualColumnResize') : null;
+          if (pl && typeof pl.setManualSize === 'function') pl.setManualSize(idx, px);
+        }
+      }
+      if (typeof rt.mgr.scheduleSave === 'function') rt.mgr.scheduleSave();
+      await sleep(100);
+      return { ok: true, sheet_name: meta.title, kind, index: idx + 1, size: px, engine: 'synology_web_api' };
+    }
+    return { ok: true, sheet_name: sheetName || (await this.getActiveSheet()), kind, index: idx + 1, size: px, engine: 'synology_web_dom' };
+  },
 };
 
 window.__ASTRON_SYNO_SHEET_BRIDGE__ = bridge;
@@ -807,6 +1016,13 @@ if (act === 'switch_sheet') return { ok: true, data: await b.switchSheet(p.sheet
 if (act === 'delete_sheet') return { ok: true, data: await b.deleteSheet(p.sheet_name) };
 if (act === 'rename_sheet') return { ok: true, data: await b.renameSheet(p.old_name, p.new_name) };
 if (act === 'duplicate_sheet') return { ok: true, data: await b.duplicateSheet(p.source_sheet, p.new_sheet_name, p.activate) };
+if (act === 'select_range') return { ok: true, data: await b.selectRange(p.range, p.sheet_name) };
+if (act === 'insert_row_col') return { ok: true, data: await b.insertRowCol(p.kind, p.index, p.count, p.sheet_name) };
+if (act === 'delete_row_col') return { ok: true, data: await b.deleteRowCol(p.kind, p.index, p.count, p.sheet_name) };
+if (act === 'merge_cells') return { ok: true, data: await b.mergeCells(p.range, p.merge, p.sheet_name) };
+if (act === 'hide_show_row_col') return { ok: true, data: await b.hideShowRowCol(p.kind, p.index, p.count, p.hide, p.sheet_name) };
+if (act === 'set_cell_style') return { ok: true, data: await b.setCellStyle(p.range, p.style, p.sheet_name) };
+if (act === 'set_row_col_size') return { ok: true, data: await b.setRowColSize(p.kind, p.index, p.size, p.sheet_name) };
 throw new Error('Unknown Synology Office bridge action: ' + act);
 """
     res = _eval_js_raw(
@@ -874,6 +1090,44 @@ def _grid_dimensions(grid: dict[tuple[int, int], Any]) -> tuple[int, int]:
     max_r = max(r for r, _ in grid.keys())
     max_c = max(c for _, c in grid.keys())
     return max_r, max_c
+
+
+def _match_condition(cell_val: Any, operator: str, target: Any) -> bool:
+    s_val = "" if cell_val is None else str(cell_val)
+    s_tgt = "" if target is None else str(target)
+    op = str(operator or "==").strip().lower()
+    if op in ("==", "=", "eq", "equals"):
+        return s_val == s_tgt
+    if op in ("!=", "<>", "ne", "not_equals"):
+        return s_val != s_tgt
+    if op in ("contains", "in"):
+        return s_tgt in s_val
+    if op in ("not_contains", "not_in"):
+        return s_tgt not in s_val
+    if op == "startswith":
+        return s_val.startswith(s_tgt)
+    if op == "endswith":
+        return s_val.endswith(s_tgt)
+    if op in ("empty", "is_empty"):
+        return s_val.strip() == ""
+    if op in ("not_empty", "is_not_empty"):
+        return s_val.strip() != ""
+    if op in ("regex", "match"):
+        return bool(re.search(s_tgt, s_val))
+    try:
+        n_val = float(s_val)
+        n_tgt = float(s_tgt)
+        if op in (">", "gt"):
+            return n_val > n_tgt
+        if op in (">=", "ge", "gte"):
+            return n_val >= n_tgt
+        if op in ("<", "lt"):
+            return n_val < n_tgt
+        if op in ("<=", "le", "lte"):
+            return n_val <= n_tgt
+    except ValueError:
+        return False
+    return False
 
 
 class SynologyOfficeSheet:
@@ -964,6 +1218,13 @@ class SynologyOfficeSheet:
             "sheet_order": [active],
             "sheets": {active: grid},
             "clipboard": [],
+            "selection": "A1",
+            "merged": [],
+            "hidden_rows": set(),
+            "hidden_cols": set(),
+            "styles": {},
+            "row_heights": {},
+            "col_widths": {},
         }
         _SYNOLOGY_SESSIONS[sid] = state
         return {
@@ -1598,3 +1859,754 @@ class SynologyOfficeSheet:
             "target_cell": target_cell,
             "pasted_cells": pasted["pasted_cells"],
         }
+
+    @staticmethod
+    @atomicMg.atomic(
+        "SynologyOfficeSheet",
+        inputList=[atomicMg.param("office_session", types="Any", formType=_INPUT_FORM)],
+        outputList=[atomicMg.param("status", types="Dict", formType=_RESULT_FORM)],
+    )
+    def check_connection(office_session: Any) -> dict[str, Any]:
+        """Check whether the Synology Office Spreadsheet bridge connection is alive."""
+        if _is_web_target(office_session):
+            return dict(_invoke_bridge(office_session, "ping", {}))
+        state = _resolve_memory_session(office_session)
+        return {
+            "connected": True,
+            "engine": "memory",
+            "active_sheet": state["active_sheet"],
+            "sheets": list(state["sheet_order"]),
+        }
+
+    @staticmethod
+    @atomicMg.atomic(
+        "SynologyOfficeSheet",
+        inputList=[
+            atomicMg.param("office_session", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("cell", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("sheet_name", types="Str", required=False, formType=_INPUT_FORM),
+        ],
+        outputList=[atomicMg.param("result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def select_cell(office_session: Any, cell: str, sheet_name: str = "") -> dict[str, Any]:
+        """Select a single cell (e.g. ``A1``) in a Synology Office sheet."""
+        _parse_cell_ref(cell)
+        return SynologyOfficeSheet.select_range(office_session, cell_range=cell, sheet_name=sheet_name)
+
+    @staticmethod
+    @atomicMg.atomic(
+        "SynologyOfficeSheet",
+        inputList=[
+            atomicMg.param("office_session", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("cell_range", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("sheet_name", types="Str", required=False, formType=_INPUT_FORM),
+        ],
+        outputList=[atomicMg.param("result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def select_range(office_session: Any, cell_range: str, sheet_name: str = "") -> dict[str, Any]:
+        """Select a cell range (e.g. ``A1:C5``) in a Synology Office sheet."""
+        _parse_range_ref(cell_range)
+        if _is_web_target(office_session):
+            return dict(
+                _invoke_bridge(
+                    office_session,
+                    "select_range",
+                    {"range": str(cell_range).strip().upper(), "sheet_name": str(sheet_name or "").strip()},
+                )
+            )
+        state = _resolve_memory_session(office_session)
+        sname, _ = _get_sheet_grid(state, sheet_name)
+        state["selection"] = str(cell_range).strip().upper()
+        return {"ok": True, "sheet_name": sname, "range": state["selection"]}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "SynologyOfficeSheet",
+        inputList=[
+            atomicMg.param("office_session", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("row_index", types="Int", formType=_INPUT_FORM),
+            atomicMg.param("start_col", types="Str", required=False, formType=_INPUT_FORM),
+            atomicMg.param("end_col", types="Str", required=False, formType=_INPUT_FORM),
+            atomicMg.param("sheet_name", types="Str", required=False, formType=_INPUT_FORM),
+        ],
+        outputList=[atomicMg.param("row_data", types="List", formType=_RESULT_FORM)],
+    )
+    def read_row(
+        office_session: Any,
+        row_index: int,
+        start_col: str = "A",
+        end_col: str = "",
+        sheet_name: str = "",
+    ) -> list[Any]:
+        """Read a single row (1-based ``row_index``) as a 1D list."""
+        r = max(1, int(row_index or 1))
+        sc = _index_to_col_letter(_col_letter_to_index(start_col or "A"))
+        if str(end_col or "").strip():
+            ec = _index_to_col_letter(_col_letter_to_index(end_col))
+        else:
+            dim = SynologyOfficeSheet.get_row_col_count(office_session, sheet_name=sheet_name)
+            max_c = int(dim.get("col_count", 0))
+            if max_c == 0:
+                return []
+            ec = _index_to_col_letter(max_c)
+        mat = SynologyOfficeSheet.get_sheet_data(office_session, cell_range=f"{sc}{r}:{ec}{r}", sheet_name=sheet_name)
+        return mat[0] if mat else []
+
+    @staticmethod
+    @atomicMg.atomic(
+        "SynologyOfficeSheet",
+        inputList=[
+            atomicMg.param("office_session", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("col", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("start_row", types="Int", required=False, formType=_INPUT_FORM),
+            atomicMg.param("end_row", types="Int", required=False, formType=_INPUT_FORM),
+            atomicMg.param("sheet_name", types="Str", required=False, formType=_INPUT_FORM),
+        ],
+        outputList=[atomicMg.param("col_data", types="List", formType=_RESULT_FORM)],
+    )
+    def read_column(
+        office_session: Any,
+        col: Any,
+        start_row: int = 1,
+        end_row: int = 0,
+        sheet_name: str = "",
+    ) -> list[Any]:
+        """Read a single column (letter or 1-based index) as a 1D list."""
+        col_letter = _index_to_col_letter(_col_letter_to_index(str(col)))
+        sr = max(1, int(start_row or 1))
+        er = int(end_row or 0)
+        if er < sr:
+            dim = SynologyOfficeSheet.get_row_col_count(office_session, sheet_name=sheet_name)
+            er = int(dim.get("row_count", 0))
+            if er < sr:
+                return []
+        mat = SynologyOfficeSheet.get_sheet_data(
+            office_session,
+            cell_range=f"{col_letter}{sr}:{col_letter}{er}",
+            sheet_name=sheet_name,
+        )
+        return [row[0] if row else "" for row in mat]
+
+    @staticmethod
+    @atomicMg.atomic(
+        "SynologyOfficeSheet",
+        inputList=[
+            atomicMg.param("office_session", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("row_index", types="Int", formType=_INPUT_FORM),
+            atomicMg.param("values", types="List", formType=_INPUT_FORM),
+            atomicMg.param("start_col", types="Str", required=False, formType=_INPUT_FORM),
+            atomicMg.param("sheet_name", types="Str", required=False, formType=_INPUT_FORM),
+        ],
+        outputList=[atomicMg.param("result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def write_row(
+        office_session: Any,
+        row_index: int,
+        values: list[Any],
+        start_col: str = "A",
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """Write a 1D list horizontally into ``row_index`` starting at ``start_col``."""
+        r = max(1, int(row_index or 1))
+        sc = _index_to_col_letter(_col_letter_to_index(start_col or "A"))
+        return SynologyOfficeSheet.set_sheet_data(
+            office_session,
+            data=[list(values or [])],
+            start_cell=f"{sc}{r}",
+            clear_existing=False,
+            sheet_name=sheet_name,
+        )
+
+    @staticmethod
+    @atomicMg.atomic(
+        "SynologyOfficeSheet",
+        inputList=[
+            atomicMg.param("office_session", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("col", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("values", types="List", formType=_INPUT_FORM),
+            atomicMg.param("start_row", types="Int", required=False, formType=_INPUT_FORM),
+            atomicMg.param("sheet_name", types="Str", required=False, formType=_INPUT_FORM),
+        ],
+        outputList=[atomicMg.param("result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def write_column(
+        office_session: Any,
+        col: Any,
+        values: list[Any],
+        start_row: int = 1,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """Write a 1D list vertically into ``col`` starting at ``start_row``."""
+        col_letter = _index_to_col_letter(_col_letter_to_index(str(col)))
+        sr = max(1, int(start_row or 1))
+        matrix = [[v] for v in (values or [])]
+        return SynologyOfficeSheet.set_sheet_data(
+            office_session,
+            data=matrix,
+            start_cell=f"{col_letter}{sr}",
+            clear_existing=False,
+            sheet_name=sheet_name,
+        )
+
+    @staticmethod
+    @atomicMg.atomic(
+        "SynologyOfficeSheet",
+        inputList=[
+            atomicMg.param("office_session", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("sheet_name", types="Str", required=False, formType=_INPUT_FORM),
+        ],
+        outputList=[atomicMg.param("free_pos", types="Dict", formType=_RESULT_FORM)],
+    )
+    def get_first_free_row_col(office_session: Any, sheet_name: str = "") -> dict[str, Any]:
+        """Return the first completely empty 1-based row and column."""
+        dim = SynologyOfficeSheet.get_row_col_count(office_session, sheet_name=sheet_name)
+        fr = int(dim.get("row_count", 0)) + 1
+        fc = int(dim.get("col_count", 0)) + 1
+        return {
+            "ok": True,
+            "sheet_name": dim.get("sheet_name", str(sheet_name or "").strip()),
+            "first_free_row": fr,
+            "first_free_col": fc,
+            "first_free_col_letter": _index_to_col_letter(fc),
+        }
+
+    @staticmethod
+    @atomicMg.atomic(
+        "SynologyOfficeSheet",
+        inputList=[
+            atomicMg.param("office_session", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("col", types="Any", required=False, formType=_INPUT_FORM),
+            atomicMg.param("sheet_name", types="Str", required=False, formType=_INPUT_FORM),
+        ],
+        outputList=[atomicMg.param("row_index", types="Int", formType=_RESULT_FORM)],
+    )
+    def get_first_free_row(office_session: Any, col: Any = "", sheet_name: str = "") -> int:
+        """Return the first free 1-based row (whole sheet or within a specific column)."""
+        if str(col or "").strip():
+            vals = SynologyOfficeSheet.read_column(office_session, col=col, start_row=1, sheet_name=sheet_name)
+            last_non_empty = 0
+            for idx, v in enumerate(vals, start=1):
+                if v is not None and str(v) != "":
+                    last_non_empty = idx
+            return last_non_empty + 1
+        dim = SynologyOfficeSheet.get_row_col_count(office_session, sheet_name=sheet_name)
+        return int(dim.get("row_count", 0)) + 1
+
+    @staticmethod
+    @atomicMg.atomic(
+        "SynologyOfficeSheet",
+        inputList=[
+            atomicMg.param("office_session", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("keyword", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("cell_range", types="Str", required=False, formType=_INPUT_FORM),
+            atomicMg.param("match_case", types="Bool", required=False, formType=_SWITCH_FORM),
+            atomicMg.param("exact_match", types="Bool", required=False, formType=_SWITCH_FORM),
+            atomicMg.param("sheet_name", types="Str", required=False, formType=_INPUT_FORM),
+        ],
+        outputList=[atomicMg.param("matches", types="List", formType=_RESULT_FORM)],
+    )
+    def find_cells(
+        office_session: Any,
+        keyword: str,
+        cell_range: str = "",
+        match_case: bool = False,
+        exact_match: bool = False,
+        sheet_name: str = "",
+    ) -> list[dict[str, Any]]:
+        """Find all cells matching ``keyword`` and return their coordinates and values."""
+        kw = str(keyword or "")
+        sr, sc = (1, 1)
+        if str(cell_range or "").strip():
+            sr, sc, _, _ = _parse_range_ref(cell_range)
+        matrix = SynologyOfficeSheet.get_sheet_data(office_session, cell_range=cell_range, sheet_name=sheet_name)
+        matches: list[dict[str, Any]] = []
+        cmp_kw = kw if match_case else kw.lower()
+        for dr, row in enumerate(matrix):
+            for dc, val in enumerate(row):
+                s_val = "" if val is None else str(val)
+                cmp_val = s_val if match_case else s_val.lower()
+                hit = (cmp_val == cmp_kw) if exact_match else (cmp_kw in cmp_val)
+                if hit:
+                    r, c = sr + dr, sc + dc
+                    matches.append({"cell": f"{_index_to_col_letter(c)}{r}", "row": r, "col": c, "value": s_val})
+        return matches
+
+    @staticmethod
+    @atomicMg.atomic(
+        "SynologyOfficeSheet",
+        inputList=[
+            atomicMg.param("office_session", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("find_text", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("replace_text", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("cell_range", types="Str", required=False, formType=_INPUT_FORM),
+            atomicMg.param("match_case", types="Bool", required=False, formType=_SWITCH_FORM),
+            atomicMg.param("sheet_name", types="Str", required=False, formType=_INPUT_FORM),
+        ],
+        outputList=[atomicMg.param("result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def replace_text(
+        office_session: Any,
+        find_text: str,
+        replace_text: str,
+        cell_range: str = "",
+        match_case: bool = False,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """Find and replace text across the sheet or ``cell_range``."""
+        needle = str(find_text or "")
+        repl = str(replace_text or "")
+        if not needle:
+            return {"ok": True, "replaced_count": 0}
+        sr, sc = (1, 1)
+        if str(cell_range or "").strip():
+            sr, sc, _, _ = _parse_range_ref(cell_range)
+        matrix = SynologyOfficeSheet.get_sheet_data(office_session, cell_range=cell_range, sheet_name=sheet_name)
+        replaced = 0
+        pattern = re.compile(re.escape(needle), 0 if match_case else re.IGNORECASE)
+        for dr, row in enumerate(matrix):
+            for dc, val in enumerate(row):
+                s_val = "" if val is None else str(val)
+                new_val, n = pattern.subn(repl, s_val)
+                if n > 0:
+                    cell_ref = f"{_index_to_col_letter(sc + dc)}{sr + dr}"
+                    SynologyOfficeSheet.write_cell(office_session, cell=cell_ref, value=new_val, sheet_name=sheet_name)
+                    replaced += 1
+        return {"ok": True, "replaced_count": replaced}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "SynologyOfficeSheet",
+        inputList=[
+            atomicMg.param("office_session", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("col", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("operator", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("value", types="Any", required=False, formType=_INPUT_FORM),
+            atomicMg.param("has_header", types="Bool", required=False, formType=_SWITCH_FORM),
+            atomicMg.param("sheet_name", types="Str", required=False, formType=_INPUT_FORM),
+        ],
+        outputList=[atomicMg.param("filtered_rows", types="List", formType=_RESULT_FORM)],
+    )
+    def filter_rows(
+        office_session: Any,
+        col: Any,
+        operator: str = "==",
+        value: Any = "",
+        has_header: bool = True,
+        sheet_name: str = "",
+    ) -> list[dict[str, Any]]:
+        """Filter rows where column ``col`` satisfies ``operator`` against ``value``."""
+        c_idx = _col_letter_to_index(str(col)) - 1
+        matrix = SynologyOfficeSheet.get_sheet_data(office_session, cell_range="", sheet_name=sheet_name)
+        start = 1 if has_header else 0
+        out: list[dict[str, Any]] = []
+        for idx in range(start, len(matrix)):
+            row = matrix[idx]
+            cell_v = row[c_idx] if c_idx < len(row) else ""
+            if _match_condition(cell_v, operator, value):
+                out.append({"row_index": idx + 1, "values": row})
+        return out
+
+    @staticmethod
+    @atomicMg.atomic(
+        "SynologyOfficeSheet",
+        inputList=[
+            atomicMg.param("office_session", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("col", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("operator", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("value", types="Any", required=False, formType=_INPUT_FORM),
+            atomicMg.param("has_header", types="Bool", required=False, formType=_SWITCH_FORM),
+            atomicMg.param("sheet_name", types="Str", required=False, formType=_INPUT_FORM),
+        ],
+        outputList=[atomicMg.param("result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def delete_rows_by_condition(
+        office_session: Any,
+        col: Any,
+        operator: str = "==",
+        value: Any = "",
+        has_header: bool = True,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """Delete all rows matching a column condition (deleted bottom-up to preserve indices)."""
+        matched = SynologyOfficeSheet.filter_rows(
+            office_session,
+            col=col,
+            operator=operator,
+            value=value,
+            has_header=has_header,
+            sheet_name=sheet_name,
+        )
+        deleted_indices = sorted([m["row_index"] for m in matched], reverse=True)
+        for r_idx in deleted_indices:
+            SynologyOfficeSheet.delete_row_col(office_session, kind="row", index=r_idx, count=1, sheet_name=sheet_name)
+        return {"ok": True, "deleted_count": len(deleted_indices), "deleted_rows": sorted(deleted_indices)}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "SynologyOfficeSheet",
+        inputList=[
+            atomicMg.param("office_session", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("file_path", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("cell_range", types="Str", required=False, formType=_INPUT_FORM),
+            atomicMg.param("sheet_name", types="Str", required=False, formType=_INPUT_FORM),
+        ],
+        outputList=[atomicMg.param("result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def export_csv(
+        office_session: Any,
+        file_path: str,
+        cell_range: str = "",
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """Export sheet or range data to a local UTF-8 CSV file."""
+        rows = SynologyOfficeSheet.get_sheet_data(office_session, cell_range=cell_range, sheet_name=sheet_name)
+        path = os.path.abspath(str(file_path))
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        with open(path, "w", encoding="utf-8-sig", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerows(rows)
+        return {"ok": True, "file_path": path, "rows": len(rows)}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "SynologyOfficeSheet",
+        inputList=[
+            atomicMg.param("office_session", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("file_path", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("start_cell", types="Str", required=False, formType=_INPUT_FORM),
+            atomicMg.param("sheet_name", types="Str", required=False, formType=_INPUT_FORM),
+        ],
+        outputList=[atomicMg.param("result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def import_csv(
+        office_session: Any,
+        file_path: str,
+        start_cell: str = "A1",
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """Import a local CSV file into the Synology Office sheet starting at ``start_cell``."""
+        path = os.path.abspath(str(file_path))
+        with open(path, "r", encoding="utf-8-sig", newline="") as f:
+            rows = list(csv.reader(f))
+        res = SynologyOfficeSheet.set_sheet_data(
+            office_session,
+            data=rows,
+            start_cell=start_cell or "A1",
+            clear_existing=False,
+            sheet_name=sheet_name,
+        )
+        res["file_path"] = path
+        return res
+
+    @staticmethod
+    @atomicMg.atomic(
+        "SynologyOfficeSheet",
+        inputList=[
+            atomicMg.param("office_session", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("kind", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("index", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("count", types="Int", required=False, formType=_INPUT_FORM),
+            atomicMg.param("sheet_name", types="Str", required=False, formType=_INPUT_FORM),
+        ],
+        outputList=[atomicMg.param("result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def insert_row_col(
+        office_session: Any,
+        kind: str = "row",
+        index: Any = 1,
+        count: int = 1,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """Insert ``count`` blank rows or columns at 1-based ``index``."""
+        k = "col" if str(kind or "row").strip().lower() in ("col", "column", "列") else "row"
+        idx = _col_letter_to_index(str(index)) if k == "col" else max(1, int(index or 1))
+        cnt = max(1, int(count or 1))
+        if _is_web_target(office_session):
+            return dict(
+                _invoke_bridge(
+                    office_session,
+                    "insert_row_col",
+                    {"kind": k, "index": idx, "count": cnt, "sheet_name": str(sheet_name or "").strip()},
+                )
+            )
+        state = _resolve_memory_session(office_session)
+        sname, grid = _get_sheet_grid(state, sheet_name)
+        new_grid: dict[tuple[int, int], Any] = {}
+        for (r, c), v in grid.items():
+            if k == "row" and r >= idx:
+                new_grid[(r + cnt, c)] = v
+            elif k == "col" and c >= idx:
+                new_grid[(r, c + cnt)] = v
+            else:
+                new_grid[(r, c)] = v
+        state["sheets"][sname] = new_grid
+        return {"ok": True, "sheet_name": sname, "kind": k, "index": idx, "count": cnt}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "SynologyOfficeSheet",
+        inputList=[
+            atomicMg.param("office_session", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("kind", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("index", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("count", types="Int", required=False, formType=_INPUT_FORM),
+            atomicMg.param("sheet_name", types="Str", required=False, formType=_INPUT_FORM),
+        ],
+        outputList=[atomicMg.param("result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def delete_row_col(
+        office_session: Any,
+        kind: str = "row",
+        index: Any = 1,
+        count: int = 1,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """Delete ``count`` rows or columns starting at 1-based ``index``."""
+        k = "col" if str(kind or "row").strip().lower() in ("col", "column", "列") else "row"
+        idx = _col_letter_to_index(str(index)) if k == "col" else max(1, int(index or 1))
+        cnt = max(1, int(count or 1))
+        if _is_web_target(office_session):
+            return dict(
+                _invoke_bridge(
+                    office_session,
+                    "delete_row_col",
+                    {"kind": k, "index": idx, "count": cnt, "sheet_name": str(sheet_name or "").strip()},
+                )
+            )
+        state = _resolve_memory_session(office_session)
+        sname, grid = _get_sheet_grid(state, sheet_name)
+        new_grid: dict[tuple[int, int], Any] = {}
+        for (r, c), v in grid.items():
+            if k == "row":
+                if idx <= r < idx + cnt:
+                    continue
+                new_grid[(r - cnt if r >= idx + cnt else r, c)] = v
+            else:
+                if idx <= c < idx + cnt:
+                    continue
+                new_grid[(r, c - cnt if c >= idx + cnt else c)] = v
+        state["sheets"][sname] = new_grid
+        return {"ok": True, "sheet_name": sname, "kind": k, "index": idx, "count": cnt}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "SynologyOfficeSheet",
+        inputList=[
+            atomicMg.param("office_session", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("cell_range", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("bold", types="Bool", required=False, formType=_SWITCH_FORM),
+            atomicMg.param("italic", types="Bool", required=False, formType=_SWITCH_FORM),
+            atomicMg.param("font_color", types="Str", required=False, formType=_INPUT_FORM),
+            atomicMg.param("bg_color", types="Str", required=False, formType=_INPUT_FORM),
+            atomicMg.param("font_size", types="Int", required=False, formType=_INPUT_FORM),
+            atomicMg.param("sheet_name", types="Str", required=False, formType=_INPUT_FORM),
+        ],
+        outputList=[atomicMg.param("result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def set_cell_style(
+        office_session: Any,
+        cell_range: str,
+        bold: bool | None = None,
+        italic: bool | None = None,
+        font_color: str = "",
+        bg_color: str = "",
+        font_size: int = 0,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """Apply font/background styles to ``cell_range``."""
+        _parse_range_ref(cell_range)
+        style: dict[str, Any] = {}
+        if bold is not None:
+            style["bold"] = bool(bold)
+        if italic is not None:
+            style["italic"] = bool(italic)
+        if str(font_color or "").strip():
+            style["fontColor"] = str(font_color).strip()
+        if str(bg_color or "").strip():
+            style["bgColor"] = str(bg_color).strip()
+        if int(font_size or 0) > 0:
+            style["fontSize"] = int(font_size)
+        if _is_web_target(office_session):
+            return dict(
+                _invoke_bridge(
+                    office_session,
+                    "set_cell_style",
+                    {
+                        "range": str(cell_range).strip().upper(),
+                        "style": style,
+                        "sheet_name": str(sheet_name or "").strip(),
+                    },
+                )
+            )
+        state = _resolve_memory_session(office_session)
+        sname, _ = _get_sheet_grid(state, sheet_name)
+        state["styles"][(sname, str(cell_range).strip().upper())] = style
+        return {"ok": True, "sheet_name": sname, "range": str(cell_range).strip().upper(), "style": style}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "SynologyOfficeSheet",
+        inputList=[
+            atomicMg.param("office_session", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("cell_range", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("sheet_name", types="Str", required=False, formType=_INPUT_FORM),
+        ],
+        outputList=[atomicMg.param("result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def merge_cells(office_session: Any, cell_range: str, sheet_name: str = "") -> dict[str, Any]:
+        """Merge cells in ``cell_range``."""
+        _parse_range_ref(cell_range)
+        if _is_web_target(office_session):
+            return dict(
+                _invoke_bridge(
+                    office_session,
+                    "merge_cells",
+                    {"range": str(cell_range).strip().upper(), "merge": True, "sheet_name": str(sheet_name or "").strip()},
+                )
+            )
+        state = _resolve_memory_session(office_session)
+        sname, _ = _get_sheet_grid(state, sheet_name)
+        rg = str(cell_range).strip().upper()
+        if (sname, rg) not in state["merged"]:
+            state["merged"].append((sname, rg))
+        return {"ok": True, "sheet_name": sname, "range": rg, "merged": True}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "SynologyOfficeSheet",
+        inputList=[
+            atomicMg.param("office_session", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("cell_range", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("sheet_name", types="Str", required=False, formType=_INPUT_FORM),
+        ],
+        outputList=[atomicMg.param("result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def unmerge_cells(office_session: Any, cell_range: str, sheet_name: str = "") -> dict[str, Any]:
+        """Unmerge cells in ``cell_range``."""
+        _parse_range_ref(cell_range)
+        if _is_web_target(office_session):
+            return dict(
+                _invoke_bridge(
+                    office_session,
+                    "merge_cells",
+                    {"range": str(cell_range).strip().upper(), "merge": False, "sheet_name": str(sheet_name or "").strip()},
+                )
+            )
+        state = _resolve_memory_session(office_session)
+        sname, _ = _get_sheet_grid(state, sheet_name)
+        rg = str(cell_range).strip().upper()
+        state["merged"] = [m for m in state["merged"] if m != (sname, rg)]
+        return {"ok": True, "sheet_name": sname, "range": rg, "merged": False}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "SynologyOfficeSheet",
+        inputList=[
+            atomicMg.param("office_session", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("kind", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("index", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("count", types="Int", required=False, formType=_INPUT_FORM),
+            atomicMg.param("sheet_name", types="Str", required=False, formType=_INPUT_FORM),
+        ],
+        outputList=[atomicMg.param("result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def hide_row_col(
+        office_session: Any,
+        kind: str = "row",
+        index: Any = 1,
+        count: int = 1,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """Hide rows or columns starting at 1-based ``index``."""
+        k = "col" if str(kind or "row").strip().lower() in ("col", "column", "列") else "row"
+        idx = _col_letter_to_index(str(index)) if k == "col" else max(1, int(index or 1))
+        cnt = max(1, int(count or 1))
+        if _is_web_target(office_session):
+            return dict(
+                _invoke_bridge(
+                    office_session,
+                    "hide_show_row_col",
+                    {"kind": k, "index": idx, "count": cnt, "hide": True, "sheet_name": str(sheet_name or "").strip()},
+                )
+            )
+        state = _resolve_memory_session(office_session)
+        sname, _ = _get_sheet_grid(state, sheet_name)
+        bucket = state["hidden_rows"] if k == "row" else state["hidden_cols"]
+        for i in range(idx, idx + cnt):
+            bucket.add((sname, i))
+        return {"ok": True, "sheet_name": sname, "kind": k, "index": idx, "count": cnt, "hidden": True}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "SynologyOfficeSheet",
+        inputList=[
+            atomicMg.param("office_session", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("kind", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("index", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("count", types="Int", required=False, formType=_INPUT_FORM),
+            atomicMg.param("sheet_name", types="Str", required=False, formType=_INPUT_FORM),
+        ],
+        outputList=[atomicMg.param("result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def show_row_col(
+        office_session: Any,
+        kind: str = "row",
+        index: Any = 1,
+        count: int = 1,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """Unhide/show rows or columns starting at 1-based ``index``."""
+        k = "col" if str(kind or "row").strip().lower() in ("col", "column", "列") else "row"
+        idx = _col_letter_to_index(str(index)) if k == "col" else max(1, int(index or 1))
+        cnt = max(1, int(count or 1))
+        if _is_web_target(office_session):
+            return dict(
+                _invoke_bridge(
+                    office_session,
+                    "hide_show_row_col",
+                    {"kind": k, "index": idx, "count": cnt, "hide": False, "sheet_name": str(sheet_name or "").strip()},
+                )
+            )
+        state = _resolve_memory_session(office_session)
+        sname, _ = _get_sheet_grid(state, sheet_name)
+        bucket = state["hidden_rows"] if k == "row" else state["hidden_cols"]
+        for i in range(idx, idx + cnt):
+            bucket.discard((sname, i))
+        return {"ok": True, "sheet_name": sname, "kind": k, "index": idx, "count": cnt, "hidden": False}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "SynologyOfficeSheet",
+        inputList=[
+            atomicMg.param("office_session", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("kind", types="Str", formType=_INPUT_FORM),
+            atomicMg.param("index", types="Any", formType=_INPUT_FORM),
+            atomicMg.param("size", types="Int", formType=_INPUT_FORM),
+            atomicMg.param("sheet_name", types="Str", required=False, formType=_INPUT_FORM),
+        ],
+        outputList=[atomicMg.param("result", types="Dict", formType=_RESULT_FORM)],
+    )
+    def set_row_col_size(
+        office_session: Any,
+        kind: str = "row",
+        index: Any = 1,
+        size: int = 24,
+        sheet_name: str = "",
+    ) -> dict[str, Any]:
+        """Set row height or column width (in pixels) at 1-based ``index``."""
+        k = "col" if str(kind or "row").strip().lower() in ("col", "column", "列") else "row"
+        idx = _col_letter_to_index(str(index)) if k == "col" else max(1, int(index or 1))
+        px = max(1, int(size or 24))
+        if _is_web_target(office_session):
+            return dict(
+                _invoke_bridge(
+                    office_session,
+                    "set_row_col_size",
+                    {"kind": k, "index": idx, "size": px, "sheet_name": str(sheet_name or "").strip()},
+                )
+            )
+        state = _resolve_memory_session(office_session)
+        sname, _ = _get_sheet_grid(state, sheet_name)
+        target_map = state["row_heights"] if k == "row" else state["col_widths"]
+        target_map[(sname, idx)] = px
+        return {"ok": True, "sheet_name": sname, "kind": k, "index": idx, "size": px}

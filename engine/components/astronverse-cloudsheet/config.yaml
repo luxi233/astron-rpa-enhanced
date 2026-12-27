@@ -908,6 +908,167 @@ atomic:
     path:
       - "/atomicTreeExtend/office_collab/cloudsheet"
 
+  SynologyOfficeSheet.check_connection:
+    title: "检查群晖表格连接(Web)"
+    comment: "检查已初始化的群晖 Synology Office 表格连接是否有效"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.select_cell:
+    title: "选中单元格(群晖)"
+    comment: "选中群晖表格指定单元格（如 A1）"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.select_range:
+    title: "选中区域(群晖)"
+    comment: "选中群晖表格指定区域（如 A1:D10）"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.read_row:
+    title: "按行读取(群晖)"
+    comment: "读取群晖表格指定行的一维数据列表"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.read_column:
+    title: "按列读取(群晖)"
+    comment: "读取群晖表格指定列的一维数据列表"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.write_row:
+    title: "按行写入(群晖)"
+    comment: "向群晖表格指定行按行写入一维数据列表"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.write_column:
+    title: "按列写入(群晖)"
+    comment: "向群晖表格指定列按列写入一维数据列表"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.get_first_free_row_col:
+    title: "获取首个空行空列(群晖)"
+    comment: "获取群晖表格第一个可用行号和列号"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.get_first_free_row:
+    title: "获取首个空行(群晖)"
+    comment: "获取群晖表格或指定列的第一个可用空行行号"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.find_cells:
+    title: "查找单元格(群晖)"
+    comment: "按包含/精确匹配查找群晖表格单元格位置"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.replace_text:
+    title: "查找并替换文本(群晖)"
+    comment: "在群晖表格指定区域或全表中批量查找并替换文本"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.filter_rows:
+    title: "按条件筛选行(群晖)"
+    comment: "按指定列条件筛选群晖表格匹配行"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.delete_rows_by_condition:
+    title: "按条件删除行(群晖)"
+    comment: "按指定列条件批量倒序删除群晖表格匹配行"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.export_csv:
+    title: "导出为CSV(群晖)"
+    comment: "将群晖表格指定区域或整表导出为本地 CSV 文件"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.import_csv:
+    title: "导入CSV(群晖)"
+    comment: "将本地 CSV 文件批量导入写入到群晖表格"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.insert_row_col:
+    title: "插入行/列(群晖)"
+    comment: "在群晖表格指定位置插入行或列"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.delete_row_col:
+    title: "删除行/列(群晖)"
+    comment: "删除群晖表格指定位置的行或列"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.set_cell_style:
+    title: "设置单元格样式(群晖)"
+    comment: "设置群晖表格指定区域的字体、字号、颜色与背景色"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.merge_cells:
+    title: "合并单元格(群晖)"
+    comment: "合并群晖表格指定单元格区域"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.unmerge_cells:
+    title: "取消合并单元格(群晖)"
+    comment: "取消合并群晖表格指定单元格区域"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.hide_row_col:
+    title: "隐藏行/列(群晖)"
+    comment: "隐藏群晖表格指定的行或列"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.show_row_col:
+    title: "取消隐藏行/列(群晖)"
+    comment: "取消隐藏（显示）群晖表格指定的行或列"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
+  SynologyOfficeSheet.set_row_col_size:
+    title: "设置行高/列宽(群晖)"
+    comment: "设置群晖表格指定行高或列宽"
+    icon: "connect-to-multi-sheet"
+    path:
+      - "/atomicTreeExtend/office_collab/cloudsheet"
+
   ShimoOnlineSheet.web_init_sheet:
     title: "石墨表格初始化(Web)"
     comment: "与已打开的石墨文档在线表格建立网页端 API 交互连接"
