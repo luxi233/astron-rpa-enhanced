@@ -238,5 +238,17 @@
         "tip": "Structured dictionary with customs number, bill of lading, weights, and HS items"
       }
     }
+  },
+  "FxRateExt.query_cny_central_parity": {
+    "title": "Query Daily CNY Central Parity Rate",
+    "comment": "Query Daily CNY Central Parity Rate",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FxRateExt.query_latest_fx_rates": {
+    "title": "Query Latest FX Quotations",
+    "comment": "Query Latest FX Quotations",
+    "inputList": {},
+    "outputList": {}
   }
 }

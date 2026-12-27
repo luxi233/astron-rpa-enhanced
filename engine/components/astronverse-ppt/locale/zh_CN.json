@@ -186,5 +186,77 @@
         "tip": "包含每页标题、要点、表格与备注的 Markdown 字符串"
       }
     }
+  },
+  "PptExt.replace_slide_table_text": {
+    "title": "替换幻灯片表格文本",
+    "comment": "替换指定幻灯片或全部幻灯片表格中的目标文本",
+    "inputList": {},
+    "outputList": {}
+  },
+  "PptExt.add_text_to_slide_table_create": {
+    "title": "添加文本至幻灯片表格(创建表格)",
+    "comment": "在指定幻灯片新建表格并写入二维表数据",
+    "inputList": {},
+    "outputList": {}
+  },
+  "PptExt.add_text_to_slide_table_existing": {
+    "title": "添加文本至幻灯片表格(不创建表格)",
+    "comment": "向指定幻灯片已有表格的起始行列写入文本数据",
+    "inputList": {},
+    "outputList": {}
+  },
+  "PptExt.launch_ppt": {
+    "title": "启动 PPT",
+    "comment": "打开已有 PPT 文件或创建新的 PPT 会话句柄",
+    "inputList": {},
+    "outputList": {}
+  },
+  "PptExt.add_slide": {
+    "title": "添加幻灯片",
+    "comment": "在 PPT 会话中新增一页幻灯片（支持指定版式与插入位置）",
+    "inputList": {},
+    "outputList": {}
+  },
+  "PptExt.delete_slide": {
+    "title": "删除幻灯片",
+    "comment": "删除 PPT 中指定页码的幻灯片",
+    "inputList": {},
+    "outputList": {}
+  },
+  "PptExt.set_slide_title": {
+    "title": "设置幻灯片标题",
+    "comment": "设置指定幻灯片的标题文本及字体样式",
+    "inputList": {},
+    "outputList": {}
+  },
+  "PptExt.replace_slide_text": {
+    "title": "替换幻灯片文本",
+    "comment": "替换指定幻灯片或全文档中的文本内容",
+    "inputList": {},
+    "outputList": {}
+  },
+  "PptExt.add_text_to_slide": {
+    "title": "添加文本至幻灯片",
+    "comment": "在指定幻灯片位置插入文本框并设置样式",
+    "inputList": {},
+    "outputList": {}
+  },
+  "PptExt.add_image_to_slide": {
+    "title": "添加图片至幻灯片",
+    "comment": "将本地图片插入到指定幻灯片的位置与尺寸",
+    "inputList": {},
+    "outputList": {}
+  },
+  "PptExt.paste_to_slide": {
+    "title": "粘贴至幻灯片",
+    "comment": "将剪贴板中的文本或图片粘贴到指定幻灯片",
+    "inputList": {},
+    "outputList": {}
+  },
+  "PptExt.close_ppt": {
+    "title": "关闭 PPT",
+    "comment": "保存并关闭 PPT 会话（支持另存为）",
+    "inputList": {},
+    "outputList": {}
   }
 }

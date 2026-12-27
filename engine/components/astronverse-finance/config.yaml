@@ -57,3 +57,11 @@ atomic:
     icon: avatar-finance
     path:
     - /atomicTreeExtend/industry/finance
+  FxRateExt.query_cny_central_parity:
+    path:
+    - /atomicTreeExtend/industry/finance
+    icon: finance
+  FxRateExt.query_latest_fx_rates:
+    path:
+    - /atomicTreeExtend/industry/finance
+    icon: finance

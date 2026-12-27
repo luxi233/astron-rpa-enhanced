@@ -186,5 +186,77 @@
         "tip": "Markdown string containing titles, bullets, tables, and notes"
       }
     }
+  },
+  "PptExt.replace_slide_table_text": {
+    "title": "Replace Slide Table Text",
+    "comment": "Replace Slide Table Text",
+    "inputList": {},
+    "outputList": {}
+  },
+  "PptExt.add_text_to_slide_table_create": {
+    "title": "Add Text to Slide Table (Create)",
+    "comment": "Add Text to Slide Table (Create)",
+    "inputList": {},
+    "outputList": {}
+  },
+  "PptExt.add_text_to_slide_table_existing": {
+    "title": "Add Text to Slide Table (Existing)",
+    "comment": "Add Text to Slide Table (Existing)",
+    "inputList": {},
+    "outputList": {}
+  },
+  "PptExt.launch_ppt": {
+    "title": "Launch PPT",
+    "comment": "Launch PPT",
+    "inputList": {},
+    "outputList": {}
+  },
+  "PptExt.add_slide": {
+    "title": "Add Slide",
+    "comment": "Add Slide",
+    "inputList": {},
+    "outputList": {}
+  },
+  "PptExt.delete_slide": {
+    "title": "Delete Slide",
+    "comment": "Delete Slide",
+    "inputList": {},
+    "outputList": {}
+  },
+  "PptExt.set_slide_title": {
+    "title": "Set Slide Title",
+    "comment": "Set Slide Title",
+    "inputList": {},
+    "outputList": {}
+  },
+  "PptExt.replace_slide_text": {
+    "title": "Replace Slide Text",
+    "comment": "Replace Slide Text",
+    "inputList": {},
+    "outputList": {}
+  },
+  "PptExt.add_text_to_slide": {
+    "title": "Add Text to Slide",
+    "comment": "Add Text to Slide",
+    "inputList": {},
+    "outputList": {}
+  },
+  "PptExt.add_image_to_slide": {
+    "title": "Add Image to Slide",
+    "comment": "Add Image to Slide",
+    "inputList": {},
+    "outputList": {}
+  },
+  "PptExt.paste_to_slide": {
+    "title": "Paste to Slide",
+    "comment": "Paste to Slide",
+    "inputList": {},
+    "outputList": {}
+  },
+  "PptExt.close_ppt": {
+    "title": "Close PPT",
+    "comment": "Close PPT",
+    "inputList": {},
+    "outputList": {}
   }
 }

@@ -31,3 +31,51 @@ atomic:
     icon: application
     path:
     - /atomicTree/document/document.PPT
+  PptExt.replace_slide_table_text:
+    path:
+    - /atomicTree/document/document.PPT
+    icon: application
+  PptExt.add_text_to_slide_table_create:
+    path:
+    - /atomicTree/document/document.PPT
+    icon: application
+  PptExt.add_text_to_slide_table_existing:
+    path:
+    - /atomicTree/document/document.PPT
+    icon: application
+  PptExt.launch_ppt:
+    path:
+    - /atomicTree/document/document.PPT
+    icon: application
+  PptExt.add_slide:
+    path:
+    - /atomicTree/document/document.PPT
+    icon: application
+  PptExt.delete_slide:
+    path:
+    - /atomicTree/document/document.PPT
+    icon: application
+  PptExt.set_slide_title:
+    path:
+    - /atomicTree/document/document.PPT
+    icon: application
+  PptExt.replace_slide_text:
+    path:
+    - /atomicTree/document/document.PPT
+    icon: application
+  PptExt.add_text_to_slide:
+    path:
+    - /atomicTree/document/document.PPT
+    icon: application
+  PptExt.add_image_to_slide:
+    path:
+    - /atomicTree/document/document.PPT
+    icon: application
+  PptExt.paste_to_slide:
+    path:
+    - /atomicTree/document/document.PPT
+    icon: application
+  PptExt.close_ppt:
+    path:
+    - /atomicTree/document/document.PPT
+    icon: application

@@ -238,5 +238,17 @@
         "tip": "包含海关编号、提运单号、境内收发货人、成交方式、毛净重及商品明细的字典"
       }
     }
+  },
+  "FxRateExt.query_cny_central_parity": {
+    "title": "当日人民币汇率中间价查询",
+    "comment": "查询中国外汇交易中心公布的当日人民币汇率中间价并支持外币金额换算",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FxRateExt.query_latest_fx_rates": {
+    "title": "最新外汇牌价查询",
+    "comment": "查询中国银行最新外汇牌价（现汇/现钞买入卖出价与中行折算价）并支持金额换算",
+    "inputList": {},
+    "outputList": {}
   }
 }
