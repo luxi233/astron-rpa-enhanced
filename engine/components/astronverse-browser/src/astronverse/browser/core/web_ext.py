@@ -184,19 +184,19 @@ class WebExt:
         "WebExt",
         inputList=[
             atomicMg.param("browser_obj", types="Any"),
-            atomicMg.param("key", types="Str", required=False),
+            atomicMg.param("storage_key", types="Str", required=False),
             atomicMg.param("frame_url_match", types="Str", required=False),
         ],
         outputList=[atomicMg.param("storage_data", types="Any")],
     )
     def get_session_storage(
         browser_obj: Any,
-        key: str = "",
+        storage_key: str = "",
         frame_url_match: str = "",
         js_executor: Callable[[str], Any] | None = None,
     ) -> Any:
         """获取会话存储（window.sessionStorage）：指定 key 返回对应值，留空返回全部键值对字典。"""
-        k = str(key or "").strip()
+        k = str(storage_key or "").strip()
         if k:
             js = f"return window.sessionStorage.getItem({json.dumps(k)});"
         else:
@@ -215,19 +215,19 @@ class WebExt:
         "WebExt",
         inputList=[
             atomicMg.param("browser_obj", types="Any"),
-            atomicMg.param("key", types="Str", required=False),
+            atomicMg.param("storage_key", types="Str", required=False),
             atomicMg.param("frame_url_match", types="Str", required=False),
         ],
         outputList=[atomicMg.param("storage_data", types="Any")],
     )
     def get_local_storage(
         browser_obj: Any,
-        key: str = "",
+        storage_key: str = "",
         frame_url_match: str = "",
         js_executor: Callable[[str], Any] | None = None,
     ) -> Any:
         """获取本地存储（window.localStorage）：指定 key 返回对应值，留空返回全部键值对字典。"""
-        k = str(key or "").strip()
+        k = str(storage_key or "").strip()
         if k:
             js = f"return window.localStorage.getItem({json.dumps(k)});"
         else:

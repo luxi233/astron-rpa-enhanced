@@ -55,7 +55,7 @@ class TestWebExt(unittest.TestCase):
     def test_storage_style_dom_and_dropdown(self):
         # Storage
         self.assertEqual(
-            WebExt.get_session_storage(None, key="token", js_executor=lambda js: "abc123" if "sessionStorage" in js else None),
+            WebExt.get_session_storage(None, storage_key="token", js_executor=lambda js: "abc123" if "sessionStorage" in js else None),
             "abc123",
         )
         self.assertEqual(

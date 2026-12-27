@@ -220,7 +220,7 @@ class Redis:
         "Redis",
         inputList=[
             atomicMg.param("redis_conn", types="Any"),
-            atomicMg.param("key", types="Str"),
+            atomicMg.param("redis_key", types="Str"),
             atomicMg.param("value", types="Any"),
             atomicMg.param("ex", types="Int", required=False),
             atomicMg.param("nx", types="Bool", required=False),
@@ -230,7 +230,7 @@ class Redis:
     )
     def set_string(
         redis_conn: Any,
-        key: str,
+        redis_key: str,
         value: Any,
         ex: int = 0,
         nx: bool = False,
@@ -238,7 +238,7 @@ class Redis:
     ) -> bool:
         """设置字符串的键值（支持可选过期秒数 ex、nx、xx）。"""
         client = _unwrap_client(redis_conn)
-        k = _require_key(key)
+        k = _require_key(redis_key)
         kwargs: dict[str, Any] = {}
         if ex and int(ex) > 0:
             kwargs["ex"] = int(ex)
@@ -253,14 +253,14 @@ class Redis:
         "Redis",
         inputList=[
             atomicMg.param("redis_conn", types="Any"),
-            atomicMg.param("key", types="Str"),
+            atomicMg.param("redis_key", types="Str"),
         ],
         outputList=[atomicMg.param("value", types="Any")],
     )
-    def get_string(redis_conn: Any, key: str) -> Any:
+    def get_string(redis_conn: Any, redis_key: str) -> Any:
         """获取字符串指定键的值。"""
         client = _unwrap_client(redis_conn)
-        k = _require_key(key)
+        k = _require_key(redis_key)
         return _decode_value(client.get(k))
 
     @staticmethod
@@ -268,15 +268,15 @@ class Redis:
         "Redis",
         inputList=[
             atomicMg.param("redis_conn", types="Any"),
-            atomicMg.param("key", types="Str"),
+            atomicMg.param("redis_key", types="Str"),
             atomicMg.param("values", types="Any"),
         ],
         outputList=[atomicMg.param("list_length", types="Int")],
     )
-    def list_rpush(redis_conn: Any, key: str, values: Any) -> int:
+    def list_rpush(redis_conn: Any, redis_key: str, values: Any) -> int:
         """将一个或多个值插入到列表尾部（RPUSH），返回插入后的列表长度。"""
         client = _unwrap_client(redis_conn)
-        k = _require_key(key)
+        k = _require_key(redis_key)
         items = _normalize_values(values)
         return int(client.rpush(k, *items))
 
@@ -285,15 +285,15 @@ class Redis:
         "Redis",
         inputList=[
             atomicMg.param("redis_conn", types="Any"),
-            atomicMg.param("key", types="Str"),
+            atomicMg.param("redis_key", types="Str"),
             atomicMg.param("values", types="Any"),
         ],
         outputList=[atomicMg.param("list_length", types="Int")],
     )
-    def list_lpush(redis_conn: Any, key: str, values: Any) -> int:
+    def list_lpush(redis_conn: Any, redis_key: str, values: Any) -> int:
         """将一个或多个值插入到列表头部（LPUSH），返回插入后的列表长度。"""
         client = _unwrap_client(redis_conn)
-        k = _require_key(key)
+        k = _require_key(redis_key)
         items = _normalize_values(values)
         return int(client.lpush(k, *items))
 
@@ -302,14 +302,14 @@ class Redis:
         "Redis",
         inputList=[
             atomicMg.param("redis_conn", types="Any"),
-            atomicMg.param("key", types="Str"),
+            atomicMg.param("redis_key", types="Str"),
         ],
         outputList=[atomicMg.param("removed_value", types="Any")],
     )
-    def list_rpop(redis_conn: Any, key: str) -> Any:
+    def list_rpop(redis_conn: Any, redis_key: str) -> Any:
         """移除并返回列表的最后一个元素（RPOP）。"""
         client = _unwrap_client(redis_conn)
-        k = _require_key(key)
+        k = _require_key(redis_key)
         return _decode_value(client.rpop(k))
 
     @staticmethod
@@ -317,14 +317,14 @@ class Redis:
         "Redis",
         inputList=[
             atomicMg.param("redis_conn", types="Any"),
-            atomicMg.param("key", types="Str"),
+            atomicMg.param("redis_key", types="Str"),
         ],
         outputList=[atomicMg.param("removed_value", types="Any")],
     )
-    def list_lpop(redis_conn: Any, key: str) -> Any:
+    def list_lpop(redis_conn: Any, redis_key: str) -> Any:
         """移除并返回列表的第一个元素（LPOP）。"""
         client = _unwrap_client(redis_conn)
-        k = _require_key(key)
+        k = _require_key(redis_key)
         return _decode_value(client.lpop(k))
 
     @staticmethod
@@ -332,7 +332,7 @@ class Redis:
         "Redis",
         inputList=[
             atomicMg.param("redis_conn", types="Any"),
-            atomicMg.param("key", types="Str"),
+            atomicMg.param("redis_key", types="Str"),
             atomicMg.param("start", types="Int", required=False),
             atomicMg.param("end", types="Int", required=False),
         ],
@@ -340,13 +340,13 @@ class Redis:
     )
     def list_range(
         redis_conn: Any,
-        key: str,
+        redis_key: str,
         start: int = 0,
         end: int = -1,
     ) -> list[Any]:
         """获取列表指定范围内的元素（LRANGE，默认 0 到 -1 返回全部）。"""
         client = _unwrap_client(redis_conn)
-        k = _require_key(key)
+        k = _require_key(redis_key)
         return _decode_value(client.lrange(k, int(start), int(end)))
 
     @staticmethod
@@ -354,14 +354,14 @@ class Redis:
         "Redis",
         inputList=[
             atomicMg.param("redis_conn", types="Any"),
-            atomicMg.param("key", types="Str"),
+            atomicMg.param("redis_key", types="Str"),
         ],
         outputList=[atomicMg.param("list_length", types="Int")],
     )
-    def list_len(redis_conn: Any, key: str) -> int:
+    def list_len(redis_conn: Any, redis_key: str) -> int:
         """获取列表长度（LLEN）。"""
         client = _unwrap_client(redis_conn)
-        k = _require_key(key)
+        k = _require_key(redis_key)
         return int(client.llen(k))
 
     @staticmethod
@@ -369,19 +369,19 @@ class Redis:
         "Redis",
         inputList=[
             atomicMg.param("redis_conn", types="Any"),
-            atomicMg.param("key", types="Str"),
+            atomicMg.param("redis_key", types="Str"),
             atomicMg.param("index", types="Int", required=False),
         ],
         outputList=[atomicMg.param("value", types="Any")],
     )
     def list_index(
         redis_conn: Any,
-        key: str,
+        redis_key: str,
         index: int | None = None,
     ) -> Any:
         """获取列表指定索引的元素（LINDEX）；未传 index 时返回列表全部元素。"""
         client = _unwrap_client(redis_conn)
-        k = _require_key(key)
+        k = _require_key(redis_key)
         if index is None or index == "":
             return _decode_value(client.lrange(k, 0, -1))
         return _decode_value(client.lindex(k, int(index)))
@@ -391,14 +391,14 @@ class Redis:
         "Redis",
         inputList=[
             atomicMg.param("redis_conn", types="Any"),
-            atomicMg.param("key", types="Str"),
+            atomicMg.param("redis_key", types="Str"),
         ],
         outputList=[atomicMg.param("fields", types="List")],
     )
-    def hash_keys(redis_conn: Any, key: str) -> list[Any]:
+    def hash_keys(redis_conn: Any, redis_key: str) -> list[Any]:
         """获取哈希表中的所有字段名（HKEYS）。"""
         client = _unwrap_client(redis_conn)
-        k = _require_key(key)
+        k = _require_key(redis_key)
         return _decode_value(client.hkeys(k))
 
     @staticmethod
@@ -406,14 +406,14 @@ class Redis:
         "Redis",
         inputList=[
             atomicMg.param("redis_conn", types="Any"),
-            atomicMg.param("key", types="Str"),
+            atomicMg.param("redis_key", types="Str"),
         ],
         outputList=[atomicMg.param("hash_data", types="Dict")],
     )
-    def hash_get_all(redis_conn: Any, key: str) -> dict[str, Any]:
+    def hash_get_all(redis_conn: Any, redis_key: str) -> dict[str, Any]:
         """获取哈希表中的所有字段和值（HGETALL）。"""
         client = _unwrap_client(redis_conn)
-        k = _require_key(key)
+        k = _require_key(redis_key)
         return _decode_value(client.hgetall(k))
 
     @staticmethod
@@ -421,15 +421,15 @@ class Redis:
         "Redis",
         inputList=[
             atomicMg.param("redis_conn", types="Any"),
-            atomicMg.param("key", types="Str"),
+            atomicMg.param("redis_key", types="Str"),
             atomicMg.param("field", types="Str"),
         ],
         outputList=[atomicMg.param("value", types="Any")],
     )
-    def hash_get(redis_conn: Any, key: str, field: str) -> Any:
+    def hash_get(redis_conn: Any, redis_key: str, field: str) -> Any:
         """获取哈希表指定字段的值（HGET）。"""
         client = _unwrap_client(redis_conn)
-        k = _require_key(key)
+        k = _require_key(redis_key)
         f = str(field or "").strip()
         if not f:
             raise ValueError("field 不能为空")
@@ -440,7 +440,7 @@ class Redis:
         "Redis",
         inputList=[
             atomicMg.param("redis_conn", types="Any"),
-            atomicMg.param("key", types="Str"),
+            atomicMg.param("redis_key", types="Str"),
             atomicMg.param("field", types="Str", required=False),
             atomicMg.param("value", types="Any", required=False),
             atomicMg.param(
@@ -454,14 +454,14 @@ class Redis:
     )
     def hash_set(
         redis_conn: Any,
-        key: str,
+        redis_key: str,
         field: str = "",
         value: Any = None,
         mapping: Any = None,
     ) -> int:
         """设置哈希表的单个字段值或批量字段字典（HSET），返回新增字段数。"""
         client = _unwrap_client(redis_conn)
-        k = _require_key(key)
+        k = _require_key(redis_key)
 
         parsed_mapping = mapping
         if isinstance(parsed_mapping, str) and parsed_mapping.strip():
@@ -483,15 +483,15 @@ class Redis:
         "Redis",
         inputList=[
             atomicMg.param("redis_conn", types="Any"),
-            atomicMg.param("key", types="Str"),
+            atomicMg.param("redis_key", types="Str"),
             atomicMg.param("seconds", types="Int"),
         ],
         outputList=[atomicMg.param("expire_result", types="Bool")],
     )
-    def expire(redis_conn: Any, key: str, seconds: int) -> bool:
+    def expire(redis_conn: Any, redis_key: str, seconds: int) -> bool:
         """为指定键设置过期时间（秒，EXPIRE）。"""
         client = _unwrap_client(redis_conn)
-        k = _require_key(key)
+        k = _require_key(redis_key)
         sec = int(seconds)
         if sec <= 0:
             raise ValueError("seconds 必须为正整数")
@@ -502,14 +502,14 @@ class Redis:
         "Redis",
         inputList=[
             atomicMg.param("redis_conn", types="Any"),
-            atomicMg.param("key", types="Str"),
+            atomicMg.param("redis_key", types="Str"),
         ],
         outputList=[atomicMg.param("members", types="List")],
     )
-    def set_members(redis_conn: Any, key: str) -> list[Any]:
+    def set_members(redis_conn: Any, redis_key: str) -> list[Any]:
         """获取集合中的所有成员（SMEMBERS，返回列表便于流程遍历）。"""
         client = _unwrap_client(redis_conn)
-        k = _require_key(key)
+        k = _require_key(redis_key)
         return _decode_value(client.smembers(k))
 
     @staticmethod
@@ -517,15 +517,15 @@ class Redis:
         "Redis",
         inputList=[
             atomicMg.param("redis_conn", types="Any"),
-            atomicMg.param("key", types="Str"),
+            atomicMg.param("redis_key", types="Str"),
             atomicMg.param("values", types="Any"),
         ],
         outputList=[atomicMg.param("added_count", types="Int")],
     )
-    def set_add(redis_conn: Any, key: str, values: Any) -> int:
+    def set_add(redis_conn: Any, redis_key: str, values: Any) -> int:
         """向集合中添加一个或多个成员（SADD），返回成功新增的成员数。"""
         client = _unwrap_client(redis_conn)
-        k = _require_key(key)
+        k = _require_key(redis_key)
         items = _normalize_values(values)
         return int(client.sadd(k, *items))
 
@@ -534,14 +534,14 @@ class Redis:
         "Redis",
         inputList=[
             atomicMg.param("redis_conn", types="Any"),
-            atomicMg.param("key", types="Str"),
+            atomicMg.param("redis_key", types="Str"),
             atomicMg.param("values", types="Any"),
         ],
         outputList=[atomicMg.param("removed_count", types="Int")],
     )
-    def set_remove(redis_conn: Any, key: str, values: Any) -> int:
+    def set_remove(redis_conn: Any, redis_key: str, values: Any) -> int:
         """从集合中移除一个或多个成员（SREM），返回成功移除的成员数。"""
         client = _unwrap_client(redis_conn)
-        k = _require_key(key)
+        k = _require_key(redis_key)
         items = _normalize_values(values)
         return int(client.srem(k, *items))
