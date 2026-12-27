@@ -1714,5 +1714,45 @@
     "comment": "Export DataFrame to CSV",
     "inputList": {},
     "outputList": {}
+  },
+  "TranslateExt.deepl_translate": {
+    "title": "DeepL Translate",
+    "comment": "Translate @{text} to @{target_lang} via DeepL API into @{translation}",
+    "inputList": {
+      "text": {
+        "title": "Input Text",
+        "tip": "Source text to translate"
+      },
+      "target_lang": {
+        "title": "Target Language",
+        "tip": "Target language code (e.g. ZH, EN-US, JA, DE)"
+      },
+      "api_key": {
+        "title": "DeepL API Key",
+        "tip": "DeepL authentication key (:fx auto-selects Free endpoint)"
+      },
+      "source_lang": {
+        "title": "Source Language",
+        "tip": "Optional source language (blank/auto for auto-detect)"
+      },
+      "formality": {
+        "title": "Formality",
+        "tip": "default / more / less / prefer_more / prefer_less"
+      },
+      "api_url": {
+        "title": "Custom API URL",
+        "tip": "Optional custom or proxy DeepL endpoint"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "Request timeout in seconds"
+      }
+    },
+    "outputList": {
+      "translation": {
+        "title": "Translation Result",
+        "tip": "Dict with translated_text, detected_source_lang, target_lang, provider"
+      }
+    }
   }
 }

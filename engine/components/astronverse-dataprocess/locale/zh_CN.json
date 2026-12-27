@@ -1714,5 +1714,45 @@
     "comment": "将 DataFrame 导出为 CSV 文件",
     "inputList": {},
     "outputList": {}
+  },
+  "TranslateExt.deepl_translate": {
+    "title": "Deepl翻译",
+    "comment": "使用 DeepL 将文本 @{text} 翻译为目标语言 @{target_lang}，输出 @{translation}",
+    "inputList": {
+      "text": {
+        "title": "待翻译文本",
+        "tip": "需要翻译的源文本"
+      },
+      "target_lang": {
+        "title": "目标语言",
+        "tip": "目标语种代码（如 ZH、EN-US、EN-GB、JA、DE、FR）"
+      },
+      "api_key": {
+        "title": "DeepL API Key",
+        "tip": "DeepL 认证密钥（以 :fx 结尾自动走免费版端点）"
+      },
+      "source_lang": {
+        "title": "源语言",
+        "tip": "可选：留空或 auto 自动检测"
+      },
+      "formality": {
+        "title": "语气风格",
+        "tip": "default / more / less / prefer_more / prefer_less"
+      },
+      "api_url": {
+        "title": "自定义接口地址",
+        "tip": "可选：代理或私有 DeepL 兼容端点 URL"
+      },
+      "timeout": {
+        "title": "超时时间(秒)",
+        "tip": "请求超时秒数"
+      }
+    },
+    "outputList": {
+      "translation": {
+        "title": "翻译结果",
+        "tip": "包含 translated_text、detected_source_lang、target_lang、provider 的字典"
+      }
+    }
   }
 }

@@ -79,6 +79,40 @@ class TestTranslateExt(unittest.TestCase):
         )
         self.assertEqual(res_custom["translated_text"], "RPA->zh-CN")
 
+    def test_deepl_translate_free_and_pro_endpoints(self) -> None:
+        captured = {}
+
+        def fake_http(url, headers, payload, timeout):
+            captured["url"] = url
+            captured["headers"] = headers
+            captured["payload"] = payload
+            return {
+                "translations": [
+                    {"detected_source_language": "EN", "text": "你好，星辰RPA"}
+                ]
+            }
+
+        res_free = TranslateExt.deepl_translate(
+            text="Hello Astron RPA",
+            target_lang="ZH",
+            api_key="test-key:fx",
+            _http_client=fake_http,
+        )
+        self.assertTrue(res_free["ok"])
+        self.assertEqual(res_free["translated_text"], "你好，星辰RPA")
+        self.assertEqual(res_free["detected_source_lang"], "EN")
+        self.assertIn("api-free.deepl.com", captured["url"])
+        self.assertEqual(captured["headers"]["Authorization"], "DeepL-Auth-Key test-key:fx")
+
+        TranslateExt.deepl_translate(
+            text="你好",
+            target_lang="EN",
+            api_key="pro-key-123",
+            _http_client=fake_http,
+        )
+        self.assertIn("api.deepl.com", captured["url"])
+        self.assertEqual(captured["payload"]["target_lang"], "EN-US")
+
 
 if __name__ == "__main__":
     unittest.main()

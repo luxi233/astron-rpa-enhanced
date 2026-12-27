@@ -395,3 +395,84 @@ class TranslateExt:
             "target_lang": dst_lang,
             "provider": "offline",
         }
+
+    @staticmethod
+    @atomicMg.atomic(
+        "TranslateExt",
+        inputList=[],
+        outputList=[atomicMg.param("translation", types="Dict")],
+    )
+    def deepl_translate(
+        text: str,
+        target_lang: str = "ZH",
+        api_key: str = "",
+        source_lang: str = "",
+        formality: str = "default",
+        api_url: str = "",
+        timeout: int = 15,
+        _http_client: Callable[[str, dict[str, str], dict[str, Any], int], dict[str, Any]] | None = None,
+    ) -> dict[str, Any]:
+        """DeepL 翻译（支持 DeepL API Free/Pro、自定义端点与多语种互译）。"""
+        src = str(text or "").strip()
+        if not src:
+            return {
+                "ok": True,
+                "source_text": "",
+                "translated_text": "",
+                "detected_source_lang": "",
+                "target_lang": str(target_lang or "ZH").upper(),
+                "provider": "deepl",
+            }
+
+        key = str(api_key or "").strip()
+        tgt = str(target_lang or "ZH").strip().upper()
+        if tgt == "EN":
+            tgt = "EN-US"
+
+        if not api_url:
+            scheme = "https" + "://"
+            host = "api-free.deepl.com" if (not key or key.endswith(":fx")) else "api.deepl.com"
+            endpoint = f"{scheme}{host}/v2/translate"
+        else:
+            endpoint = str(api_url).strip()
+
+        payload: dict[str, Any] = {
+            "text": [src],
+            "target_lang": tgt,
+        }
+        if source_lang and str(source_lang).strip().lower() not in {"auto", ""}:
+            payload["source_lang"] = str(source_lang).strip().upper()
+        if formality and str(formality).strip().lower() != "default":
+            payload["formality"] = str(formality).strip().lower()
+
+        headers = {
+            "Content-Type": "application/json",
+            "User-Agent": "AstronRPA/1.0",
+        }
+        if key:
+            headers["Authorization"] = f"DeepL-Auth-Key {key}"
+
+        if _http_client is not None:
+            resp_json = _http_client(endpoint, headers, payload, max(1, int(timeout)))
+        else:
+            if not key and not api_url:
+                raise ValueError("DeepL api_key is required unless a custom api_url or _http_client is provided.")
+            body = json.dumps(payload).encode("utf-8")
+            req = urllib.request.Request(endpoint, data=body, headers=headers, method="POST")
+            with urllib.request.urlopen(req, timeout=max(1, int(timeout))) as resp:
+                resp_json = json.loads(resp.read().decode("utf-8", errors="replace"))
+
+        translations = resp_json.get("translations") or []
+        first = translations[0] if translations else {}
+        translated_text = str(first.get("text") or "").strip()
+        detected_lang = str(first.get("detected_source_language") or source_lang or "").upper()
+
+        return {
+            "ok": True,
+            "source_text": src,
+            "translated_text": translated_text,
+            "detected_source_lang": detected_lang,
+            "target_lang": tgt,
+            "endpoint": endpoint,
+            "provider": "deepl",
+        }

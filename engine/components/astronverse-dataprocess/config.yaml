@@ -513,3 +513,9 @@ atomic:
     icon: data-list
     path:
     - /atomicTree/data/data.List
+  TranslateExt.deepl_translate:
+    title: Deepl翻译
+    comment: 通过 DeepL API（Free/Pro 或自定义端点）进行多语种高质量文本翻译
+    icon: string-convert
+    path:
+    - /atomicTree/data/data.String
