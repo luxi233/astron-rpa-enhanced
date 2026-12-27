@@ -1,759 +1,780 @@
 {
-    "CV.cv_click": {
-        "title": "Click Image",
-        "comment": "Mouse @{btn_type} @{btn_model} image @{input_data} at @{click_position}",
-        "inputList": {
-            "input_data": {
-                "title": "Target Image",
-                "tip": "Supports selecting from image library or picking an image element"
-            },
-            "btn_type": {
-                "title": "Mouse Button"
-            },
-            "btn_model": {
-                "title": "Click Mode"
-            },
-            "click_position": {
-                "title": "Click Position",
-                "tip": "Select mouse click position"
-            },
-            "specified_position": {
-                "title": "Specified Position"
-            },
-            "horizontal_move": {
-                "title": "Horizontal Offset"
-            },
-            "vertical_move": {
-                "title": "Vertical Offset"
-            },
-            "move_type": {
-                "title": "Mouse Move Mode"
-            },
-            "move_speed": {
-                "title": "Mouse Move Speed"
-            },
-            "wait_time": {
-                "title": "Wait for Image (seconds)",
-                "tip": "Stop waiting after this time, default is 10 seconds"
-            },
-            "match_similarity": {
-                "title": "Match Similarity"
-            }
-        }
-    },
-    "CV.hover_image": {
-        "title": "Hover Mouse Over Image",
-        "comment": "Hover mouse over image @{input_data} at @{click_position}",
-        "inputList": {
-            "input_data": {
-                "title": "Target Image",
-                "tip": "Supports selecting from image library or picking an image element"
-            },
-            "click_position": {
-                "title": "Hover Position"
-            },
-            "specified_position": {
-                "title": "Specified Position",
-                "tip": "Cut image by 3x3 grid, supports selecting any area; hovering centers on the corresponding area"
-            },
-            "horizontal_move": {
-                "title": "Horizontal Offset"
-            },
-            "vertical_move": {
-                "title": "Vertical Offset"
-            },
-            "move_type": {
-                "title": "Mouse Move Mode"
-            },
-            "move_speed": {
-                "title": "Mouse Move Speed"
-            },
-            "wait_time": {
-                "title": "Wait for Image (seconds)",
-                "tip": "Stop waiting after this time, default is 10 seconds"
-            },
-            "match_similarity": {
-                "title": "Match Similarity"
-            }
-        }
-    },
-    "CV.is_image_exist": {
-        "title": "IF Image Exists",
-        "comment": "Check if image @{input_data} @{exist_type} on current screen",
-        "inputList": {
-            "input_data": {
-                "title": "Target Image",
-                "tip": "Supports selecting from image library or picking an image element"
-            },
-            "exist_type": {
-                "title": "Check Type",
-                "tip": "Check if image exists or not, execute corresponding code block"
-            },
-            "wait_time": {
-                "title": "Wait for Image (seconds)",
-                "tip": "Stop waiting after this time, default is 10 seconds"
-            },
-            "match_similarity": {
-                "title": "Match Similarity"
-            }
-        }
-    },
-    "CV.wait_image": {
-        "title": "Wait for Image",
-        "comment": "Wait for image @{input_data} @{wait_type}",
-        "inputList": {
-            "input_data": {
-                "title": "Target Image",
-                "tip": "Supports selecting from image library or picking an image element"
-            },
-            "wait_type": {
-                "title": "Wait Type",
-                "tip": "Wait for image to appear or disappear"
-            },
-            "wait_time": {
-                "title": "Wait Time (seconds)",
-                "tip": "Stop waiting after this time, default is 10 seconds"
-            },
-            "match_similarity": {
-                "title": "Match Similarity"
-            }
-        },
-        "outputList": {
-            "image_wait_result": {
-                "title": "Wait Result",
-                "tip": "Whether target image appeared/disappeared; true if appeared/disappeared within wait time, otherwise false"
-            }
-        }
-    },
-    "CV.image_input": {
-        "title": "Input to Image Input Box",
-        "comment": "Pick image input box @{input_data} and input @{input_content} using @{input_type}",
-        "inputList": {
-            "input_data": {
-                "title": "Target Image",
-                "tip": "Supports selecting from image library or picking an image element"
-            },
-            "input_type": {
-                "title": "Input Method"
-            },
-            "input_content": {
-                "title": "Input Content"
-            },
-            "simulate_flag": {
-                "title": "Simulate Manual Input"
-            },
-            "interval": {
-                "title": "Input Interval"
-            },
-            "wait_time": {
-                "title": "Wait for Image (seconds)",
-                "tip": "Stop waiting after this time, default is 10 seconds"
-            },
-            "match_similarity": {
-                "title": "Match Similarity"
-            }
-        }
-    },
-    "options": {
-        "BtnType": {
-            "left": "Left Button",
-            "middle": "Middle Button",
-            "right": "Right Button"
-        },
-        "BtnModel": {
-            "click": "Single Click",
-            "double_click": "Double Click"
-        },
-        "PositionType": {
-            "center": "Center",
-            "random": "Random Position",
-            "specific": "Specified Position"
-        },
-        "MoveType": {
-            "linear": "Linear",
-            "simulation": "Simulate Human",
-            "teleportation": "Instant Move"
-        },
-        "Speed": {
-            "slow": "Slow",
-            "normal": "Normal",
-            "fast": "Fast"
-        },
-        "ExistType": {
-            "exist": "Exists",
-            "not_exist": "Does Not Exist"
-        },
-        "WaitType": {
-            "appear": "Image Appears",
-            "disappear": "Image Disappears"
-        },
-        "InputType": {
-            "text": "Text Input",
-            "clip": "Clipboard Input"
-        },
-        "Simulate_flag": {
-            "yes": "Yes",
-            "no": "No"
-        }
-    },
-    "ColorVision.get_pixel_color": {
-        "title": "Get Pixel Color",
-        "comment": "Read RGB and hex color value at coordinate ``(x, y)``.",
-        "inputList": {
-            "image_path": {
-                "title": "Image Path",
-                "tip": "Local image file path"
-            },
-            "x": {
-                "title": "X",
-                "tip": "Parameter x"
-            },
-            "y": {
-                "title": "Y",
-                "tip": "Parameter y"
-            }
-        },
-        "outputList": {
-            "pixel_color": {
-                "title": "Pixel Color",
-                "tip": "Output pixel_color"
-            }
-        }
-    },
-    "ColorVision.find_color": {
-        "title": "Find Color",
-        "comment": "Find the first pixel matching ``target_hex`` within ``tolerance``.",
-        "inputList": {
-            "image_path": {
-                "title": "Image Path",
-                "tip": "Local image file path"
-            },
-            "target_hex": {
-                "title": "Target Color Hex",
-                "tip": "Hex color string such as #FF0000"
-            },
-            "tolerance": {
-                "title": "Tolerance",
-                "tip": "Parameter tolerance"
-            },
-            "region": {
-                "title": "Region",
-                "tip": "Parameter region"
-            }
-        },
-        "outputList": {
-            "found_point": {
-                "title": "Found Point",
-                "tip": "Output found_point"
-            }
-        }
-    },
-    "ColorVision.find_multi_color": {
-        "title": "Find Multi Color",
-        "comment": "Match an anchor color plus relative ``[dx, dy, hex]`` feature offsets.",
-        "inputList": {
-            "image_path": {
-                "title": "Image Path",
-                "tip": "Local image file path"
-            },
-            "first_hex": {
-                "title": "First Hex",
-                "tip": "Parameter first_hex"
-            },
-            "offsets": {
-                "title": "Offsets",
-                "tip": "Parameter offsets"
-            },
-            "tolerance": {
-                "title": "Tolerance",
-                "tip": "Parameter tolerance"
-            },
-            "region": {
-                "title": "Region",
-                "tip": "Parameter region"
-            }
-        },
-        "outputList": {
-            "found_anchor": {
-                "title": "Found Anchor",
-                "tip": "Output found_anchor"
-            }
-        }
-    },
-    "ColorVision.find_color_regions": {
-        "title": "Find Color Regions",
-        "comment": "Detect connected rectangular color blobs above ``min_area`` pixels.",
-        "inputList": {
-            "image_path": {
-                "title": "Image Path",
-                "tip": "Local image file path"
-            },
-            "target_hex": {
-                "title": "Target Color Hex",
-                "tip": "Hex color string such as #FF0000"
-            },
-            "tolerance": {
-                "title": "Tolerance",
-                "tip": "Parameter tolerance"
-            },
-            "min_area": {
-                "title": "Min Area",
-                "tip": "Parameter min_area"
-            },
-            "region": {
-                "title": "Region",
-                "tip": "Parameter region"
-            }
-        },
-        "outputList": {
-            "color_regions": {
-                "title": "Color Regions",
-                "tip": "Output color_regions"
-            }
-        }
-    },
-    "OfflineOCR.recognize_image": {
-        "title": "Recognize Image",
-        "comment": "Recognize text blocks and bounding boxes from a local image offline.",
-        "inputList": {
-            "image_path": {
-                "title": "Image Path",
-                "tip": "Local image file path"
-            },
-            "region": {
-                "title": "Region",
-                "tip": "Parameter region"
-            },
-            "min_score": {
-                "title": "Min Score",
-                "tip": "Parameter min_score"
-            }
-        },
-        "outputList": {
-            "ocr_result": {
-                "title": "Ocr Result",
-                "tip": "Output ocr_result"
-            }
-        }
-    },
-    "OfflineOCR.find_text_position": {
-        "title": "Find Text Position",
-        "comment": "Locate ``target_text`` in an image and return its center coordinates.",
-        "inputList": {
-            "image_path": {
-                "title": "Image Path",
-                "tip": "Local image file path"
-            },
-            "target_text": {
-                "title": "Target Text",
-                "tip": "Text to locate or verify via OCR"
-            },
-            "exact": {
-                "title": "Exact",
-                "tip": "Parameter exact"
-            },
-            "min_score": {
-                "title": "Min Score",
-                "tip": "Parameter min_score"
-            }
-        },
-        "outputList": {
-            "matched_text": {
-                "title": "Matched Text",
-                "tip": "Output matched_text"
-            }
-        }
-    },
-    "OfflineOCR.recognize_captcha": {
-        "title": "Recognize Captcha",
-        "comment": "Recognize an alphanumeric captcha image offline using ``ddddocr``.",
-        "inputList": {
-            "image_path": {
-                "title": "Image Path",
-                "tip": "Local image file path"
-            },
-            "beta_model": {
-                "title": "Beta Model",
-                "tip": "Parameter beta_model"
-            }
-        },
-        "outputList": {
-            "captcha_text": {
-                "title": "Captcha Text",
-                "tip": "Output captcha_text"
-            }
-        }
-    },
-    "OfflineOCR.recognize_wechat_ocr": {
-        "title": "Recognize Wechat Ocr",
-        "comment": "Run local WeChat PC OCR via the open-source ``wechat-ocr`` package, with optional RapidOCR fallback.",
-        "inputList": {
-            "image_path": {
-                "title": "Image Path",
-                "tip": "Local image file path"
-            },
-            "wechat_ocr_dir": {
-                "title": "Wechat Ocr Dir",
-                "tip": "Parameter wechat_ocr_dir"
-            },
-            "wechat_dir": {
-                "title": "Wechat Dir",
-                "tip": "Parameter wechat_dir"
-            },
-            "fallback_to_rapidocr": {
-                "title": "Fallback To Rapidocr",
-                "tip": "Parameter fallback_to_rapidocr"
-            }
-        },
-        "outputList": {
-            "ocr_result": {
-                "title": "Ocr Result",
-                "tip": "Output ocr_result"
-            }
-        }
-    },
-    "OfflineOCR.screen_contains_text": {
-        "title": "Screen Contains Text",
-        "comment": "Check whether the current screen (or provided screenshot) contains ``target_text`` via OCR.",
-        "inputList": {
-            "target_text": {
-                "title": "Target Text",
-                "tip": "Text to locate or verify via OCR"
-            },
-            "image_path": {
-                "title": "Image Path",
-                "tip": "Local image file path"
-            },
-            "exact": {
-                "title": "Exact",
-                "tip": "Parameter exact"
-            },
-            "min_score": {
-                "title": "Min Score",
-                "tip": "Parameter min_score"
-            }
-        },
-        "outputList": {
-            "match_result": {
-                "title": "Match Result",
-                "tip": "Output match_result"
-            }
-        }
-    },
-    "OfflineOCR.wait_text_ocr": {
-        "title": "Wait Text Ocr",
-        "comment": "Poll OCR until ``target_text`` appears or disappears on screen.",
-        "inputList": {
-            "target_text": {
-                "title": "Target Text",
-                "tip": "Text to locate or verify via OCR"
-            },
-            "image_path": {
-                "title": "Image Path",
-                "tip": "Local image file path"
-            },
-            "expect_exists": {
-                "title": "Expect Exists",
-                "tip": "Parameter expect_exists"
-            },
-            "timeout_seconds": {
-                "title": "Timeout Seconds",
-                "tip": "Parameter timeout_seconds"
-            },
-            "poll_interval": {
-                "title": "Poll Interval",
-                "tip": "Parameter poll_interval"
-            },
-            "exact": {
-                "title": "Exact",
-                "tip": "Parameter exact"
-            },
-            "min_score": {
-                "title": "Min Score",
-                "tip": "Parameter min_score"
-            }
-        },
-        "outputList": {
-            "wait_result": {
-                "title": "Wait Result",
-                "tip": "Output wait_result"
-            }
-        }
-    },
-    "OfflineOCR.click_text_ocr": {
-        "title": "Click Text (Offline OCR)",
-        "comment": "Locate ``target_text`` via offline OCR and click its center (with optional region, match mode & offset).",
-        "inputList": {
-            "target_text": {
-                "title": "Target Text",
-                "tip": "Text to locate or verify via OCR"
-            },
-            "image_path": {
-                "title": "Image Path",
-                "tip": "Optional local image file path; captures current screen if omitted"
-            },
-            "button": {
-                "title": "Button",
-                "tip": "Mouse button (left/right/middle)"
-            },
-            "clicks": {
-                "title": "Clicks",
-                "tip": "Number of clicks (1=single, 2=double)"
-            },
-            "offset_x": {
-                "title": "Offset X",
-                "tip": "Horizontal pixel offset"
-            },
-            "offset_y": {
-                "title": "Offset Y",
-                "tip": "Vertical pixel offset"
-            },
-            "exact": {
-                "title": "Exact",
-                "tip": "Require exact text match"
-            },
-            "match_mode": {
-                "title": "Match Mode",
-                "tip": "Match mode: contains, exact, or regex"
-            },
-            "occurrence": {
-                "title": "Occurrence",
-                "tip": "1-based index of matched text block to click"
-            },
-            "region": {
-                "title": "Region",
-                "tip": "Optional search region [x, y, w, h]"
-            },
-            "min_score": {
-                "title": "Min Score",
-                "tip": "Minimum confidence score (0-1)"
-            }
-        },
-        "outputList": {
-            "click_result": {
-                "title": "Click Result",
-                "tip": "Output click_result"
-            }
-        }
-    },
-    "OfflineOCR.click_text_ocr_win": {
-        "title": "Click Text (Offline OCR) (Win Element)",
-        "comment": "Locate ``target_text`` inside a Windows UI element/window bounding box via offline OCR and click it.",
-        "inputList": {
-            "target_text": {
-                "title": "Target Text",
-                "tip": "Text to locate and click via OCR"
-            },
-            "window_rect": {
-                "title": "Window / Element Rect",
-                "tip": "Windows element object or bounding rect [x, y, w, h]"
-            },
-            "image_path": {
-                "title": "Image Path",
-                "tip": "Optional local screenshot path; captures current screen if omitted"
-            },
-            "match_mode": {
-                "title": "Match Mode",
-                "tip": "Match mode: contains, exact, or regex"
-            },
-            "occurrence": {
-                "title": "Occurrence",
-                "tip": "1-based index of matched text block to click"
-            },
-            "button": {
-                "title": "Button",
-                "tip": "Mouse button (left/right/middle)"
-            },
-            "clicks": {
-                "title": "Clicks",
-                "tip": "Number of clicks (1=single, 2=double)"
-            },
-            "offset_x": {
-                "title": "Offset X",
-                "tip": "Horizontal pixel offset"
-            },
-            "offset_y": {
-                "title": "Offset Y",
-                "tip": "Vertical pixel offset"
-            },
-            "min_score": {
-                "title": "Min Score",
-                "tip": "Minimum confidence score (0-1)"
-            }
-        },
-        "outputList": {
-            "click_result": {
-                "title": "Click Result",
-                "tip": "Output click_result"
-            }
-        }
-    },
-    "OfflineOCR.click_text_ocr_mobile": {
-        "title": "Click Text (Offline OCR) (Mobile)",
-        "comment": "Capture a mobile screen via ADB, locate ``target_text`` via offline OCR, and tap its coordinates.",
-        "inputList": {
-            "target_text": {
-                "title": "Target Text",
-                "tip": "Text to locate and tap on the mobile screen"
-            },
-            "device_serial": {
-                "title": "Device Serial",
-                "tip": "Optional ADB device serial number"
-            },
-            "region": {
-                "title": "Region",
-                "tip": "Optional mobile screen region [x, y, w, h]"
-            },
-            "image_path": {
-                "title": "Image Path",
-                "tip": "Optional local mobile screenshot path; captures via ADB if omitted"
-            },
-            "match_mode": {
-                "title": "Match Mode",
-                "tip": "Match mode: contains, exact, or regex"
-            },
-            "occurrence": {
-                "title": "Occurrence",
-                "tip": "1-based index of matched text block to tap"
-            },
-            "clicks": {
-                "title": "Clicks",
-                "tip": "Number of taps (1=single, 2=double)"
-            },
-            "offset_x": {
-                "title": "Offset X",
-                "tip": "Horizontal pixel offset"
-            },
-            "offset_y": {
-                "title": "Offset Y",
-                "tip": "Vertical pixel offset"
-            },
-            "min_score": {
-                "title": "Min Score",
-                "tip": "Minimum confidence score (0-1)"
-            }
-        },
-        "outputList": {
-            "click_result": {
-                "title": "Click Result",
-                "tip": "Output click_result"
-            }
-        }
-    },
-    "OfflineOCR.hover_text_ocr": {
-        "title": "Hover Text Ocr",
-        "comment": "Locate ``target_text`` via offline OCR and hover the mouse over its center.",
-        "inputList": {
-            "target_text": {
-                "title": "Target Text",
-                "tip": "Text to locate or verify via OCR"
-            },
-            "image_path": {
-                "title": "Image Path",
-                "tip": "Local image file path"
-            },
-            "offset_x": {
-                "title": "Offset X",
-                "tip": "Parameter offset_x"
-            },
-            "offset_y": {
-                "title": "Offset Y",
-                "tip": "Parameter offset_y"
-            },
-            "exact": {
-                "title": "Exact",
-                "tip": "Parameter exact"
-            },
-            "min_score": {
-                "title": "Min Score",
-                "tip": "Parameter min_score"
-            }
-        },
-        "outputList": {
-            "hover_result": {
-                "title": "Hover Result",
-                "tip": "Output hover_result"
-            }
-        }
-    },
-    "OfflineOCR.recognize_table": {
-        "title": "Recognize Table",
-        "comment": "Recognize tabular structure from an image by clustering OCR bounding boxes into rows and columns.",
-        "inputList": {
-            "image_path": {
-                "title": "Image Path",
-                "tip": "Local image file path"
-            },
-            "row_tolerance": {
-                "title": "Row Tolerance",
-                "tip": "Parameter row_tolerance"
-            },
-            "col_tolerance": {
-                "title": "Col Tolerance",
-                "tip": "Parameter col_tolerance"
-            },
-            "min_score": {
-                "title": "Min Score",
-                "tip": "Parameter min_score"
-            },
-            "export_excel_path": {
-                "title": "Export Excel Path",
-                "tip": "Parameter export_excel_path"
-            }
-        },
-        "outputList": {
-            "table_result": {
-                "title": "Table Result",
-                "tip": "Output table_result"
-            }
-        }
-    },
-    "OfflineOCR.recognize_card": {
-        "title": "Recognize Card",
-        "comment": "Recognize structured fields from ID cards, bank cards, business licenses, or driver's licenses.",
-        "inputList": {
-            "image_path": {
-                "title": "Image Path",
-                "tip": "Local image file path"
-            },
-            "card_type": {
-                "title": "Card Type",
-                "tip": "Parameter card_type"
-            },
-            "min_score": {
-                "title": "Min Score",
-                "tip": "Parameter min_score"
-            }
-        },
-        "outputList": {
-            "card_result": {
-                "title": "Card Result",
-                "tip": "Output card_result"
-            }
-        }
-    },
-    "OfflineOCR.recognize_receipt": {
-        "title": "Recognize Receipt",
-        "comment": "Recognize structured fields from VAT invoices, train tickets, and general receipts.",
-        "inputList": {
-            "image_path": {
-                "title": "Image Path",
-                "tip": "Local image file path"
-            },
-            "receipt_type": {
-                "title": "Receipt Type",
-                "tip": "Parameter receipt_type"
-            },
-            "min_score": {
-                "title": "Min Score",
-                "tip": "Parameter min_score"
-            }
-        },
-        "outputList": {
-            "receipt_result": {
-                "title": "Receipt Result",
-                "tip": "Output receipt_result"
-            }
-        }
+  "CV.cv_click": {
+    "title": "Click Image",
+    "comment": "Mouse @{btn_type} @{btn_model} image @{input_data} at @{click_position}",
+    "inputList": {
+      "input_data": {
+        "title": "Target Image",
+        "tip": "Supports selecting from image library or picking an image element"
+      },
+      "btn_type": {
+        "title": "Mouse Button"
+      },
+      "btn_model": {
+        "title": "Click Mode"
+      },
+      "click_position": {
+        "title": "Click Position",
+        "tip": "Select mouse click position"
+      },
+      "specified_position": {
+        "title": "Specified Position"
+      },
+      "horizontal_move": {
+        "title": "Horizontal Offset"
+      },
+      "vertical_move": {
+        "title": "Vertical Offset"
+      },
+      "move_type": {
+        "title": "Mouse Move Mode"
+      },
+      "move_speed": {
+        "title": "Mouse Move Speed"
+      },
+      "wait_time": {
+        "title": "Wait for Image (seconds)",
+        "tip": "Stop waiting after this time, default is 10 seconds"
+      },
+      "match_similarity": {
+        "title": "Match Similarity"
+      }
     }
+  },
+  "CV.hover_image": {
+    "title": "Hover Mouse Over Image",
+    "comment": "Hover mouse over image @{input_data} at @{click_position}",
+    "inputList": {
+      "input_data": {
+        "title": "Target Image",
+        "tip": "Supports selecting from image library or picking an image element"
+      },
+      "click_position": {
+        "title": "Hover Position"
+      },
+      "specified_position": {
+        "title": "Specified Position",
+        "tip": "Cut image by 3x3 grid, supports selecting any area; hovering centers on the corresponding area"
+      },
+      "horizontal_move": {
+        "title": "Horizontal Offset"
+      },
+      "vertical_move": {
+        "title": "Vertical Offset"
+      },
+      "move_type": {
+        "title": "Mouse Move Mode"
+      },
+      "move_speed": {
+        "title": "Mouse Move Speed"
+      },
+      "wait_time": {
+        "title": "Wait for Image (seconds)",
+        "tip": "Stop waiting after this time, default is 10 seconds"
+      },
+      "match_similarity": {
+        "title": "Match Similarity"
+      }
+    }
+  },
+  "CV.is_image_exist": {
+    "title": "IF Image Exists",
+    "comment": "Check if image @{input_data} @{exist_type} on current screen",
+    "inputList": {
+      "input_data": {
+        "title": "Target Image",
+        "tip": "Supports selecting from image library or picking an image element"
+      },
+      "exist_type": {
+        "title": "Check Type",
+        "tip": "Check if image exists or not, execute corresponding code block"
+      },
+      "wait_time": {
+        "title": "Wait for Image (seconds)",
+        "tip": "Stop waiting after this time, default is 10 seconds"
+      },
+      "match_similarity": {
+        "title": "Match Similarity"
+      }
+    }
+  },
+  "CV.wait_image": {
+    "title": "Wait for Image",
+    "comment": "Wait for image @{input_data} @{wait_type}",
+    "inputList": {
+      "input_data": {
+        "title": "Target Image",
+        "tip": "Supports selecting from image library or picking an image element"
+      },
+      "wait_type": {
+        "title": "Wait Type",
+        "tip": "Wait for image to appear or disappear"
+      },
+      "wait_time": {
+        "title": "Wait Time (seconds)",
+        "tip": "Stop waiting after this time, default is 10 seconds"
+      },
+      "match_similarity": {
+        "title": "Match Similarity"
+      }
+    },
+    "outputList": {
+      "image_wait_result": {
+        "title": "Wait Result",
+        "tip": "Whether target image appeared/disappeared; true if appeared/disappeared within wait time, otherwise false"
+      }
+    }
+  },
+  "CV.image_input": {
+    "title": "Input to Image Input Box",
+    "comment": "Pick image input box @{input_data} and input @{input_content} using @{input_type}",
+    "inputList": {
+      "input_data": {
+        "title": "Target Image",
+        "tip": "Supports selecting from image library or picking an image element"
+      },
+      "input_type": {
+        "title": "Input Method"
+      },
+      "input_content": {
+        "title": "Input Content"
+      },
+      "simulate_flag": {
+        "title": "Simulate Manual Input"
+      },
+      "interval": {
+        "title": "Input Interval"
+      },
+      "wait_time": {
+        "title": "Wait for Image (seconds)",
+        "tip": "Stop waiting after this time, default is 10 seconds"
+      },
+      "match_similarity": {
+        "title": "Match Similarity"
+      }
+    }
+  },
+  "options": {
+    "BtnType": {
+      "left": "Left Button",
+      "middle": "Middle Button",
+      "right": "Right Button"
+    },
+    "BtnModel": {
+      "click": "Single Click",
+      "double_click": "Double Click"
+    },
+    "PositionType": {
+      "center": "Center",
+      "random": "Random Position",
+      "specific": "Specified Position"
+    },
+    "MoveType": {
+      "linear": "Linear",
+      "simulation": "Simulate Human",
+      "teleportation": "Instant Move"
+    },
+    "Speed": {
+      "slow": "Slow",
+      "normal": "Normal",
+      "fast": "Fast"
+    },
+    "ExistType": {
+      "exist": "Exists",
+      "not_exist": "Does Not Exist"
+    },
+    "WaitType": {
+      "appear": "Image Appears",
+      "disappear": "Image Disappears"
+    },
+    "InputType": {
+      "text": "Text Input",
+      "clip": "Clipboard Input"
+    },
+    "Simulate_flag": {
+      "yes": "Yes",
+      "no": "No"
+    }
+  },
+  "ColorVision.get_pixel_color": {
+    "title": "Get Pixel Color",
+    "comment": "Read RGB and hex color value at coordinate ``(x, y)``.",
+    "inputList": {
+      "image_path": {
+        "title": "Image Path",
+        "tip": "Local image file path"
+      },
+      "x": {
+        "title": "X",
+        "tip": "Parameter x"
+      },
+      "y": {
+        "title": "Y",
+        "tip": "Parameter y"
+      }
+    },
+    "outputList": {
+      "pixel_color": {
+        "title": "Pixel Color",
+        "tip": "Output pixel_color"
+      }
+    }
+  },
+  "ColorVision.find_color": {
+    "title": "Find Color",
+    "comment": "Find the first pixel matching ``target_hex`` within ``tolerance``.",
+    "inputList": {
+      "image_path": {
+        "title": "Image Path",
+        "tip": "Local image file path"
+      },
+      "target_hex": {
+        "title": "Target Color Hex",
+        "tip": "Hex color string such as #FF0000"
+      },
+      "tolerance": {
+        "title": "Tolerance",
+        "tip": "Parameter tolerance"
+      },
+      "region": {
+        "title": "Region",
+        "tip": "Parameter region"
+      }
+    },
+    "outputList": {
+      "found_point": {
+        "title": "Found Point",
+        "tip": "Output found_point"
+      }
+    }
+  },
+  "ColorVision.find_multi_color": {
+    "title": "Find Multi Color",
+    "comment": "Match an anchor color plus relative ``[dx, dy, hex]`` feature offsets.",
+    "inputList": {
+      "image_path": {
+        "title": "Image Path",
+        "tip": "Local image file path"
+      },
+      "first_hex": {
+        "title": "First Hex",
+        "tip": "Parameter first_hex"
+      },
+      "offsets": {
+        "title": "Offsets",
+        "tip": "Parameter offsets"
+      },
+      "tolerance": {
+        "title": "Tolerance",
+        "tip": "Parameter tolerance"
+      },
+      "region": {
+        "title": "Region",
+        "tip": "Parameter region"
+      }
+    },
+    "outputList": {
+      "found_anchor": {
+        "title": "Found Anchor",
+        "tip": "Output found_anchor"
+      }
+    }
+  },
+  "ColorVision.find_color_regions": {
+    "title": "Find Color Regions",
+    "comment": "Detect connected rectangular color blobs above ``min_area`` pixels.",
+    "inputList": {
+      "image_path": {
+        "title": "Image Path",
+        "tip": "Local image file path"
+      },
+      "target_hex": {
+        "title": "Target Color Hex",
+        "tip": "Hex color string such as #FF0000"
+      },
+      "tolerance": {
+        "title": "Tolerance",
+        "tip": "Parameter tolerance"
+      },
+      "min_area": {
+        "title": "Min Area",
+        "tip": "Parameter min_area"
+      },
+      "region": {
+        "title": "Region",
+        "tip": "Parameter region"
+      }
+    },
+    "outputList": {
+      "color_regions": {
+        "title": "Color Regions",
+        "tip": "Output color_regions"
+      }
+    }
+  },
+  "OfflineOCR.recognize_image": {
+    "title": "Recognize Image",
+    "comment": "Recognize text blocks and bounding boxes from a local image offline.",
+    "inputList": {
+      "image_path": {
+        "title": "Image Path",
+        "tip": "Local image file path"
+      },
+      "region": {
+        "title": "Region",
+        "tip": "Parameter region"
+      },
+      "min_score": {
+        "title": "Min Score",
+        "tip": "Parameter min_score"
+      }
+    },
+    "outputList": {
+      "ocr_result": {
+        "title": "Ocr Result",
+        "tip": "Output ocr_result"
+      }
+    }
+  },
+  "OfflineOCR.find_text_position": {
+    "title": "Find Text Position",
+    "comment": "Locate ``target_text`` in an image and return its center coordinates.",
+    "inputList": {
+      "image_path": {
+        "title": "Image Path",
+        "tip": "Local image file path"
+      },
+      "target_text": {
+        "title": "Target Text",
+        "tip": "Text to locate or verify via OCR"
+      },
+      "exact": {
+        "title": "Exact",
+        "tip": "Parameter exact"
+      },
+      "min_score": {
+        "title": "Min Score",
+        "tip": "Parameter min_score"
+      }
+    },
+    "outputList": {
+      "matched_text": {
+        "title": "Matched Text",
+        "tip": "Output matched_text"
+      }
+    }
+  },
+  "OfflineOCR.recognize_captcha": {
+    "title": "Recognize Captcha",
+    "comment": "Recognize an alphanumeric captcha image offline using ``ddddocr``.",
+    "inputList": {
+      "image_path": {
+        "title": "Image Path",
+        "tip": "Local image file path"
+      },
+      "beta_model": {
+        "title": "Beta Model",
+        "tip": "Parameter beta_model"
+      }
+    },
+    "outputList": {
+      "captcha_text": {
+        "title": "Captcha Text",
+        "tip": "Output captcha_text"
+      }
+    }
+  },
+  "OfflineOCR.recognize_wechat_ocr": {
+    "title": "Recognize Wechat Ocr",
+    "comment": "Run local WeChat PC OCR via the open-source ``wechat-ocr`` package, with optional RapidOCR fallback.",
+    "inputList": {
+      "image_path": {
+        "title": "Image Path",
+        "tip": "Local image file path"
+      },
+      "wechat_ocr_dir": {
+        "title": "Wechat Ocr Dir",
+        "tip": "Parameter wechat_ocr_dir"
+      },
+      "wechat_dir": {
+        "title": "Wechat Dir",
+        "tip": "Parameter wechat_dir"
+      },
+      "fallback_to_rapidocr": {
+        "title": "Fallback To Rapidocr",
+        "tip": "Parameter fallback_to_rapidocr"
+      }
+    },
+    "outputList": {
+      "ocr_result": {
+        "title": "Ocr Result",
+        "tip": "Output ocr_result"
+      }
+    }
+  },
+  "OfflineOCR.screen_contains_text": {
+    "title": "Screen Contains Text",
+    "comment": "Check whether the current screen (or provided screenshot) contains ``target_text`` via OCR.",
+    "inputList": {
+      "target_text": {
+        "title": "Target Text",
+        "tip": "Text to locate or verify via OCR"
+      },
+      "image_path": {
+        "title": "Image Path",
+        "tip": "Local image file path"
+      },
+      "exact": {
+        "title": "Exact",
+        "tip": "Parameter exact"
+      },
+      "min_score": {
+        "title": "Min Score",
+        "tip": "Parameter min_score"
+      }
+    },
+    "outputList": {
+      "match_result": {
+        "title": "Match Result",
+        "tip": "Output match_result"
+      }
+    }
+  },
+  "OfflineOCR.wait_text_ocr": {
+    "title": "Wait Text Ocr",
+    "comment": "Poll OCR until ``target_text`` appears or disappears on screen.",
+    "inputList": {
+      "target_text": {
+        "title": "Target Text",
+        "tip": "Text to locate or verify via OCR"
+      },
+      "image_path": {
+        "title": "Image Path",
+        "tip": "Local image file path"
+      },
+      "expect_exists": {
+        "title": "Expect Exists",
+        "tip": "Parameter expect_exists"
+      },
+      "timeout_seconds": {
+        "title": "Timeout Seconds",
+        "tip": "Parameter timeout_seconds"
+      },
+      "poll_interval": {
+        "title": "Poll Interval",
+        "tip": "Parameter poll_interval"
+      },
+      "exact": {
+        "title": "Exact",
+        "tip": "Parameter exact"
+      },
+      "min_score": {
+        "title": "Min Score",
+        "tip": "Parameter min_score"
+      }
+    },
+    "outputList": {
+      "wait_result": {
+        "title": "Wait Result",
+        "tip": "Output wait_result"
+      }
+    }
+  },
+  "OfflineOCR.click_text_ocr": {
+    "title": "Click Text (Offline OCR)",
+    "comment": "Locate ``target_text`` via offline OCR and click its center (with optional region, match mode & offset).",
+    "inputList": {
+      "target_text": {
+        "title": "Target Text",
+        "tip": "Text to locate or verify via OCR"
+      },
+      "image_path": {
+        "title": "Image Path",
+        "tip": "Optional local image file path; captures current screen if omitted"
+      },
+      "button": {
+        "title": "Button",
+        "tip": "Mouse button (left/right/middle)"
+      },
+      "clicks": {
+        "title": "Clicks",
+        "tip": "Number of clicks (1=single, 2=double)"
+      },
+      "offset_x": {
+        "title": "Offset X",
+        "tip": "Horizontal pixel offset"
+      },
+      "offset_y": {
+        "title": "Offset Y",
+        "tip": "Vertical pixel offset"
+      },
+      "exact": {
+        "title": "Exact",
+        "tip": "Require exact text match"
+      },
+      "match_mode": {
+        "title": "Match Mode",
+        "tip": "Match mode: contains, exact, or regex"
+      },
+      "occurrence": {
+        "title": "Occurrence",
+        "tip": "1-based index of matched text block to click"
+      },
+      "region": {
+        "title": "Region",
+        "tip": "Optional search region [x, y, w, h]"
+      },
+      "min_score": {
+        "title": "Min Score",
+        "tip": "Minimum confidence score (0-1)"
+      }
+    },
+    "outputList": {
+      "click_result": {
+        "title": "Click Result",
+        "tip": "Output click_result"
+      }
+    }
+  },
+  "OfflineOCR.click_text_ocr_win": {
+    "title": "Click Text (Offline OCR) (Win Element)",
+    "comment": "Locate ``target_text`` inside a Windows UI element/window bounding box via offline OCR and click it.",
+    "inputList": {
+      "target_text": {
+        "title": "Target Text",
+        "tip": "Text to locate and click via OCR"
+      },
+      "window_rect": {
+        "title": "Window / Element Rect",
+        "tip": "Windows element object or bounding rect [x, y, w, h]"
+      },
+      "image_path": {
+        "title": "Image Path",
+        "tip": "Optional local screenshot path; captures current screen if omitted"
+      },
+      "match_mode": {
+        "title": "Match Mode",
+        "tip": "Match mode: contains, exact, or regex"
+      },
+      "occurrence": {
+        "title": "Occurrence",
+        "tip": "1-based index of matched text block to click"
+      },
+      "button": {
+        "title": "Button",
+        "tip": "Mouse button (left/right/middle)"
+      },
+      "clicks": {
+        "title": "Clicks",
+        "tip": "Number of clicks (1=single, 2=double)"
+      },
+      "offset_x": {
+        "title": "Offset X",
+        "tip": "Horizontal pixel offset"
+      },
+      "offset_y": {
+        "title": "Offset Y",
+        "tip": "Vertical pixel offset"
+      },
+      "min_score": {
+        "title": "Min Score",
+        "tip": "Minimum confidence score (0-1)"
+      }
+    },
+    "outputList": {
+      "click_result": {
+        "title": "Click Result",
+        "tip": "Output click_result"
+      }
+    }
+  },
+  "OfflineOCR.click_text_ocr_mobile": {
+    "title": "Click Text (Offline OCR) (Mobile)",
+    "comment": "Capture a mobile screen via ADB, locate ``target_text`` via offline OCR, and tap its coordinates.",
+    "inputList": {
+      "target_text": {
+        "title": "Target Text",
+        "tip": "Text to locate and tap on the mobile screen"
+      },
+      "device_serial": {
+        "title": "Device Serial",
+        "tip": "Optional ADB device serial number"
+      },
+      "region": {
+        "title": "Region",
+        "tip": "Optional mobile screen region [x, y, w, h]"
+      },
+      "image_path": {
+        "title": "Image Path",
+        "tip": "Optional local mobile screenshot path; captures via ADB if omitted"
+      },
+      "match_mode": {
+        "title": "Match Mode",
+        "tip": "Match mode: contains, exact, or regex"
+      },
+      "occurrence": {
+        "title": "Occurrence",
+        "tip": "1-based index of matched text block to tap"
+      },
+      "clicks": {
+        "title": "Clicks",
+        "tip": "Number of taps (1=single, 2=double)"
+      },
+      "offset_x": {
+        "title": "Offset X",
+        "tip": "Horizontal pixel offset"
+      },
+      "offset_y": {
+        "title": "Offset Y",
+        "tip": "Vertical pixel offset"
+      },
+      "min_score": {
+        "title": "Min Score",
+        "tip": "Minimum confidence score (0-1)"
+      }
+    },
+    "outputList": {
+      "click_result": {
+        "title": "Click Result",
+        "tip": "Output click_result"
+      }
+    }
+  },
+  "OfflineOCR.hover_text_ocr": {
+    "title": "Hover Text Ocr",
+    "comment": "Locate ``target_text`` via offline OCR and hover the mouse over its center.",
+    "inputList": {
+      "target_text": {
+        "title": "Target Text",
+        "tip": "Text to locate or verify via OCR"
+      },
+      "image_path": {
+        "title": "Image Path",
+        "tip": "Local image file path"
+      },
+      "offset_x": {
+        "title": "Offset X",
+        "tip": "Parameter offset_x"
+      },
+      "offset_y": {
+        "title": "Offset Y",
+        "tip": "Parameter offset_y"
+      },
+      "exact": {
+        "title": "Exact",
+        "tip": "Parameter exact"
+      },
+      "min_score": {
+        "title": "Min Score",
+        "tip": "Parameter min_score"
+      }
+    },
+    "outputList": {
+      "hover_result": {
+        "title": "Hover Result",
+        "tip": "Output hover_result"
+      }
+    }
+  },
+  "OfflineOCR.recognize_table": {
+    "title": "Recognize Table",
+    "comment": "Recognize tabular structure from an image by clustering OCR bounding boxes into rows and columns.",
+    "inputList": {
+      "image_path": {
+        "title": "Image Path",
+        "tip": "Local image file path"
+      },
+      "row_tolerance": {
+        "title": "Row Tolerance",
+        "tip": "Parameter row_tolerance"
+      },
+      "col_tolerance": {
+        "title": "Col Tolerance",
+        "tip": "Parameter col_tolerance"
+      },
+      "min_score": {
+        "title": "Min Score",
+        "tip": "Parameter min_score"
+      },
+      "export_excel_path": {
+        "title": "Export Excel Path",
+        "tip": "Parameter export_excel_path"
+      }
+    },
+    "outputList": {
+      "table_result": {
+        "title": "Table Result",
+        "tip": "Output table_result"
+      }
+    }
+  },
+  "OfflineOCR.recognize_card": {
+    "title": "Recognize Card",
+    "comment": "Recognize structured fields from ID cards, bank cards, business licenses, or driver's licenses.",
+    "inputList": {
+      "image_path": {
+        "title": "Image Path",
+        "tip": "Local image file path"
+      },
+      "card_type": {
+        "title": "Card Type",
+        "tip": "Parameter card_type"
+      },
+      "min_score": {
+        "title": "Min Score",
+        "tip": "Parameter min_score"
+      }
+    },
+    "outputList": {
+      "card_result": {
+        "title": "Card Result",
+        "tip": "Output card_result"
+      }
+    }
+  },
+  "OfflineOCR.recognize_receipt": {
+    "title": "Recognize Receipt",
+    "comment": "Recognize structured fields from VAT invoices, train tickets, and general receipts.",
+    "inputList": {
+      "image_path": {
+        "title": "Image Path",
+        "tip": "Local image file path"
+      },
+      "receipt_type": {
+        "title": "Receipt Type",
+        "tip": "Parameter receipt_type"
+      },
+      "min_score": {
+        "title": "Min Score",
+        "tip": "Parameter min_score"
+      }
+    },
+    "outputList": {
+      "receipt_result": {
+        "title": "Receipt Result",
+        "tip": "Output receipt_result"
+      }
+    }
+  },
+  "ImageExt.get_dpi": "Get Image DPI",
+  "ImageExt.resize_by_pixels": "Resize Image by Pixels",
+  "ImageExt.resize_by_ratio": "Resize Image by Ratio",
+  "ImageExt.get_dimensions": "Get Image Dimensions",
+  "ImageExt.convert_format": "Convert Image Format",
+  "ImageExt.split_by_size": "Split Image by Size",
+  "ImageExt.crop_image": "Crop Image",
+  "ImageExt.stitch_images": "Stitch Images",
+  "ImageExt.overlay_layer": "Overlay Image Layer",
+  "ImageExt.split_equal_grid": "Split Image into Equal Grid",
+  "ImageExt.trim_border": "Trim Image Border",
+  "ImageExt.add_image_watermark": "Add Image Watermark",
+  "ImageExt.add_text_watermark": "Add Text Watermark",
+  "ImageExt.set_dpi": "Set Image DPI",
+  "ImageExt.compare_similarity": "Compare Image Similarity",
+  "ImageExt.save_clipboard_image": "Save Clipboard Image",
+  "ImageExt.compress_image": "Compress Image",
+  "ImageExt.adjust_opacity": "Adjust Image Opacity",
+  "ImageExt.fix_extension": "Fix Image File Extension",
+  "ImageExt.color_to_sketch": "Convert Color Image to Sketch",
+  "ImageExt.replace_id_photo_bg": "Replace ID Photo Background"
 }

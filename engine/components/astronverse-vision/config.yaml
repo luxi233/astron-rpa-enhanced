@@ -109,3 +109,108 @@ atomic:
     icon: business-license-recognition
     path:
     - /atomicTreeExtend/ai/ocr
+  ImageExt.get_dpi:
+    title: 获取图片 DPI
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  ImageExt.resize_by_pixels:
+    title: 调整图片大小(按像素)
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  ImageExt.resize_by_ratio:
+    title: 调整图片大小(按比例)
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  ImageExt.get_dimensions:
+    title: 获取图片尺寸
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  ImageExt.convert_format:
+    title: 格式转换
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  ImageExt.split_by_size:
+    title: 图片按尺寸切割
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  ImageExt.crop_image:
+    title: 图片裁剪
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  ImageExt.stitch_images:
+    title: 图片拼接
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  ImageExt.overlay_layer:
+    title: 图层叠加
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  ImageExt.split_equal_grid:
+    title: 等比切割图片
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  ImageExt.trim_border:
+    title: 去除图片边框
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  ImageExt.add_image_watermark:
+    title: 添加图片水印
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  ImageExt.add_text_watermark:
+    title: 添加文字水印
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  ImageExt.set_dpi:
+    title: 调整图片 DPI
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  ImageExt.compare_similarity:
+    title: 图片相似度
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  ImageExt.save_clipboard_image:
+    title: 保存剪贴板图片
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  ImageExt.compress_image:
+    title: 压缩图片
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  ImageExt.adjust_opacity:
+    title: 调整图片透明度
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  ImageExt.fix_extension:
+    title: 更正扩展名
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  ImageExt.color_to_sketch:
+    title: 彩图转线稿
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  ImageExt.replace_id_photo_bg:
+    title: 证件照换底色
+    icon: click-image
+    path:
+    - /atomicTree/cv
