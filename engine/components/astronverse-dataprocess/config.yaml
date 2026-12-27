@@ -23,7 +23,7 @@ atomic:
     - /atomicTree/data/data.String
   DictProcess.create_new_dict:
     icon: create-new-dict
-    path:
+    path: &id002
     - /atomicTree/data/data.Dict
   DictProcess.set_value_to_dict:
     icon: dict-set-value
@@ -695,3 +695,27 @@ atomic:
     title: ListExt.contains_item
     icon: create-new-list
     path: *id001
+  DictExt.merge_dicts:
+    title: DictExt.merge_dicts
+    icon: create-new-dict
+    path: *id002
+  DictExt.clear_dict:
+    title: DictExt.clear_dict
+    icon: create-new-dict
+    path: *id002
+  DictExt.strip_dict_keys:
+    title: DictExt.strip_dict_keys
+    icon: create-new-dict
+    path: *id002
+  DictExt.strip_dict_values:
+    title: DictExt.strip_dict_values
+    icon: create-new-dict
+    path: *id002
+  DictExt.has_key:
+    title: DictExt.has_key
+    icon: create-new-dict
+    path: *id002
+  DictExt.format_dict_to_text:
+    title: DictExt.format_dict_to_text
+    icon: create-new-dict
+    path: *id002

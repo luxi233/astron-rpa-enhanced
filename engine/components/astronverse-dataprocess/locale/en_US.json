@@ -1794,5 +1794,11 @@
   "ListExt.group_2d_list": "Group 2D List",
   "ListExt.sort_2d_list": "Sort 2D List",
   "ListExt.convert_item_types": "Convert List Item Types",
-  "ListExt.contains_item": "Check List Contains Item"
+  "ListExt.contains_item": "Check List Contains Item",
+  "DictExt.merge_dicts": "Merge Dictionaries",
+  "DictExt.clear_dict": "Clear Dictionary",
+  "DictExt.strip_dict_keys": "Strip Dictionary Keys",
+  "DictExt.strip_dict_values": "Strip Dictionary Values",
+  "DictExt.has_key": "Check Dictionary Key Exists",
+  "DictExt.format_dict_to_text": "Format Dictionary to Text"
 }

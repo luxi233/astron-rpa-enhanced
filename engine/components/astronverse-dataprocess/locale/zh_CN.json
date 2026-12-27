@@ -1794,5 +1794,11 @@
   "ListExt.group_2d_list": "二维列表分组",
   "ListExt.sort_2d_list": "二维列表排序",
   "ListExt.convert_item_types": "列表项类型转换",
-  "ListExt.contains_item": "列表项判断包含"
+  "ListExt.contains_item": "列表项判断包含",
+  "DictExt.merge_dicts": "合并字典",
+  "DictExt.clear_dict": "清空字典",
+  "DictExt.strip_dict_keys": "删除字典键两端空格",
+  "DictExt.strip_dict_values": "删除字典值两端空格",
+  "DictExt.has_key": "字典指定键是否存在",
+  "DictExt.format_dict_to_text": "字典格式成文本"
 }
