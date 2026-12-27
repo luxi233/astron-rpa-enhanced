@@ -2006,5 +2006,101 @@
     "comment": "Get Windows Credential",
     "inputList": {},
     "outputList": {}
+  },
+  "FileExt.is_filename_valid": {
+    "title": "Is Filename Valid",
+    "comment": "Is Filename Valid",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FileExt.is_file_in_use": {
+    "title": "Is File In Use",
+    "comment": "Is File In Use",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FileExt.join_path": {
+    "title": "Join Path",
+    "comment": "Join Path",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FileExt.get_creation_time": {
+    "title": "Get Creation Time",
+    "comment": "Get Creation Time",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FileExt.get_modified_time": {
+    "title": "Get Modified Time",
+    "comment": "Get Modified Time",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FileExt.get_parent_dir": {
+    "title": "Get Parent Directory",
+    "comment": "Get Parent Directory",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FileExt.get_size": {
+    "title": "Get File or Folder Size",
+    "comment": "Get File or Folder Size",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FileExt.get_filename": {
+    "title": "Get Filename",
+    "comment": "Get Filename",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FileExt.is_directory": {
+    "title": "Is Directory",
+    "comment": "Is Directory",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FileExt.is_file": {
+    "title": "Is File",
+    "comment": "Is File",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FileExt.expand_env_path": {
+    "title": "Expand Environment Path",
+    "comment": "Expand Environment Path",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FileExt.compute_md5": {
+    "title": "Compute File MD5",
+    "comment": "Compute File MD5",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FileExt.create_dirs": {
+    "title": "Create Nested Directories",
+    "comment": "Create Nested Directories",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FileExt.is_empty_dir": {
+    "title": "Is Empty Directory",
+    "comment": "Is Empty Directory",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FileExt.base64_encode_file": {
+    "title": "Base64 Encode File",
+    "comment": "Base64 Encode File",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FileExt.detect_text_encoding": {
+    "title": "Detect Text File Encoding",
+    "comment": "Detect Text File Encoding",
+    "inputList": {},
+    "outputList": {}
   }
 }

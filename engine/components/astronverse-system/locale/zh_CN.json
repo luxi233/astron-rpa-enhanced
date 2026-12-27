@@ -2006,5 +2006,101 @@
     "comment": "从 Windows 凭据管理器读取指定目标名称的用户名与密码凭据",
     "inputList": {},
     "outputList": {}
+  },
+  "FileExt.is_filename_valid": {
+    "title": "文件名是否合规",
+    "comment": "校验文件名是否包含非法字符、保留名或超长，并返回清洗建议名",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FileExt.is_file_in_use": {
+    "title": "检查文件是否被占用",
+    "comment": "检测目标文件当前是否被其他进程占用或锁定",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FileExt.join_path": {
+    "title": "合成一个路径",
+    "comment": "将基础路径与子路径片段规范化拼接为完整路径",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FileExt.get_creation_time": {
+    "title": "获取创建时间",
+    "comment": "获取文件或文件夹的创建时间（支持自定义时间格式或时间戳）",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FileExt.get_modified_time": {
+    "title": "获取修改时间",
+    "comment": "获取文件或文件夹的最后修改时间",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FileExt.get_parent_dir": {
+    "title": "获取上一级目录",
+    "comment": "获取指定路径的上一级（或向上 N 级）父目录路径",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FileExt.get_size": {
+    "title": "获取大小",
+    "comment": "获取文件或文件夹（递归汇总）的大小，支持 B/KB/MB/GB/TB 单位",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FileExt.get_filename": {
+    "title": "获取文件名称",
+    "comment": "从路径中提取文件名（可选是否包含扩展名）",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FileExt.is_directory": {
+    "title": "是否为目录",
+    "comment": "判断指定路径是否为存在的目录",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FileExt.is_file": {
+    "title": "是否为文件",
+    "comment": "判断指定路径是否为存在的文件",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FileExt.expand_env_path": {
+    "title": "展开路径中的环境变量",
+    "comment": "展开路径中的 %VAR%、$VAR、${VAR} 及 ~ 用户主目录",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FileExt.compute_md5": {
+    "title": "计算 MD5",
+    "comment": "分块流式计算目标文件的 MD5 哈希值",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FileExt.create_dirs": {
+    "title": "创建多级文件夹",
+    "comment": "递归创建多级嵌套目录（自动创建不存在的父目录）",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FileExt.is_empty_dir": {
+    "title": "是否为空文件夹",
+    "comment": "判断目标文件夹是否为空（可选忽略隐藏文件）",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FileExt.base64_encode_file": {
+    "title": "Base64 编码文件",
+    "comment": "读取文件字节并输出 Base64 编码字符串或 Data URI",
+    "inputList": {},
+    "outputList": {}
+  },
+  "FileExt.detect_text_encoding": {
+    "title": "检测文本文件编码",
+    "comment": "检测文本文件字符编码（BOM/ASCII/UTF-8/GB18030/GBK/Big5/Shift-JIS 等）",
+    "inputList": {},
+    "outputList": {}
   }
 }
