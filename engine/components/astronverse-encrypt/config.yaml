@@ -27,3 +27,11 @@ atomic:
     icon: symmetric-encrypt
     path:
     - /atomicTree/os/encrypt
+  UrlCodecExt.url_encode:
+    icon: base64-encode
+    path:
+    - /atomicTree/os/encrypt
+  UrlCodecExt.url_decode:
+    icon: base64-decode
+    path:
+    - /atomicTree/os/encrypt

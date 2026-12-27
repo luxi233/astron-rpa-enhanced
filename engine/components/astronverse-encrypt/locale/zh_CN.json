@@ -197,5 +197,7 @@
       "sha256": "SHA256",
       "sha512": "SHA512"
     }
-  }
+  },
+  "UrlCodecExt.url_encode": "URL 编码",
+  "UrlCodecExt.url_decode": "URL 解码"
 }
