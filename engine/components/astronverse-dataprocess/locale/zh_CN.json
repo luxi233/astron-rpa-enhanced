@@ -1516,5 +1516,203 @@
         "tip": "包含 translated_text、source_lang、target_lang、provider 的字典"
       }
     }
+  },
+  "DataFrameExt.rename_columns": {
+    "title": "修改列名",
+    "comment": "修改 DataFrame 指定列名或全部列名",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.add_column": {
+    "title": "新增列",
+    "comment": "在 DataFrame 中新增一列（支持固定值、列表或列表达式）",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.set_index": {
+    "title": "设置列为index",
+    "comment": "将 DataFrame 的一列或多列设置为索引",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.reset_index": {
+    "title": "重置index",
+    "comment": "重置 DataFrame 索引为默认整数索引",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.fill_na": {
+    "title": "填充NaN",
+    "comment": "使用固定值或 ffill/bfill/mean/median/mode 填充缺失值",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.copy_column": {
+    "title": "复制列",
+    "comment": "复制 DataFrame 中的指定列为新列",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.to_list": {
+    "title": "DataFrame转list",
+    "comment": "将 DataFrame 转换为二维列表或字典列表",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.column_to_list": {
+    "title": "列转化列表",
+    "comment": "将 DataFrame 的指定列转换为 Python 列表",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.drop_duplicates": {
+    "title": "去重",
+    "comment": "去除 DataFrame 中的重复行",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.sort_values": {
+    "title": "排序",
+    "comment": "按一列或多列对 DataFrame 进行升序/降序排序",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.select_columns": {
+    "title": "按列取出df",
+    "comment": "按列名子集提取新的 DataFrame",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.groupby_mean": {
+    "title": "统计分组平均值",
+    "comment": "按指定列分组并计算平均值",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.groupby_sum": {
+    "title": "统计分组求和",
+    "comment": "按指定列分组并计算求和",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.groupby_max": {
+    "title": "统计分组最大值",
+    "comment": "按指定列分组并计算最大值",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.groupby_min": {
+    "title": "统计分组最小值",
+    "comment": "按指定列分组并计算最小值",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.concat_dataframes": {
+    "title": "concat(合并)",
+    "comment": "沿行或列方向合并多个 DataFrame",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.to_datetime": {
+    "title": "df列转时间格式",
+    "comment": "将 DataFrame 指定列转换为日期时间或指定时间格式字符串",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.apply_func": {
+    "title": "apply(批量函数处理)",
+    "comment": "对 DataFrame 指定列或行批量应用函数/表达式",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.filter_single": {
+    "title": "df表格过滤(单条件)",
+    "comment": "按单个条件过滤 DataFrame 行",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.filter_multi": {
+    "title": "df表格过滤(多条件)",
+    "comment": "按多个条件（AND/OR 或 query 表达式）过滤 DataFrame 行",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.read_excel": {
+    "title": "读取Excel",
+    "comment": "从 Excel 文件读取工作表为 DataFrame",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.read_csv": {
+    "title": "读取CSV",
+    "comment": "从 CSV 文件读取数据为 DataFrame",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.merge_dataframes": {
+    "title": "merge(拼接)",
+    "comment": "按键列对两个 DataFrame 执行 SQL 风格拼接（inner/left/right/outer）",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.update_database": {
+    "title": "更新数据库",
+    "comment": "根据主键列将 DataFrame 数据批量更新到数据库表（支持 upsert）",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.read_database": {
+    "title": "数据库读取",
+    "comment": "执行 SQL 查询或读取整表为 DataFrame",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.batch_insert_database": {
+    "title": "批量插入数据库",
+    "comment": "将 DataFrame 数据分批写入数据库表",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.create_dataframe": {
+    "title": "创建DataFrame",
+    "comment": "从二维列表、字典列表、字典或 JSON 字符串创建 DataFrame",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.change_column_type": {
+    "title": "修改df列类型",
+    "comment": "修改 DataFrame 指定列的数据类型（int/float/str/bool/datetime/category）",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.get_columns": {
+    "title": "获取df列名",
+    "comment": "获取 DataFrame 的全部列名列表",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.get_info": {
+    "title": "获取df信息",
+    "comment": "获取 DataFrame 行列维度、字段类型、空值统计与前几行预览",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.export_excel": {
+    "title": "导出excel",
+    "comment": "将 DataFrame 导出为 Excel (.xlsx) 文件",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.export_html": {
+    "title": "导出html",
+    "comment": "将 DataFrame 导出为 HTML 表格字符串或 HTML 文件",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.export_csv": {
+    "title": "导出csv",
+    "comment": "将 DataFrame 导出为 CSV 文件",
+    "inputList": {},
+    "outputList": {}
   }
 }

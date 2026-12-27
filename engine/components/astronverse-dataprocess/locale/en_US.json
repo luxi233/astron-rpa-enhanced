@@ -1516,5 +1516,203 @@
         "tip": "Dict with translated_text, source_lang, target_lang, and provider"
       }
     }
+  },
+  "DataFrameExt.rename_columns": {
+    "title": "Rename Columns",
+    "comment": "Rename Columns",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.add_column": {
+    "title": "Add Column",
+    "comment": "Add Column",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.set_index": {
+    "title": "Set Index",
+    "comment": "Set Index",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.reset_index": {
+    "title": "Reset Index",
+    "comment": "Reset Index",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.fill_na": {
+    "title": "Fill NaN",
+    "comment": "Fill NaN",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.copy_column": {
+    "title": "Copy Column",
+    "comment": "Copy Column",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.to_list": {
+    "title": "DataFrame to List",
+    "comment": "DataFrame to List",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.column_to_list": {
+    "title": "Column to List",
+    "comment": "Column to List",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.drop_duplicates": {
+    "title": "Drop Duplicates",
+    "comment": "Drop Duplicates",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.sort_values": {
+    "title": "Sort Values",
+    "comment": "Sort Values",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.select_columns": {
+    "title": "Select Columns",
+    "comment": "Select Columns",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.groupby_mean": {
+    "title": "GroupBy Mean",
+    "comment": "GroupBy Mean",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.groupby_sum": {
+    "title": "GroupBy Sum",
+    "comment": "GroupBy Sum",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.groupby_max": {
+    "title": "GroupBy Max",
+    "comment": "GroupBy Max",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.groupby_min": {
+    "title": "GroupBy Min",
+    "comment": "GroupBy Min",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.concat_dataframes": {
+    "title": "Concat DataFrames",
+    "comment": "Concat DataFrames",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.to_datetime": {
+    "title": "Convert Column to Datetime",
+    "comment": "Convert Column to Datetime",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.apply_func": {
+    "title": "Apply Function",
+    "comment": "Apply Function",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.filter_single": {
+    "title": "Filter DataFrame (Single)",
+    "comment": "Filter DataFrame (Single)",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.filter_multi": {
+    "title": "Filter DataFrame (Multi)",
+    "comment": "Filter DataFrame (Multi)",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.read_excel": {
+    "title": "Read Excel to DataFrame",
+    "comment": "Read Excel to DataFrame",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.read_csv": {
+    "title": "Read CSV to DataFrame",
+    "comment": "Read CSV to DataFrame",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.merge_dataframes": {
+    "title": "Merge DataFrames",
+    "comment": "Merge DataFrames",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.update_database": {
+    "title": "Update Database from DataFrame",
+    "comment": "Update Database from DataFrame",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.read_database": {
+    "title": "Read Database to DataFrame",
+    "comment": "Read Database to DataFrame",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.batch_insert_database": {
+    "title": "Batch Insert DataFrame to DB",
+    "comment": "Batch Insert DataFrame to DB",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.create_dataframe": {
+    "title": "Create DataFrame",
+    "comment": "Create DataFrame",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.change_column_type": {
+    "title": "Change Column Dtype",
+    "comment": "Change Column Dtype",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.get_columns": {
+    "title": "Get DataFrame Columns",
+    "comment": "Get DataFrame Columns",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.get_info": {
+    "title": "Get DataFrame Info",
+    "comment": "Get DataFrame Info",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.export_excel": {
+    "title": "Export DataFrame to Excel",
+    "comment": "Export DataFrame to Excel",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.export_html": {
+    "title": "Export DataFrame to HTML",
+    "comment": "Export DataFrame to HTML",
+    "inputList": {},
+    "outputList": {}
+  },
+  "DataFrameExt.export_csv": {
+    "title": "Export DataFrame to CSV",
+    "comment": "Export DataFrame to CSV",
+    "inputList": {},
+    "outputList": {}
   }
 }
