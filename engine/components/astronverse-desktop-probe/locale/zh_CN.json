@@ -122,5 +122,81 @@
         "tip": "符合搜索条件的控件节点列表"
       }
     }
+  },
+  "DesktopProbe.java_scrape_table_once": {
+    "title": "Java 单次表格数据抓取",
+    "comment": "通过 Java Access Bridge 单次抓取窗口 @{window_title} 中表格 @{table_name} 的数据，输出 @{table_data}",
+    "inputList": {
+      "window_title": {
+        "title": "Java 窗口标题",
+        "tip": "目标 Java 应用窗口标题（支持部分匹配，留空匹配当前前台 Java 窗口）"
+      },
+      "table_name": {
+        "title": "表格名称",
+        "tip": "目标 JTable 控件名称（可选，留空自动抓取首个表格）"
+      },
+      "include_header": {
+        "title": "包含表头",
+        "tip": "开启后在抓取结果中提取并返回表头列"
+      },
+      "output_format": {
+        "title": "输出格式",
+        "tip": "rows（二维列表）或 dicts（按表头映射的字典列表）"
+      },
+      "max_rows": {
+        "title": "最大抓取行数",
+        "tip": "限制最大抓取数据行数，0 表示不限制"
+      }
+    },
+    "outputList": {
+      "table_data": {
+        "title": "抓取结果",
+        "tip": "包含 headers、rows、row_count、col_count 的字典"
+      }
+    }
+  },
+  "DesktopProbe.java_scrape_table_multipage": {
+    "title": "Java 多页连续表格数据抓取",
+    "comment": "通过 Java Access Bridge 连续翻页抓取窗口 @{window_title} 中表格 @{table_name}（最多 @{max_pages} 页），输出 @{table_data}",
+    "inputList": {
+      "window_title": {
+        "title": "Java 窗口标题",
+        "tip": "目标 Java 应用窗口标题（支持部分匹配）"
+      },
+      "table_name": {
+        "title": "表格名称",
+        "tip": "目标 JTable 控件名称（可选）"
+      },
+      "next_button_name": {
+        "title": "下一页按钮名称",
+        "tip": "翻页按钮文本或控件名（如 下一页 / Next）"
+      },
+      "max_pages": {
+        "title": "最大抓取页数",
+        "tip": "连续翻页抓取的最大页数上限"
+      },
+      "include_header": {
+        "title": "包含表头",
+        "tip": "开启后提取首表的表头列"
+      },
+      "deduplicate": {
+        "title": "跨页行去重",
+        "tip": "开启后自动去除翻页过程中重复出现的行"
+      },
+      "output_format": {
+        "title": "输出格式",
+        "tip": "rows（二维列表）或 dicts（按表头映射的字典列表）"
+      },
+      "page_delay_seconds": {
+        "title": "翻页等待时间(秒)",
+        "tip": "点击下一页后的等待秒数，确保表格刷新完成"
+      }
+    },
+    "outputList": {
+      "table_data": {
+        "title": "多页抓取结果",
+        "tip": "包含 headers、rows、pages_scraped、row_count 的字典"
+      }
+    }
   }
 }

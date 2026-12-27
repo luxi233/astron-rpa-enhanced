@@ -1973,5 +1973,85 @@
         "tip": "包含分组数及生成的工作表名或文件路径列表的字典"
       }
     }
+  },
+  "WpsExt.embed_image_in_cell": {
+    "title": "单元格嵌入图片",
+    "comment": "将图片 @{image_path} 嵌入到 @{excel} 的单元格 @{cell} 中，输出 @{result}",
+    "inputList": {
+      "excel": {
+        "title": "Excel/WPS 文件或对象",
+        "tip": "表格文件路径或已打开的 Excel/WPS 对象"
+      },
+      "cell": {
+        "title": "目标单元格",
+        "tip": "A1 格式单元格坐标（如 B2）"
+      },
+      "image_path": {
+        "title": "图片路径",
+        "tip": "待嵌入的本地图片文件路径"
+      },
+      "sheet_name": {
+        "title": "工作表名称",
+        "tip": "目标工作表名称，留空使用当前活动表"
+      },
+      "fit_cell": {
+        "title": "自适应单元格尺寸",
+        "tip": "开启后按单元格宽高比例缩放图片以贴合单元格"
+      },
+      "col_width": {
+        "title": "设置列宽",
+        "tip": "可选：同时调整目标列宽"
+      },
+      "row_height": {
+        "title": "设置行高",
+        "tip": "可选：同时调整目标行高"
+      },
+      "wps_dispimg_formula": {
+        "title": "写入 WPS DISPIMG 公式",
+        "tip": "开启后同步写入 WPS 兼容的 DISPIMG 嵌入图片元数据"
+      },
+      "output_path": {
+        "title": "输出文件路径",
+        "tip": "另存为路径，留空则原地保存"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "嵌入结果",
+        "tip": "包含 cell、sheet_name、image_path、output_path、mode 的字典"
+      }
+    }
+  },
+  "WpsExt.execute_js_code": {
+    "title": "执行 JS 代码",
+    "comment": "在 WPS/JS 环境中执行脚本 @{js_code}，返回 @{result}",
+    "inputList": {
+      "js_code": {
+        "title": "JS 代码",
+        "tip": "待执行的 JavaScript / WPS JSA 脚本代码"
+      },
+      "excel": {
+        "title": "WPS/Excel 对象或路径",
+        "tip": "可选：关联的 WPS 表格对象或文件路径"
+      },
+      "macro_name": {
+        "title": "宏函数名",
+        "tip": "可选：若代码定义了入口函数名（如 main），执行后调用该函数"
+      },
+      "args": {
+        "title": "传入参数",
+        "tip": "可选：传递给 JS 宏函数的参数列表或字典"
+      },
+      "timeout": {
+        "title": "超时时间(秒)",
+        "tip": "脚本执行超时秒数"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "执行结果",
+        "tip": "包含 status、output、stdout、stderr、engine 的字典"
+      }
+    }
   }
 }

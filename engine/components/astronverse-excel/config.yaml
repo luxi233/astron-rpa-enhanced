@@ -248,3 +248,15 @@ atomic:
     icon: excel-split-cell
     path:
     - /atomicTree/document/document.Excel
+  WpsExt.embed_image_in_cell:
+    title: 单元格嵌入图片
+    comment: 将本地图片嵌入到 WPS/Excel 指定单元格内，并支持自适应单元格尺寸
+    icon: excel-insert-picture
+    path:
+    - /atomicTree/document/document.Excel
+  WpsExt.execute_js_code:
+    title: 执行 JS 代码
+    comment: 在 WPS 表格环境或本地 JS 运行时中执行 JS 宏/脚本代码并返回结果
+    icon: excel-run-macro
+    path:
+    - /atomicTree/document/document.Excel

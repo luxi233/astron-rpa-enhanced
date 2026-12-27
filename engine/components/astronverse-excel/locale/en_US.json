@@ -1973,5 +1973,85 @@
         "tip": "Dict with group count and created sheet names or file paths"
       }
     }
+  },
+  "WpsExt.embed_image_in_cell": {
+    "title": "Embed Image in Cell",
+    "comment": "Embed image @{image_path} into cell @{cell} of @{excel}, returning @{result}",
+    "inputList": {
+      "excel": {
+        "title": "Excel/WPS File or Object",
+        "tip": "Workbook path or opened Excel/WPS object"
+      },
+      "cell": {
+        "title": "Target Cell",
+        "tip": "A1-style cell coordinate (e.g. B2)"
+      },
+      "image_path": {
+        "title": "Image Path",
+        "tip": "Local image file path to embed"
+      },
+      "sheet_name": {
+        "title": "Sheet Name",
+        "tip": "Target worksheet name (active sheet if blank)"
+      },
+      "fit_cell": {
+        "title": "Fit to Cell",
+        "tip": "Resize image proportionally to fit inside cell bounds"
+      },
+      "col_width": {
+        "title": "Column Width",
+        "tip": "Optional column width to apply"
+      },
+      "row_height": {
+        "title": "Row Height",
+        "tip": "Optional row height to apply"
+      },
+      "wps_dispimg_formula": {
+        "title": "WPS DISPIMG Formula",
+        "tip": "Write WPS-compatible DISPIMG metadata when enabled"
+      },
+      "output_path": {
+        "title": "Output Path",
+        "tip": "Optional save-as path (saves in-place if blank)"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Embed Result",
+        "tip": "Dict with cell, sheet_name, image_path, output_path, and mode"
+      }
+    }
+  },
+  "WpsExt.execute_js_code": {
+    "title": "Execute JS Code",
+    "comment": "Execute JavaScript/WPS JSA code @{js_code}, returning @{result}",
+    "inputList": {
+      "js_code": {
+        "title": "JS Code",
+        "tip": "JavaScript or WPS JSA script to execute"
+      },
+      "excel": {
+        "title": "WPS/Excel Object or Path",
+        "tip": "Optional associated workbook object or path"
+      },
+      "macro_name": {
+        "title": "Macro Function Name",
+        "tip": "Optional entry function name to invoke"
+      },
+      "args": {
+        "title": "Arguments",
+        "tip": "Optional list/dict arguments passed to the JS function"
+      },
+      "timeout": {
+        "title": "Timeout (s)",
+        "tip": "Execution timeout in seconds"
+      }
+    },
+    "outputList": {
+      "result": {
+        "title": "Execution Result",
+        "tip": "Dict with status, output, stdout, stderr, and engine"
+      }
+    }
   }
 }

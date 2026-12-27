@@ -331,3 +331,303 @@ class DesktopProbe:
             "markdown_path": str(md_path),
             "node_count": len(tree_nodes),
         }
+
+    @staticmethod
+    def _find_jab_table_node(node: dict[str, Any], table_name: str = "") -> dict[str, Any] | None:
+        role = str(node.get("role") or node.get("class_name") or "").lower()
+        name = str(node.get("name") or node.get("object_name") or "").strip()
+        if "table" in role:
+            if not table_name or name == table_name or table_name.lower() in name.lower():
+                return node
+        for child in node.get("children") or []:
+            if isinstance(child, dict):
+                found = DesktopProbe._find_jab_table_node(child, table_name=table_name)
+                if found is not None:
+                    return found
+        return None
+
+    @staticmethod
+    def _extract_table_from_node(table_node: dict[str, Any]) -> tuple[list[str], list[list[str]]]:
+        headers: list[str] = [str(h) for h in (table_node.get("headers") or [])]
+        rows: list[list[str]] = []
+
+        if isinstance(table_node.get("rows"), list) and table_node["rows"]:
+            for r in table_node["rows"]:
+                if isinstance(r, (list, tuple)):
+                    rows.append([str(c if c is not None else "") for c in r])
+            return headers, rows
+
+        flat_cells: list[str] = []
+        for child in table_node.get("children") or []:
+            if not isinstance(child, dict):
+                continue
+            c_role = str(child.get("role") or child.get("class_name") or "").lower()
+            if "header" in c_role:
+                sub_children = child.get("children") or []
+                if sub_children:
+                    for hc in sub_children:
+                        if isinstance(hc, dict):
+                            headers.append(str(hc.get("name") or hc.get("text") or ""))
+                else:
+                    headers.append(str(child.get("name") or child.get("text") or ""))
+            elif "row" in c_role:
+                row_vals = [
+                    str(cell.get("text") if cell.get("text") is not None else cell.get("name", ""))
+                    for cell in (child.get("children") or [])
+                    if isinstance(cell, dict)
+                ]
+                rows.append(row_vals)
+            elif "cell" in c_role or "label" in c_role:
+                val = child.get("text") if child.get("text") is not None else child.get("name", "")
+                flat_cells.append(str(val))
+
+        if not rows and flat_cells:
+            col_count = int(table_node.get("column_count") or len(headers) or 1)
+            for idx in range(0, len(flat_cells), max(1, col_count)):
+                rows.append(flat_cells[idx : idx + max(1, col_count)])
+
+        return headers, rows
+
+    @staticmethod
+    @atomicMg.atomic(
+        "DesktopProbe",
+        inputList=[
+            atomicMg.param(
+                "window_title",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "table_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "include_header",
+                types="Bool",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SWITCH.value),
+            ),
+            atomicMg.param(
+                "output_format",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "max_rows",
+                types="Int",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[
+            atomicMg.param("table_data", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def java_scrape_table_once(
+        window_title: str = "",
+        table_name: str = "",
+        include_header: bool = True,
+        output_format: str = "rows",
+        max_rows: int = 0,
+        _bridge: Callable[[str], dict[str, Any]] | None = None,
+    ) -> dict[str, Any]:
+        """Java 单次表格数据抓取：从 Java Swing/AWT JTable 控件抓取当前页表格数据。"""
+        fmt = str(output_format or "rows").strip().lower()
+        if fmt not in {"rows", "dicts"}:
+            raise ValueError("output_format must be 'rows' or 'dicts'")
+
+        if _bridge is not None:
+            raw_tree = _bridge(window_title)
+        else:
+            if os.name != "nt":
+                raise RuntimeError("Live Java table scraping requires Windows with Java Access Bridge enabled.")
+            raise RuntimeError("No active JAB bridge session bound; pass a bridge or run on Windows JAB host.")
+
+        table_node = DesktopProbe._find_jab_table_node(raw_tree, table_name=table_name)
+        if table_node is None:
+            raise LookupError(f"Java table control not found (table_name={table_name!r})")
+
+        headers, data_rows = DesktopProbe._extract_table_from_node(table_node)
+        if max_rows and int(max_rows) > 0:
+            data_rows = data_rows[: int(max_rows)]
+
+        col_count = max([len(headers)] + [len(r) for r in data_rows] + [0])
+        norm_headers = headers if headers else [f"col_{i + 1}" for i in range(col_count)]
+
+        if fmt == "dicts":
+            out_rows: list[Any] = [
+                {
+                    norm_headers[i] if i < len(norm_headers) else f"col_{i + 1}": (r[i] if i < len(r) else "")
+                    for i in range(max(len(norm_headers), len(r)))
+                }
+                for r in data_rows
+            ]
+        else:
+            out_rows = ([headers] + data_rows) if (include_header and headers) else data_rows
+
+        return {
+            "ok": True,
+            "window_title": window_title,
+            "table_name": str(table_node.get("name") or table_name),
+            "headers": headers,
+            "rows": out_rows,
+            "row_count": len(data_rows),
+            "col_count": col_count,
+            "output_format": fmt,
+        }
+
+    @staticmethod
+    @atomicMg.atomic(
+        "DesktopProbe",
+        inputList=[
+            atomicMg.param(
+                "window_title",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "table_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "next_button_name",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "max_pages",
+                types="Int",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+            ),
+            atomicMg.param(
+                "include_header",
+                types="Bool",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SWITCH.value),
+            ),
+            atomicMg.param(
+                "deduplicate",
+                types="Bool",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.SWITCH.value),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "output_format",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+            atomicMg.param(
+                "page_delay_seconds",
+                types="Float",
+                required=False,
+                formType=AtomicFormTypeMeta(type=AtomicFormType.INPUT_VARIABLE_PYTHON.value),
+                level=AtomicLevel.ADVANCED.value,
+            ),
+        ],
+        outputList=[
+            atomicMg.param("table_data", types="Dict", formType=AtomicFormTypeMeta(type=AtomicFormType.RESULT.value))
+        ],
+    )
+    def java_scrape_table_multipage(
+        window_title: str = "",
+        table_name: str = "",
+        next_button_name: str = "下一页",
+        max_pages: int = 10,
+        include_header: bool = True,
+        deduplicate: bool = True,
+        output_format: str = "rows",
+        page_delay_seconds: float = 0.0,
+        _page_provider: Callable[[int], dict[str, Any]] | None = None,
+        _next_page_fn: Callable[[int, str], bool] | None = None,
+    ) -> dict[str, Any]:
+        """Java 多页连续表格数据抓取：循环抓取 Java JTable 并自动翻页合并结果。"""
+        import time
+
+        fmt = str(output_format or "rows").strip().lower()
+        if fmt not in {"rows", "dicts"}:
+            raise ValueError("output_format must be 'rows' or 'dicts'")
+        limit_pages = max(1, int(max_pages))
+        delay = max(0.0, float(page_delay_seconds or 0.0))
+
+        if _page_provider is None:
+            if os.name != "nt":
+                raise RuntimeError("Live Java multipage table scraping requires Windows with JAB enabled.")
+            raise RuntimeError("No active JAB bridge session bound; pass _page_provider or run on Windows JAB host.")
+
+        headers: list[str] = []
+        collected: list[list[str]] = []
+        seen_rows: set[tuple[str, ...]] = set()
+        prev_page_sig: tuple[tuple[str, ...], ...] | None = None
+        pages_scraped = 0
+
+        for page_num in range(1, limit_pages + 1):
+            raw_tree = _page_provider(page_num)
+            table_node = DesktopProbe._find_jab_table_node(raw_tree, table_name=table_name)
+            if table_node is None:
+                break
+            page_headers, page_rows = DesktopProbe._extract_table_from_node(table_node)
+            if not headers and page_headers:
+                headers = page_headers
+
+            page_sig = tuple(tuple(r) for r in page_rows)
+            if not page_rows or (prev_page_sig is not None and page_sig == prev_page_sig):
+                break
+            prev_page_sig = page_sig
+            pages_scraped += 1
+
+            for row in page_rows:
+                row_key = tuple(row)
+                if deduplicate:
+                    if row_key in seen_rows:
+                        continue
+                    seen_rows.add(row_key)
+                collected.append(row)
+
+            if page_num >= limit_pages:
+                break
+            if _next_page_fn is not None:
+                has_next = bool(_next_page_fn(page_num, next_button_name))
+                if not has_next:
+                    break
+            if delay > 0:
+                time.sleep(delay)
+
+        col_count = max([len(headers)] + [len(r) for r in collected] + [0])
+        norm_headers = headers if headers else [f"col_{i + 1}" for i in range(col_count)]
+
+        if fmt == "dicts":
+            out_rows: list[Any] = [
+                {
+                    norm_headers[i] if i < len(norm_headers) else f"col_{i + 1}": (r[i] if i < len(r) else "")
+                    for i in range(max(len(norm_headers), len(r)))
+                }
+                for r in collected
+            ]
+        else:
+            out_rows = ([headers] + collected) if (include_header and headers) else collected
+
+        return {
+            "ok": True,
+            "window_title": window_title,
+            "table_name": table_name,
+            "headers": headers,
+            "rows": out_rows,
+            "pages_scraped": pages_scraped,
+            "row_count": len(collected),
+            "col_count": col_count,
+            "output_format": fmt,
+        }

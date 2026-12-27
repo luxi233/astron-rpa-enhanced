@@ -122,5 +122,81 @@
         "tip": "List of matching UI tree nodes"
       }
     }
+  },
+  "DesktopProbe.java_scrape_table_once": {
+    "title": "Java Single-Page Table Scrape",
+    "comment": "Scrape table @{table_name} once from Java window @{window_title} into @{table_data}",
+    "inputList": {
+      "window_title": {
+        "title": "Java Window Title",
+        "tip": "Target Java window title (partial match; blank for active Java window)"
+      },
+      "table_name": {
+        "title": "Table Name",
+        "tip": "Optional JTable accessible name (blank picks first table)"
+      },
+      "include_header": {
+        "title": "Include Header",
+        "tip": "Include extracted header columns in result"
+      },
+      "output_format": {
+        "title": "Output Format",
+        "tip": "rows (2D list) or dicts (list of header-keyed dicts)"
+      },
+      "max_rows": {
+        "title": "Max Rows",
+        "tip": "Maximum rows to scrape (0 for unlimited)"
+      }
+    },
+    "outputList": {
+      "table_data": {
+        "title": "Scraped Table Data",
+        "tip": "Dict with headers, rows, row_count, and col_count"
+      }
+    }
+  },
+  "DesktopProbe.java_scrape_table_multipage": {
+    "title": "Java Multi-Page Table Scrape",
+    "comment": "Scrape table @{table_name} across up to @{max_pages} pages in Java window @{window_title} into @{table_data}",
+    "inputList": {
+      "window_title": {
+        "title": "Java Window Title",
+        "tip": "Target Java window title (partial match)"
+      },
+      "table_name": {
+        "title": "Table Name",
+        "tip": "Optional JTable accessible name"
+      },
+      "next_button_name": {
+        "title": "Next Page Button Name",
+        "tip": "Accessible name or label of the Next Page button"
+      },
+      "max_pages": {
+        "title": "Max Pages",
+        "tip": "Maximum number of pages to scrape"
+      },
+      "include_header": {
+        "title": "Include Header",
+        "tip": "Include header columns from the first page"
+      },
+      "deduplicate": {
+        "title": "Deduplicate Rows",
+        "tip": "Remove duplicate rows across pages"
+      },
+      "output_format": {
+        "title": "Output Format",
+        "tip": "rows (2D list) or dicts (list of header-keyed dicts)"
+      },
+      "page_delay_seconds": {
+        "title": "Page Delay (s)",
+        "tip": "Seconds to wait after clicking next page"
+      }
+    },
+    "outputList": {
+      "table_data": {
+        "title": "Multi-Page Table Data",
+        "tip": "Dict with headers, rows, pages_scraped, and row_count"
+      }
+    }
   }
 }

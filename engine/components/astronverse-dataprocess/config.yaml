@@ -297,3 +297,21 @@ atomic:
     icon: round-number
     path:
     - /atomicTree/data/data.Math
+  TranslateExt.convert_traditional_simplified:
+    title: 简体繁体转换
+    comment: 在简体中文与繁体中文之间进行文本转换
+    icon: string-convert
+    path:
+    - /atomicTree/data/data.String
+  TranslateExt.text_to_pinyin:
+    title: 文字转拼音
+    comment: 将中文文本转换为全拼、带声调拼音或首字母缩写
+    icon: string-convert
+    path:
+    - /atomicTree/data/data.String
+  TranslateExt.translate_zh_en:
+    title: 中英文翻译
+    comment: 将文本在中文与英文之间进行互译（支持自动检测方向）
+    icon: string-convert
+    path:
+    - /atomicTree/data/data.String

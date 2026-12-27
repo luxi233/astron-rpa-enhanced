@@ -1,1444 +1,1520 @@
 {
-    "DataProcess.set_variable_value": {
-        "title": "设置变量值",
-        "comment": "赋值 @{value} 给变量 @{variable_var}",
-        "inputList": {
-            "value": {
-                "title": "变量值",
-                "tip": "输入需要设置的变量值"
-            },
-            "variable_type": {
-                "title": "变量类型",
-                "tip": "选择需要设置的变量类型"
-            }
-        },
-        "outputList": {
-            "variable_var": {
-                "title": "设置后的变量值"
-            }
-        }
-    },
-    "DataConvertProcess.json_convertor": {
-        "title": "JSON字符串互转",
-        "comment": "将输入文本 @{input_data} 从JSON格式转换为字符串或从字符串格式转换为JSON格式，返回转换后的文本 @{json_convert_data}",
-        "inputList": {
-            "input_data": {
-                "title": "输入内容"
-            },
-            "convert_type": {
-                "title": "转换类型"
-            }
-        },
-        "outputList": {
-            "json_convert_data": {
-                "title": "转换结果"
-            }
-        }
-    },
-    "DataConvertProcess.json_extract": {
-        "title": "JSON数据提取",
-        "comment": "从数据 @{input_data} 中提取键名 @{key_name} 对应的所有值，返回列表 @{extracted_values}",
-        "inputList": {
-            "input_data": {
-                "title": "数据",
-                "tip": "支持字典、列表、JSON 字符串或包含嵌套 JSON 字符串的数据"
-            },
-            "key_name": {
-                "title": "待提取键名",
-                "tip": "要提取的键名（支持普通键名或点路径，如 user.email）"
-            },
-            "parse_nested_json": {
-                "title": "解析嵌套JSON字符串",
-                "tip": "开启后会自动解析字段值中嵌套的 JSON 字符串并继续递归提取"
-            },
-            "exact_match": {
-                "title": "键名精确匹配",
-                "tip": "开启区分大小写精确匹配，关闭则忽略键名大小写"
-            }
-        },
-        "outputList": {
-            "extracted_values": {
-                "title": "提取结果列表",
-                "tip": "包含所有匹配键名的值的列表，未匹配时返回空列表 []"
-            }
-        }
-    },
-    "DataConvertProcess.other_to_str": {
-        "title": "其他格式转文本",
-        "comment": "将输入内容 @{input_data}（如数字、列表、字典等）转换为字符串格式，返回转换后的结果 @{other_convert_str}",
-        "inputList": {
-            "input_data": {
-                "title": "输入内容"
-            }
-        },
-        "outputList": {
-            "other_convert_str": {
-                "title": "转换结果",
-                "tip": "返回转换为字符串的结果"
-            }
-        }
-    },
-    "DataConvertProcess.str_to_other": {
-        "title": "文本转其他格式",
-        "comment": "将输入文本（字符串） @{input_data} 转换为其他格式，返回转换后的结果 @{str_convert_other}",
-        "inputList": {
-            "input_data": {
-                "title": "输入内容"
-            },
-            "convert_type": {
-                "title": "转换类型"
-            }
-        },
-        "outputList": {
-            "str_convert_other": {
-                "title": "转换结果"
-            }
-        }
-    },
-    "DictProcess.create_new_dict": {
-        "title": "创建新字典",
-        "comment": "创建一个字典，返回创建的字典 @{created_new_dict_data}",
-        "inputList": {
-            "dict_data": {
-                "title": "字典数据"
-            }
-        },
-        "outputList": {
-            "created_new_dict_data": {
-                "title": "新创建的字典"
-            }
-        }
-    },
-    "DictProcess.set_value_to_dict": {
-        "title": "字典设置值",
-        "comment": "设置字典 @{dict_data} 的键为 @{dict_key} ，值为 @{value} ，返回设置后的字典 @{inserted_dict_data}",
-        "inputList": {
-            "dict_data": {
-                "title": "字典数据"
-            },
-            "dict_key": {
-                "title": "键（key）"
-            },
-            "value": {
-                "title": "值（value）"
-            }
-        },
-        "outputList": {
-            "inserted_dict_data": {
-                "title": "设置后的字典"
-            }
-        }
-    },
-    "DictProcess.delete_value_from_dict": {
-        "title": "字典删除值",
-        "comment": "从字典 @{dict_data} 中删除键为 @{dict_key} 的值，返回删除后的字典 @{deleted_dict_data}",
-        "inputList": {
-            "dict_data": {
-                "title": "字典数据"
-            },
-            "dict_key": {
-                "title": "键（key）"
-            }
-        },
-        "outputList": {
-            "deleted_dict_data": {
-                "title": "删除后的字典"
-            }
-        }
-    },
-    "DictProcess.get_value_from_dict": {
-        "title": "字典获取值",
-        "comment": "获取字典 @{dict_data} 的键为 @{dict_key} 的值 @{get_dict_value}",
-        "inputList": {
-            "dict_data": {
-                "title": "字典数据"
-            },
-            "dict_key": {
-                "title": "键（key）"
-            },
-            "fail_option": {
-                "title": "键不存在时处理方式",
-                "tip": "键不存在时是否抛出异常或返回默认值"
-            },
-            "default_value": {
-                "title": "默认值"
-            }
-        },
-        "outputList": {
-            "get_dict_value": {
-                "title": "字典值"
-            }
-        }
-    },
-    "DictProcess.get_keys_from_dict": {
-        "title": "获取字典所有键",
-        "comment": "获取字典 @{dict_data} 的所有键 @{get_dict_keys}",
-        "inputList": {
-            "dict_data": {
-                "title": "字典数据"
-            }
-        },
-        "outputList": {
-            "get_dict_keys": {
-                "title": "键列表"
-            }
-        }
-    },
-    "DictProcess.get_values_from_dict": {
-        "title": "获取字典所有值",
-        "comment": "获取字典 @{dict_data} 的所有值 @{get_dict_values}",
-        "inputList": {
-            "dict_data": {
-                "title": "字典数据"
-            }
-        },
-        "outputList": {
-            "get_dict_values": {
-                "title": "值列表"
-            }
-        }
-    },
-    "ListProcess.create_new_list": {
-        "title": "创建新列表",
-        "comment": "创建一个 @{list_type} 类型的列表，返回创建的列表 @{created_list_data}",
-        "inputList": {
-            "list_type": {
-                "title": "列表类型",
-                "tip": "请选择要创建的列表类型"
-            },
-            "size": {
-                "title": "列表长度",
-                "tip": "请输入要创建的列表长度"
-            },
-            "value": {
-                "title": "列表初始值",
-                "tip": "请输入列表的初始值"
-            },
-            "custom_list": {
-                "title": "自定义列表",
-                "tip": "自定义列表内容，多个元素用逗号分隔"
-            }
-        },
-        "outputList": {
-            "created_list_data": {
-                "title": "创建的列表",
-                "tip": "返回新创建的列表"
-            }
-        }
-    },
-    "ListProcess.clear_list": {
-        "title": "清空列表",
-        "comment": "清空列表 @{list_data} ，返回清空后的列表 @{cleared_list_data}",
-        "inputList": {
-            "list_data": {
-                "title": "列表数据"
-            }
-        },
-        "outputList": {
-            "cleared_list_data": {
-                "title": "清空后的列表"
-            }
-        }
-    },
-    "ListProcess.insert_value_to_list": {
-        "title": "列表插入值",
-        "comment": "将值 @{value} 插入到列表 @{list_data} 的 @{insert_method} 位置 @{index} ，返回插入后的列表 @{inserted_list_data}",
-        "inputList": {
-            "list_data": {
-                "title": "列表数据"
-            },
-            "value": {
-                "title": "插入值"
-            },
-            "insert_method": {
-                "title": "插入方式",
-                "tip": "请选择插入方式，如追加或指定位置插入"
-            },
-            "index": {
-                "title": "插入位置"
-            }
-        },
-        "outputList": {
-            "inserted_list_data": {
-                "title": "插入后的列表",
-                "tip": "返回插入值后的新列表"
-            }
-        }
-    },
-    "ListProcess.change_value_in_list": {
-        "title": "列表修改值",
-        "comment": "将列表 @{list_data} 的 @{index} 位置的值修改为 @{new_value} ，返回修改后的列表 @{changed_list_data}",
-        "inputList": {
-            "list_data": {
-                "title": "列表数据"
-            },
-            "index": {
-                "title": "位置索引",
-                "tip": "填写需要修改值的位置索引，从0开始，修改第一个值索引为0，修改第二个值索引为1，以此类推"
-            },
-            "new_value": {
-                "title": "新值"
-            }
-        },
-        "outputList": {
-            "changed_list_data": {
-                "title": "修改后的列表"
-            }
-        }
-    },
-    "ListProcess.get_list_position": {
-        "title": "获取值在列表位置",
-        "comment": "获取值 @{value} 在列表 @{list_data} 的位置 @{get_list_position}",
-        "inputList": {
-            "list_data": {
-                "title": "列表数据"
-            },
-            "value": {
-                "title": "值"
-            }
-        },
-        "outputList": {
-            "get_list_position": {
-                "title": "位置索引"
-            }
-        }
-    },
-    "ListProcess.remove_value_from_list": {
-        "title": "列表删除值",
-        "comment": "以 @{del_mode} 方式，从列表 @{list_data} 删除指定的值 @{del_value} 或位置 @{del_pos} 的元素，返回删除后的列表 @{removed_list_data}",
-        "inputList": {
-            "list_data": {
-                "title": "列表数据"
-            },
-            "del_mode": {
-                "title": "删除方式",
-                "tip": "请选择删除方式，如按值删除或按索引删除"
-            },
-            "del_value": {
-                "title": "删除值"
-            },
-            "del_pos": {
-                "title": "删除位置",
-                "tip": "可指定单个或多个位置数据，多个位置索引之间用逗号隔开，如：1,3,5"
-            }
-        },
-        "outputList": {
-            "removed_list_data": {
-                "title": "删除后的列表",
-                "tip": "返回删除元素后的新列表"
-            }
-        }
-    },
-    "ListProcess.sort_list": {
-        "title": "列表排序",
-        "comment": "对列表 @{list_data} 进行 @{sort_method} 排序，返回排序后的列表 @{sorted_list_data}",
-        "inputList": {
-            "list_data": {
-                "title": "列表数据"
-            },
-            "sort_method": {
-                "title": "排序方式"
-            }
-        },
-        "outputList": {
-            "sorted_list_data": {
-                "title": "排序后的列表"
-            }
-        }
-    },
-    "ListProcess.random_shuffle_list": {
-        "title": "列表随机打乱顺序",
-        "comment": "对列表 @{list_data} 进行随机打乱顺序，返回打乱顺序后的列表 @{shuffled_list_data}",
-        "inputList": {
-            "list_data": {
-                "title": "列表数据"
-            }
-        },
-        "outputList": {
-            "shuffled_list_data": {
-                "title": "打乱顺序后的列表"
-            }
-        }
-    },
-    "ListProcess.filter_elements_from_list": {
-        "title": "剔除列表中的多项",
-        "comment": "从列表 @{list_data_1} 中剔除列表 @{list_data_2} 中的元素，返回剔除后的列表 @{filter_list_data}",
-        "inputList": {
-            "list_data_1": {
-                "title": "待处理列表",
-                "tip": "填写需要处理的列表"
-            },
-            "list_data_2": {
-                "title": "剔除元素列表",
-                "tip": "填写需要剔除的元素列表，如果待处理列表中有剔除元素列表中的元素，则剔除"
-            }
-        },
-        "outputList": {
-            "filter_list_data": {
-                "title": "剔除后的列表",
-                "tip": "返回剔除后的列表"
-            }
-        }
-    },
-    "ListProcess.reverse_list": {
-        "title": "列表反转",
-        "comment": "将列表 @{list_data} 反转，返回反转后的列表 @{reversed_list_data}",
-        "inputList": {
-            "list_data": {
-                "title": "列表数据"
-            }
-        },
-        "outputList": {
-            "reversed_list_data": {
-                "title": "反转后的列表"
-            }
-        }
-    },
-    "ListProcess.merge_list": {
-        "title": "列表合并",
-        "comment": "将列表 @{list_data_1} 和列表 @{list_data_2} 合并为一个列表 @{merged_list_data}",
-        "inputList": {
-            "list_data_1": {
-                "title": "第一个列表"
-            },
-            "list_data_2": {
-                "title": "第二个列表"
-            }
-        },
-        "outputList": {
-            "merged_list_data": {
-                "title": "合并后的列表"
-            }
-        }
-    },
-    "ListProcess.get_unique_list": {
-        "title": "列表去重",
-        "comment": "将列表 @{list_data} 去重，返回去重后的列表 @{unique_list_data}",
-        "inputList": {
-            "list_data": {
-                "title": "列表数据"
-            }
-        },
-        "outputList": {
-            "unique_list_data": {
-                "title": "去重后的列表"
-            }
-        }
-    },
-    "ListProcess.get_common_elements_from_list": {
-        "title": "获取两个列表的重复项",
-        "comment": "获取列表 @{list_data_1} 和列表 @{list_data_2} 的重复项，返回重复项列表 @{common_list_data}",
-        "inputList": {
-            "list_data_1": {
-                "title": "第一个列表"
-            },
-            "list_data_2": {
-                "title": "第二个列表"
-            }
-        },
-        "outputList": {
-            "common_list_data": {
-                "title": "重复项列表"
-            }
-        }
-    },
-    "ListProcess.get_value_from_list": {
-        "title": "根据索引获取列表值",
-        "comment": "根据索引 @{index} 获取列表 @{list_data} 的值 @{get_list_value}",
-        "inputList": {
-            "list_data": {
-                "title": "列表数据"
-            },
-            "index": {
-                "title": "索引"
-            }
-        },
-        "outputList": {
-            "get_list_value": {
-                "title": "值"
-            }
-        }
-    },
-    "ListProcess.get_length_of_list": {
-        "title": "获取列表长度",
-        "comment": "获取列表 @{list_data} 的长度 @{get_list_length}",
-        "inputList": {
-            "list_data": {
-                "title": "列表数据"
-            }
-        },
-        "outputList": {
-            "get_list_length": {
-                "title": "长度"
-            }
-        }
-    },
-    "MathProcess.generate_random_number": {
-        "title": "生成随机数",
-        "comment": "生成 @{number_type} 类型 @{size} 个随机数，范围为 @{start} 到 @{end} ，返回生成的随机数 @{generated_random_numbers}",
-        "inputList": {
-            "number_type": {
-                "title": "随机数类型"
-            },
-            "size": {
-                "title": "随机数个数"
-            },
-            "start": {
-                "title": "开始范围"
-            },
-            "end": {
-                "title": "结束范围"
-            }
-        },
-        "outputList": {
-            "generated_random_numbers": {
-                "title": "生成的随机数"
-            }
-        }
-    },
-    "MathProcess.get_rounding_number": {
-        "title": "四舍五入",
-        "comment": "将数字 @{number} 四舍五入 @{precision} 位，返回四舍五入后的数字 @{rounding_number}",
-        "inputList": {
-            "number": {
-                "title": "原有数据"
-            },
-            "precision": {
-                "title": "精度",
-                "tip": "可填写小数位数，如填写2，则四舍五入到小数点后2位；也支持填写负数和0，如填写-2，则四舍五入到小数点前2位"
-            }
-        },
-        "outputList": {
-            "rounding_number": {
-                "title": "四舍五入后的数字"
-            }
-        }
-    },
-    "MathProcess.self_calculation_number": {
-        "title": "自增自减",
-        "comment": "对数字 @{number} 自增或自减 @{add_sub_number} ，返回计算后的结果 @{self_calculation_number}",
-        "inputList": {
-            "number": {
-                "title": "原数据"
-            },
-            "add_sub": {
-                "title": "自增/自减",
-                "tip": "选择是自增还是自减"
-            },
-            "add_sub_number": {
-                "title": "自增或自减的数字"
-            }
-        },
-        "outputList": {
-            "self_calculation_number": {
-                "title": "自增自减后的结果"
-            }
-        }
-    },
-    "MathProcess.get_absolute_number": {
-        "title": "获取绝对值",
-        "comment": "获取数字 @{raw_number} 的绝对值 @{absolute_number}",
-        "inputList": {
-            "raw_number": {
-                "title": "原数据"
-            }
-        },
-        "outputList": {
-            "absolute_number": {
-                "title": "原数据绝对值"
-            }
-        }
-    },
-    "MathProcess.calculate_expression": {
-        "title": "数学计算",
-        "comment": "进行基本的数学计算 @{left}  @{operator}  @{right} ，返回计算结果 @{calculation_number}",
-        "inputList": {
-            "left": {
-                "title": "运算符左侧值"
-            },
-            "operator": {
-                "title": "运算符"
-            },
-            "right": {
-                "title": "运算符右侧值"
-            },
-            "handle_method": {
-                "title": "返回值处理方式"
-            },
-            "precision": {
-                "title": "四舍五入保留位数"
-            }
-        },
-        "outputList": {
-            "calculation_number": {
-                "title": "计算结果"
-            }
-        }
-    },
-    "StringProcess.extract_content_from_string": {
-        "title": "文本提取内容",
-        "comment": "从文本 @{text} 中提取 @{extract_type} 类型的内容",
-        "inputList": {
-            "text": {
-                "title": "原文本",
-                "tip": "输入需要提取内容的文本"
-            },
-            "extract_type": {
-                "title": "提取类型",
-                "tip": "选择需要提取的类型"
-            },
-            "regex_formula": {
-                "title": "正则表达式",
-                "tip": "输入正则表达式，例如[\\u4e00-\\u9fff]用于提取中文，\\d用于提取数字，[a-zA-Z]用于提取英文等"
-            },
-            "first_flag": {
-                "title": "仅提取第一项匹配内容",
-                "tip": "是否仅提取第一项匹配内容"
-            }
-        },
-        "outputList": {
-            "extract_from_string": {
-                "title": "提取内容",
-                "tip": "返回提取的内容"
-            }
-        }
-    },
-    "StringProcess.replace_content_in_string": {
-        "title": "文本替换内容",
-        "comment": "将文本 @{text} 中的 @{replace_type} 类型内容替换为 @{new_value}",
-        "inputList": {
-            "text": {
-                "title": "原文本",
-                "tip": "输入需要替换内容的文本"
-            },
-            "replace_type": {
-                "title": "替换类型",
-                "tip": "选择需要替换的类型"
-            },
-            "replaced_string": {
-                "title": "需要替换的字符串",
-                "tip": "输入需要替换的字符串"
-            },
-            "regex_formula": {
-                "title": "用正则表达式替换",
-                "tip": "输入正则表达式用于替换内容"
-            },
-            "new_value": {
-                "title": "替换为",
-                "tip": "输入新值"
-            },
-            "first_flag": {
-                "title": "仅替换第一项匹配内容",
-                "tip": "是否仅替换第一项匹配内容"
-            },
-            "ignore_case_flag": {
-                "title": "忽略大小写",
-                "tip": "是否忽略大小写"
-            }
-        },
-        "outputList": {
-            "replaced_content_string": {
-                "title": "替换后的文本",
-                "tip": "返回替换后的文本"
-            }
-        }
-    },
-    "StringProcess.merge_list_to_string": {
-        "title": "列表聚合为文本",
-        "comment": "将列表 @{list_data} 中的内容聚合为文本 @{merged_string_from_list}",
-        "inputList": {
-            "list_data": {
-                "title": "列表数据",
-                "tip": "输入需要聚合的列表数据"
-            },
-            "separator": {
-                "title": "分隔符",
-                "tip": "输入分隔符"
-            }
-        },
-        "outputList": {
-            "merged_string_from_list": {
-                "title": "聚合后的文本",
-                "tip": "返回聚合后的文本"
-            }
-        }
-    },
-    "StringProcess.split_string_to_list": {
-        "title": "文本分割为列表",
-        "comment": "将文本 @{string_data} 按 @{separator} 分割为列表 @{split_list_from_string}",
-        "inputList": {
-            "string_data": {
-                "title": "文本数据",
-                "tip": "输入需要分割的文本数据"
-            },
-            "separator": {
-                "title": "分隔符",
-                "tip": "输入分隔符"
-            }
-        },
-        "outputList": {
-            "split_list_from_string": {
-                "title": "分割后的列表",
-                "tip": "返回分割后的列表"
-            }
-        }
-    },
-    "StringProcess.concatenate_string": {
-        "title": "文本合并",
-        "comment": "将 @{string_data_1} 和 @{string_data_2} 合并为 @{concat_string}",
-        "inputList": {
-            "string_data_1": {
-                "title": "第一个文本",
-                "tip": "输入需要合并的第一个文本"
-            },
-            "string_data_2": {
-                "title": "第二个文本",
-                "tip": "输入需要合并的第二个文本"
-            },
-            "concat_type": {
-                "title": "合并类型",
-                "tip": "选择需要合并的类型，可以自定义分隔符"
-            },
-            "separator": {
-                "title": "分隔符",
-                "tip": "输入分隔符"
-            }
-        },
-        "outputList": {
-            "concat_string": {
-                "title": "合并后的文本",
-                "tip": "返回合并后的文本"
-            }
-        }
-    },
-    "StringProcess.fill_string_to_length": {
-        "title": "文本补齐至固定长度",
-        "comment": "将文本 @{string_data} 补齐至 @{total_length} 长度，补齐方式为 @{fill_type}",
-        "inputList": {
-            "string_data": {
-                "title": "文本数据",
-                "tip": "输入需要补齐的文本数据"
-            },
-            "add_str": {
-                "title": "补齐字符"
-            },
-            "total_length": {
-                "title": "总长度",
-                "tip": "输入需要补齐的总长度"
-            },
-            "fill_type": {
-                "title": "补齐方式",
-                "tip": "选择补齐方式，可以选择左补齐、右补齐"
-            }
-        },
-        "outputList": {
-            "complete_string": {
-                "title": "补齐后的文本"
-            }
-        }
-    },
-    "StringProcess.strip_string": {
-        "title": "文本去除两侧空格",
-        "comment": "将文本 @{string_data} 两侧的空格去除 @{stripped_string}",
-        "inputList": {
-            "string_data": {
-                "title": "文本数据"
-            },
-            "strip_method": {
-                "title": "去除方式"
-            }
-        },
-        "outputList": {
-            "stripped_string": {
-                "title": "去除两侧空格后的文本"
-            }
-        }
-    },
-    "StringProcess.cut_string_to_length": {
-        "title": "截取固定长度文本",
-        "comment": "将文本 @{string_data} 截取 @{length} 长度，截取方式为 @{cut_type} ，返回截取后的文本 @{cut_string}",
-        "inputList": {
-            "string_data": {
-                "title": "截取文本"
-            },
-            "length": {
-                "title": "截取长度"
-            },
-            "cut_type": {
-                "title": "截取类型"
-            },
-            "index": {
-                "title": "从第几个字符开始截取"
-            },
-            "find_str": {
-                "title": "需要检索的字符串"
-            }
-        },
-        "outputList": {
-            "cut_string": {
-                "title": "截取后的文本"
-            }
-        }
-    },
-    "StringProcess.change_case_of_string": {
-        "title": "更改文本大小写",
-        "comment": "将文本 @{string_data} 的大小写更改为 @{case_type} ，返回更改后的文本 @{change_case_string}",
-        "inputList": {
-            "string_data": {
-                "title": "文本数据"
-            },
-            "case_type": {
-                "title": "大小写类型"
-            }
-        },
-        "outputList": {
-            "change_case_string": {
-                "title": "更改后的文本"
-            }
-        }
-    },
-    "StringProcess.get_string_length": {
-        "title": "获取文本长度",
-        "comment": "获取文本 @{string_data} 的长度 @{string_length}",
-        "inputList": {
-            "string_data": {
-                "title": "文本数据"
-            }
-        },
-        "outputList": {
-            "string_length": {
-                "title": "文本长度"
-            }
-        }
-    },
-    "TimeProcess.get_current_time": {
-        "title": "获取当前时间",
-        "comment": "获取当前时间，格式为 @{time_format}，返回当前时间对象 @{current_time}",
-        "inputList": {
-            "time_format": {
-                "title": "时间格式"
-            }
-        },
-        "outputList": {
-            "current_time": {
-                "title": "当前时间对象",
-                "tip": "返回值为时间对象，可通过快捷函数或转化原子能力输出字符串形式"
-            }
-        }
-    },
-    "TimeProcess.set_time": {
-        "title": "设置时间",
-        "comment": "设置时间 @{time}，设置方式为 @{change_type}，返回设置后的时间对象 @{set_time}",
-        "inputList": {
-            "time": {
-                "title": "时间对象"
-            },
-            "change_type": {
-                "title": "日期调整方式"
-            },
-            "seconds": {
-                "title": "秒"
-            },
-            "minutes": {
-                "title": "分"
-            },
-            "hours": {
-                "title": "时"
-            },
-            "days": {
-                "title": "天"
-            },
-            "months": {
-                "title": "月"
-            },
-            "years": {
-                "title": "年"
-            }
-        },
-        "outputList": {
-            "set_time": {
-                "title": "设置时间对象"
-            }
-        }
-    },
-    "TimeProcess.time_to_timestamp": {
-        "title": "时间对象转时间戳",
-        "comment": "将时间对象 @{time} 转换为 @{timestamp_unit} 精度的时间戳，返回转换后的时间戳 @{converted_timestamp}",
-        "inputList": {
-            "time": {
-                "title": "时间对象"
-            },
-            "timestamp_unit": {
-                "title": "时间戳精度"
-            }
-        },
-        "outputList": {
-            "converted_timestamp": {
-                "title": "时间戳"
-            }
-        }
-    },
-    "TimeProcess.timestamp_to_time": {
-        "title": "时间戳转时间对象",
-        "comment": "将时间戳 @{timestamp} 转换为时间对象 @{converted_time}",
-        "inputList": {
-            "timestamp": {
-                "title": "时间戳"
-            },
-            "time_zone": {
-                "title": "选择时区"
-            }
-        },
-        "outputList": {
-            "converted_time": {
-                "title": "时间对象"
-            }
-        }
-    },
-    "TimeProcess.get_time_difference": {
-        "title": "获取时间差",
-        "comment": "获取 @{time_1} 和 @{time_2} 之间的时间差，单位为 @{time_unit}，返回时间差 @{time_difference}",
-        "inputList": {
-            "time_1": {
-                "title": "时间对象1"
-            },
-            "time_2": {
-                "title": "时间对象2"
-            },
-            "time_unit": {
-                "title": "时间单位"
-            }
-        },
-        "outputList": {
-            "time_difference": {
-                "title": "时间差"
-            }
-        }
-    },
-    "TimeProcess.format_datetime": {
-        "title": "输出指定格式时间文本",
-        "comment": "将时间对象 @{time} 按照指定格式 @{format_type} 输出文本 @{format_datetime}",
-        "inputList": {
-            "time": {
-                "title": "时间对象"
-            },
-            "format_type": {
-                "title": "时间格式"
-            }
-        },
-        "outputList": {
-            "format_datetime": {
-                "title": "时间文本"
-            }
-        }
-    },
-    "options": {
-        "VariableType": {
-            "str": "字符串",
-            "int": "整数",
-            "float": "浮点数",
-            "bool": "布尔值",
-            "list": "列表",
-            "dict": "字典",
-            "json": "JSON",
-            "tuple": "元组",
-            "other": "其他"
-        },
-        "JSONConvertType": {
-            "json_to_str": "JSON转字符串",
-            "str_to_json": "字符串转JSON"
-        },
-        "StringConvertType": {
-            "str_to_list": "字符串转列表",
-            "str_to_dict": "字符串转字典",
-            "str_to_tuple": "字符串转元组",
-            "str_to_bool": "字符串转布尔值",
-            "str_to_int": "字符串转整数",
-            "str_to_float": "字符串转浮点数"
-        },
-        "NoKeyOptionType": {
-            "raise_error": "抛出异常",
-            "return_default": "返回默认值"
-        },
-        "ListType": {
-            "empty": "空列表",
-            "same_data": "相同元素列表",
-            "user_defined": "用户自定义列表"
-        },
-        "InsertMethodType": {
-            "append": "追加",
-            "index": "指定位置插入"
-        },
-        "DeleteMethodType": {
-            "index": "指定位置删除",
-            "value": "指定值删除"
-        },
-        "SortMethodType": {
-            "asc": "升序",
-            "desc": "降序"
-        },
-        "NumberType": {
-            "integer": "整数",
-            "float": "浮点数"
-        },
-        "AddSubType": {
-            "add": "加",
-            "sub": "减"
-        },
-        "MathOperatorType": {
-            "+": "加",
-            "-": "减",
-            "*": "乘",
-            "/": "除"
-        },
-        "MathRoundType": {
-            "round": "四舍五入",
-            "ceil": "向上取整",
-            "floor": "向下取整",
-            "none": "不做操作"
-        },
-        "ExtractType": {
-            "phone_number": "中国大陆手机号码",
-            "email": "邮箱地址",
-            "url": "网址",
-            "digit": "数字",
-            "id_number": "中国大陆身份证号码",
-            "regex": "正则表达式"
-        },
-        "Bool": {
-            "True": "是",
-            "False": "否"
-        },
-        "ReplaceType": {
-            "string": "字符串",
-            "phone_number": "中国大陆手机号码",
-            "email": "邮箱地址",
-            "url": "网址",
-            "digit": "数字",
-            "id_number": "中国大陆身份证号码",
-            "regex": "正则表达式"
-        },
-        "ConcatStringType": {
-            "none": "不使用分隔符",
-            "linebreak": "换行符",
-            "space": "空格（ ）",
-            "hyphen": "连字符（-）",
-            "underline": "下划线（_）",
-            "other": "自定义"
-        },
-        "FillStringType": {
-            "right": "右补齐",
-            "left": "左补齐"
-        },
-        "StripStringType": {
-            "left": "左侧",
-            "right": "右侧",
-            "both": "两侧"
-        },
-        "CutStringType": {
-            "first": "从第一个字符开始截取",
-            "index": "从指定位置开始截取",
-            "string": "从指定字符串开始截取"
-        },
-        "CaseChangeType": {
-            "upper": "全部大写",
-            "lower": "全部小写",
-            "caps": "首字母大写"
-        },
-        "TimeFormatType": {
-            "%Y-%m-%d": "年-月-日",
-            "%Y-%m-%d %H:%M:%S": "年-月-日 时:分:秒",
-            "%Y-%m-%d %H:%M": "年-月-日 时:分",
-            "%Y/%m/%d": "年/月/日",
-            "%Y/%m/%d %H:%M": "年/月/日 时:分",
-            "%Y/%m/%d %H:%M:%S": "年/月/日 时:分:秒",
-            "%Y%m%d": "年月日",
-            "%H:%M": "时:分",
-            "%H:%M:%S": "时:分:秒",
-            "%w": "一周的第几天",
-            "%j": "一年的第几天",
-            "%W": "一年的第几周",
-            "%Y年%m月%d日": "XXXX年XX月XX日",
-            "%Y年%m月%d日 %H:%M": "XXXX年XX月XX日 XX:XX",
-            "%Y年%m月%d日 %H:%M:%S": "XXXX年XX月XX日 XX:XX:XX"
-        },
-        "TimeChangeType": {
-            "maintain": "保持不变",
-            "add": "增加时间",
-            "sub": "减少时间"
-        },
-        "TimestampUnitType": {
-            "second": "秒",
-            "millisecond": "毫秒",
-            "microsecond": "微秒"
-        },
-        "TimeZoneType": {
-            "UTC": "UTC标准时间",
-            "local": "本地时间"
-        },
-        "TimeUnitType": {
-            "second": "秒",
-            "minute": "分",
-            "hour": "时",
-            "day": "天",
-            "month": "月",
-            "year": "年"
-        }
-    },
-    "TimeProcess.parse_datetime": {
-        "title": "解析日期时间文本",
-        "comment": "将日期时间文本解析为标准 Date 对象（支持自定义格式与自动识别）",
-        "inputList": {
-            "time_text": {
-                "title": "日期时间文本",
-                "tip": "待解析的日期或时间字符串"
-            },
-            "input_format": {
-                "title": "输入格式",
-                "tip": "可选的 strptime 格式字符串，留空则自动识别"
-            },
-            "output_format": {
-                "title": "输出时间格式",
-                "tip": "可选的格式化输出模板（如 %Y-%m-%d %H:%M:%S）"
-            }
-        },
-        "outputList": {
-            "parsed_time": {
-                "title": "解析结果",
-                "tip": "解析后的标准 Date 对象"
-            }
-        }
-    },
-    "TimeProcess.get_datetime_details": {
-        "title": "提取日期时间详情",
-        "comment": "提取日期时间的年、月、日、时、分、秒、星期、年内第几天、周数、季度与闰年信息",
-        "inputList": {
-            "time": {
-                "title": "日期时间",
-                "tip": "Date 对象、datetime 或日期时间字符串"
-            }
-        },
-        "outputList": {
-            "datetime_details": {
-                "title": "日期时间详情",
-                "tip": "包含各时间分量与日历属性的字典"
-            }
-        }
-    },
-    "MathExt.floor_div": {
-        "title": "取整除",
-        "comment": "计算 @{dividend} 除以 @{divisor} 的整除商，输出至 @{quotient}",
-        "inputList": {
-            "dividend": {
-                "title": "被除数",
-                "tip": "参与整除运算的被除数"
-            },
-            "divisor": {
-                "title": "除数",
-                "tip": "参与整除运算的除数（不能为 0）"
-            }
-        },
-        "outputList": {
-            "quotient": {
-                "title": "整除结果",
-                "tip": "整除运算得到的商"
-            }
-        }
-    },
-    "MathExt.random_choice": {
-        "title": "随机元素",
-        "comment": "从序列 @{sequence} 中随机抽取 @{count} 个元素，输出至 @{chosen}",
-        "inputList": {
-            "sequence": {
-                "title": "待选序列",
-                "tip": "列表、元组、字符串或集合"
-            },
-            "count": {
-                "title": "抽取数量",
-                "tip": "默认 1 返回单个元素，大于 1 返回列表"
-            },
-            "unique": {
-                "title": "不重复抽样",
-                "tip": "勾选则不放回抽样（数量不超过序列长度）"
-            },
-            "seed": {
-                "title": "随机种子",
-                "tip": "可选，指定种子以复现随机结果"
-            }
-        },
-        "outputList": {
-            "chosen": {
-                "title": "随机元素",
-                "tip": "抽取到的元素或元素列表"
-            }
-        }
-    },
-    "MathExt.random_int": {
-        "title": "整数随机数",
-        "comment": "在区间 [@{min_val}, @{max_val}] 内生成随机整数，输出至 @{random_value}",
-        "inputList": {
-            "min_val": {
-                "title": "最小值",
-                "tip": "随机整数闭区间下界"
-            },
-            "max_val": {
-                "title": "最大值",
-                "tip": "随机整数闭区间上界"
-            },
-            "count": {
-                "title": "生成数量",
-                "tip": "默认 1 返回单个整数，大于 1 返回列表"
-            },
-            "unique": {
-                "title": "不重复生成",
-                "tip": "勾选则生成互不相同的随机整数"
-            },
-            "seed": {
-                "title": "随机种子",
-                "tip": "可选，指定种子以复现随机结果"
-            }
-        },
-        "outputList": {
-            "random_value": {
-                "title": "随机整数",
-                "tip": "生成的随机整数或整数列表"
-            }
-        }
-    },
-    "MathExt.round_float": {
-        "title": "浮点舍入",
-        "comment": "按 @{rounding_mode} 规则将 @{number} 保留 @{ndigits} 位小数，输出至 @{rounded}",
-        "inputList": {
-            "number": {
-                "title": "数值",
-                "tip": "待舍入的数字或数字字符串"
-            },
-            "ndigits": {
-                "title": "保留小数位数",
-                "tip": "保留的小数位数，0 返回整数，负数按十/百位舍入"
-            },
-            "rounding_mode": {
-                "title": "舍入模式",
-                "tip": "四舍五入(half_up)或银行家舍入(half_even)"
-            }
-        },
-        "outputList": {
-            "rounded": {
-                "title": "舍入结果",
-                "tip": "舍入后的整数或浮点数"
-            }
-        }
-    },
-    "MathExt.trunc": {
-        "title": "取整",
-        "comment": "对 @{number} 向零取整，输出至 @{truncated}",
-        "inputList": {
-            "number": {
-                "title": "数值",
-                "tip": "待截断取整的数字"
-            }
-        },
-        "outputList": {
-            "truncated": {
-                "title": "取整结果",
-                "tip": "截断小数部分后的整数"
-            }
-        }
-    },
-    "MathExt.sqrt": {
-        "title": "平方根",
-        "comment": "计算 @{number} 的算术平方根，输出至 @{sqrt_value}",
-        "inputList": {
-            "number": {
-                "title": "数值",
-                "tip": "非负实数"
-            }
-        },
-        "outputList": {
-            "sqrt_value": {
-                "title": "平方根",
-                "tip": "算术平方根结果"
-            }
-        }
-    },
-    "MathExt.power": {
-        "title": "y次方",
-        "comment": "计算 @{base} 的 @{exponent} 次方，输出至 @{power_value}",
-        "inputList": {
-            "base": {
-                "title": "底数 x",
-                "tip": "幂运算底数"
-            },
-            "exponent": {
-                "title": "指数 y",
-                "tip": "幂运算指数"
-            }
-        },
-        "outputList": {
-            "power_value": {
-                "title": "幂结果",
-                "tip": "x 的 y 次方结果"
-            }
-        }
-    },
-    "MathExt.log10": {
-        "title": "log10对数",
-        "comment": "计算 @{number} 以 10 为底的对数，输出至 @{log10_value}",
-        "inputList": {
-            "number": {
-                "title": "真数",
-                "tip": "大于 0 的正实数"
-            }
-        },
-        "outputList": {
-            "log10_value": {
-                "title": "log10 结果",
-                "tip": "以 10 为底的对数值"
-            }
-        }
-    },
-    "MathExt.log": {
-        "title": "对数",
-        "comment": "计算 @{number} 的对数（底数 @{base}），输出至 @{log_value}",
-        "inputList": {
-            "number": {
-                "title": "真数",
-                "tip": "大于 0 的正实数"
-            },
-            "base": {
-                "title": "底数",
-                "tip": "可选，留空表示自然对数 ln"
-            }
-        },
-        "outputList": {
-            "log_value": {
-                "title": "对数结果",
-                "tip": "计算得到的对数值"
-            }
-        }
-    },
-    "MathExt.gcd": {
-        "title": "公约数",
-        "comment": "计算 @{a} 与 @{b} 的最大公约数，输出至 @{gcd_value}",
-        "inputList": {
-            "a": {
-                "title": "整数 A",
-                "tip": "第一个整数"
-            },
-            "b": {
-                "title": "整数 B",
-                "tip": "第二个整数"
-            },
-            "extra_numbers": {
-                "title": "附加整数列表",
-                "tip": "可选，参与求最大公约数的更多整数"
-            }
-        },
-        "outputList": {
-            "gcd_value": {
-                "title": "最大公约数",
-                "tip": "非负整数结果"
-            }
-        }
-    },
-    "MathExt.modulo": {
-        "title": "取余",
-        "comment": "计算 @{dividend} 除以 @{divisor} 的余数，输出至 @{remainder}",
-        "inputList": {
-            "dividend": {
-                "title": "被除数",
-                "tip": "参与取余运算的被除数"
-            },
-            "divisor": {
-                "title": "除数",
-                "tip": "参与取余运算的除数（不能为 0）"
-            }
-        },
-        "outputList": {
-            "remainder": {
-                "title": "余数",
-                "tip": "取余运算结果"
-            }
-        }
-    },
-    "MathExt.floor": {
-        "title": "小于取整",
-        "comment": "对 @{number} 向下取整，输出至 @{floor_value}",
-        "inputList": {
-            "number": {
-                "title": "数值",
-                "tip": "待向下取整的数字"
-            }
-        },
-        "outputList": {
-            "floor_value": {
-                "title": "向下取整结果",
-                "tip": "不大于该数的最大整数"
-            }
-        }
-    },
-    "MathExt.factorial": {
-        "title": "阶乘",
-        "comment": "计算 @{n} 的阶乘，输出至 @{factorial_value}",
-        "inputList": {
-            "n": {
-                "title": "非负整数 n",
-                "tip": "待求阶乘的非负整数"
-            }
-        },
-        "outputList": {
-            "factorial_value": {
-                "title": "阶乘结果",
-                "tip": "n! 整数结果"
-            }
-        }
-    },
-    "MathExt.abs_value": {
-        "title": "绝对值",
-        "comment": "计算 @{number} 的绝对值，输出至 @{abs_result}",
-        "inputList": {
-            "number": {
-                "title": "数值",
-                "tip": "待求绝对值的数字"
-            }
-        },
-        "outputList": {
-            "abs_result": {
-                "title": "绝对值",
-                "tip": "绝对值结果"
-            }
-        }
-    },
-    "MathExt.exp": {
-        "title": "e的x次方",
-        "comment": "计算自然常数 e 的 @{x} 次方，输出至 @{exp_value}",
-        "inputList": {
-            "x": {
-                "title": "指数 x",
-                "tip": "自然指数幂的指数值"
-            }
-        },
-        "outputList": {
-            "exp_value": {
-                "title": "e^x 结果",
-                "tip": "自然指数运算结果"
-            }
-        }
-    },
-    "MathExt.ceil": {
-        "title": "大于取整",
-        "comment": "对 @{number} 向上取整，输出至 @{ceil_value}",
-        "inputList": {
-            "number": {
-                "title": "数值",
-                "tip": "待向上取整的数字"
-            }
-        },
-        "outputList": {
-            "ceil_value": {
-                "title": "向上取整结果",
-                "tip": "不小于该数的最小整数"
-            }
-        }
+  "DataProcess.set_variable_value": {
+    "title": "设置变量值",
+    "comment": "赋值 @{value} 给变量 @{variable_var}",
+    "inputList": {
+      "value": {
+        "title": "变量值",
+        "tip": "输入需要设置的变量值"
+      },
+      "variable_type": {
+        "title": "变量类型",
+        "tip": "选择需要设置的变量类型"
+      }
+    },
+    "outputList": {
+      "variable_var": {
+        "title": "设置后的变量值"
+      }
     }
+  },
+  "DataConvertProcess.json_convertor": {
+    "title": "JSON字符串互转",
+    "comment": "将输入文本 @{input_data} 从JSON格式转换为字符串或从字符串格式转换为JSON格式，返回转换后的文本 @{json_convert_data}",
+    "inputList": {
+      "input_data": {
+        "title": "输入内容"
+      },
+      "convert_type": {
+        "title": "转换类型"
+      }
+    },
+    "outputList": {
+      "json_convert_data": {
+        "title": "转换结果"
+      }
+    }
+  },
+  "DataConvertProcess.json_extract": {
+    "title": "JSON数据提取",
+    "comment": "从数据 @{input_data} 中提取键名 @{key_name} 对应的所有值，返回列表 @{extracted_values}",
+    "inputList": {
+      "input_data": {
+        "title": "数据",
+        "tip": "支持字典、列表、JSON 字符串或包含嵌套 JSON 字符串的数据"
+      },
+      "key_name": {
+        "title": "待提取键名",
+        "tip": "要提取的键名（支持普通键名或点路径，如 user.email）"
+      },
+      "parse_nested_json": {
+        "title": "解析嵌套JSON字符串",
+        "tip": "开启后会自动解析字段值中嵌套的 JSON 字符串并继续递归提取"
+      },
+      "exact_match": {
+        "title": "键名精确匹配",
+        "tip": "开启区分大小写精确匹配，关闭则忽略键名大小写"
+      }
+    },
+    "outputList": {
+      "extracted_values": {
+        "title": "提取结果列表",
+        "tip": "包含所有匹配键名的值的列表，未匹配时返回空列表 []"
+      }
+    }
+  },
+  "DataConvertProcess.other_to_str": {
+    "title": "其他格式转文本",
+    "comment": "将输入内容 @{input_data}（如数字、列表、字典等）转换为字符串格式，返回转换后的结果 @{other_convert_str}",
+    "inputList": {
+      "input_data": {
+        "title": "输入内容"
+      }
+    },
+    "outputList": {
+      "other_convert_str": {
+        "title": "转换结果",
+        "tip": "返回转换为字符串的结果"
+      }
+    }
+  },
+  "DataConvertProcess.str_to_other": {
+    "title": "文本转其他格式",
+    "comment": "将输入文本（字符串） @{input_data} 转换为其他格式，返回转换后的结果 @{str_convert_other}",
+    "inputList": {
+      "input_data": {
+        "title": "输入内容"
+      },
+      "convert_type": {
+        "title": "转换类型"
+      }
+    },
+    "outputList": {
+      "str_convert_other": {
+        "title": "转换结果"
+      }
+    }
+  },
+  "DictProcess.create_new_dict": {
+    "title": "创建新字典",
+    "comment": "创建一个字典，返回创建的字典 @{created_new_dict_data}",
+    "inputList": {
+      "dict_data": {
+        "title": "字典数据"
+      }
+    },
+    "outputList": {
+      "created_new_dict_data": {
+        "title": "新创建的字典"
+      }
+    }
+  },
+  "DictProcess.set_value_to_dict": {
+    "title": "字典设置值",
+    "comment": "设置字典 @{dict_data} 的键为 @{dict_key} ，值为 @{value} ，返回设置后的字典 @{inserted_dict_data}",
+    "inputList": {
+      "dict_data": {
+        "title": "字典数据"
+      },
+      "dict_key": {
+        "title": "键（key）"
+      },
+      "value": {
+        "title": "值（value）"
+      }
+    },
+    "outputList": {
+      "inserted_dict_data": {
+        "title": "设置后的字典"
+      }
+    }
+  },
+  "DictProcess.delete_value_from_dict": {
+    "title": "字典删除值",
+    "comment": "从字典 @{dict_data} 中删除键为 @{dict_key} 的值，返回删除后的字典 @{deleted_dict_data}",
+    "inputList": {
+      "dict_data": {
+        "title": "字典数据"
+      },
+      "dict_key": {
+        "title": "键（key）"
+      }
+    },
+    "outputList": {
+      "deleted_dict_data": {
+        "title": "删除后的字典"
+      }
+    }
+  },
+  "DictProcess.get_value_from_dict": {
+    "title": "字典获取值",
+    "comment": "获取字典 @{dict_data} 的键为 @{dict_key} 的值 @{get_dict_value}",
+    "inputList": {
+      "dict_data": {
+        "title": "字典数据"
+      },
+      "dict_key": {
+        "title": "键（key）"
+      },
+      "fail_option": {
+        "title": "键不存在时处理方式",
+        "tip": "键不存在时是否抛出异常或返回默认值"
+      },
+      "default_value": {
+        "title": "默认值"
+      }
+    },
+    "outputList": {
+      "get_dict_value": {
+        "title": "字典值"
+      }
+    }
+  },
+  "DictProcess.get_keys_from_dict": {
+    "title": "获取字典所有键",
+    "comment": "获取字典 @{dict_data} 的所有键 @{get_dict_keys}",
+    "inputList": {
+      "dict_data": {
+        "title": "字典数据"
+      }
+    },
+    "outputList": {
+      "get_dict_keys": {
+        "title": "键列表"
+      }
+    }
+  },
+  "DictProcess.get_values_from_dict": {
+    "title": "获取字典所有值",
+    "comment": "获取字典 @{dict_data} 的所有值 @{get_dict_values}",
+    "inputList": {
+      "dict_data": {
+        "title": "字典数据"
+      }
+    },
+    "outputList": {
+      "get_dict_values": {
+        "title": "值列表"
+      }
+    }
+  },
+  "ListProcess.create_new_list": {
+    "title": "创建新列表",
+    "comment": "创建一个 @{list_type} 类型的列表，返回创建的列表 @{created_list_data}",
+    "inputList": {
+      "list_type": {
+        "title": "列表类型",
+        "tip": "请选择要创建的列表类型"
+      },
+      "size": {
+        "title": "列表长度",
+        "tip": "请输入要创建的列表长度"
+      },
+      "value": {
+        "title": "列表初始值",
+        "tip": "请输入列表的初始值"
+      },
+      "custom_list": {
+        "title": "自定义列表",
+        "tip": "自定义列表内容，多个元素用逗号分隔"
+      }
+    },
+    "outputList": {
+      "created_list_data": {
+        "title": "创建的列表",
+        "tip": "返回新创建的列表"
+      }
+    }
+  },
+  "ListProcess.clear_list": {
+    "title": "清空列表",
+    "comment": "清空列表 @{list_data} ，返回清空后的列表 @{cleared_list_data}",
+    "inputList": {
+      "list_data": {
+        "title": "列表数据"
+      }
+    },
+    "outputList": {
+      "cleared_list_data": {
+        "title": "清空后的列表"
+      }
+    }
+  },
+  "ListProcess.insert_value_to_list": {
+    "title": "列表插入值",
+    "comment": "将值 @{value} 插入到列表 @{list_data} 的 @{insert_method} 位置 @{index} ，返回插入后的列表 @{inserted_list_data}",
+    "inputList": {
+      "list_data": {
+        "title": "列表数据"
+      },
+      "value": {
+        "title": "插入值"
+      },
+      "insert_method": {
+        "title": "插入方式",
+        "tip": "请选择插入方式，如追加或指定位置插入"
+      },
+      "index": {
+        "title": "插入位置"
+      }
+    },
+    "outputList": {
+      "inserted_list_data": {
+        "title": "插入后的列表",
+        "tip": "返回插入值后的新列表"
+      }
+    }
+  },
+  "ListProcess.change_value_in_list": {
+    "title": "列表修改值",
+    "comment": "将列表 @{list_data} 的 @{index} 位置的值修改为 @{new_value} ，返回修改后的列表 @{changed_list_data}",
+    "inputList": {
+      "list_data": {
+        "title": "列表数据"
+      },
+      "index": {
+        "title": "位置索引",
+        "tip": "填写需要修改值的位置索引，从0开始，修改第一个值索引为0，修改第二个值索引为1，以此类推"
+      },
+      "new_value": {
+        "title": "新值"
+      }
+    },
+    "outputList": {
+      "changed_list_data": {
+        "title": "修改后的列表"
+      }
+    }
+  },
+  "ListProcess.get_list_position": {
+    "title": "获取值在列表位置",
+    "comment": "获取值 @{value} 在列表 @{list_data} 的位置 @{get_list_position}",
+    "inputList": {
+      "list_data": {
+        "title": "列表数据"
+      },
+      "value": {
+        "title": "值"
+      }
+    },
+    "outputList": {
+      "get_list_position": {
+        "title": "位置索引"
+      }
+    }
+  },
+  "ListProcess.remove_value_from_list": {
+    "title": "列表删除值",
+    "comment": "以 @{del_mode} 方式，从列表 @{list_data} 删除指定的值 @{del_value} 或位置 @{del_pos} 的元素，返回删除后的列表 @{removed_list_data}",
+    "inputList": {
+      "list_data": {
+        "title": "列表数据"
+      },
+      "del_mode": {
+        "title": "删除方式",
+        "tip": "请选择删除方式，如按值删除或按索引删除"
+      },
+      "del_value": {
+        "title": "删除值"
+      },
+      "del_pos": {
+        "title": "删除位置",
+        "tip": "可指定单个或多个位置数据，多个位置索引之间用逗号隔开，如：1,3,5"
+      }
+    },
+    "outputList": {
+      "removed_list_data": {
+        "title": "删除后的列表",
+        "tip": "返回删除元素后的新列表"
+      }
+    }
+  },
+  "ListProcess.sort_list": {
+    "title": "列表排序",
+    "comment": "对列表 @{list_data} 进行 @{sort_method} 排序，返回排序后的列表 @{sorted_list_data}",
+    "inputList": {
+      "list_data": {
+        "title": "列表数据"
+      },
+      "sort_method": {
+        "title": "排序方式"
+      }
+    },
+    "outputList": {
+      "sorted_list_data": {
+        "title": "排序后的列表"
+      }
+    }
+  },
+  "ListProcess.random_shuffle_list": {
+    "title": "列表随机打乱顺序",
+    "comment": "对列表 @{list_data} 进行随机打乱顺序，返回打乱顺序后的列表 @{shuffled_list_data}",
+    "inputList": {
+      "list_data": {
+        "title": "列表数据"
+      }
+    },
+    "outputList": {
+      "shuffled_list_data": {
+        "title": "打乱顺序后的列表"
+      }
+    }
+  },
+  "ListProcess.filter_elements_from_list": {
+    "title": "剔除列表中的多项",
+    "comment": "从列表 @{list_data_1} 中剔除列表 @{list_data_2} 中的元素，返回剔除后的列表 @{filter_list_data}",
+    "inputList": {
+      "list_data_1": {
+        "title": "待处理列表",
+        "tip": "填写需要处理的列表"
+      },
+      "list_data_2": {
+        "title": "剔除元素列表",
+        "tip": "填写需要剔除的元素列表，如果待处理列表中有剔除元素列表中的元素，则剔除"
+      }
+    },
+    "outputList": {
+      "filter_list_data": {
+        "title": "剔除后的列表",
+        "tip": "返回剔除后的列表"
+      }
+    }
+  },
+  "ListProcess.reverse_list": {
+    "title": "列表反转",
+    "comment": "将列表 @{list_data} 反转，返回反转后的列表 @{reversed_list_data}",
+    "inputList": {
+      "list_data": {
+        "title": "列表数据"
+      }
+    },
+    "outputList": {
+      "reversed_list_data": {
+        "title": "反转后的列表"
+      }
+    }
+  },
+  "ListProcess.merge_list": {
+    "title": "列表合并",
+    "comment": "将列表 @{list_data_1} 和列表 @{list_data_2} 合并为一个列表 @{merged_list_data}",
+    "inputList": {
+      "list_data_1": {
+        "title": "第一个列表"
+      },
+      "list_data_2": {
+        "title": "第二个列表"
+      }
+    },
+    "outputList": {
+      "merged_list_data": {
+        "title": "合并后的列表"
+      }
+    }
+  },
+  "ListProcess.get_unique_list": {
+    "title": "列表去重",
+    "comment": "将列表 @{list_data} 去重，返回去重后的列表 @{unique_list_data}",
+    "inputList": {
+      "list_data": {
+        "title": "列表数据"
+      }
+    },
+    "outputList": {
+      "unique_list_data": {
+        "title": "去重后的列表"
+      }
+    }
+  },
+  "ListProcess.get_common_elements_from_list": {
+    "title": "获取两个列表的重复项",
+    "comment": "获取列表 @{list_data_1} 和列表 @{list_data_2} 的重复项，返回重复项列表 @{common_list_data}",
+    "inputList": {
+      "list_data_1": {
+        "title": "第一个列表"
+      },
+      "list_data_2": {
+        "title": "第二个列表"
+      }
+    },
+    "outputList": {
+      "common_list_data": {
+        "title": "重复项列表"
+      }
+    }
+  },
+  "ListProcess.get_value_from_list": {
+    "title": "根据索引获取列表值",
+    "comment": "根据索引 @{index} 获取列表 @{list_data} 的值 @{get_list_value}",
+    "inputList": {
+      "list_data": {
+        "title": "列表数据"
+      },
+      "index": {
+        "title": "索引"
+      }
+    },
+    "outputList": {
+      "get_list_value": {
+        "title": "值"
+      }
+    }
+  },
+  "ListProcess.get_length_of_list": {
+    "title": "获取列表长度",
+    "comment": "获取列表 @{list_data} 的长度 @{get_list_length}",
+    "inputList": {
+      "list_data": {
+        "title": "列表数据"
+      }
+    },
+    "outputList": {
+      "get_list_length": {
+        "title": "长度"
+      }
+    }
+  },
+  "MathProcess.generate_random_number": {
+    "title": "生成随机数",
+    "comment": "生成 @{number_type} 类型 @{size} 个随机数，范围为 @{start} 到 @{end} ，返回生成的随机数 @{generated_random_numbers}",
+    "inputList": {
+      "number_type": {
+        "title": "随机数类型"
+      },
+      "size": {
+        "title": "随机数个数"
+      },
+      "start": {
+        "title": "开始范围"
+      },
+      "end": {
+        "title": "结束范围"
+      }
+    },
+    "outputList": {
+      "generated_random_numbers": {
+        "title": "生成的随机数"
+      }
+    }
+  },
+  "MathProcess.get_rounding_number": {
+    "title": "四舍五入",
+    "comment": "将数字 @{number} 四舍五入 @{precision} 位，返回四舍五入后的数字 @{rounding_number}",
+    "inputList": {
+      "number": {
+        "title": "原有数据"
+      },
+      "precision": {
+        "title": "精度",
+        "tip": "可填写小数位数，如填写2，则四舍五入到小数点后2位；也支持填写负数和0，如填写-2，则四舍五入到小数点前2位"
+      }
+    },
+    "outputList": {
+      "rounding_number": {
+        "title": "四舍五入后的数字"
+      }
+    }
+  },
+  "MathProcess.self_calculation_number": {
+    "title": "自增自减",
+    "comment": "对数字 @{number} 自增或自减 @{add_sub_number} ，返回计算后的结果 @{self_calculation_number}",
+    "inputList": {
+      "number": {
+        "title": "原数据"
+      },
+      "add_sub": {
+        "title": "自增/自减",
+        "tip": "选择是自增还是自减"
+      },
+      "add_sub_number": {
+        "title": "自增或自减的数字"
+      }
+    },
+    "outputList": {
+      "self_calculation_number": {
+        "title": "自增自减后的结果"
+      }
+    }
+  },
+  "MathProcess.get_absolute_number": {
+    "title": "获取绝对值",
+    "comment": "获取数字 @{raw_number} 的绝对值 @{absolute_number}",
+    "inputList": {
+      "raw_number": {
+        "title": "原数据"
+      }
+    },
+    "outputList": {
+      "absolute_number": {
+        "title": "原数据绝对值"
+      }
+    }
+  },
+  "MathProcess.calculate_expression": {
+    "title": "数学计算",
+    "comment": "进行基本的数学计算 @{left}  @{operator}  @{right} ，返回计算结果 @{calculation_number}",
+    "inputList": {
+      "left": {
+        "title": "运算符左侧值"
+      },
+      "operator": {
+        "title": "运算符"
+      },
+      "right": {
+        "title": "运算符右侧值"
+      },
+      "handle_method": {
+        "title": "返回值处理方式"
+      },
+      "precision": {
+        "title": "四舍五入保留位数"
+      }
+    },
+    "outputList": {
+      "calculation_number": {
+        "title": "计算结果"
+      }
+    }
+  },
+  "StringProcess.extract_content_from_string": {
+    "title": "文本提取内容",
+    "comment": "从文本 @{text} 中提取 @{extract_type} 类型的内容",
+    "inputList": {
+      "text": {
+        "title": "原文本",
+        "tip": "输入需要提取内容的文本"
+      },
+      "extract_type": {
+        "title": "提取类型",
+        "tip": "选择需要提取的类型"
+      },
+      "regex_formula": {
+        "title": "正则表达式",
+        "tip": "输入正则表达式，例如[\\u4e00-\\u9fff]用于提取中文，\\d用于提取数字，[a-zA-Z]用于提取英文等"
+      },
+      "first_flag": {
+        "title": "仅提取第一项匹配内容",
+        "tip": "是否仅提取第一项匹配内容"
+      }
+    },
+    "outputList": {
+      "extract_from_string": {
+        "title": "提取内容",
+        "tip": "返回提取的内容"
+      }
+    }
+  },
+  "StringProcess.replace_content_in_string": {
+    "title": "文本替换内容",
+    "comment": "将文本 @{text} 中的 @{replace_type} 类型内容替换为 @{new_value}",
+    "inputList": {
+      "text": {
+        "title": "原文本",
+        "tip": "输入需要替换内容的文本"
+      },
+      "replace_type": {
+        "title": "替换类型",
+        "tip": "选择需要替换的类型"
+      },
+      "replaced_string": {
+        "title": "需要替换的字符串",
+        "tip": "输入需要替换的字符串"
+      },
+      "regex_formula": {
+        "title": "用正则表达式替换",
+        "tip": "输入正则表达式用于替换内容"
+      },
+      "new_value": {
+        "title": "替换为",
+        "tip": "输入新值"
+      },
+      "first_flag": {
+        "title": "仅替换第一项匹配内容",
+        "tip": "是否仅替换第一项匹配内容"
+      },
+      "ignore_case_flag": {
+        "title": "忽略大小写",
+        "tip": "是否忽略大小写"
+      }
+    },
+    "outputList": {
+      "replaced_content_string": {
+        "title": "替换后的文本",
+        "tip": "返回替换后的文本"
+      }
+    }
+  },
+  "StringProcess.merge_list_to_string": {
+    "title": "列表聚合为文本",
+    "comment": "将列表 @{list_data} 中的内容聚合为文本 @{merged_string_from_list}",
+    "inputList": {
+      "list_data": {
+        "title": "列表数据",
+        "tip": "输入需要聚合的列表数据"
+      },
+      "separator": {
+        "title": "分隔符",
+        "tip": "输入分隔符"
+      }
+    },
+    "outputList": {
+      "merged_string_from_list": {
+        "title": "聚合后的文本",
+        "tip": "返回聚合后的文本"
+      }
+    }
+  },
+  "StringProcess.split_string_to_list": {
+    "title": "文本分割为列表",
+    "comment": "将文本 @{string_data} 按 @{separator} 分割为列表 @{split_list_from_string}",
+    "inputList": {
+      "string_data": {
+        "title": "文本数据",
+        "tip": "输入需要分割的文本数据"
+      },
+      "separator": {
+        "title": "分隔符",
+        "tip": "输入分隔符"
+      }
+    },
+    "outputList": {
+      "split_list_from_string": {
+        "title": "分割后的列表",
+        "tip": "返回分割后的列表"
+      }
+    }
+  },
+  "StringProcess.concatenate_string": {
+    "title": "文本合并",
+    "comment": "将 @{string_data_1} 和 @{string_data_2} 合并为 @{concat_string}",
+    "inputList": {
+      "string_data_1": {
+        "title": "第一个文本",
+        "tip": "输入需要合并的第一个文本"
+      },
+      "string_data_2": {
+        "title": "第二个文本",
+        "tip": "输入需要合并的第二个文本"
+      },
+      "concat_type": {
+        "title": "合并类型",
+        "tip": "选择需要合并的类型，可以自定义分隔符"
+      },
+      "separator": {
+        "title": "分隔符",
+        "tip": "输入分隔符"
+      }
+    },
+    "outputList": {
+      "concat_string": {
+        "title": "合并后的文本",
+        "tip": "返回合并后的文本"
+      }
+    }
+  },
+  "StringProcess.fill_string_to_length": {
+    "title": "文本补齐至固定长度",
+    "comment": "将文本 @{string_data} 补齐至 @{total_length} 长度，补齐方式为 @{fill_type}",
+    "inputList": {
+      "string_data": {
+        "title": "文本数据",
+        "tip": "输入需要补齐的文本数据"
+      },
+      "add_str": {
+        "title": "补齐字符"
+      },
+      "total_length": {
+        "title": "总长度",
+        "tip": "输入需要补齐的总长度"
+      },
+      "fill_type": {
+        "title": "补齐方式",
+        "tip": "选择补齐方式，可以选择左补齐、右补齐"
+      }
+    },
+    "outputList": {
+      "complete_string": {
+        "title": "补齐后的文本"
+      }
+    }
+  },
+  "StringProcess.strip_string": {
+    "title": "文本去除两侧空格",
+    "comment": "将文本 @{string_data} 两侧的空格去除 @{stripped_string}",
+    "inputList": {
+      "string_data": {
+        "title": "文本数据"
+      },
+      "strip_method": {
+        "title": "去除方式"
+      }
+    },
+    "outputList": {
+      "stripped_string": {
+        "title": "去除两侧空格后的文本"
+      }
+    }
+  },
+  "StringProcess.cut_string_to_length": {
+    "title": "截取固定长度文本",
+    "comment": "将文本 @{string_data} 截取 @{length} 长度，截取方式为 @{cut_type} ，返回截取后的文本 @{cut_string}",
+    "inputList": {
+      "string_data": {
+        "title": "截取文本"
+      },
+      "length": {
+        "title": "截取长度"
+      },
+      "cut_type": {
+        "title": "截取类型"
+      },
+      "index": {
+        "title": "从第几个字符开始截取"
+      },
+      "find_str": {
+        "title": "需要检索的字符串"
+      }
+    },
+    "outputList": {
+      "cut_string": {
+        "title": "截取后的文本"
+      }
+    }
+  },
+  "StringProcess.change_case_of_string": {
+    "title": "更改文本大小写",
+    "comment": "将文本 @{string_data} 的大小写更改为 @{case_type} ，返回更改后的文本 @{change_case_string}",
+    "inputList": {
+      "string_data": {
+        "title": "文本数据"
+      },
+      "case_type": {
+        "title": "大小写类型"
+      }
+    },
+    "outputList": {
+      "change_case_string": {
+        "title": "更改后的文本"
+      }
+    }
+  },
+  "StringProcess.get_string_length": {
+    "title": "获取文本长度",
+    "comment": "获取文本 @{string_data} 的长度 @{string_length}",
+    "inputList": {
+      "string_data": {
+        "title": "文本数据"
+      }
+    },
+    "outputList": {
+      "string_length": {
+        "title": "文本长度"
+      }
+    }
+  },
+  "TimeProcess.get_current_time": {
+    "title": "获取当前时间",
+    "comment": "获取当前时间，格式为 @{time_format}，返回当前时间对象 @{current_time}",
+    "inputList": {
+      "time_format": {
+        "title": "时间格式"
+      }
+    },
+    "outputList": {
+      "current_time": {
+        "title": "当前时间对象",
+        "tip": "返回值为时间对象，可通过快捷函数或转化原子能力输出字符串形式"
+      }
+    }
+  },
+  "TimeProcess.set_time": {
+    "title": "设置时间",
+    "comment": "设置时间 @{time}，设置方式为 @{change_type}，返回设置后的时间对象 @{set_time}",
+    "inputList": {
+      "time": {
+        "title": "时间对象"
+      },
+      "change_type": {
+        "title": "日期调整方式"
+      },
+      "seconds": {
+        "title": "秒"
+      },
+      "minutes": {
+        "title": "分"
+      },
+      "hours": {
+        "title": "时"
+      },
+      "days": {
+        "title": "天"
+      },
+      "months": {
+        "title": "月"
+      },
+      "years": {
+        "title": "年"
+      }
+    },
+    "outputList": {
+      "set_time": {
+        "title": "设置时间对象"
+      }
+    }
+  },
+  "TimeProcess.time_to_timestamp": {
+    "title": "时间对象转时间戳",
+    "comment": "将时间对象 @{time} 转换为 @{timestamp_unit} 精度的时间戳，返回转换后的时间戳 @{converted_timestamp}",
+    "inputList": {
+      "time": {
+        "title": "时间对象"
+      },
+      "timestamp_unit": {
+        "title": "时间戳精度"
+      }
+    },
+    "outputList": {
+      "converted_timestamp": {
+        "title": "时间戳"
+      }
+    }
+  },
+  "TimeProcess.timestamp_to_time": {
+    "title": "时间戳转时间对象",
+    "comment": "将时间戳 @{timestamp} 转换为时间对象 @{converted_time}",
+    "inputList": {
+      "timestamp": {
+        "title": "时间戳"
+      },
+      "time_zone": {
+        "title": "选择时区"
+      }
+    },
+    "outputList": {
+      "converted_time": {
+        "title": "时间对象"
+      }
+    }
+  },
+  "TimeProcess.get_time_difference": {
+    "title": "获取时间差",
+    "comment": "获取 @{time_1} 和 @{time_2} 之间的时间差，单位为 @{time_unit}，返回时间差 @{time_difference}",
+    "inputList": {
+      "time_1": {
+        "title": "时间对象1"
+      },
+      "time_2": {
+        "title": "时间对象2"
+      },
+      "time_unit": {
+        "title": "时间单位"
+      }
+    },
+    "outputList": {
+      "time_difference": {
+        "title": "时间差"
+      }
+    }
+  },
+  "TimeProcess.format_datetime": {
+    "title": "输出指定格式时间文本",
+    "comment": "将时间对象 @{time} 按照指定格式 @{format_type} 输出文本 @{format_datetime}",
+    "inputList": {
+      "time": {
+        "title": "时间对象"
+      },
+      "format_type": {
+        "title": "时间格式"
+      }
+    },
+    "outputList": {
+      "format_datetime": {
+        "title": "时间文本"
+      }
+    }
+  },
+  "options": {
+    "VariableType": {
+      "str": "字符串",
+      "int": "整数",
+      "float": "浮点数",
+      "bool": "布尔值",
+      "list": "列表",
+      "dict": "字典",
+      "json": "JSON",
+      "tuple": "元组",
+      "other": "其他"
+    },
+    "JSONConvertType": {
+      "json_to_str": "JSON转字符串",
+      "str_to_json": "字符串转JSON"
+    },
+    "StringConvertType": {
+      "str_to_list": "字符串转列表",
+      "str_to_dict": "字符串转字典",
+      "str_to_tuple": "字符串转元组",
+      "str_to_bool": "字符串转布尔值",
+      "str_to_int": "字符串转整数",
+      "str_to_float": "字符串转浮点数"
+    },
+    "NoKeyOptionType": {
+      "raise_error": "抛出异常",
+      "return_default": "返回默认值"
+    },
+    "ListType": {
+      "empty": "空列表",
+      "same_data": "相同元素列表",
+      "user_defined": "用户自定义列表"
+    },
+    "InsertMethodType": {
+      "append": "追加",
+      "index": "指定位置插入"
+    },
+    "DeleteMethodType": {
+      "index": "指定位置删除",
+      "value": "指定值删除"
+    },
+    "SortMethodType": {
+      "asc": "升序",
+      "desc": "降序"
+    },
+    "NumberType": {
+      "integer": "整数",
+      "float": "浮点数"
+    },
+    "AddSubType": {
+      "add": "加",
+      "sub": "减"
+    },
+    "MathOperatorType": {
+      "+": "加",
+      "-": "减",
+      "*": "乘",
+      "/": "除"
+    },
+    "MathRoundType": {
+      "round": "四舍五入",
+      "ceil": "向上取整",
+      "floor": "向下取整",
+      "none": "不做操作"
+    },
+    "ExtractType": {
+      "phone_number": "中国大陆手机号码",
+      "email": "邮箱地址",
+      "url": "网址",
+      "digit": "数字",
+      "id_number": "中国大陆身份证号码",
+      "regex": "正则表达式"
+    },
+    "Bool": {
+      "True": "是",
+      "False": "否"
+    },
+    "ReplaceType": {
+      "string": "字符串",
+      "phone_number": "中国大陆手机号码",
+      "email": "邮箱地址",
+      "url": "网址",
+      "digit": "数字",
+      "id_number": "中国大陆身份证号码",
+      "regex": "正则表达式"
+    },
+    "ConcatStringType": {
+      "none": "不使用分隔符",
+      "linebreak": "换行符",
+      "space": "空格（ ）",
+      "hyphen": "连字符（-）",
+      "underline": "下划线（_）",
+      "other": "自定义"
+    },
+    "FillStringType": {
+      "right": "右补齐",
+      "left": "左补齐"
+    },
+    "StripStringType": {
+      "left": "左侧",
+      "right": "右侧",
+      "both": "两侧"
+    },
+    "CutStringType": {
+      "first": "从第一个字符开始截取",
+      "index": "从指定位置开始截取",
+      "string": "从指定字符串开始截取"
+    },
+    "CaseChangeType": {
+      "upper": "全部大写",
+      "lower": "全部小写",
+      "caps": "首字母大写"
+    },
+    "TimeFormatType": {
+      "%Y-%m-%d": "年-月-日",
+      "%Y-%m-%d %H:%M:%S": "年-月-日 时:分:秒",
+      "%Y-%m-%d %H:%M": "年-月-日 时:分",
+      "%Y/%m/%d": "年/月/日",
+      "%Y/%m/%d %H:%M": "年/月/日 时:分",
+      "%Y/%m/%d %H:%M:%S": "年/月/日 时:分:秒",
+      "%Y%m%d": "年月日",
+      "%H:%M": "时:分",
+      "%H:%M:%S": "时:分:秒",
+      "%w": "一周的第几天",
+      "%j": "一年的第几天",
+      "%W": "一年的第几周",
+      "%Y年%m月%d日": "XXXX年XX月XX日",
+      "%Y年%m月%d日 %H:%M": "XXXX年XX月XX日 XX:XX",
+      "%Y年%m月%d日 %H:%M:%S": "XXXX年XX月XX日 XX:XX:XX"
+    },
+    "TimeChangeType": {
+      "maintain": "保持不变",
+      "add": "增加时间",
+      "sub": "减少时间"
+    },
+    "TimestampUnitType": {
+      "second": "秒",
+      "millisecond": "毫秒",
+      "microsecond": "微秒"
+    },
+    "TimeZoneType": {
+      "UTC": "UTC标准时间",
+      "local": "本地时间"
+    },
+    "TimeUnitType": {
+      "second": "秒",
+      "minute": "分",
+      "hour": "时",
+      "day": "天",
+      "month": "月",
+      "year": "年"
+    }
+  },
+  "TimeProcess.parse_datetime": {
+    "title": "解析日期时间文本",
+    "comment": "将日期时间文本解析为标准 Date 对象（支持自定义格式与自动识别）",
+    "inputList": {
+      "time_text": {
+        "title": "日期时间文本",
+        "tip": "待解析的日期或时间字符串"
+      },
+      "input_format": {
+        "title": "输入格式",
+        "tip": "可选的 strptime 格式字符串，留空则自动识别"
+      },
+      "output_format": {
+        "title": "输出时间格式",
+        "tip": "可选的格式化输出模板（如 %Y-%m-%d %H:%M:%S）"
+      }
+    },
+    "outputList": {
+      "parsed_time": {
+        "title": "解析结果",
+        "tip": "解析后的标准 Date 对象"
+      }
+    }
+  },
+  "TimeProcess.get_datetime_details": {
+    "title": "提取日期时间详情",
+    "comment": "提取日期时间的年、月、日、时、分、秒、星期、年内第几天、周数、季度与闰年信息",
+    "inputList": {
+      "time": {
+        "title": "日期时间",
+        "tip": "Date 对象、datetime 或日期时间字符串"
+      }
+    },
+    "outputList": {
+      "datetime_details": {
+        "title": "日期时间详情",
+        "tip": "包含各时间分量与日历属性的字典"
+      }
+    }
+  },
+  "MathExt.floor_div": {
+    "title": "取整除",
+    "comment": "计算 @{dividend} 除以 @{divisor} 的整除商，输出至 @{quotient}",
+    "inputList": {
+      "dividend": {
+        "title": "被除数",
+        "tip": "参与整除运算的被除数"
+      },
+      "divisor": {
+        "title": "除数",
+        "tip": "参与整除运算的除数（不能为 0）"
+      }
+    },
+    "outputList": {
+      "quotient": {
+        "title": "整除结果",
+        "tip": "整除运算得到的商"
+      }
+    }
+  },
+  "MathExt.random_choice": {
+    "title": "随机元素",
+    "comment": "从序列 @{sequence} 中随机抽取 @{count} 个元素，输出至 @{chosen}",
+    "inputList": {
+      "sequence": {
+        "title": "待选序列",
+        "tip": "列表、元组、字符串或集合"
+      },
+      "count": {
+        "title": "抽取数量",
+        "tip": "默认 1 返回单个元素，大于 1 返回列表"
+      },
+      "unique": {
+        "title": "不重复抽样",
+        "tip": "勾选则不放回抽样（数量不超过序列长度）"
+      },
+      "seed": {
+        "title": "随机种子",
+        "tip": "可选，指定种子以复现随机结果"
+      }
+    },
+    "outputList": {
+      "chosen": {
+        "title": "随机元素",
+        "tip": "抽取到的元素或元素列表"
+      }
+    }
+  },
+  "MathExt.random_int": {
+    "title": "整数随机数",
+    "comment": "在区间 [@{min_val}, @{max_val}] 内生成随机整数，输出至 @{random_value}",
+    "inputList": {
+      "min_val": {
+        "title": "最小值",
+        "tip": "随机整数闭区间下界"
+      },
+      "max_val": {
+        "title": "最大值",
+        "tip": "随机整数闭区间上界"
+      },
+      "count": {
+        "title": "生成数量",
+        "tip": "默认 1 返回单个整数，大于 1 返回列表"
+      },
+      "unique": {
+        "title": "不重复生成",
+        "tip": "勾选则生成互不相同的随机整数"
+      },
+      "seed": {
+        "title": "随机种子",
+        "tip": "可选，指定种子以复现随机结果"
+      }
+    },
+    "outputList": {
+      "random_value": {
+        "title": "随机整数",
+        "tip": "生成的随机整数或整数列表"
+      }
+    }
+  },
+  "MathExt.round_float": {
+    "title": "浮点舍入",
+    "comment": "按 @{rounding_mode} 规则将 @{number} 保留 @{ndigits} 位小数，输出至 @{rounded}",
+    "inputList": {
+      "number": {
+        "title": "数值",
+        "tip": "待舍入的数字或数字字符串"
+      },
+      "ndigits": {
+        "title": "保留小数位数",
+        "tip": "保留的小数位数，0 返回整数，负数按十/百位舍入"
+      },
+      "rounding_mode": {
+        "title": "舍入模式",
+        "tip": "四舍五入(half_up)或银行家舍入(half_even)"
+      }
+    },
+    "outputList": {
+      "rounded": {
+        "title": "舍入结果",
+        "tip": "舍入后的整数或浮点数"
+      }
+    }
+  },
+  "MathExt.trunc": {
+    "title": "取整",
+    "comment": "对 @{number} 向零取整，输出至 @{truncated}",
+    "inputList": {
+      "number": {
+        "title": "数值",
+        "tip": "待截断取整的数字"
+      }
+    },
+    "outputList": {
+      "truncated": {
+        "title": "取整结果",
+        "tip": "截断小数部分后的整数"
+      }
+    }
+  },
+  "MathExt.sqrt": {
+    "title": "平方根",
+    "comment": "计算 @{number} 的算术平方根，输出至 @{sqrt_value}",
+    "inputList": {
+      "number": {
+        "title": "数值",
+        "tip": "非负实数"
+      }
+    },
+    "outputList": {
+      "sqrt_value": {
+        "title": "平方根",
+        "tip": "算术平方根结果"
+      }
+    }
+  },
+  "MathExt.power": {
+    "title": "y次方",
+    "comment": "计算 @{base} 的 @{exponent} 次方，输出至 @{power_value}",
+    "inputList": {
+      "base": {
+        "title": "底数 x",
+        "tip": "幂运算底数"
+      },
+      "exponent": {
+        "title": "指数 y",
+        "tip": "幂运算指数"
+      }
+    },
+    "outputList": {
+      "power_value": {
+        "title": "幂结果",
+        "tip": "x 的 y 次方结果"
+      }
+    }
+  },
+  "MathExt.log10": {
+    "title": "log10对数",
+    "comment": "计算 @{number} 以 10 为底的对数，输出至 @{log10_value}",
+    "inputList": {
+      "number": {
+        "title": "真数",
+        "tip": "大于 0 的正实数"
+      }
+    },
+    "outputList": {
+      "log10_value": {
+        "title": "log10 结果",
+        "tip": "以 10 为底的对数值"
+      }
+    }
+  },
+  "MathExt.log": {
+    "title": "对数",
+    "comment": "计算 @{number} 的对数（底数 @{base}），输出至 @{log_value}",
+    "inputList": {
+      "number": {
+        "title": "真数",
+        "tip": "大于 0 的正实数"
+      },
+      "base": {
+        "title": "底数",
+        "tip": "可选，留空表示自然对数 ln"
+      }
+    },
+    "outputList": {
+      "log_value": {
+        "title": "对数结果",
+        "tip": "计算得到的对数值"
+      }
+    }
+  },
+  "MathExt.gcd": {
+    "title": "公约数",
+    "comment": "计算 @{a} 与 @{b} 的最大公约数，输出至 @{gcd_value}",
+    "inputList": {
+      "a": {
+        "title": "整数 A",
+        "tip": "第一个整数"
+      },
+      "b": {
+        "title": "整数 B",
+        "tip": "第二个整数"
+      },
+      "extra_numbers": {
+        "title": "附加整数列表",
+        "tip": "可选，参与求最大公约数的更多整数"
+      }
+    },
+    "outputList": {
+      "gcd_value": {
+        "title": "最大公约数",
+        "tip": "非负整数结果"
+      }
+    }
+  },
+  "MathExt.modulo": {
+    "title": "取余",
+    "comment": "计算 @{dividend} 除以 @{divisor} 的余数，输出至 @{remainder}",
+    "inputList": {
+      "dividend": {
+        "title": "被除数",
+        "tip": "参与取余运算的被除数"
+      },
+      "divisor": {
+        "title": "除数",
+        "tip": "参与取余运算的除数（不能为 0）"
+      }
+    },
+    "outputList": {
+      "remainder": {
+        "title": "余数",
+        "tip": "取余运算结果"
+      }
+    }
+  },
+  "MathExt.floor": {
+    "title": "小于取整",
+    "comment": "对 @{number} 向下取整，输出至 @{floor_value}",
+    "inputList": {
+      "number": {
+        "title": "数值",
+        "tip": "待向下取整的数字"
+      }
+    },
+    "outputList": {
+      "floor_value": {
+        "title": "向下取整结果",
+        "tip": "不大于该数的最大整数"
+      }
+    }
+  },
+  "MathExt.factorial": {
+    "title": "阶乘",
+    "comment": "计算 @{n} 的阶乘，输出至 @{factorial_value}",
+    "inputList": {
+      "n": {
+        "title": "非负整数 n",
+        "tip": "待求阶乘的非负整数"
+      }
+    },
+    "outputList": {
+      "factorial_value": {
+        "title": "阶乘结果",
+        "tip": "n! 整数结果"
+      }
+    }
+  },
+  "MathExt.abs_value": {
+    "title": "绝对值",
+    "comment": "计算 @{number} 的绝对值，输出至 @{abs_result}",
+    "inputList": {
+      "number": {
+        "title": "数值",
+        "tip": "待求绝对值的数字"
+      }
+    },
+    "outputList": {
+      "abs_result": {
+        "title": "绝对值",
+        "tip": "绝对值结果"
+      }
+    }
+  },
+  "MathExt.exp": {
+    "title": "e的x次方",
+    "comment": "计算自然常数 e 的 @{x} 次方，输出至 @{exp_value}",
+    "inputList": {
+      "x": {
+        "title": "指数 x",
+        "tip": "自然指数幂的指数值"
+      }
+    },
+    "outputList": {
+      "exp_value": {
+        "title": "e^x 结果",
+        "tip": "自然指数运算结果"
+      }
+    }
+  },
+  "MathExt.ceil": {
+    "title": "大于取整",
+    "comment": "对 @{number} 向上取整，输出至 @{ceil_value}",
+    "inputList": {
+      "number": {
+        "title": "数值",
+        "tip": "待向上取整的数字"
+      }
+    },
+    "outputList": {
+      "ceil_value": {
+        "title": "向上取整结果",
+        "tip": "不小于该数的最小整数"
+      }
+    }
+  },
+  "TranslateExt.convert_traditional_simplified": {
+    "title": "简体繁体转换",
+    "comment": "将文本 @{text} 按 @{mode} 模式进行简繁转换，输出 @{converted_text}",
+    "inputList": {
+      "text": {
+        "title": "待转换文本",
+        "tip": "需要转换的中文文本"
+      },
+      "mode": {
+        "title": "转换模式",
+        "tip": "t2s（繁转简）、s2t（简转繁）、s2tw（简转台湾繁体）、tw2s（台湾繁体转简）、s2hk（简转香港繁体）等"
+      }
+    },
+    "outputList": {
+      "converted_text": {
+        "title": "转换后文本",
+        "tip": "完成简体/繁体转换后的文本"
+      }
+    }
+  },
+  "TranslateExt.text_to_pinyin": {
+    "title": "文字转拼音",
+    "comment": "将文本 @{text} 转换为 @{style} 风格拼音，输出 @{pinyin_text}",
+    "inputList": {
+      "text": {
+        "title": "待转换文本",
+        "tip": "需要转为拼音的中文文本"
+      },
+      "style": {
+        "title": "拼音风格",
+        "tip": "normal（无声调全拼）、tone（带声调符号）、tone3（数字声调）、first_letter（首字母）"
+      },
+      "separator": {
+        "title": "分隔符",
+        "tip": "拼音音节之间的分隔符，默认为空格"
+      },
+      "uppercase": {
+        "title": "转大写",
+        "tip": "开启后将输出的拼音全部转为大写"
+      }
+    },
+    "outputList": {
+      "pinyin_text": {
+        "title": "拼音结果",
+        "tip": "转换后的拼音字符串"
+      }
+    }
+  },
+  "TranslateExt.translate_zh_en": {
+    "title": "中英文翻译",
+    "comment": "将文本 @{text} 按 @{direction} 方向进行中英文翻译，输出 @{translation}",
+    "inputList": {
+      "text": {
+        "title": "待翻译文本",
+        "tip": "需要翻译的中文或英文文本"
+      },
+      "direction": {
+        "title": "翻译方向",
+        "tip": "auto（自动检测）、zh2en（中译英）或 en2zh（英译中）"
+      },
+      "provider": {
+        "title": "翻译引擎",
+        "tip": "auto（自动选择）、mymemory 或 google"
+      },
+      "timeout": {
+        "title": "超时时间(秒)",
+        "tip": "网络请求超时秒数"
+      }
+    },
+    "outputList": {
+      "translation": {
+        "title": "翻译结果",
+        "tip": "包含 translated_text、source_lang、target_lang、provider 的字典"
+      }
+    }
+  }
 }

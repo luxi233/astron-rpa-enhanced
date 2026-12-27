@@ -23,3 +23,11 @@ atomic:
     path:
     - /atomicTree/desktop
     icon: desktop
+  DesktopProbe.java_scrape_table_once:
+    path:
+    - /atomicTree/desktop
+    icon: desktop
+  DesktopProbe.java_scrape_table_multipage:
+    path:
+    - /atomicTree/desktop
+    icon: desktop
