@@ -1461,7 +1461,8 @@
       "session_id": {
         "title": "会话 ID"
       }
-    }
+    },
+    "comment": "通过 CDP 协议启动免插件受控浏览器并返回会话对象"
   },
   "ControlledBrowser.open_url": {
     "title": "受控浏览器打开网页",
@@ -1480,7 +1481,8 @@
       "page_info": {
         "title": "页面信息"
       }
-    }
+    },
+    "comment": "在受控浏览器当前或新标签页中打开指定网址"
   },
   "ControlledBrowser.execute_js": {
     "title": "受控浏览器执行JS",
@@ -1496,7 +1498,8 @@
       "js_result": {
         "title": "脚本执行结果"
       }
-    }
+    },
+    "comment": "在受控浏览器页面上下文中执行自定义 JavaScript 代码并返回结果"
   },
   "ControlledBrowser.validate_locator": {
     "title": "受控浏览器校验元素定位",
@@ -1512,7 +1515,8 @@
       "locator_report": {
         "title": "定位器诊断报告"
       }
-    }
+    },
+    "comment": "校验 CSS 或 XPath 定位器在受控浏览器页面中的匹配数量与有效性"
   },
   "ControlledBrowser.count_iframes": {
     "title": "受控浏览器统计Iframe数量",
@@ -1525,7 +1529,8 @@
       "iframe_count": {
         "title": "iframe 数量"
       }
-    }
+    },
+    "comment": "统计受控浏览器当前页面中嵌入的 Iframe 框架数量"
   },
   "ControlledBrowser.capture_screenshot": {
     "title": "受控浏览器网页截图",
@@ -1544,7 +1549,8 @@
       "screenshot_path": {
         "title": "截图保存路径"
       }
-    }
+    },
+    "comment": "截取受控浏览器可见区域、整页或指定元素的截图"
   },
   "ControlledBrowser.close_browser": {
     "title": "关闭受控浏览器",
@@ -1557,7 +1563,8 @@
       "closed": {
         "title": "关闭结果"
       }
-    }
+    },
+    "comment": "关闭受控浏览器会话并释放相关进程与端口资源"
   },
   "ControlledBrowser.inject_init_script": {
     "title": "受控浏览器注入加载前JS(反检测)",
@@ -1573,7 +1580,8 @@
       "injected": {
         "title": "注入结果"
       }
-    }
+    },
+    "comment": "在页面加载前注入初始化 JS 脚本，用于反检测或环境预设"
   },
   "ControlledBrowser.enable_response_capture": {
     "title": "受控浏览器开启响应体监听",
@@ -1592,7 +1600,8 @@
       "capture_status": {
         "title": "监听状态"
       }
-    }
+    },
+    "comment": "开启受控浏览器网络响应拦截监听，按规则捕获接口返回体"
   },
   "ControlledBrowser.pop_captured_responses": {
     "title": "获取受控浏览器监听响应",
@@ -1608,7 +1617,8 @@
       "responses": {
         "title": "响应列表"
       }
-    }
+    },
+    "comment": "读取并清空受控浏览器已捕获的网络响应数据列表"
   },
   "ControlledBrowser.add_url_redirect": {
     "title": "受控浏览器URL重定向/Mock",
@@ -1636,7 +1646,8 @@
       "route_info": {
         "title": "路由配置信息"
       }
-    }
+    },
+    "comment": "为受控浏览器配置 URL 请求重定向或自定义 Mock 响应规则"
   },
   "ControlledBrowser.emulate_device": {
     "title": "受控浏览器设备与GPS仿真",
@@ -1661,7 +1672,8 @@
       "device_state": {
         "title": "设备状态"
       }
-    }
+    },
+    "comment": "仿真移动设备视口、User-Agent、触控及 GPS 地理位置信息"
   },
   "ControlledBrowser.human_click": {
     "title": "受控浏览器拟人随机轨迹点击",
@@ -1683,7 +1695,8 @@
       "click_point": {
         "title": "点击坐标"
       }
-    }
+    },
+    "comment": "模拟真人随机鼠标轨迹与停顿节奏点击受控浏览器页面元素"
   },
   "ControlledBrowser.handle_js_dialog": {
     "title": "受控浏览器自动处理JS弹窗",
@@ -1702,7 +1715,8 @@
       "dialog_policy": {
         "title": "弹窗处理策略"
       }
-    }
+    },
+    "comment": "自动响应受控浏览器触发的 alert、confirm、prompt 等 JS 弹窗"
   },
   "ControlledBrowser.set_popup_policy": {
     "title": "受控浏览器设置新弹窗策略",
@@ -1718,7 +1732,8 @@
       "popup_policy": {
         "title": "弹窗策略"
       }
-    }
+    },
+    "comment": "设置受控浏览器面对新标签页或弹窗窗口时的拦截与接管策略"
   },
   "ControlledBrowser.manage_cookies": {
     "title": "受控浏览器Cookie读写清除",
@@ -1737,7 +1752,8 @@
       "cookie_result": {
         "title": "Cookie 结果"
       }
-    }
+    },
+    "comment": "读取、写入或清除受控浏览器当前会话的 Cookie 数据"
   },
   "ControlledBrowser.highlight_selector": {
     "title": "受控浏览器高亮定位元素",
@@ -1759,7 +1775,8 @@
       "highlighted_count": {
         "title": "高亮元素数量"
       }
-    }
+    },
+    "comment": "在受控浏览器页面上高亮标注指定定位器匹配的元素，便于调试"
   },
   "ControlledBrowser.disable_context_menu": {
     "title": "受控浏览器禁用右键菜单",
@@ -1772,7 +1789,8 @@
       "disabled": {
         "title": "已禁用状态"
       }
-    }
+    },
+    "comment": "禁用或恢复受控浏览器页面的鼠标右键默认菜单"
   },
   "ControlledBrowser.save_html_page": {
     "title": "受控浏览器保存完整网页HTML",
@@ -1788,7 +1806,8 @@
       "saved_path": {
         "title": "保存路径"
       }
-    }
+    },
+    "comment": "将受控浏览器当前渲染后的完整网页 HTML 源码保存到本地文件"
   },
   "ControlledBrowser.disable_response_capture": {
     "title": "停止捕获网络响应",

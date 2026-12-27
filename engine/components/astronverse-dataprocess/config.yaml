@@ -406,7 +406,7 @@ atomic:
     path:
     - /atomicTree/data/data.List
   DataFrameExt.concat_dataframes:
-    title: concat(合并)
+    title: 合并 DataFrame
     comment: 沿行或列方向合并多个 DataFrame
     icon: data-list
     path:
@@ -418,7 +418,7 @@ atomic:
     path:
     - /atomicTree/data/data.List
   DataFrameExt.apply_func:
-    title: apply(批量函数处理)
+    title: DataFrame 批量函数处理
     comment: 对 DataFrame 指定列或行批量应用函数/表达式
     icon: data-list
     path:
@@ -520,222 +520,273 @@ atomic:
     path:
     - /atomicTree/data/data.String
   TextExt.arabic_to_chinese:
+    comment: "将阿拉伯数字转换为中文小写或中文大写金额/数字文本"
     title: TextExt.arabic_to_chinese
     icon: string-convert
     path:
     - /atomicTree/data/data.String
   TextExt.chinese_to_arabic:
+    comment: "将中文数字文本解析并转换为阿拉伯数字"
     title: TextExt.chinese_to_arabic
     icon: string-convert
     path:
     - /atomicTree/data/data.String
   TextExt.merge_lines_to_one:
+    comment: "将多行文本按指定分隔符合并为单行文本"
     title: TextExt.merge_lines_to_one
     icon: string-convert
     path:
     - /atomicTree/data/data.String
   TextExt.concat_texts:
+    comment: "将多个文本片段按指定连接符拼接为一个完整文本"
     title: TextExt.concat_texts
     icon: string-convert
     path:
     - /atomicTree/data/data.String
   TextExt.remove_blank_lines:
+    comment: "删除多行文本中的所有空白行或仅含空格的行"
     title: TextExt.remove_blank_lines
     icon: string-convert
     path:
     - /atomicTree/data/data.String
   TextExt.en_to_zh_punctuation:
+    comment: "将文本中的英文半角标点符号批量转换为中文全角标点"
     title: TextExt.en_to_zh_punctuation
     icon: string-convert
     path:
     - /atomicTree/data/data.String
   TextExt.zh_to_en_punctuation:
+    comment: "将文本中的中文全角标点符号批量转换为英文半角标点"
     title: TextExt.zh_to_en_punctuation
     icon: string-convert
     path:
     - /atomicTree/data/data.String
   TextExt.fullwidth_to_halfwidth:
+    comment: "将文本中的全角字符统一转换为半角字符"
     title: TextExt.fullwidth_to_halfwidth
     icon: string-convert
     path:
     - /atomicTree/data/data.String
   TextExt.compare_texts:
+    comment: "对比两段文本的差异并返回相似度或差异明细"
     title: TextExt.compare_texts
     icon: string-convert
     path:
     - /atomicTree/data/data.String
   TextExt.match_similar_text:
+    comment: "从候选文本列表中查找与目标文本最相似的匹配项"
     title: TextExt.match_similar_text
     icon: string-convert
     path:
     - /atomicTree/data/data.String
   TextExt.split_china_address:
+    comment: "智能解析中国收货地址并拆分为省、市、区县及详细地址"
     title: TextExt.split_china_address
     icon: string-convert
     path:
     - /atomicTree/data/data.String
   TextExt.round_number:
+    comment: "按指定小数位数对数值进行标准四舍五入"
     title: TextExt.round_number
     icon: string-convert
     path:
     - /atomicTree/data/data.String
   TextExt.truncate_decimal:
+    comment: "对小数执行向上取整、向下取整或直接截断取整"
     title: TextExt.truncate_decimal
     icon: string-convert
     path:
     - /atomicTree/data/data.String
   TextExt.convert_number_percent:
+    comment: "实现普通数值与百分比字符串之间的双向格式转换"
     title: TextExt.convert_number_percent
     icon: string-convert
     path:
     - /atomicTree/data/data.String
   TextExt.zh_en_translate:
+    comment: "对输入文本执行中英文互译"
     title: TextExt.zh_en_translate
     icon: string-convert
     path:
     - /atomicTree/data/data.String
   TextExt.generate_random_string:
+    comment: "按指定长度与字符集规则生成随机字符串"
     title: TextExt.generate_random_string
     icon: string-convert
     path:
     - /atomicTree/data/data.String
   ListExt.get_extrema:
+    comment: "获取数值列表中的最大值或最小值及其索引位置"
     title: ListExt.get_extrema
     icon: create-new-list
     path: *id001
   ListExt.list_to_dict_keys:
+    comment: "以列表元素作为键生成新字典并赋予指定默认值"
     title: ListExt.list_to_dict_keys
     icon: create-new-list
     path: *id001
   ListExt.filter_empty_items:
+    comment: "过滤并移除列表中的空值、空字符串或 None 元素"
     title: ListExt.filter_empty_items
     icon: create-new-list
     path: *id001
   ListExt.strip_text_items:
+    comment: "批量去除列表中所有文本元素首尾的空白字符"
     title: ListExt.strip_text_items
     icon: create-new-list
     path: *id001
   ListExt.transpose_list:
+    comment: "对二维列表执行行列互换转置操作"
     title: ListExt.transpose_list
     icon: create-new-list
     path: *id001
   ListExt.flatten_list:
+    comment: "将嵌套多维列表展平为一维列表"
     title: ListExt.flatten_list
     icon: create-new-list
     path: *id001
   ListExt.reshape_1d_to_2d:
+    comment: "按指定列数将一维列表重塑切分为二维列表"
     title: ListExt.reshape_1d_to_2d
     icon: create-new-list
     path: *id001
   ListExt.replace_text_nested:
+    comment: "递归替换多维列表内所有文本元素中的指定子串"
     title: ListExt.replace_text_nested
     icon: create-new-list
     path: *id001
   ListExt.sum_list:
+    comment: "计算数值列表中所有元素的总和"
     title: ListExt.sum_list
     icon: create-new-list
     path: *id001
   ListExt.count_items:
+    comment: "统计列表元素总个数或指定元素出现的次数"
     title: ListExt.count_items
     icon: create-new-list
     path: *id001
   ListExt.zip_lists:
+    comment: "将多个列表按索引位置一一配对组装为二维列表"
     title: ListExt.zip_lists
     icon: create-new-list
     path: *id001
   ListExt.delete_2d_column:
+    comment: "删除二维列表中指定索引位置的整列数据"
     title: ListExt.delete_2d_column
     icon: create-new-list
     path: *id001
   ListExt.get_2d_column:
+    comment: "提取二维列表中指定索引列的全部元素"
     title: ListExt.get_2d_column
     icon: create-new-list
     path: *id001
   ListExt.copy_list:
+    comment: "深拷贝或浅拷贝列表，避免原列表被意外修改"
     title: ListExt.copy_list
     icon: create-new-list
     path: *id001
   ListExt.average_list:
+    comment: "计算数值列表中所有元素的算术平均值"
     title: ListExt.average_list
     icon: create-new-list
     path: *id001
   ListExt.deduplicate_2d_by_column:
+    comment: "按指定列的值对二维列表行数据进行去重"
     title: ListExt.deduplicate_2d_by_column
     icon: create-new-list
     path: *id001
   ListExt.slice_list:
+    comment: "按起始与结束索引截取列表中的子序列"
     title: ListExt.slice_list
     icon: create-new-list
     path: *id001
   ListExt.add_2d_column:
+    comment: "向二维列表的指定位置插入或追加一列数据"
     title: ListExt.add_2d_column
     icon: create-new-list
     path: *id001
   ListExt.replace_items:
+    comment: "将列表中匹配指定条件或值的元素替换为新值"
     title: ListExt.replace_items
     icon: create-new-list
     path: *id001
   ListExt.filter_2d_list:
+    comment: "按指定列与比较条件筛选二维列表中的符合行"
     title: ListExt.filter_2d_list
     icon: create-new-list
     path: *id001
   ListExt.group_2d_list:
+    comment: "按指定列的值对二维列表行数据进行分组聚合"
     title: ListExt.group_2d_list
     icon: create-new-list
     path: *id001
   ListExt.sort_2d_list:
+    comment: "按指定列对二维列表进行升序或降序排序"
     title: ListExt.sort_2d_list
     icon: create-new-list
     path: *id001
   ListExt.convert_item_types:
+    comment: "批量转换列表中各元素的数据类型（如文本/整数/浮点）"
     title: ListExt.convert_item_types
     icon: create-new-list
     path: *id001
   ListExt.contains_item:
+    comment: "判断列表中是否包含指定元素"
     title: ListExt.contains_item
     icon: create-new-list
     path: *id001
   DictExt.merge_dicts:
+    comment: "将多个字典合并为一个字典并处理同名键覆盖策略"
     title: DictExt.merge_dicts
     icon: create-new-dict
     path: *id002
   DictExt.clear_dict:
+    comment: "清空字典中的所有键值对"
     title: DictExt.clear_dict
     icon: create-new-dict
     path: *id002
   DictExt.strip_dict_keys:
+    comment: "批量删除字典所有键名两端的空白字符"
     title: DictExt.strip_dict_keys
     icon: create-new-dict
     path: *id002
   DictExt.strip_dict_values:
+    comment: "批量删除字典所有文本值两端的空白字符"
     title: DictExt.strip_dict_values
     icon: create-new-dict
     path: *id002
   DictExt.has_key:
+    comment: "判断字典中是否存在指定的键名"
     title: DictExt.has_key
     icon: create-new-dict
     path: *id002
   DictExt.format_dict_to_text:
+    comment: "将字典按指定分隔符或模板格式化为可读文本"
     title: DictExt.format_dict_to_text
     icon: create-new-dict
     path: *id002
   DateTimeExt.date_to_chinese:
+    comment: "将标准日期转换为中文汉字格式（如二零二六年十二月二十七日）"
     title: DateTimeExt.date_to_chinese
     icon: get-current-time
     path: *id003
   DateTimeExt.get_common_date:
+    comment: "快捷获取今天、昨天、月初、月末、上周等常用日期"
     title: DateTimeExt.get_common_date
     icon: get-current-time
     path: *id003
   DateTimeExt.get_datetime_list:
+    comment: "按指定步长生成起止时间范围内的日期时间列表"
     title: DateTimeExt.get_datetime_list
     icon: get-current-time
     path: *id003
   DateTimeExt.modify_datetime:
+    comment: "对指定日期时间执行加减年、月、日、时、分、秒操作"
     title: DateTimeExt.modify_datetime
     icon: get-current-time
     path: *id003
   DateTimeExt.is_holiday:
+    comment: "判断指定日期是否为中国法定节假日或休息日"
     title: DateTimeExt.is_holiday
     icon: get-current-time
     path: *id003

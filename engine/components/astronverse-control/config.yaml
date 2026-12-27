@@ -62,10 +62,12 @@ atomic:
     path:
     - /atomicTree/process
   Concurrency.run_parallel_tasks:
+    comment: "使用线程池并发执行多个子任务并汇总返回结果"
     icon: count-for-loop
     path:
     - /atomicTree/code/for
   Concurrency.parallel_map:
+    comment: "使用线程池对输入列表中的元素并发执行映射处理"
     icon: list-for-loop
     path:
     - /atomicTree/code/for
@@ -220,6 +222,7 @@ atomic:
     path:
     - /atomicTree/process
   Concurrency.spawn_subflow:
+    comment: "使用多线程技术在主流程运行期间并发调用指定子流程"
     title: 并发调用子流程
     icon: application
     path:

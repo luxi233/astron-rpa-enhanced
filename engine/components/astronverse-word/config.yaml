@@ -76,22 +76,27 @@ atomic:
     path:
     - /atomicTree/document/document.Word
   WordTemplate.render_docx_template:
+    comment: "无需安装 Word/COM，基于 Jinja2 占位符直接渲染生成 Word 文档"
     icon: word-replace-content
     path:
     - /atomicTree/document/document.Word
   WpsOnline.get_access_token:
+    comment: "调用 WPS 开放平台接口获取访问令牌 Access Token"
     icon: word-open-document
     path:
     - /atomicTree/document/document.Word
   WpsOnline.get_file_meta:
+    comment: "查询指定 WPS 云文档的名称、版本、权限等元信息"
     icon: word-read-content
     path:
     - /atomicTree/document/document.Word
   WpsOnline.read_sheet_values:
+    comment: "通过 API 读取 WPS 在线表格指定工作表区域的单元格数据"
     icon: word-read-table
     path:
     - /atomicTree/document/document.Word
   WpsOnline.write_sheet_values:
+    comment: "通过 API 向 WPS 在线表格指定工作表区域写入数据"
     icon: word-insert-table
     path:
     - /atomicTree/document/document.Word

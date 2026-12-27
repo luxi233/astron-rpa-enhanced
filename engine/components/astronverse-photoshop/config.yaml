@@ -1,145 +1,175 @@
 atomic:
   Photoshop.open_document:
+    comment: "在 Photoshop 中打开指定路径的 PSD 或图片文档"
     icon: application
     path:
-    - /atomicTree/enterprise/photoshop
+    - /atomicTreeExtend/industry/photoshop
   Photoshop.replace_text_layer:
+    comment: "查找并替换 Photoshop 文档中指定文字图层的内容"
     icon: application
     path:
-    - /atomicTree/enterprise/photoshop
+    - /atomicTreeExtend/industry/photoshop
   Photoshop.toggle_layer_visibility:
+    comment: "切换 Photoshop 指定图层的显示或隐藏状态"
     icon: application
     path:
-    - /atomicTree/enterprise/photoshop
+    - /atomicTreeExtend/industry/photoshop
   Photoshop.export_image:
+    comment: "将当前 Photoshop 文档导出为 PNG、JPG 等常见图片格式"
     icon: application
     path:
-    - /atomicTree/enterprise/photoshop
+    - /atomicTreeExtend/industry/photoshop
   Photoshop.close_document:
+    comment: "关闭指定的 Photoshop 文档，可选择是否保存更改"
     icon: application
     path:
-    - /atomicTree/enterprise/photoshop
+    - /atomicTreeExtend/industry/photoshop
   Photoshop.batch_render_templates:
+    comment: "基于数据表批量替换 PSD 模板中的文字与图片图层并导出成品图"
     icon: application
     path:
-    - /atomicTree/enterprise/photoshop
+    - /atomicTreeExtend/industry/photoshop
   PhotoshopExt.duplicate_artboard:
+    comment: "在 Photoshop 文档中复制指定画板或图层组"
     title: 复制画板（图层组）
     icon: application
     path:
-    - /atomicTree/enterprise/photoshop
+    - /atomicTreeExtend/industry/photoshop
   PhotoshopExt.save_as_psd:
+    comment: "将当前 Photoshop 文档另存为指定路径的 PSD 文件"
     title: 另存为PSD文件
     icon: application
     path:
-    - /atomicTree/enterprise/photoshop
+    - /atomicTreeExtend/industry/photoshop
   PhotoshopExt.get_all_layer_names:
+    comment: "获取当前 Photoshop 文档中所有图层的名称列表"
     title: 获取所有图层名
     icon: application
     path:
-    - /atomicTree/enterprise/photoshop
+    - /atomicTreeExtend/industry/photoshop
   PhotoshopExt.activate_layer:
+    comment: "在 Photoshop 中将指定名称的图层设为当前活动图层"
     title: 激活图层
     icon: application
     path:
-    - /atomicTree/enterprise/photoshop
+    - /atomicTreeExtend/industry/photoshop
   PhotoshopExt.replace_layer_image:
+    comment: "使用本地图片替换 Photoshop 指定图层或智能对象的内容"
     title: 替换图层图片
     icon: application
     path:
-    - /atomicTree/enterprise/photoshop
+    - /atomicTreeExtend/industry/photoshop
   PhotoshopExt.get_layer_text:
+    comment: "读取 Photoshop 指定文字图层的文本内容"
     title: 获取图层文字
     icon: application
     path:
-    - /atomicTree/enterprise/photoshop
+    - /atomicTreeExtend/industry/photoshop
   PhotoshopExt.set_text_layer_font:
+    comment: "修改 Photoshop 指定文字图层的字体名称"
     title: 设置文字图层字体
     icon: application
     path:
-    - /atomicTree/enterprise/photoshop
+    - /atomicTreeExtend/industry/photoshop
   PhotoshopExt.get_layer_group:
+    comment: "查询 Photoshop 指定图层所属的父级图层组名称"
     title: 获取图层所属组
     icon: application
     path:
-    - /atomicTree/enterprise/photoshop
+    - /atomicTreeExtend/industry/photoshop
   PhotoshopExt.rename_layer:
+    comment: "重命名 Photoshop 中的指定图层"
     title: 重命名图层
     icon: application
     path:
-    - /atomicTree/enterprise/photoshop
+    - /atomicTreeExtend/industry/photoshop
   PhotoshopExt.content_aware_fill:
+    comment: "对 Photoshop 当前选区执行内容识别填充修复"
     title: 内容识别填充
     icon: application
     path:
-    - /atomicTree/enterprise/photoshop
+    - /atomicTreeExtend/industry/photoshop
   PhotoshopExt.modify_color_fill_layer:
+    comment: "修改 Photoshop 颜色填充图层的 RGB/HEX 填充颜色"
     title: 修改颜色填充图层
     icon: application
     path:
-    - /atomicTree/enterprise/photoshop
+    - /atomicTreeExtend/industry/photoshop
   PhotoshopExt.set_shape_layer_stroke:
+    comment: "设置 Photoshop 形状图层的描边颜色与线宽样式"
     title: 设置形状图层描边
     icon: application
     path:
-    - /atomicTree/enterprise/photoshop
+    - /atomicTreeExtend/industry/photoshop
   PhotoshopExt.export_layer_as_png:
+    comment: "将 Photoshop 中的单个指定图层单独导出为透明背景 PNG 图片"
     title: 导出图层为PNG
     icon: application
     path:
-    - /atomicTree/enterprise/photoshop
+    - /atomicTreeExtend/industry/photoshop
   PhotoshopExt.add_text_layer:
+    comment: "在 Photoshop 当前文档中新建文字图层并设置初始内容与位置"
     title: 添加文字图层
     icon: application
     path:
-    - /atomicTree/enterprise/photoshop
+    - /atomicTreeExtend/industry/photoshop
   PhotoshopExt.add_image_layer:
+    comment: "将本地图片作为新图层置入 Photoshop 当前文档"
     title: 添加图片图层
     icon: application
     path:
-    - /atomicTree/enterprise/photoshop
+    - /atomicTreeExtend/industry/photoshop
   PhotoshopExt.delete_layer:
+    comment: "删除 Photoshop 当前文档中的指定图层"
     title: 删除图层
     icon: application
     path:
-    - /atomicTree/enterprise/photoshop
+    - /atomicTreeExtend/industry/photoshop
   PhotoshopExt.get_layer_font_info:
+    comment: "获取 Photoshop 文字图层的字体、字号、颜色等排版信息"
     title: 获取图层字体信息
     icon: application
     path:
-    - /atomicTree/enterprise/photoshop
+    - /atomicTreeExtend/industry/photoshop
   PhotoshopExt.activate_document:
+    comment: "将指定已打开的 Photoshop 文档切换为当前活动文档"
     title: 激活文档
     icon: application
     path:
-    - /atomicTree/enterprise/photoshop
+    - /atomicTreeExtend/industry/photoshop
   PhotoshopExt.export_artboards:
+    comment: "将 Photoshop 文档中的指定或全部画板批量切图导出"
     title: 画板切图
     icon: application
     path:
-    - /atomicTree/enterprise/photoshop
+    - /atomicTreeExtend/industry/photoshop
   PhotoshopExt.replace_frame_image:
+    comment: "替换 Photoshop 图框图层中的嵌入图片内容"
     title: 替换图框
     icon: application
     path:
-    - /atomicTree/enterprise/photoshop
+    - /atomicTreeExtend/industry/photoshop
   PhotoshopExt.get_active_ps:
+    comment: "获取当前正在运行的 Photoshop 应用对象句柄"
     title: 获取激活的PS对象
     icon: application
     path:
-    - /atomicTree/enterprise/photoshop
+    - /atomicTreeExtend/industry/photoshop
   PhotoshopExt.edit_smart_object:
+    comment: "打开并编辑 Photoshop 智能对象图层内部内容并保存回传"
     title: 编辑智能对象
     icon: application
     path:
-    - /atomicTree/enterprise/photoshop
+    - /atomicTreeExtend/industry/photoshop
   PhotoshopExt.set_text_layer_style:
+    comment: "批量设置 Photoshop 文字图层的字体、字号、颜色、加粗等样式"
     title: 设置文字图层样式
     icon: application
     path:
-    - /atomicTree/enterprise/photoshop
+    - /atomicTreeExtend/industry/photoshop
   PhotoshopExt.replace_layer_image_auto_scale:
+    comment: "替换 Photoshop 图层图片并按原图层边界自动等比缩放适配"
     title: 替换图层图片(自动缩放)
     icon: application
     path:
-    - /atomicTree/enterprise/photoshop
+    - /atomicTreeExtend/industry/photoshop

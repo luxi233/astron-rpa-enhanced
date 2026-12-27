@@ -24,6 +24,7 @@ atomic:
     path:
     - /atomicTree/os/os.zip
   Archive.extract_rar:
+    comment: "将 RAR 压缩包解压至指定目标目录，支持密码解压"
     title: 解压RAR文件
     icon: check-file-exists
     path:

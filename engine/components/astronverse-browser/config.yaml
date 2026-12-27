@@ -187,78 +187,97 @@ atomic:
     path:
     - /atomicTree/web/web.dialog
   ControlledBrowser.launch_browser:
+    comment: "通过 CDP 协议启动免插件受控浏览器并返回会话对象"
     icon: open-browser
     path:
     - /atomicTree/web
   ControlledBrowser.open_url:
+    comment: "在受控浏览器当前或新标签页中打开指定网址"
     icon: open-browser
     path:
     - /atomicTree/web/web.page
   ControlledBrowser.execute_js:
+    comment: "在受控浏览器页面上下文中执行自定义 JavaScript 代码并返回结果"
     icon: code-xml
     path:
     - /atomicTree/web/web.page
   ControlledBrowser.validate_locator:
+    comment: "校验 CSS 或 XPath 定位器在受控浏览器页面中的匹配数量与有效性"
     icon: wait-element-web
     path:
     - /atomicTree/web
   ControlledBrowser.count_iframes:
+    comment: "统计受控浏览器当前页面中嵌入的 Iframe 框架数量"
     icon: get-webpage-title
     path:
     - /atomicTree/web/web.page
   ControlledBrowser.capture_screenshot:
+    comment: "截取受控浏览器可见区域、整页或指定元素的截图"
     icon: pick-element-screenshot-web
     path:
     - /atomicTree/web
   ControlledBrowser.close_browser:
+    comment: "关闭受控浏览器会话并释放相关进程与端口资源"
     icon: close-webpage
     path:
     - /atomicTree/web/web.page
   ControlledBrowser.inject_init_script:
+    comment: "在页面加载前注入初始化 JS 脚本，用于反检测或环境预设"
     icon: code-xml
     path:
     - /atomicTree/web/web.page
   ControlledBrowser.enable_response_capture:
+    comment: "开启受控浏览器网络响应拦截监听，按规则捕获接口返回体"
     icon: get-webpage-title
     path:
     - /atomicTree/web/web.page
   ControlledBrowser.pop_captured_responses:
+    comment: "读取并清空受控浏览器已捕获的网络响应数据列表"
     icon: get-webpage-title
     path:
     - /atomicTree/web/web.page
   ControlledBrowser.add_url_redirect:
+    comment: "为受控浏览器配置 URL 请求重定向或自定义 Mock 响应规则"
     icon: open-browser
     path:
     - /atomicTree/web/web.page
   ControlledBrowser.emulate_device:
+    comment: "仿真移动设备视口、User-Agent、触控及 GPS 地理位置信息"
     icon: open-browser
     path:
     - /atomicTree/web/web.page
   ControlledBrowser.human_click:
+    comment: "模拟真人随机鼠标轨迹与停顿节奏点击受控浏览器页面元素"
     icon: click-element-web
     path:
     - /atomicTree/web
   ControlledBrowser.handle_js_dialog:
+    comment: "自动响应受控浏览器触发的 alert、confirm、prompt 等 JS 弹窗"
     icon: click-element-web
     path:
     - /atomicTree/web/web.dialog
   ControlledBrowser.set_popup_policy:
+    comment: "设置受控浏览器面对新标签页或弹窗窗口时的拦截与接管策略"
     icon: open-browser
     path:
     - /atomicTree/web/web.page
   ControlledBrowser.manage_cookies:
+    comment: "读取、写入或清除受控浏览器当前会话的 Cookie 数据"
     icon: get-webpage-title
     path:
     - /atomicTree/web/web.page
   ControlledBrowser.highlight_selector:
+    comment: "在受控浏览器页面上高亮标注指定定位器匹配的元素，便于调试"
     icon: wait-element-web
     path:
     - /atomicTree/web
   ControlledBrowser.disable_context_menu:
+    comment: "禁用或恢复受控浏览器页面的鼠标右键默认菜单"
     icon: chrome
     path:
     - /atomicTree/web/web.page
   ControlledBrowser.save_html_page:
+    comment: "将受控浏览器当前渲染后的完整网页 HTML 源码保存到本地文件"
     icon: file-download-web
     path:
     - /atomicTree/web/web.file
@@ -677,66 +696,80 @@ atomic:
     path:
     - /atomicTree/web/web.extend
   DatePickerExt.select_date_web_v2:
+    comment: "通过增强模式在网页通用日期控件中自动选择目标日期"
     title: 通用日期选择二(web)
     icon: click-element-web
     path:
     - /atomicTree/web/web.extend
   DatePickerExt.select_date_web:
+    comment: "在网页通用日期选择控件中自动定位并选中目标日期"
     title: 通用日期选择(web)
     icon: click-element-web
     path:
     - /atomicTree/web/web.extend
   DatePickerExt.select_date_win:
+    comment: "在 Windows 桌面应用日期控件中自动定位并选择目标日期"
     title: 通用日期选择(win)
     icon: click-element-web
     path:
     - /atomicTree/web/web.extend
   DatePickerExt.calendar_picker_v1_web:
+    comment: "在网页日历型日期选择器（样式一）中自动翻页并选中日期"
     title: 日历日期选择器一(web)
     icon: click-element-web
     path:
     - /atomicTree/web/web.extend
   DatePickerExt.calendar_picker_v2_web:
+    comment: "在网页日历型日期选择器（样式二）中自动翻页并选中日期"
     title: 日历日期选择器二(web)
     icon: click-element-web
     path:
     - /atomicTree/web/web.extend
   DatePickerExt.switch_by_button_web:
+    comment: "反复点击网页切换按钮直至目标区域显示指定内容"
     title: 按钮切换至指定内容(web)
     icon: click-element-web
     path:
     - /atomicTree/web/web.extend
   DatePickerExt.click_element_by_text_web:
+    comment: "在网页中按指定文本内容查找并点击匹配的页面元素"
     title: 点击指定内容的元素(web)
     icon: click-element-web
     path:
     - /atomicTree/web/web.extend
   BrowserWindowExt.hide_browser_window:
+    comment: "隐藏指定的浏览器窗口而不关闭其后台运行状态"
     title: 隐藏浏览器窗口
     icon: click-element-web
     path: &id001
     - /atomicTree/web/web.extend
   BrowserWindowExt.show_browser_window:
+    comment: "恢复显示之前已隐藏的指定浏览器窗口"
     title: 恢复显示指定浏览器窗口
     icon: click-element-web
     path: *id001
   BrowserWindowExt.hide_all_browsers:
+    comment: "一键隐藏当前所有已打开的受支持浏览器窗口"
     title: 隐藏浏览器
     icon: click-element-web
     path: *id001
   CanvasTableExt.init_table:
+    comment: "初始化 Canvas 画布表格对象并识别表格区域与行列结构"
     title: 初始化表格
     icon: click-element-web
     path: *id001
   CanvasTableExt.get_table_data:
+    comment: "从已初始化的 Canvas 表格中读取指定范围或全量单元格数据"
     title: 获取表格数据
     icon: click-element-web
     path: *id001
   CanvasTableExt.edit_table_data:
+    comment: "批量修改 Canvas 表格中指定行列区域的数据内容"
     title: 编辑表格数据
     icon: click-element-web
     path: *id001
   CanvasTableExt.set_cell_value:
+    comment: "向 Canvas 表格中的单个指定单元格写入新值"
     title: 设置单元格内容
     icon: click-element-web
     path: *id001

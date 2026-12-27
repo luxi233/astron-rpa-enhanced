@@ -2,47 +2,47 @@ atomic:
   Feishu.get_tenant_access_token:
     icon: application
     path:
-    - /atomicTree/enterprise/feishu
+    - /atomicTreeExtend/office_collab/feishu
   Feishu.send_webhook_message:
     icon: application
     path:
-    - /atomicTree/enterprise/feishu
+    - /atomicTreeExtend/office_collab/feishu
   Feishu.send_message:
     icon: application
     path:
-    - /atomicTree/enterprise/feishu
+    - /atomicTreeExtend/office_collab/feishu
   Feishu.bitable_list_records:
     icon: connect-to-multi-sheet
     path:
-    - /atomicTree/enterprise/feishu
+    - /atomicTreeExtend/office_collab/feishu
   Feishu.bitable_create_record:
     icon: connect-to-multi-sheet
     path:
-    - /atomicTree/enterprise/feishu
+    - /atomicTreeExtend/office_collab/feishu
   Feishu.bitable_update_record:
     icon: connect-to-multi-sheet
     path:
-    - /atomicTree/enterprise/feishu
+    - /atomicTreeExtend/office_collab/feishu
   Feishu.docx_get_raw_content:
     icon: article
     path:
-    - /atomicTree/enterprise/feishu
+    - /atomicTreeExtend/office_collab/feishu
   Feishu.sheets_read_range:
     icon: connect-to-multi-sheet
     path:
-    - /atomicTree/enterprise/feishu
+    - /atomicTreeExtend/office_collab/feishu
   Feishu.sheets_write_range:
     icon: connect-to-multi-sheet
     path:
-    - /atomicTree/enterprise/feishu
+    - /atomicTreeExtend/office_collab/feishu
   Feishu.bitable_delete_record:
     icon: connect-to-multi-sheet
     path:
-    - /atomicTree/enterprise/feishu
+    - /atomicTreeExtend/office_collab/feishu
   Feishu.send_interactive_card:
     icon: application
     path:
-    - /atomicTree/enterprise/feishu
+    - /atomicTreeExtend/office_collab/feishu
   Feishu.bitable_list_tables:
     title: 列出飞书多维表格数据表
     comment: 列出飞书多维表格应用中的所有数据表

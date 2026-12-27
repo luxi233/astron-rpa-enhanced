@@ -229,7 +229,8 @@
       "task_results": {
         "title": "任务结果列表"
       }
-    }
+    },
+    "comment": "使用线程池并发执行多个子任务并汇总返回结果"
   },
   "Concurrency.parallel_map": {
     "title": "线程池并发批处理列表",
@@ -251,7 +252,8 @@
       "mapped_results": {
         "title": "并行映射结果"
       }
-    }
+    },
+    "comment": "使用线程池对输入列表中的元素并发执行映射处理"
   },
   "ConditionOps.eval_multi_condition": {
     "title": "多条件组合判断",

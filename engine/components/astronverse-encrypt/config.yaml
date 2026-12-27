@@ -28,10 +28,12 @@ atomic:
     path:
     - /atomicTree/os/encrypt
   UrlCodecExt.url_encode:
+    comment: "对字符串执行 URL 百分号编码"
     icon: base64-encode
     path:
     - /atomicTree/os/encrypt
   UrlCodecExt.url_decode:
+    comment: "对 URL 编码字符串执行解码还原"
     icon: base64-decode
     path:
     - /atomicTree/os/encrypt

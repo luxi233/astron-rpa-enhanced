@@ -2,24 +2,24 @@ atomic:
   WeCom.get_access_token:
     icon: avatar-operations
     path:
-    - /atomicTree/enterprise/wecom
+    - /atomicTreeExtend/office_collab/wecom
   WeCom.send_webhook_text:
     icon: avatar-operations
     path:
-    - /atomicTree/enterprise/wecom
+    - /atomicTreeExtend/office_collab/wecom
   WeCom.send_webhook_markdown:
     icon: avatar-operations
     path:
-    - /atomicTree/enterprise/wecom
+    - /atomicTreeExtend/office_collab/wecom
   WeCom.send_app_message:
     icon: avatar-operations
     path:
-    - /atomicTree/enterprise/wecom
+    - /atomicTreeExtend/office_collab/wecom
   WeCom.get_userid_by_mobile:
     icon: avatar-operations
     path:
-    - /atomicTree/enterprise/wecom
+    - /atomicTreeExtend/office_collab/wecom
   WeCom.get_approval_detail:
     icon: avatar-operations
     path:
-    - /atomicTree/enterprise/wecom
+    - /atomicTreeExtend/office_collab/wecom

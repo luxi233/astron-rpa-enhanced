@@ -110,176 +110,211 @@ atomic:
     path:
     - /atomicTreeExtend/ai/ocr
   ImageExt.get_dpi:
+    comment: "读取本地图片文件的水平与垂直 DPI 分辨率"
     title: 获取图片 DPI
     icon: click-image
     path:
     - /atomicTree/cv
   ImageExt.resize_by_pixels:
+    comment: "按指定目标宽度和高度像素调整图片尺寸"
     title: 调整图片大小(按像素)
     icon: click-image
     path:
     - /atomicTree/cv
   ImageExt.resize_by_ratio:
+    comment: "按指定缩放百分比比例等比调整图片尺寸"
     title: 调整图片大小(按比例)
     icon: click-image
     path:
     - /atomicTree/cv
   ImageExt.get_dimensions:
+    comment: "获取图片的宽度与高度像素尺寸"
     title: 获取图片尺寸
     icon: click-image
     path:
     - /atomicTree/cv
   ImageExt.convert_format:
+    comment: "将图片转换为 PNG、JPG、WEBP、BMP 等指定目标格式"
     title: 格式转换
     icon: click-image
     path:
     - /atomicTree/cv
   ImageExt.split_by_size:
+    comment: "按指定宽高像素尺寸将大图切割为多张小图"
     title: 图片按尺寸切割
     icon: click-image
     path:
     - /atomicTree/cv
   ImageExt.crop_image:
+    comment: "按指定坐标矩形区域对图片进行裁剪"
     title: 图片裁剪
     icon: click-image
     path:
     - /atomicTree/cv
   ImageExt.stitch_images:
+    comment: "将多张图片按横向或纵向拼接为一张长图"
     title: 图片拼接
     icon: click-image
     path:
     - /atomicTree/cv
   ImageExt.overlay_layer:
+    comment: "将前景图片按指定坐标与透明度叠加合成到背景图片上"
     title: 图层叠加
     icon: click-image
     path:
     - /atomicTree/cv
   ImageExt.split_equal_grid:
+    comment: "按指定行数和列数将图片等比切割为网格小图"
     title: 等比切割图片
     icon: click-image
     path:
     - /atomicTree/cv
   ImageExt.trim_border:
+    comment: "自动检测并裁剪去除图片四周的纯色空白边框"
     title: 去除图片边框
     icon: click-image
     path:
     - /atomicTree/cv
   ImageExt.add_image_watermark:
+    comment: "在图片指定位置或平铺方式添加图片水印"
     title: 添加图片水印
     icon: click-image
     path:
     - /atomicTree/cv
   ImageExt.add_text_watermark:
+    comment: "在图片指定位置或平铺方式添加自定义文字水印"
     title: 添加文字水印
     icon: click-image
     path:
     - /atomicTree/cv
   ImageExt.set_dpi:
+    comment: "修改并保存图片的 DPI 分辨率元数据"
     title: 调整图片 DPI
     icon: click-image
     path:
     - /atomicTree/cv
   ImageExt.compare_similarity:
+    comment: "计算两张图片的视觉相似度分值"
     title: 图片相似度
     icon: click-image
     path:
     - /atomicTree/cv
   ImageExt.save_clipboard_image:
+    comment: "将系统剪贴板中的图片保存为本地图片文件"
     title: 保存剪贴板图片
     icon: click-image
     path:
     - /atomicTree/cv
   ImageExt.compress_image:
+    comment: "按目标质量或体积上限压缩图片文件大小"
     title: 压缩图片
     icon: click-image
     path:
     - /atomicTree/cv
   ImageExt.adjust_opacity:
+    comment: "调整图片整体透明度并输出支持透明通道的图片"
     title: 调整图片透明度
     icon: click-image
     path:
     - /atomicTree/cv
   ImageExt.fix_extension:
+    comment: "根据图片文件头魔数自动检测并更正错误的文件扩展名"
     title: 更正扩展名
     icon: click-image
     path:
     - /atomicTree/cv
   ImageExt.color_to_sketch:
+    comment: "将彩色图片处理转换为素描线稿风格图片"
     title: 彩图转线稿
     icon: click-image
     path:
     - /atomicTree/cv
   ImageExt.replace_id_photo_bg:
+    comment: "自动抠图并将证件照背景替换为红、蓝、白等指定底色"
     title: 证件照换底色
     icon: click-image
     path:
     - /atomicTree/cv
   BarcodeExt.generate_barcode:
+    comment: "根据输入文本生成 Code128、EAN13 等常见格式条形码图片"
     title: 生成条形码
     icon: click-image
     path:
     - /atomicTree/cv
   BarcodeExt.decode_code:
+    comment: "识别并解码图片中的二维码或条形码内容"
     title: 识别二维码/条形码
     icon: click-image
     path:
     - /atomicTree/cv
   BarcodeExt.generate_qrcode:
+    comment: "根据文本或链接生成自定义尺寸的二维码图片"
     title: 生成二维码
     icon: click-image
     path:
     - /atomicTree/cv
   VideoExt.check_video_integrity:
+    comment: "检测本地视频文件是否完整可读或存在流损坏"
     title: 检测视频是否损坏
     icon: click-image
     path:
     - /atomicTree/cv
   VideoExt.add_image_watermark:
+    comment: "在视频画面指定位置叠加图片水印并输出新视频"
     title: 视频加图片水印
     icon: click-image
     path:
     - /atomicTree/cv
   VideoExt.get_video_duration:
+    comment: "读取本地视频文件的总时长（单位：秒）"
     title: 获取视频时长
     icon: click-image
     path:
     - /atomicTree/cv
   VideoExt.split_video:
+    comment: "按指定时间段或固定时长将视频切分为多个片段"
     title: 切分视频
     icon: click-image
     path:
     - /atomicTree/cv
   VideoExt.remove_audio:
+    comment: "剥离视频中的原声音轨，生成静音视频文件"
     title: 去除视频原声
     icon: click-image
     path:
     - /atomicTree/cv
   VideoExt.extract_audio:
+    comment: "从视频文件中提取音频并保存为 MP3/WAV 等音频文件"
     title: 视频提取音频
     icon: click-image
     path:
     - /atomicTree/cv
   VideoExt.video_to_gif:
+    comment: "将视频指定片段按帧率与尺寸转换为 GIF 动图"
     title: 视频转 GIF
     icon: click-image
     path:
     - /atomicTree/cv
   VideoExt.change_video_speed:
+    comment: "按指定倍率加快或放慢视频播放速度"
     title: 调整视频速度
     icon: click-image
     path:
     - /atomicTree/cv
   VideoExt.batch_add_outro:
+    comment: "为指定目录下的多个视频批量拼接统一片尾"
     title: 批量加片尾
     icon: click-image
     path:
     - /atomicTree/cv
   VideoExt.batch_add_intro:
+    comment: "为指定目录下的多个视频批量拼接统一片头"
     title: 批量加片头
     icon: click-image
     path:
     - /atomicTree/cv
   VideoExt.concat_videos:
+    comment: "按顺序将多个视频文件无损或转码拼接为一个完整视频"
     title: 拼接视频
     icon: click-image
     path:

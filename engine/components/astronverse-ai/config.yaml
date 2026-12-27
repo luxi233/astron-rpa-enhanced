@@ -188,15 +188,18 @@ atomic:
     path:
     - /atomicTreeExtend/ai/llm_capability
   OfflineNLP.sentiment_analysis:
+    comment: "离线分析文本的情感倾向（正向/负向/中性）及置信度"
     title: 影刀离线NLP情感分析
     icon: ai-edit
     path: &id001
     - /atomicTreeExtend/ai/llm_capability
   OfflineNLP.extract_data:
+    comment: "离线从非结构化文本中抽取指定实体与关键字段信息"
     title: 影刀离线NLP数据抽取
     icon: ai-edit
     path: *id001
   OfflineNLP.opinion_analysis:
+    comment: "离线提取文本中的评价对象、观点词及情感极性"
     title: 影刀离线NLP观点分析
     icon: ai-edit
     path: *id001

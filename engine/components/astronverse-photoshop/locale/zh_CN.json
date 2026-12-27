@@ -10,7 +10,8 @@
       "doc": {
         "title": "文档对象"
       }
-    }
+    },
+    "comment": "在 Photoshop 中打开指定路径的 PSD 或图片文档"
   },
   "Photoshop.replace_text_layer": {
     "title": "替换PS文本图层内容",
@@ -29,7 +30,8 @@
       "updated": {
         "title": "已更新状态"
       }
-    }
+    },
+    "comment": "查找并替换 Photoshop 文档中指定文字图层的内容"
   },
   "Photoshop.toggle_layer_visibility": {
     "title": "切换PS图层显示状态",
@@ -48,7 +50,8 @@
       "visible": {
         "title": "可见性"
       }
-    }
+    },
+    "comment": "切换 Photoshop 指定图层的显示或隐藏状态"
   },
   "Photoshop.export_image": {
     "title": "导出PS图片",
@@ -70,7 +73,8 @@
       "exported_path": {
         "title": "导出文件路径"
       }
-    }
+    },
+    "comment": "将当前 Photoshop 文档导出为 PNG、JPG 等常见图片格式"
   },
   "Photoshop.close_document": {
     "title": "关闭Photoshop文档",
@@ -81,7 +85,8 @@
       "save_changes": {
         "title": "保存更改"
       }
-    }
+    },
+    "comment": "关闭指定的 Photoshop 文档，可选择是否保存更改"
   },
   "Photoshop.batch_render_templates": {
     "title": "批量套版导出PS图片",
@@ -106,7 +111,8 @@
       "exported_files": {
         "title": "导出文件列表"
       }
-    }
+    },
+    "comment": "基于数据表批量替换 PSD 模板中的文字与图片图层并导出成品图"
   },
   "PhotoshopExt.duplicate_artboard": "复制画板（图层组）",
   "PhotoshopExt.save_as_psd": "另存为PSD文件",

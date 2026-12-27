@@ -2,43 +2,43 @@ atomic:
   DingTalk.send_webhook_text:
     icon: approval
     path:
-    - /atomicTree/enterprise/dingtalk
+    - /atomicTreeExtend/office_collab/dingtalk
   DingTalk.send_webhook_markdown:
     icon: approval
     path:
-    - /atomicTree/enterprise/dingtalk
+    - /atomicTreeExtend/office_collab/dingtalk
   DingTalk.get_access_token:
     icon: approval
     path:
-    - /atomicTree/enterprise/dingtalk
+    - /atomicTreeExtend/office_collab/dingtalk
   DingTalk.send_work_notice:
     icon: approval
     path:
-    - /atomicTree/enterprise/dingtalk
+    - /atomicTreeExtend/office_collab/dingtalk
   DingTalk.connect_robot:
     title: 建立钉钉机器人连接
     comment: 使用企业内部应用 AppKey 和 AppSecret 建立钉钉机器人连接，返回机器人对象
     icon: approval
     path:
-    - /atomicTree/enterprise/dingtalk
+    - /atomicTreeExtend/office_collab/dingtalk
   DingTalk.send_robot_single_chat:
     title: 机器人发送单聊消息
     comment: 使用已连接的钉钉机器人向指定员工批量发送单聊消息（支持文本/Markdown/图片/链接/卡片/文件）
     icon: approval
     path:
-    - /atomicTree/enterprise/dingtalk
+    - /atomicTreeExtend/office_collab/dingtalk
   DingTalkStream.parse_bot_message_event:
     icon: approval
     path:
-    - /atomicTree/enterprise/dingtalk
+    - /atomicTreeExtend/office_collab/dingtalk
   DingTalk.get_user_by_mobile:
     icon: approval
     path:
-    - /atomicTree/enterprise/dingtalk
+    - /atomicTreeExtend/office_collab/dingtalk
   DingTalk.get_approval_instance:
     icon: approval
     path:
-    - /atomicTree/enterprise/dingtalk
+    - /atomicTreeExtend/office_collab/dingtalk
   DingTalk.sheets_list_sheets:
     title: 列出钉钉表格工作表
     comment: 列出钉钉在线表格工作簿中的所有工作表

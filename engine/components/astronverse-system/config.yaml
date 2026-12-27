@@ -482,19 +482,23 @@ atomic:
     path:
     - /atomicTree/os/os.file
   AppInfoExt.get_current_flow_name:
+    comment: "获取当前正在执行的 RPA 流程名称"
     title: 获取当前流程名称
     icon: file-info
     path: &id001
     - /atomicTree/os/os.system
   AppInfoExt.get_current_account_name:
+    comment: "获取当前登录运行 RPA 客户端的账号名称"
     title: 获取当前帐号名称
     icon: file-info
     path: *id001
   AppInfoExt.get_current_app_name:
+    comment: "获取当前正在运行的 RPA 应用名称"
     title: 获取当前应用名称
     icon: file-info
     path: *id001
   AppInfoExt.get_current_app_uuid:
+    comment: "获取当前正在运行的 RPA 应用唯一标识 UUID"
     title: 获取当前应用 UUID
     icon: file-info
     path: *id001

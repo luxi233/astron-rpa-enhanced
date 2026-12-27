@@ -1608,7 +1608,7 @@
     "outputList": {}
   },
   "DataFrameExt.concat_dataframes": {
-    "title": "concat(合并)",
+    "title": "合并 DataFrame",
     "comment": "沿行或列方向合并多个 DataFrame",
     "inputList": {},
     "outputList": {}
@@ -1620,7 +1620,7 @@
     "outputList": {}
   },
   "DataFrameExt.apply_func": {
-    "title": "apply(批量函数处理)",
+    "title": "DataFrame 批量函数处理",
     "comment": "对 DataFrame 指定列或行批量应用函数/表达式",
     "inputList": {},
     "outputList": {}

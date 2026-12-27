@@ -48,51 +48,61 @@ atomic:
     path:
     - /atomicTree/document/document.PDF
   PdfExt.extract_table_by_spacing:
+    comment: "基于文本坐标间距从无边框或弱边框 PDF 中提取表格内容"
     title: 提取表格内容(基于文本间距)
     icon: pdf-extract-page
     path:
     - /atomicTree/document/document.PDF
   PdfExt.encrypt_pdf:
+    comment: "为 PDF 文档设置打开密码与权限密码加密保护"
     title: 加密PDF
     icon: pdf-extract-page
     path:
     - /atomicTree/document/document.PDF
   PdfExt.get_pdf_tables:
+    comment: "识别并提取 PDF 指定页码范围内的结构化表格数据"
     title: 获取PDF表格
     icon: pdf-extract-page
     path:
     - /atomicTree/document/document.PDF
   PdfExt.extract_region_text:
+    comment: "按指定坐标矩形区域提取 PDF 页面内的文字内容"
     title: 提取PDF指定区域文字
     icon: pdf-extract-page
     path:
     - /atomicTree/document/document.PDF
   PdfExt.get_typed_regions:
+    comment: "分析 PDF 页面布局并返回文本、表格、图片等指定类型区域坐标"
     title: 获取指定类型的区域
     icon: pdf-extract-page
     path:
     - /atomicTree/document/document.PDF
   PdfExt.rotate_pdf:
+    comment: "将 PDF 指定页面按 90/180/270 度旋转并保存"
     title: 旋转PDF
     icon: pdf-extract-page
     path:
     - /atomicTree/document/document.PDF
   PdfExt.get_page_size:
+    comment: "获取 PDF 指定页面的宽度和高度尺寸（单位：点/像素）"
     title: 获取页面的高和宽
     icon: pdf-extract-page
     path:
     - /atomicTree/document/document.PDF
   PdfExt.split_pdf:
+    comment: "按页码范围或单页模式将 PDF 拆分为多个独立文件"
     title: 分割 PDF
     icon: pdf-extract-page
     path:
     - /atomicTree/document/document.PDF
   PdfExt.delete_pdf_pages:
+    comment: "从 PDF 文档中删除指定页码或页码范围的页面"
     title: 删除 PDF 页
     icon: pdf-extract-page
     path:
     - /atomicTree/document/document.PDF
   PdfExt.save_pages_as_images:
+    comment: "将 PDF 指定页面渲染并另存为图片文件，兼容信创环境"
     title: 将PDF指定页另存为图片(支持信创)
     icon: pdf-extract-page
     path:
