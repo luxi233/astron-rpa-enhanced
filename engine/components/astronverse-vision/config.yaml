@@ -229,3 +229,58 @@ atomic:
     icon: click-image
     path:
     - /atomicTree/cv
+  VideoExt.check_video_integrity:
+    title: 检测视频是否损坏
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  VideoExt.add_image_watermark:
+    title: 视频加图片水印
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  VideoExt.get_video_duration:
+    title: 获取视频时长
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  VideoExt.split_video:
+    title: 切分视频
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  VideoExt.remove_audio:
+    title: 去除视频原声
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  VideoExt.extract_audio:
+    title: 视频提取音频
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  VideoExt.video_to_gif:
+    title: 视频转 GIF
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  VideoExt.change_video_speed:
+    title: 调整视频速度
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  VideoExt.batch_add_outro:
+    title: 批量加片尾
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  VideoExt.batch_add_intro:
+    title: 批量加片头
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  VideoExt.concat_videos:
+    title: 拼接视频
+    icon: click-image
+    path:
+    - /atomicTree/cv

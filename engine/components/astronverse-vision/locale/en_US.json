@@ -779,5 +779,16 @@
   "ImageExt.replace_id_photo_bg": "Replace ID Photo Background",
   "BarcodeExt.generate_barcode": "Generate Barcode",
   "BarcodeExt.decode_code": "Decode QR Code / Barcode",
-  "BarcodeExt.generate_qrcode": "Generate QR Code"
+  "BarcodeExt.generate_qrcode": "Generate QR Code",
+  "VideoExt.check_video_integrity": "Check Video Integrity",
+  "VideoExt.add_image_watermark": "Add Image Watermark to Video",
+  "VideoExt.get_video_duration": "Get Video Duration",
+  "VideoExt.split_video": "Split Video",
+  "VideoExt.remove_audio": "Remove Video Audio",
+  "VideoExt.extract_audio": "Extract Audio from Video",
+  "VideoExt.video_to_gif": "Convert Video to GIF",
+  "VideoExt.change_video_speed": "Change Video Speed",
+  "VideoExt.batch_add_outro": "Batch Add Outro",
+  "VideoExt.batch_add_intro": "Batch Add Intro",
+  "VideoExt.concat_videos": "Concatenate Videos"
 }

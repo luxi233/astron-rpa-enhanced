@@ -779,5 +779,16 @@
   "ImageExt.replace_id_photo_bg": "证件照换底色",
   "BarcodeExt.generate_barcode": "生成条形码",
   "BarcodeExt.decode_code": "识别二维码/条形码",
-  "BarcodeExt.generate_qrcode": "生成二维码"
+  "BarcodeExt.generate_qrcode": "生成二维码",
+  "VideoExt.check_video_integrity": "检测视频是否损坏",
+  "VideoExt.add_image_watermark": "视频加图片水印",
+  "VideoExt.get_video_duration": "获取视频时长",
+  "VideoExt.split_video": "切分视频",
+  "VideoExt.remove_audio": "去除视频原声",
+  "VideoExt.extract_audio": "视频提取音频",
+  "VideoExt.video_to_gif": "视频转 GIF",
+  "VideoExt.change_video_speed": "调整视频速度",
+  "VideoExt.batch_add_outro": "批量加片尾",
+  "VideoExt.batch_add_intro": "批量加片头",
+  "VideoExt.concat_videos": "拼接视频"
 }
