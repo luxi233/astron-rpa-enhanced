@@ -18,6 +18,7 @@ import email.parser
 import email.policy
 import json
 import os
+import queue
 import runpy
 import secrets
 import shutil
@@ -73,8 +74,10 @@ class StandaloneRunRecord:
     init_params: dict[str, Any] = field(default_factory=dict)
     ret_param_names: list[str] = field(default_factory=list)
     multi_run: bool = False
+    queue_mode: bool = False
+    timeout_seconds: float | None = None
     callback_url: str = ""
-    status_code: int = 0  # 0=running, 1=success, 2=failed, 3=stopped, 4=paused
+    status_code: int = 0  # 0=running, 1=success, 2=failed, 3=stopped, 4=paused, 5=queued
     run_result: str = "运行中"
     error: str = ""
     runtime: str = field(default_factory=_now_str)
@@ -114,6 +117,33 @@ class StandaloneExecutionService:
         self.upload_dir.mkdir(parents=True, exist_ok=True)
         self._records: dict[str, StandaloneRunRecord] = {}
         self._lock = threading.Lock()
+        self._fifo_queue: queue.Queue[StandaloneRunRecord] = queue.Queue()
+        self._fifo_worker: threading.Thread | None = None
+
+    def _ensure_fifo_worker(self) -> None:
+        if self._fifo_worker is None or not self._fifo_worker.is_alive():
+            self._fifo_worker = threading.Thread(
+                target=self._fifo_loop,
+                name="standalone-fifo-worker",
+                daemon=True,
+            )
+            self._fifo_worker.start()
+
+    def _fifo_loop(self) -> None:
+        while True:
+            rec = self._fifo_queue.get()
+            try:
+                if rec.stop_event.is_set():
+                    rec.status_code = 3
+                    rec.run_result = "已停止"
+                    rec.endtime = _now_str()
+                    rec.done_event.set()
+                else:
+                    rec.status_code = 0
+                    rec.run_result = "运行中"
+                    self._run_worker(rec)
+            finally:
+                self._fifo_queue.task_done()
 
     def check_token(self, provided: str | None) -> bool:
         if not self.token:
@@ -121,7 +151,7 @@ class StandaloneExecutionService:
         return secrets.compare_digest(str(provided or "").strip(), self.token)
 
     def _has_running(self) -> bool:
-        return any(r.status_code in {0, 4} for r in self._records.values())
+        return any(r.status_code in {0, 4, 5} for r in self._records.values())
 
     def start_run(
         self,
@@ -131,13 +161,23 @@ class StandaloneExecutionService:
         ret_params: list[str] | None = None,
         callback_url: str = "",
         timeout_seconds: float | None = None,
+        queue_mode: bool = False,
     ) -> dict[str, Any]:
+        resolved_timeout: float | None = None
+        if timeout_seconds is not None and str(timeout_seconds).strip() != "":
+            try:
+                val = float(timeout_seconds)
+                if val > 0:
+                    resolved_timeout = val
+            except (TypeError, ValueError):
+                resolved_timeout = None
+
         with self._lock:
-            if not multi_run and self._has_running():
+            if not multi_run and not queue_mode and self._has_running():
                 return {
                     "code": 10002,
                     "result": False,
-                    "msg": "已有实例正在运行，如需并发请设置 mutirun=true",
+                    "msg": "已有实例正在运行，如需并发请设置 mutirun=true 或开启 queuemodle=true 排队执行",
                 }
             identify = secrets.token_urlsafe(6).replace("-", "A").replace("_", "B")[:8]
             rec = StandaloneRunRecord(
@@ -146,16 +186,27 @@ class StandaloneExecutionService:
                 init_params=_normalize_init_params(init_params),
                 ret_param_names=[str(x) for x in (ret_params or []) if str(x).strip()],
                 multi_run=bool(multi_run),
+                queue_mode=bool(queue_mode),
+                timeout_seconds=resolved_timeout,
                 callback_url=str(callback_url or "").strip(),
+                status_code=5 if queue_mode else 0,
+                run_result="排队中" if queue_mode else "运行中",
             )
             self._records[identify] = rec
 
-        worker = threading.Thread(target=self._run_worker, args=(rec,), name=f"standalone-{identify}", daemon=True)
-        worker.start()
+        if queue_mode:
+            self._ensure_fifo_worker()
+            self._fifo_queue.put(rec)
+        else:
+            worker = threading.Thread(target=self._run_worker, args=(rec,), name=f"standalone-{identify}", daemon=True)
+            worker.start()
 
         if wait_finish:
-            finished = rec.done_event.wait(timeout=timeout_seconds)
+            wait_limit = resolved_timeout
+            finished = rec.done_event.wait(timeout=wait_limit)
             if not finished:
+                rec.stop_event.set()
+                rec.pause_event.set()
                 return {
                     "code": 10004,
                     "result": False,
@@ -174,12 +225,29 @@ class StandaloneExecutionService:
                 resp["retparam"] = {"result": rec.status_code == 1, "retparam": rec.extracted_params}
             return resp
 
-        return {"code": 0, "result": True, "identify": identify, "msg": "成功"}
+        return {
+            "code": 0,
+            "result": True,
+            "identify": identify,
+            "queued": bool(queue_mode),
+            "msg": "已入队等待执行" if queue_mode else "成功",
+        }
 
     def _run_worker(self, rec: StandaloneRunRecord) -> None:
         main_py = self.bundle_root / "main.py"
         temp_profile: str | None = None
         prev_env: dict[str, str | None] = {}
+        watchdog: threading.Timer | None = None
+        timed_out = threading.Event()
+        if rec.timeout_seconds and rec.timeout_seconds > 0:
+            def _on_timeout() -> None:
+                timed_out.set()
+                rec.stop_event.set()
+                rec.pause_event.set()
+
+            watchdog = threading.Timer(rec.timeout_seconds, _on_timeout)
+            watchdog.daemon = True
+            watchdog.start()
         try:
             if not main_py.is_file():
                 raise FileNotFoundError(f"未找到流程入口文件: {main_py}")
@@ -217,7 +285,11 @@ class StandaloneExecutionService:
                 except TypeError:
                     ret_val = fn()
 
-            if rec.stop_event.is_set():
+            if timed_out.is_set():
+                rec.status_code = 3
+                rec.run_result = "执行超时自动停止"
+                rec.error = f"Execution exceeded timeout ({rec.timeout_seconds}s)"
+            elif rec.stop_event.is_set():
                 rec.status_code = 3
                 rec.run_result = "已停止"
             else:
@@ -238,6 +310,8 @@ class StandaloneExecutionService:
             rec.run_result = "失败"
             rec.error = str(exc)
         finally:
+            if watchdog is not None:
+                watchdog.cancel()
             rec.endtime = _now_str()
             for k, old_v in prev_env.items():
                 if old_v is None:
@@ -373,7 +447,7 @@ def render_standalone_api_doc_html(app_name: str, default_port: int) -> str:
   <p>Base URL：<code>http://127.0.0.1:{default_port}</code>（启用 <code>--token</code> 时请在请求体 <code>token</code> 或 Header <code>X-Astron-Token</code> 中传入）</p>
   <div class="card">
     <h2>1. 执行应用：<code>POST /script/run</code></h2>
-    <p>参数：<code>initparam</code>（注参）、<code>mutirun</code>（多开隔离浏览器）、<code>waitfinish</code>（同步等待）、<code>retparam</code>（回传变量名列表）、<code>callbackurl</code>（完成回调 URL）。</p>
+    <p>参数：<code>initparam</code>（注参）、<code>mutirun</code>（多开隔离浏览器）、<code>queuemodle</code>（FIFO 串行排队）、<code>timeout</code>（超时秒数自动停止）、<code>waitfinish</code>（同步等待）、<code>retparam</code>（回传变量名列表）、<code>callbackurl</code>（完成回调 URL）。</p>
     <pre><code>curl -X POST http://127.0.0.1:{default_port}/script/run \\
   -H "Content-Type: application/json" \\
   -d '{{"initparam": [{{"input_file": "C:\\\\data.xlsx"}}], "waitfinish": true, "retparam": ["_run_result"]}}'</code></pre>
@@ -520,7 +594,8 @@ def create_standalone_http_server(
                     wait_finish=bool(data.get("waitfinish", data.get("wait_finish", False))),
                     ret_params=data.get("retparam", data.get("ret_params")),
                     callback_url=str(data.get("callbackurl", data.get("callback_url", "")) or ""),
-                    timeout_seconds=data.get("timeout_seconds"),
+                    timeout_seconds=data.get("timeout", data.get("timeout_seconds")),
+                    queue_mode=bool(data.get("queuemodle", data.get("queue_mode", False))),
                 )
                 self._send_json(res)
                 return

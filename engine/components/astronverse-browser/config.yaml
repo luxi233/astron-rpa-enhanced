@@ -814,3 +814,28 @@ atomic:
     comment: 按 URL 正则、请求方法与状态码筛选浏览器抓包数据并自动解析结构化 JSON
     icon: click-element-web
     path: *id001
+  FingerprintBrowser.export_netscape_cookies:
+    title: 导出 Netscape 格式 Cookie 文件
+    comment: 将浏览器或抓包 Cookie 列表导出为标准 Netscape cookies.txt 文件，兼容 curl/yt-dlp/各类浏览器迁移
+    icon: open-web-page
+    path: *id001
+  FingerprintBrowser.import_netscape_cookies:
+    title: 导入 Netscape 格式 Cookie 文件
+    comment: 读取标准 Netscape cookies.txt 文件并解析为可直接注入内置浏览器的 Cookie 列表
+    icon: open-web-page
+    path: *id001
+  FingerprintBrowser.build_proxy_auth_extension:
+    title: 生成带账密认证的代理扩展
+    comment: 自动生成支持 HTTP/HTTPS/SOCKS5 账号密码认证的 Manifest V3 Chromium 代理扩展目录
+    icon: open-web-page
+    path: *id001
+  FingerprintBrowser.resolve_visual_point_to_dom:
+    title: 视觉坐标反查真实 DOM 元素
+    comment: 将页面视觉坐标 (x, y) 穿透嵌套 iframe 反查为稳定的 CSS 选择器与 XPath 路径
+    icon: click-element-web
+    path: *id001
+  FingerprintBrowser.count_page_iframes:
+    title: 递归统计页面嵌套 iframe
+    comment: 遍历当前网页的全部同源及跨域嵌套 iframe，返回层级深度与来源信息辅助精准定位
+    icon: click-element-web
+    path: *id001

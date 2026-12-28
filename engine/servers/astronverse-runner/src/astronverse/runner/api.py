@@ -41,6 +41,12 @@ from astronverse.runner.runtime import (
     LocalFileSandbox,
     LocalFlowRepository,
 )
+from astronverse.runner.runtime_ops import (
+    build_artifact_context,
+    read_or_export_execution_logs,
+    safe_install_python_package,
+    verify_runtime_output,
+)
 from astronverse.runner.skills_manager import SkillsManager, validate_skill_dir
 from astronverse.runner.task_capture import TaskCaptureExporter, TaskCaptureExportRequest
 from astronverse.runner.updater import StandaloneAutoUpdater
@@ -1117,6 +1123,41 @@ def create_local_api_router(
             }
         except KeyError as exc:
             raise HTTPException(status_code=404, detail=str(exc))
+
+    @router.post("/runtime/verify")
+    def runtime_verify(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        actual = payload.get("actual", payload.get("result"))
+        assertions = list(payload.get("assertions") or [])
+        return verify_runtime_output(actual_result=actual, assertions=assertions)
+
+    @router.post("/runtime/artifact-context")
+    def runtime_artifact_context(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        paths = list(payload.get("paths") or [])
+        max_chars = int(payload.get("max_preview_chars", 2000) or 2000)
+        return {"ok": True, **build_artifact_context(paths=paths, max_preview_chars=max_chars)}
+
+    @router.post("/runtime/packages/install")
+    def runtime_packages_install(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return safe_install_python_package(
+                package_spec=str(payload.get("package_spec") or payload.get("package") or ""),
+                dry_run=bool(payload.get("dry_run", False)),
+                index_url=str(payload.get("index_url") or ""),
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/apps/log/read")
+    def apps_log_read(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        log_root = getattr(manager, "log_dir", None) or (
+            (Path(bundle_root) / "executions") if bundle_root is not None else (Path.home() / ".astron-rpa" / "executions")
+        )
+        return read_or_export_execution_logs(
+            log_dir=log_root,
+            execution_id=str(payload.get("execution_id") or ""),
+            tail_lines=int(payload.get("tail_lines", 100) or 100),
+            export_path=str(payload.get("export_path") or ""),
+        )
 
     @router.get("/pip/status")
     def pip_status() -> dict[str, Any]:

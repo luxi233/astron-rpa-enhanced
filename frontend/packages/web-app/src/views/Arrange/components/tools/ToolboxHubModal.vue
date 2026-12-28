@@ -60,6 +60,11 @@ const updateResult = ref('')
 const captureOutput = ref('')
 const deleteFilePath = ref('')
 const deleteFlowId = ref('')
+const opsPkgSpec = ref('')
+const opsArtifactPath = ref('')
+const opsLogExecId = ref('')
+const opsVerifyJson = ref('{"actual":{"status":"ok","rows":10},"assertions":[{"op":"equals","field":"status","expected":"ok"}]}')
+const opsDiagnosticOutput = ref('')
 
 // Tab 5: Built-in Browser & Mobile Visual Element Picker
 const browserInfo = ref<any>(null)
@@ -553,6 +558,65 @@ async function handleDeleteRunnerFlow() {
   }
 }
 
+async function handleVerifyRuntime() {
+  try {
+    const parsed = JSON.parse(opsVerifyJson.value || '{}')
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/runtime/verify'), parsed)
+    opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+    message.success(res.data?.ok ? '运行结果断言全部通过' : '部分断言未通过')
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || e?.message || '断言校验失败')
+  }
+}
+
+async function handleInspectArtifact() {
+  if (!opsArtifactPath.value.trim()) {
+    message.warning('请输入产物文件路径（Excel/CSV/JSON/图片）')
+    return
+  }
+  try {
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/runtime/artifact-context'), {
+      paths: [opsArtifactPath.value.trim()],
+    })
+    opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '产物摘要提取失败')
+  }
+}
+
+async function handleSafeInstallPackage() {
+  if (!opsPkgSpec.value.trim()) {
+    message.warning('请输入安全包名，例如 openpyxl>=3.1')
+    return
+  }
+  try {
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/runtime/packages/install'), {
+      package_spec: opsPkgSpec.value.trim(),
+      dry_run: true,
+    })
+    opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+    message.success('已完成包规范安全校验与安装预演')
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '包安装校验失败')
+  }
+}
+
+async function handleReadExecutionLogs() {
+  try {
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/apps/log/read'), {
+      execution_id: opsLogExecId.value.trim(),
+      tail_lines: 100,
+    })
+    opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '读取执行日志失败')
+  }
+}
+
 // --- Tab 5: Browser & Mobile ---
 async function loadBrowserAndMobile() {
   try {
@@ -934,6 +998,29 @@ watch(open, (v) => {
                 <a-button size="small" danger @click="handleDeleteRunnerFlow">删流程</a-button>
               </div>
             </div>
+          </div>
+
+          <div class="p-2 border rounded flex flex-col gap-1.5">
+            <div class="font-medium">运行时闭环诊断（结果断言 / 产物摘要 / 安全装包 / 日志读取）</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <div class="flex gap-1">
+                <a-input v-model:value="opsArtifactPath" size="small" placeholder="产物路径 (.xlsx/.csv/.json)" />
+                <a-button size="small" @click="handleInspectArtifact">摘要</a-button>
+              </div>
+              <div class="flex gap-1">
+                <a-input v-model:value="opsPkgSpec" size="small" placeholder="包名 (如 pandas>=2.0)" />
+                <a-button size="small" @click="handleSafeInstallPackage">安全装包</a-button>
+              </div>
+              <div class="flex gap-1">
+                <a-input v-model:value="opsLogExecId" size="small" placeholder="Execution ID (可留空)" />
+                <a-button size="small" @click="handleReadExecutionLogs">读日志</a-button>
+              </div>
+            </div>
+            <div class="flex gap-1">
+              <a-input v-model:value="opsVerifyJson" size="small" placeholder="断言 JSON" />
+              <a-button size="small" type="primary" @click="handleVerifyRuntime">运行断言校验</a-button>
+            </div>
+            <a-textarea v-if="opsDiagnosticOutput" :value="opsDiagnosticOutput" :rows="4" readonly class="font-mono text-xs" />
           </div>
         </div>
       </a-tab-pane>

@@ -20,6 +20,15 @@ from astronverse.local_mcp.catalog import AtomicCatalog, AtomicCatalogBuilder
 from astronverse.local_mcp.dsl_engine import WorkflowDslEngine
 from astronverse.local_mcp.experience import ExperienceStore
 from astronverse.local_mcp.flow_checker import CopilotWorkflowAssistant, FlowStaticChecker
+from astronverse.local_mcp.flow_navigator import (
+    build_flow_outline,
+    build_flow_structure,
+    preview_and_apply_patch,
+    rename_flow_variable,
+    search_flow_nodes,
+    slice_flow_segment,
+    validate_desktop_window_selector,
+)
 from astronverse.local_mcp.flow_schema import FlowBuilder, FlowSpec, FlowValidator
 from astronverse.local_mcp.ui_designer import DialogUIDesigner, inspect_desktop_windows
 from astronverse.local_mcp.wiki_store import LocalWikiStore
@@ -492,6 +501,96 @@ def _tool_defs() -> list[dict[str, Any]]:
                     "max_rows": {"type": "integer", "default": 5},
                 },
                 "required": ["file_path"],
+            },
+        },
+        {
+            "name": "astron_flow_outline",
+            "description": "Extract a low-token step outline or control-flow structure skeleton (loops/branches/try) of a large flow.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "nodes": {"type": "array", "items": {"type": "object"}},
+                    "mode": {"type": "string", "enum": ["outline", "structure"], "default": "outline"},
+                },
+                "required": ["nodes"],
+            },
+        },
+        {
+            "name": "astron_flow_segment",
+            "description": "Read a paginated slice (start_index, count) of a large flow without overflowing LLM context windows.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "nodes": {"type": "array", "items": {"type": "object"}},
+                    "start_index": {"type": "integer", "default": 0},
+                    "count": {"type": "integer", "default": 20},
+                },
+                "required": ["nodes"],
+            },
+        },
+        {
+            "name": "astron_flow_search",
+            "description": "Search across atomic_id, title, params, and output bindings inside a flow.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "nodes": {"type": "array", "items": {"type": "object"}},
+                    "query": {"type": "string"},
+                },
+                "required": ["nodes", "query"],
+            },
+        },
+        {
+            "name": "astron_patch_preview",
+            "description": "Preview (dry-run diff) or atomically apply insert/replace/delete/update_params patches to flow nodes.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "nodes": {"type": "array", "items": {"type": "object"}},
+                    "patch_ops": {"type": "array", "items": {"type": "object"}},
+                    "apply": {"type": "boolean", "default": False},
+                },
+                "required": ["nodes", "patch_ops"],
+            },
+        },
+        {
+            "name": "astron_variable_rename",
+            "description": "Safely rename a variable across output bindings, {{var}} references, and variable declarations.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "nodes": {"type": "array", "items": {"type": "object"}},
+                    "old_name": {"type": "string"},
+                    "new_name": {"type": "string"},
+                    "variables": {"type": "object"},
+                },
+                "required": ["nodes", "old_name", "new_name"],
+            },
+        },
+        {
+            "name": "astron_windows_validate",
+            "description": "Analyze desktop windows and validate whether a title/class/process selector matches uniquely.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "windows": {"type": "array", "items": {"type": "object"}},
+                    "title_regex": {"type": "string", "default": ""},
+                    "class_regex": {"type": "string", "default": ""},
+                    "process_name": {"type": "string", "default": ""},
+                },
+            },
+        },
+        {
+            "name": "astron_browser_visual_resolve",
+            "description": "Resolve visual viewport coordinates (x, y) into real CSS/XPath DOM selectors, piercing nested iframes.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "x": {"type": "number"},
+                    "y": {"type": "number"},
+                    "session_id": {"type": "string", "default": ""},
+                },
+                "required": ["x", "y"],
             },
         },
     ]
@@ -981,6 +1080,59 @@ class LocalMCPServer:
             return inspect_datatable_file(
                 file_path=str(args["file_path"]),
                 max_rows=int(args.get("max_rows", 5)),
+            )
+        if name == "astron_flow_outline":
+            nodes = list(args.get("nodes") or [])
+            mode = str(args.get("mode") or "outline").strip().lower()
+            return build_flow_structure(nodes) if mode == "structure" else build_flow_outline(nodes)
+        if name == "astron_flow_segment":
+            return slice_flow_segment(
+                nodes=list(args.get("nodes") or []),
+                start_index=int(args.get("start_index", 0)),
+                count=int(args.get("count", 20)),
+            )
+        if name == "astron_flow_search":
+            return search_flow_nodes(
+                nodes=list(args.get("nodes") or []),
+                query=str(args.get("query") or ""),
+            )
+        if name == "astron_patch_preview":
+            return preview_and_apply_patch(
+                nodes=list(args.get("nodes") or []),
+                patch_ops=list(args.get("patch_ops") or []),
+                apply=bool(args.get("apply", False)),
+            )
+        if name == "astron_variable_rename":
+            return rename_flow_variable(
+                nodes=list(args.get("nodes") or []),
+                old_name=str(args["old_name"]),
+                new_name=str(args["new_name"]),
+                variables=args.get("variables"),
+            )
+        if name == "astron_windows_validate":
+            windows = args.get("windows")
+            if windows is None:
+                inspected = inspect_desktop_windows(backend_provider=self._desktop_provider)
+                windows = list(inspected.get("windows") or [])
+            return validate_desktop_window_selector(
+                windows=list(windows),
+                title_regex=str(args.get("title_regex") or ""),
+                class_regex=str(args.get("class_regex") or ""),
+                process_name=str(args.get("process_name") or ""),
+            )
+        if name == "astron_browser_visual_resolve":
+            from astronverse.browser.fingerprint_browser import FingerprintBrowser
+
+            sid = str(args.get("session_id") or "")
+            page_eval = None
+            if sid and self._browser_manager is not None:
+                sess = self._browser_manager.get(sid)
+                page_eval = sess.page
+            return FingerprintBrowser.resolve_visual_point_to_dom(
+                x=float(args["x"]),
+                y=float(args["y"]),
+                session_id="" if page_eval is not None else sid,
+                page_or_evaluator=page_eval,
             )
         raise ValueError(f"Unknown tool: {name}")
 

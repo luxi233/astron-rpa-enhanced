@@ -141,7 +141,29 @@ def get_builtin_browser_profile_dir() -> str:
     return str(profile_dir)
 
 
-def build_builtin_chromium_args(open_args: str = "", load_extension: bool = True) -> str:
+UNATTENDED_CHROMIUM_FLAGS: tuple[str, ...] = (
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--disable-blink-features=AutomationControlled",
+    "--disable-background-timer-throttling",
+    "--disable-backgrounding-occluded-windows",
+    "--disable-renderer-backgrounding",
+    "--hide-crash-restore-bubble",
+    "--disable-popup-blocking",
+    "--disable-prompt-on-repost",
+    "--disable-component-update",
+    "--remote-allow-origins=*",
+)
+
+
+def build_builtin_chromium_args(
+    open_args: str = "",
+    load_extension: bool = True,
+    disable_images: bool = False,
+    mute_audio: bool = False,
+    ignore_cert_errors: bool = False,
+    proxy_server: str = "",
+) -> str:
     """Build Windows-safe double-quoted CLI arguments for the built-in Chromium browser."""
     parts: list[str] = [open_args.strip()] if open_args and open_args.strip() else []
     low = open_args.lower() if open_args else ""
@@ -156,13 +178,18 @@ def build_builtin_chromium_args(open_args: str = "", load_extension: bool = True
         profile_dir = get_builtin_browser_profile_dir()
         parts.append(f'--user-data-dir="{profile_dir}"')
 
-    for flag in (
-        "--no-first-run",
-        "--no-default-browser-check",
-        "--disable-blink-features=AutomationControlled",
-    ):
+    for flag in UNATTENDED_CHROMIUM_FLAGS:
         if flag.lower() not in low:
             parts.append(flag)
+
+    if disable_images and "--blink-settings=imagesenabled=false" not in low:
+        parts.append("--blink-settings=imagesEnabled=false")
+    if mute_audio and "--mute-audio" not in low:
+        parts.append("--mute-audio")
+    if ignore_cert_errors and "--ignore-certificate-errors" not in low:
+        parts.append("--ignore-certificate-errors")
+    if proxy_server and proxy_server.strip() and "--proxy-server" not in low:
+        parts.append(f'--proxy-server="{proxy_server.strip()}"')
 
     return " ".join(p for p in parts if p)
 
@@ -220,11 +247,7 @@ class ControlledBrowserManager:
         factory = _playwright_factory if _playwright_factory is not None else self._import_sync_playwright()
         pw = factory().start()
 
-        launch_args: list[str] = [
-            "--no-first-run",
-            "--no-default-browser-check",
-            "--disable-blink-features=AutomationControlled",
-        ]
+        launch_args: list[str] = list(UNATTENDED_CHROMIUM_FLAGS)
         if load_extension and not headless:
             ext_dir = find_chromium_extension_dir()
             if ext_dir:
@@ -232,8 +255,12 @@ class ControlledBrowserManager:
                 launch_args.append(f"--load-extension={ext_dir}")
                 if not user_data_dir:
                     user_data_dir = get_builtin_browser_profile_dir()
+        if disable_images:
+            launch_args.append("--blink-settings=imagesEnabled=false")
         if mute_audio:
             launch_args.append("--mute-audio")
+        if ignore_https_errors:
+            launch_args.append("--ignore-certificate-errors")
         if remote_debugging_port:
             launch_args.append(f"--remote-debugging-port={int(remote_debugging_port)}")
 
