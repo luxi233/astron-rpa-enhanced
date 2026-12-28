@@ -11,9 +11,13 @@ from typing import Annotated, Any
 from astronverse.local_mcp.catalog import AtomicCatalog, AtomicCatalogBuilder
 from astronverse.local_mcp.flow_schema import FlowSpec
 from astronverse.local_mcp.server import LocalMCPServer, create_mcp_router
+from astronverse.runner.action_recorder import ActionRecorderManager
 from astronverse.runner.console_html import CONSOLE_HTML
+from astronverse.runner.copilot_closed_loop import ClosedLoopCopilot
 from astronverse.runner.event_triggers import EventTriggerManager
+from astronverse.runner.form_designer import compile_form_to_atomic_and_html, validate_form_submission
 from astronverse.runner.im_bot_triggers import IMBotTriggerManager
+from astronverse.runner.scrape_wizard import generate_pagination_scrape_flow, infer_similar_selector
 from astronverse.runner.ipaas_vault import IPaaSCredentialVault
 from astronverse.runner.llm_hub import create_llm_hub_router
 from astronverse.runner.offline_designer import OfflineDesignerStore, create_offline_designer_router
@@ -938,6 +942,101 @@ def create_local_api_router(
             "score": score,
             "issue_count": len(issues),
             "issues": issues,
+        }
+
+    active_mcp = mcp_server if mcp_server is not None else LocalMCPServer(catalog=catalog)
+    closed_loop_copilot = ClosedLoopCopilot(active_mcp)
+    recorder_mgr = ActionRecorderManager()
+
+    @router.post("/copilot/chat-loop")
+    def copilot_chat_loop(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return closed_loop_copilot.chat_plan_and_generate(
+                prompt=str(payload.get("prompt") or ""),
+                project_id=str(payload.get("project_id") or ""),
+                probe_excel_path=str(payload.get("probe_excel_path") or ""),
+                current_nodes=payload.get("current_nodes"),
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/copilot/diagnose-repair")
+    def copilot_diagnose_repair(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        return closed_loop_copilot.diagnose_and_repair(
+            error_message=str(payload.get("error_message") or ""),
+            failed_step_index=int(payload.get("failed_step_index", 0) or 0),
+            nodes=list(payload.get("nodes") or []),
+            flow_id=str(payload.get("flow_id") or ""),
+        )
+
+    @router.post("/recorder/start")
+    def recorder_start(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        return {"ok": True, **recorder_mgr.start_session(
+            mode=str(payload.get("mode") or "web"),
+            start_url=str(payload.get("start_url") or ""),
+        )}
+
+    @router.post("/recorder/record-event")
+    def recorder_record_event(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        sid = str(payload.get("session_id") or "")
+        ev = payload.get("event") if isinstance(payload.get("event"), dict) else payload
+        try:
+            return {"ok": True, **recorder_mgr.record_event(sid, ev)}
+        except (KeyError, RuntimeError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/recorder/stop-compile")
+    def recorder_stop_compile(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        sid = str(payload.get("session_id") or "")
+        try:
+            return {"ok": True, **recorder_mgr.stop_and_compile(sid)}
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+
+    @router.get("/recorder/status")
+    def recorder_status(session_id: str = "") -> dict[str, Any]:
+        try:
+            return {"ok": True, **recorder_mgr.get_status(session_id)}
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+
+    @router.post("/scraper-wizard/infer")
+    def scraper_wizard_infer(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return {"ok": True, **infer_similar_selector(list(payload.get("sample_selectors") or []))}
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/scraper-wizard/generate")
+    def scraper_wizard_generate(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return {
+                "ok": True,
+                **generate_pagination_scrape_flow(
+                    url=str(payload.get("url") or ""),
+                    fields=list(payload.get("fields") or []),
+                    container_selector=str(payload.get("container_selector") or ""),
+                    next_page_selector=str(payload.get("next_page_selector") or ""),
+                    max_pages=int(payload.get("max_pages", 10) or 10),
+                    scroll_load=bool(payload.get("scroll_load", False)),
+                    output_excel=str(payload.get("output_excel") or "scraped_data.xlsx"),
+                ),
+            }
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/form-designer/validate")
+    def form_designer_validate(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        return {"ok": True, **validate_form_submission(dict(payload.get("schema") or {}), dict(payload.get("values") or {}))}
+
+    @router.post("/form-designer/compile")
+    def form_designer_compile(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        return {
+            "ok": True,
+            **compile_form_to_atomic_and_html(
+                dict(payload.get("schema") or {}),
+                output_var=str(payload.get("output_var") or "form_data"),
+            ),
         }
 
     @router.get("/pip/status")

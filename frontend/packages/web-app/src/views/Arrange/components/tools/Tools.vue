@@ -13,6 +13,7 @@ import ProjectName from '../../components/projectName/Index.vue'
 import AiCanvasModal from './AiCanvasModal.vue'
 import DataTableModal from './DataTableModal.vue'
 import ExportExeModal from './ExportExeModal.vue'
+import StudioCopilotWizardModal from './StudioCopilotWizardModal.vue'
 import ToolboxHubModal from './ToolboxHubModal.vue'
 
 import { useHotkey } from './hooks/useHotkey'
@@ -115,6 +116,7 @@ useAiCanvasBridge()
 const aiCanvasModalOpen = ref(false)
 const dataTableModalOpen = ref(false)
 const toolboxHubModalOpen = ref(false)
+const wizardModalOpen = ref(false)
 const exportExeModalOpen = ref(false)
 
 const [DefineTool, ReuseTool] = createReusableTemplate<{ item: ReturnType<typeof getComputedTool>['value'] }>()
@@ -168,6 +170,9 @@ const [DefineTool, ReuseTool] = createReusableTemplate<{ item: ReturnType<typeof
       <a-button size="small" type="link" class="mx-1" @click="toolboxHubModalOpen = true">
         工具箱
       </a-button>
+      <a-button size="small" type="link" class="mx-1" @click="wizardModalOpen = true">
+        AI向导
+      </a-button>
     </section>
     <section class="tools-box flex items-center justify-center">
       <ReuseTool :item="toolDebug" />
@@ -186,6 +191,7 @@ const [DefineTool, ReuseTool] = createReusableTemplate<{ item: ReturnType<typeof
   <AiCanvasModal v-model:open="aiCanvasModalOpen" />
   <DataTableModal v-model:open="dataTableModalOpen" />
   <ToolboxHubModal v-model:open="toolboxHubModalOpen" />
+  <StudioCopilotWizardModal v-model:open="wizardModalOpen" />
   <ExportExeModal v-model:open="exportExeModalOpen" />
 </template>
 
