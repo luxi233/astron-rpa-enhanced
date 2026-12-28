@@ -1,4 +1,5 @@
 import { BrowserWindow, globalShortcut, screen } from 'electron'
+import { getSkippedEngineRoutePort } from './config'
 import logger from './log'
 
 export interface OsdBannerPayload {
@@ -12,8 +13,45 @@ export interface OsdBannerPayload {
 
 let osdWindow: BrowserWindow | null = null
 let pollerTimer: NodeJS.Timeout | null = null
-let activeBackendBase = 'http://127.0.0.1:18080'
+let activeApiPrefix = ''
 const registeredBackendHotkeys = new Set<string>()
+
+function getCandidateApiPrefixes(explicitPrefix?: string): string[] {
+  const candidates: string[] = []
+  if (explicitPrefix && explicitPrefix.trim()) {
+    const clean = explicitPrefix.trim().replace(/\/+$/, '')
+    candidates.push(clean.includes('/local-api/v1') ? clean : `${clean}/local-api/v1`)
+  }
+  if (activeApiPrefix)
+    candidates.push(activeApiPrefix)
+  let desktopPort = 13159
+  try {
+    desktopPort = getSkippedEngineRoutePort()
+  }
+  catch {}
+  candidates.push(`http://127.0.0.1:${desktopPort}/scheduler/local-api/v1`)
+  candidates.push('http://127.0.0.1:18080/local-api/v1')
+  return Array.from(new Set(candidates))
+}
+
+async function fetchLocalApi(path: string, init?: RequestInit, explicitPrefix?: string): Promise<{ resp: Response, prefix: string } | null> {
+  const rel = path.startsWith('/') ? path : `/${path}`
+  for (const prefix of getCandidateApiPrefixes(explicitPrefix)) {
+    try {
+      const resp = await fetch(`${prefix}${rel}`, init)
+      if (resp.ok) {
+        activeApiPrefix = prefix
+        return { resp, prefix }
+      }
+    }
+    catch {}
+  }
+  return null
+}
+
+export function getActiveLocalApiPrefix(): string {
+  return activeApiPrefix || getCandidateApiPrefixes()[0]
+}
 
 function buildOsdHtml(): string {
   return `<!doctype html>
@@ -79,7 +117,7 @@ function buildOsdHtml(): string {
       if (data.takeover_session_id) {
         btn.style.display = 'inline-block';
         btn.onclick = () => {
-          fetch((data.api_base || 'http://127.0.0.1:18080') + '/local-api/v1/browser/takeover/resume', {
+          fetch((data.api_prefix || 'http://127.0.0.1:13159/scheduler/local-api/v1') + '/browser/takeover/resume', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ session_id: data.takeover_session_id, note: 'resumed_from_osd' })
@@ -135,8 +173,9 @@ function ensureOsdWindow(): BrowserWindow {
   return osdWindow
 }
 
-export function updateOsdBanner(payload: OsdBannerPayload, apiBase: string = activeBackendBase): boolean {
-  activeBackendBase = apiBase || activeBackendBase
+export function updateOsdBanner(payload: OsdBannerPayload, apiPrefix?: string): boolean {
+  if (apiPrefix)
+    activeApiPrefix = apiPrefix.replace(/\/+$/, '')
   if (payload.visible === false || (!payload.title && !payload.subtitle)) {
     hideOsdBanner()
     return true
@@ -150,7 +189,7 @@ export function updateOsdBanner(payload: OsdBannerPayload, apiBase: string = act
     level: String(payload.level || 'info'),
     progress_pct: typeof payload.progress_pct === 'number' ? payload.progress_pct : null,
     takeover_session_id: String(payload.takeover_session_id || ''),
-    api_base: activeBackendBase,
+    api_prefix: getActiveLocalApiPrefix(),
   }
   const script = `window.__astronUpdateOsd && window.__astronUpdateOsd(${JSON.stringify(data)});`
   win.webContents.executeJavaScript(script).catch(() => {})
@@ -172,8 +211,7 @@ export function destroyOsdBanner(): void {
   }
 }
 
-export async function syncGlobalHotkeysFromBackend(apiBase: string = activeBackendBase): Promise<{ synced: number, failed: string[] }> {
-  activeBackendBase = apiBase || activeBackendBase
+export async function syncGlobalHotkeysFromBackend(apiPrefix?: string): Promise<{ synced: number, failed: string[] }> {
   const failed: string[] = []
   let synced = 0
   for (const prev of registeredBackendHotkeys) {
@@ -185,10 +223,11 @@ export async function syncGlobalHotkeysFromBackend(apiBase: string = activeBacke
   registeredBackendHotkeys.clear()
 
   try {
-    const resp = await fetch(`${activeBackendBase}/local-api/v1/triggers/hotkeys/list`)
-    if (!resp.ok)
+    const hit = await fetchLocalApi('/triggers/hotkeys/list', undefined, apiPrefix)
+    if (!hit)
       return { synced: 0, failed: ['backend_unavailable'] }
-    const body = await resp.json() as { hotkeys?: Array<{ hotkey?: string, enabled?: boolean }> }
+    const resolvedPrefix = hit.prefix
+    const body = await hit.resp.json() as { hotkeys?: Array<{ hotkey?: string, enabled?: boolean }> }
     for (const item of body.hotkeys || []) {
       if (item.enabled === false)
         continue
@@ -198,7 +237,7 @@ export async function syncGlobalHotkeysFromBackend(apiBase: string = activeBacke
       try {
         const ok = globalShortcut.register(accel, () => {
           logger.info(`OS GlobalHotkey triggered: ${accel}`)
-          fetch(`${activeBackendBase}/local-api/v1/triggers/hotkeys/trigger`, {
+          fetch(`${resolvedPrefix}/triggers/hotkeys/trigger`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ hotkey: accel }),
@@ -223,35 +262,34 @@ export async function syncGlobalHotkeysFromBackend(apiBase: string = activeBacke
   return { synced, failed }
 }
 
-export function startOsdBannerPoller(apiBase: string = 'http://127.0.0.1:18080', intervalMs: number = 1500): void {
-  activeBackendBase = apiBase
+export function startOsdBannerPoller(apiPrefix?: string, intervalMs: number = 1500): void {
+  if (apiPrefix)
+    activeApiPrefix = apiPrefix.replace(/\/+$/, '')
   if (pollerTimer)
     return
   pollerTimer = setInterval(async () => {
     try {
-      const [bannerRes, takeoverRes] = await Promise.all([
-        fetch(`${activeBackendBase}/local-api/v1/runtime/status-banner`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'get' }),
-        }),
-        fetch(`${activeBackendBase}/local-api/v1/browser/takeover/list`),
-      ])
+      const bannerHit = await fetchLocalApi('/runtime/status-banner', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'get' }),
+      })
+      const takeoverHit = await fetchLocalApi('/browser/takeover/list')
       let activeTakeoverId = ''
-      if (takeoverRes.ok) {
-        const tkBody = await takeoverRes.json() as { sessions?: Array<{ session_id?: string, status?: string }> }
+      if (takeoverHit) {
+        const tkBody = await takeoverHit.resp.json() as { sessions?: Array<{ session_id?: string, status?: string }> }
         const human = (tkBody.sessions || []).find(s => s.status === 'human_control')
         if (human?.session_id)
           activeTakeoverId = human.session_id
       }
-      if (bannerRes.ok) {
-        const b = await bannerRes.json() as OsdBannerPayload
+      if (bannerHit) {
+        const b = await bannerHit.resp.json() as OsdBannerPayload
         if (b.visible || activeTakeoverId) {
           updateOsdBanner({
             ...b,
             visible: true,
             takeover_session_id: activeTakeoverId || undefined,
-          }, activeBackendBase)
+          }, bannerHit.prefix)
         }
         else {
           hideOsdBanner()

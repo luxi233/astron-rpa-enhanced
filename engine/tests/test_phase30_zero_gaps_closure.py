@@ -194,3 +194,59 @@ def test_document_write_honest_no_silent_boilerplate() -> None:
         DocumentWriteExt.sentence_expand(text="测试")
     with pytest.raises(RuntimeError, match="LLM API key"):
         DocumentWriteExt.theme_expand(theme="测试主题")
+
+
+def test_desktop_alignment_applet_html_copilot_llm_and_browser_catalog(tmp_path: Path) -> None:
+    from astronverse.local_mcp.catalog import AtomicCatalogBuilder
+    from astronverse.local_mcp.server import LocalMCPServer
+    from astronverse.runner.applet_runtime import AppletRuntimeService
+    from astronverse.runner.copilot_closed_loop import ClosedLoopCopilot
+
+    # 1. AppletRuntimeService scaffolds real index.html using window.applet SDK
+    svc = AppletRuntimeService(tmp_path / "applets")
+    reg = svc.register_applet(
+        {
+            "appletId": "desk-board",
+            "name": "桌面看板",
+            "entry": "index.html",
+            "resources": {"items": {"type": "kv", "access": ["read", "write"]}},
+        }
+    )
+    entry_file = Path(reg["entry_path"])
+    assert entry_file.is_file()
+    assert "window.applet" in entry_file.read_text(encoding="utf-8")
+
+    # 2. ClosedLoopCopilot uses real LLM callback/endpoint when configured
+    mcp = LocalMCPServer(catalog=AtomicCatalog([]), experience_db=tmp_path / "exp.sqlite3")
+    copilot = ClosedLoopCopilot(mcp)
+    plan = copilot.chat_plan_and_generate(
+        prompt="打开财务系统并导出日报",
+        _llm_fn=lambda _s, _u: {
+            "steps": [{"atomic_id": "ControlledBrowser.open_url", "params": {"url": "https://fin.local"}, "output": "p"}],
+            "summary": "ok",
+        },
+    )
+    assert plan["llm_used"] is True and plan["source_mode"] == "llm_closed_loop"
+
+    rep = copilot.diagnose_and_repair(
+        error_message="TimeoutError",
+        failed_step_index=0,
+        nodes=[{"id": "s1", "atomic_id": "ControlledBrowser.open_url", "params": {"timeout": 5}}],
+        _llm_fn=lambda _s, _u: {
+            "diagnosis": "网络超时，建议提升至 30s",
+            "patch_actions": [{"op": "update_params", "index": 0, "params": {"timeout": 30}}],
+        },
+    )
+    assert rep["llm_used"] is True and rep["repaired_nodes"][0]["params"]["timeout"] == 30
+
+    # 3. All 4 newly added browser atomics are registered in astronverse-browser/config.yaml
+    browser_cfg = Path(__file__).resolve().parents[1] / "components" / "astronverse-browser" / "config.yaml"
+    cfg_txt = browser_cfg.read_text(encoding="utf-8")
+    for key in (
+        "EnterpriseWebExt.execute_shadow_piercing_action",
+        "ElementHealer.locate_with_auto_heal",
+        "CanvasTableExt.extract_canvas_table_universal",
+        "SmartDatePickerExt.execute_smart_date_picker",
+    ):
+        assert key in cfg_txt
+

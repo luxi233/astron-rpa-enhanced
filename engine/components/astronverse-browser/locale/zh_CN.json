@@ -3457,5 +3457,17 @@
   },
   "EnterpriseWebExt.manage_tab_entrancy_lock": {
     "title": "浏览器标签页重入并发互斥锁"
+  },
+  "EnterpriseWebExt.execute_shadow_piercing_action": {
+    "title": "执行多层 Shadow DOM 穿透操作"
+  },
+  "ElementHealer.locate_with_auto_heal": {
+    "title": "定位并自动重扫自愈网页元素"
+  },
+  "CanvasTableExt.extract_canvas_table_universal": {
+    "title": "三级通用 Canvas 表格数据提取"
+  },
+  "SmartDatePickerExt.execute_smart_date_picker": {
+    "title": "智能执行多框架网页日期选择"
   }
 }

@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { BrowserWindow, ipcMain } from 'electron'
 import logger from './log'
+import { getActiveLocalApiPrefix } from './osdBanner'
 
 export interface AppletOpenOptions {
   appletId: string
@@ -10,11 +11,11 @@ export interface AppletOpenOptions {
   rootDir?: string
   width?: number
   height?: number
-  apiBase?: string
+  apiPrefix?: string
 }
 
 const appletWindows = new Map<string, BrowserWindow>()
-const webContentsToApplet = new Map<number, { appletId: string, apiBase: string }>()
+const webContentsToApplet = new Map<number, { appletId: string, apiPrefix: string }>()
 let sdkHandlerRegistered = false
 
 function isPathWithin(rootDir: string, targetPath: string): boolean {
@@ -32,16 +33,17 @@ export function registerAppletSdkHandlers(): void {
     if (!bindingInfo) {
       throw new Error('Unauthorized applet SDK call from non-applet window')
     }
-    const { appletId, apiBase } = bindingInfo
+    const { appletId, apiPrefix } = bindingInfo
     const resource = String(req?.resource || '').trim().toLowerCase()
     if (!['kv', 'db', 'bucket'].includes(resource)) {
       throw new Error(`Unsupported applet SDK resource: ${resource}`)
     }
-    const resp = await fetch(`${apiBase}/local-api/v1/applets/${encodeURIComponent(appletId)}/${resource}`, {
+    const resp = await fetch(`${apiPrefix}/applets/${resource}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        action: String(req?.action || ''),
+        applet_id: appletId,
+        op: String(req?.action || ''),
         ...(req?.payload || {}),
       }),
     })
@@ -75,7 +77,7 @@ export function openSandboxedAppletWindow(options: AppletOpenOptions): { ok: boo
   }
 
   const preloadPath = path.join(__dirname, '../preload/appletPreload.js')
-  const apiBase = String(options.apiBase || 'http://127.0.0.1:18080').replace(/\/+$/, '')
+  const apiPrefix = String(options.apiPrefix || getActiveLocalApiPrefix()).replace(/\/+$/, '')
 
   const win = new BrowserWindow({
     width: Math.max(360, Number(options.width || 900)),
@@ -95,14 +97,14 @@ export function openSandboxedAppletWindow(options: AppletOpenOptions): { ok: boo
   // Deny unexpected popup windows & external navigation inside sandboxed applets
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   win.webContents.on('will-navigate', (ev, targetUrl) => {
-    if (!targetUrl.startsWith('file://') && !targetUrl.startsWith(apiBase)) {
+    if (!targetUrl.startsWith('file://') && !targetUrl.startsWith(apiPrefix)) {
       ev.preventDefault()
       logger.warn(`Blocked external navigation inside sandboxed applet ${appletId}: ${targetUrl}`)
     }
   })
 
   const wcId = win.webContents.id
-  webContentsToApplet.set(wcId, { appletId, apiBase })
+  webContentsToApplet.set(wcId, { appletId, apiPrefix })
   appletWindows.set(appletId, win)
 
   win.on('closed', () => {

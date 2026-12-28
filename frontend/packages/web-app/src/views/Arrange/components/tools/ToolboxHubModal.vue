@@ -624,7 +624,7 @@ async function bindGlobalHotkey() {
     })
     newHotkeyName.value = ''
     try {
-      await (window as any).electron?.ipcRenderer?.invoke('global-hotkey-sync')
+      await (window as any).electron?.ipcRenderer?.invoke('global-hotkey-sync', apiUrl('/scheduler/local-api/v1'))
     }
     catch {}
     message.success('全局热键已绑定并同步至系统快捷键')
@@ -652,7 +652,7 @@ async function deleteGlobalHotkey(hotkey: string) {
   try {
     await axios.post(apiUrl('/scheduler/local-api/v1/triggers/hotkeys/delete'), { hotkey })
     try {
-      await (window as any).electron?.ipcRenderer?.invoke('global-hotkey-sync')
+      await (window as any).electron?.ipcRenderer?.invoke('global-hotkey-sync', apiUrl('/scheduler/local-api/v1'))
     }
     catch {}
     message.success('已解绑全局热键并同步至系统')
@@ -2077,23 +2077,40 @@ async function compileVisualForm() {
 
 async function openAppletSandboxWindow() {
   const aid = phase21AppletId.value.trim() || 'approval-board'
-  const entry = phase21SkillWorkDir.value.trim() || ''
   const elec = (window as any).electron?.ipcRenderer
   if (!elec) {
     message.warning('请在 Electron 桌面端内打开独立沙箱微应用窗口')
     return
   }
   try {
+    const listRes = await axios.get(apiUrl('/scheduler/local-api/v1/applets/list'))
+    let item = (listRes.data?.applets || []).find((a: any) => a.appletId === aid)
+    if (!item) {
+      const regRes = await axios.post(apiUrl('/scheduler/local-api/v1/applets/register'), {
+        manifest: {
+          appletId: aid,
+          name: '审批数据看板',
+          entry: 'index.html',
+          resources: {
+            items: { type: 'kv', access: ['read', 'write'] },
+            records: { type: 'db', access: ['read', 'write'] },
+          },
+        },
+      })
+      item = regRes.data?.applet || regRes.data
+    }
     const res = await elec.invoke('applet-window-open', {
       appletId: aid,
-      title: `Astron Applet · ${aid}`,
-      entryPath: entry || `${aid}/index.html`,
+      title: `Astron Applet · ${item?.name || aid}`,
+      entryPath: item?.entry_path || `${aid}/index.html`,
+      rootDir: item?.app_dir,
+      apiPrefix: apiUrl('/scheduler/local-api/v1'),
     })
     coworkOutput.value = JSON.stringify(res, null, 2)
     message.success(`已在沙箱窗口启动微应用: ${aid}`)
   }
   catch (e: any) {
-    message.error(e?.message || '打开沙箱微应用失败（请填写有效的 HTML 入口路径）')
+    message.error(e?.message || '打开沙箱微应用失败')
   }
 }
 
@@ -2385,7 +2402,7 @@ async function handlePhase26Action(action: 'trade_check' | 'sm2_keygen' | 'ime_c
     else {
       const res = await axios.post(apiUrl('/scheduler/local-api/v1/runtime/status-banner'), { action: 'get' })
       try {
-        await (window as any).electron?.ipcRenderer?.invoke('osd-banner-update', res.data)
+        await (window as any).electron?.ipcRenderer?.invoke('osd-banner-update', res.data, apiUrl('/scheduler/local-api/v1'))
       }
       catch {}
       coworkOutput.value = JSON.stringify(res.data, null, 2)

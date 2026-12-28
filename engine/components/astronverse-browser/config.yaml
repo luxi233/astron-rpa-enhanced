@@ -999,3 +999,23 @@ atomic:
     comment: 对标签页 @{tab_id} 执行 @{action} 不可重入锁，防止并发指令冲突
     icon: open-web-page
     path: *id001
+  EnterpriseWebExt.execute_shadow_piercing_action:
+    title: 执行多层 Shadow DOM 穿透操作
+    comment: 在活 CDP 会话 @{session_id} 上带重入锁执行 Shadow DOM 穿透 @{action} 操作
+    icon: click-element-web
+    path: *id001
+  ElementHealer.locate_with_auto_heal:
+    title: 定位并自动重扫自愈网页元素
+    comment: 在 @{session_id} 中定位 @{selector}，失效时自动全量重扫 DOM 并按指纹自愈执行 @{action}
+    icon: click-element-web
+    path: *id001
+  CanvasTableExt.extract_canvas_table_universal:
+    title: 三级通用 Canvas 表格数据提取
+    comment: 按多引擎 JS -> CDP 剪贴板 TSV -> 本地 OCR 坐标聚类三级管线提取 Canvas 表格数据
+    icon: open-web-page
+    path: *id001
+  SmartDatePickerExt.execute_smart_date_picker:
+    title: 智能执行多框架网页日期选择
+    comment: 在 @{session_id} 上针对 @{framework} 日期控件自动执行 @{target_date} 选定
+    icon: click-element-web
+    path: *id001

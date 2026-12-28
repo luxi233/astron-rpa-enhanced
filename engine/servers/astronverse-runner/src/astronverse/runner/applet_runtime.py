@@ -29,6 +29,8 @@ class AppletRuntimeService:
         self.root_dir = Path(root_dir)
         self.root_dir.mkdir(parents=True, exist_ok=True)
         self.db_path = self.root_dir / "applets.sqlite3"
+        self.apps_dir = self.root_dir / "apps"
+        self.apps_dir.mkdir(parents=True, exist_ok=True)
         self.buckets_dir = self.root_dir / "buckets"
         self.buckets_dir.mkdir(parents=True, exist_ok=True)
         self._init_db()
@@ -109,6 +111,52 @@ class AppletRuntimeService:
         aid = str(manifest["appletId"]).strip()
         name = str(manifest["name"]).strip()
         entry = str(manifest.get("entry") or "index.html").strip()
+        app_dir = (self.apps_dir / aid).resolve()
+        app_dir.mkdir(parents=True, exist_ok=True)
+        entry_file = (app_dir / entry).resolve()
+        if not str(entry_file).startswith(str(app_dir) + os.sep) and entry_file != app_dir:
+            raise ValueError("Invalid applet entry path outside applet directory")
+        entry_file.parent.mkdir(parents=True, exist_ok=True)
+        if not entry_file.is_file():
+            entry_file.write_text(
+                f"""<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8" /><title>{name}</title>
+<style>body{{font-family:-apple-system,BlinkMacSystemFont,sans-serif;padding:20px;background:#f8fafc;color:#0f172a;}}
+.card{{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:16px;max-width:680px;margin:0 auto;}}
+button{{background:#2563eb;color:#fff;border:none;border-radius:6px;padding:6px 12px;cursor:pointer;margin-right:8px;}}
+pre{{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow:auto;font-size:12px;}}</style>
+</head>
+<body>
+  <div class="card">
+    <h2>{name} ({aid})</h2>
+    <p>运行在 AstronRPA 隔离沙箱容器中，通过 <code>window.applet</code> SDK 安全访问 KV / DB / Bucket。</p>
+    <div style="margin:12px 0;">
+      <button onclick="testKv()">测试 KV 读写</button>
+      <button onclick="testDb()">测试 DB 查询</button>
+    </div>
+    <pre id="out">就绪</pre>
+  </div>
+  <script>
+    async function testKv() {{
+      const out = document.getElementById('out');
+      if (!window.applet) {{ out.textContent = '请在 Electron 沙箱容器中打开'; return; }}
+      await window.applet.kv.set('items', 'last_ping', new Date().toISOString());
+      const res = await window.applet.kv.list('items');
+      out.textContent = JSON.stringify(res, null, 2);
+    }}
+    async function testDb() {{
+      const out = document.getElementById('out');
+      if (!window.applet) {{ out.textContent = '请在 Electron 沙箱容器中打开'; return; }}
+      const res = await window.applet.db.query('records', {{}});
+      out.textContent = JSON.stringify(res, null, 2);
+    }}
+  </script>
+</body>
+</html>
+""",
+                encoding="utf-8",
+            )
         now = int(time.time())
         with self._connect() as conn:
             conn.execute(
@@ -123,7 +171,15 @@ class AppletRuntimeService:
                 """,
                 (aid, name, entry, json.dumps(manifest, ensure_ascii=False), now),
             )
-        return {"appletId": aid, "name": name, "entry": entry, "resources": manifest.get("resources", {}), "updated_at": now}
+        return {
+            "appletId": aid,
+            "name": name,
+            "entry": entry,
+            "app_dir": str(app_dir),
+            "entry_path": str(entry_file),
+            "resources": manifest.get("resources", {}),
+            "updated_at": now,
+        }
 
     def list_applets(self) -> list[dict[str, Any]]:
         with self._connect() as conn:
@@ -133,6 +189,8 @@ class AppletRuntimeService:
                 "appletId": r["applet_id"],
                 "name": r["name"],
                 "entry": r["entry"],
+                "app_dir": str((self.apps_dir / r["applet_id"]).resolve()),
+                "entry_path": str((self.apps_dir / r["applet_id"] / r["entry"]).resolve()),
                 "manifest": json.loads(r["manifest_json"]),
                 "updated_at": r["updated_at"],
             }

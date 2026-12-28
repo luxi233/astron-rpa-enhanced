@@ -3438,5 +3438,17 @@
   },
   "EnterpriseWebExt.manage_tab_entrancy_lock": {
     "title": "Manage Browser Tab Entrancy Lock"
+  },
+  "EnterpriseWebExt.execute_shadow_piercing_action": {
+    "title": "Execute Shadow DOM Piercing Action"
+  },
+  "ElementHealer.locate_with_auto_heal": {
+    "title": "Locate & Auto-Heal Web Element"
+  },
+  "CanvasTableExt.extract_canvas_table_universal": {
+    "title": "Universal 3-Tier Canvas Table Extract"
+  },
+  "SmartDatePickerExt.execute_smart_date_picker": {
+    "title": "Execute Smart Multi-Framework Date Picker"
   }
 }
