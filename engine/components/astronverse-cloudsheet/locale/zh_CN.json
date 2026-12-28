@@ -1266,12 +1266,24 @@
       }
     }
   },
-  "TencentOnlineSheet.web_set_cell_style": "设置腾讯文档表格单元格样式",
-  "TencentOnlineSheet.web_merge_cells": "合并腾讯文档表格单元格",
-  "TencentOnlineSheet.web_unmerge_cells": "取消合并腾讯文档表格单元格",
-  "TencentOnlineSheet.web_hide_row_col": "隐藏腾讯文档表格行/列",
-  "TencentOnlineSheet.web_show_row_col": "取消隐藏腾讯文档表格行/列",
-  "TencentOnlineSheet.web_set_row_col_size": "设置腾讯文档表格行高/列宽",
+  "TencentOnlineSheet.web_set_cell_style": {
+    "title": "设置腾讯文档表格单元格样式"
+  },
+  "TencentOnlineSheet.web_merge_cells": {
+    "title": "合并腾讯文档表格单元格"
+  },
+  "TencentOnlineSheet.web_unmerge_cells": {
+    "title": "取消合并腾讯文档表格单元格"
+  },
+  "TencentOnlineSheet.web_hide_row_col": {
+    "title": "隐藏腾讯文档表格行/列"
+  },
+  "TencentOnlineSheet.web_show_row_col": {
+    "title": "取消隐藏腾讯文档表格行/列"
+  },
+  "TencentOnlineSheet.web_set_row_col_size": {
+    "title": "设置腾讯文档表格行高/列宽"
+  },
   "SynologyOfficeSheet.init_office": {
     "title": "初始化 Synology Office",
     "comment": "初始化群晖 Synology Office 表格会话并保存至 @{office_session}",
@@ -1380,153 +1392,451 @@
     "inputList": {},
     "outputList": {}
   },
-  "TencentOnlineSheet.web_batch_write_cells": "批量写入腾讯文档单元格(Web)",
-  "TencentOnlineSheet.web_duplicate_sheet": "拷贝并新建腾讯文档Sheet页(Web)",
-  "TencentOnlineSheet.web_copy_and_paste_range": "复制并粘贴腾讯文档区域(Web)",
-  "GoogleOnlineSheet.web_init_sheet": "Google表格初始化(Web)",
-  "GoogleOnlineSheet.web_check_connection": "检查Google表格连接(Web)",
-  "GoogleOnlineSheet.web_list_sheets": "获取Google表格Sheet列表(Web)",
-  "GoogleOnlineSheet.web_select_cell": "选中Google表格单元格(Web)",
-  "GoogleOnlineSheet.web_select_range": "选中Google表格区域(Web)",
-  "GoogleOnlineSheet.web_get_row_col_count": "读取Google表格总行列数(Web)",
-  "GoogleOnlineSheet.web_read_range": "读取Google表格区域(Web)",
-  "GoogleOnlineSheet.web_read_cell": "读取Google表格单元格(Web)",
-  "GoogleOnlineSheet.web_write_range": "写入Google表格区域(Web)",
-  "GoogleOnlineSheet.web_write_cell": "写入Google表格单元格(Web)",
-  "GoogleOnlineSheet.web_switch_sheet": "切换Google表格Sheet页(Web)",
-  "GoogleOnlineSheet.web_add_sheet": "添加Google表格Sheet页(Web)",
-  "GoogleOnlineSheet.web_rename_sheet": "重命名Google表格Sheet页(Web)",
-  "GoogleOnlineSheet.web_delete_sheet": "删除Google表格Sheet页(Web)",
-  "GoogleOnlineSheet.web_clear_range": "清空Google表格区域(Web)",
-  "GoogleOnlineSheet.web_insert_row_col": "插入Google表格行/列(Web)",
-  "GoogleOnlineSheet.web_delete_row_col": "删除Google表格行/列(Web)",
-  "GoogleOnlineSheet.web_append_data": "追加数据到Google表格(Web)",
-  "GoogleOnlineSheet.web_read_row": "按行读取Google表格(Web)",
-  "GoogleOnlineSheet.web_read_column": "按列读取Google表格(Web)",
-  "GoogleOnlineSheet.web_write_row": "按行写入Google表格(Web)",
-  "GoogleOnlineSheet.web_write_column": "按列写入Google表格(Web)",
-  "GoogleOnlineSheet.web_get_first_free_row_col": "获取Google表格首个空行空列(Web)",
-  "GoogleOnlineSheet.web_get_first_free_row": "获取Google表格首个空行(Web)",
-  "GoogleOnlineSheet.web_copy_range": "拷贝Google表格区域(Web)",
-  "GoogleOnlineSheet.web_paste_range": "粘贴Google表格区域(Web)",
-  "GoogleOnlineSheet.web_find_cells": "查找Google表格单元格(Web)",
-  "GoogleOnlineSheet.web_replace_text": "查找并替换Google表格文本(Web)",
-  "GoogleOnlineSheet.web_filter_rows": "按条件筛选Google表格行(Web)",
-  "GoogleOnlineSheet.web_delete_rows_by_condition": "按条件删除Google表格行(Web)",
-  "GoogleOnlineSheet.web_export_csv": "导出Google表格为CSV(Web)",
-  "GoogleOnlineSheet.web_import_csv": "导入CSV到Google表格(Web)",
-  "GoogleOnlineSheet.web_set_cell_style": "设置Google表格单元格样式(Web)",
-  "GoogleOnlineSheet.web_merge_cells": "合并Google表格单元格(Web)",
-  "GoogleOnlineSheet.web_unmerge_cells": "取消合并Google表格单元格(Web)",
-  "GoogleOnlineSheet.web_hide_row_col": "隐藏Google表格行/列(Web)",
-  "GoogleOnlineSheet.web_show_row_col": "取消隐藏Google表格行/列(Web)",
-  "GoogleOnlineSheet.web_set_row_col_size": "设置Google表格行高/列宽(Web)",
-  "GoogleOnlineSheet.web_batch_write_cells": "批量写入Google表格单元格(Web)",
-  "GoogleOnlineSheet.web_duplicate_sheet": "拷贝并新建Google表格Sheet页(Web)",
-  "GoogleOnlineSheet.web_copy_and_paste_range": "复制并粘贴Google表格区域(Web)",
-  "ExcelOnlineSheet.web_init_sheet": "Excel在线表格初始化(Web)",
-  "ExcelOnlineSheet.web_check_connection": "检查Excel在线表格连接(Web)",
-  "ExcelOnlineSheet.web_list_sheets": "获取Excel在线表格Sheet列表(Web)",
-  "ExcelOnlineSheet.web_select_cell": "选中Excel在线表格单元格(Web)",
-  "ExcelOnlineSheet.web_select_range": "选中Excel在线表格区域(Web)",
-  "ExcelOnlineSheet.web_get_row_col_count": "读取Excel在线表格总行列数(Web)",
-  "ExcelOnlineSheet.web_read_range": "读取Excel在线表格区域(Web)",
-  "ExcelOnlineSheet.web_read_cell": "读取Excel在线表格单元格(Web)",
-  "ExcelOnlineSheet.web_write_range": "写入Excel在线表格区域(Web)",
-  "ExcelOnlineSheet.web_write_cell": "写入Excel在线表格单元格(Web)",
-  "ExcelOnlineSheet.web_switch_sheet": "切换Excel在线表格Sheet页(Web)",
-  "ExcelOnlineSheet.web_add_sheet": "添加Excel在线表格Sheet页(Web)",
-  "ExcelOnlineSheet.web_rename_sheet": "重命名Excel在线表格Sheet页(Web)",
-  "ExcelOnlineSheet.web_delete_sheet": "删除Excel在线表格Sheet页(Web)",
-  "ExcelOnlineSheet.web_clear_range": "清空Excel在线表格区域(Web)",
-  "ExcelOnlineSheet.web_insert_row_col": "插入Excel在线表格行/列(Web)",
-  "ExcelOnlineSheet.web_delete_row_col": "删除Excel在线表格行/列(Web)",
-  "ExcelOnlineSheet.web_append_data": "追加数据到Excel在线表格(Web)",
-  "ExcelOnlineSheet.web_read_row": "按行读取Excel在线表格(Web)",
-  "ExcelOnlineSheet.web_read_column": "按列读取Excel在线表格(Web)",
-  "ExcelOnlineSheet.web_write_row": "按行写入Excel在线表格(Web)",
-  "ExcelOnlineSheet.web_write_column": "按列写入Excel在线表格(Web)",
-  "ExcelOnlineSheet.web_get_first_free_row_col": "获取Excel在线表格首个空行空列(Web)",
-  "ExcelOnlineSheet.web_get_first_free_row": "获取Excel在线表格首个空行(Web)",
-  "ExcelOnlineSheet.web_copy_range": "拷贝Excel在线表格区域(Web)",
-  "ExcelOnlineSheet.web_paste_range": "粘贴Excel在线表格区域(Web)",
-  "ExcelOnlineSheet.web_find_cells": "查找Excel在线表格单元格(Web)",
-  "ExcelOnlineSheet.web_replace_text": "查找并替换Excel在线表格文本(Web)",
-  "ExcelOnlineSheet.web_filter_rows": "按条件筛选Excel在线表格行(Web)",
-  "ExcelOnlineSheet.web_delete_rows_by_condition": "按条件删除Excel在线表格行(Web)",
-  "ExcelOnlineSheet.web_export_csv": "导出Excel在线表格为CSV(Web)",
-  "ExcelOnlineSheet.web_import_csv": "导入CSV到Excel在线表格(Web)",
-  "ExcelOnlineSheet.web_set_cell_style": "设置Excel在线表格单元格样式(Web)",
-  "ExcelOnlineSheet.web_merge_cells": "合并Excel在线表格单元格(Web)",
-  "ExcelOnlineSheet.web_unmerge_cells": "取消合并Excel在线表格单元格(Web)",
-  "ExcelOnlineSheet.web_hide_row_col": "隐藏Excel在线表格行/列(Web)",
-  "ExcelOnlineSheet.web_show_row_col": "取消隐藏Excel在线表格行/列(Web)",
-  "ExcelOnlineSheet.web_set_row_col_size": "设置Excel在线表格行高/列宽(Web)",
-  "ExcelOnlineSheet.web_batch_write_cells": "批量写入Excel在线表格单元格(Web)",
-  "ExcelOnlineSheet.web_duplicate_sheet": "拷贝并新建Excel在线表格Sheet页(Web)",
-  "ExcelOnlineSheet.web_copy_and_paste_range": "复制并粘贴Excel在线表格区域(Web)",
-  "SynologyOfficeSheet.check_connection": "检查群晖表格连接(Web)",
-  "SynologyOfficeSheet.select_cell": "选中单元格(群晖)",
-  "SynologyOfficeSheet.select_range": "选中区域(群晖)",
-  "SynologyOfficeSheet.read_row": "按行读取(群晖)",
-  "SynologyOfficeSheet.read_column": "按列读取(群晖)",
-  "SynologyOfficeSheet.write_row": "按行写入(群晖)",
-  "SynologyOfficeSheet.write_column": "按列写入(群晖)",
-  "SynologyOfficeSheet.get_first_free_row_col": "获取首个空行空列(群晖)",
-  "SynologyOfficeSheet.get_first_free_row": "获取首个空行(群晖)",
-  "SynologyOfficeSheet.find_cells": "查找单元格(群晖)",
-  "SynologyOfficeSheet.replace_text": "查找并替换文本(群晖)",
-  "SynologyOfficeSheet.filter_rows": "按条件筛选行(群晖)",
-  "SynologyOfficeSheet.delete_rows_by_condition": "按条件删除行(群晖)",
-  "SynologyOfficeSheet.export_csv": "导出为CSV(群晖)",
-  "SynologyOfficeSheet.import_csv": "导入CSV(群晖)",
-  "SynologyOfficeSheet.insert_row_col": "插入行/列(群晖)",
-  "SynologyOfficeSheet.delete_row_col": "删除行/列(群晖)",
-  "SynologyOfficeSheet.set_cell_style": "设置单元格样式(群晖)",
-  "SynologyOfficeSheet.merge_cells": "合并单元格(群晖)",
-  "SynologyOfficeSheet.unmerge_cells": "取消合并单元格(群晖)",
-  "SynologyOfficeSheet.hide_row_col": "隐藏行/列(群晖)",
-  "SynologyOfficeSheet.show_row_col": "取消隐藏行/列(群晖)",
-  "SynologyOfficeSheet.set_row_col_size": "设置行高/列宽(群晖)",
-  "ShimoOnlineSheet.web_init_sheet": "石墨表格初始化(Web)",
-  "ShimoOnlineSheet.web_check_connection": "检查石墨表格连接(Web)",
-  "ShimoOnlineSheet.web_list_sheets": "获取石墨表格Sheet列表(Web)",
-  "ShimoOnlineSheet.web_select_cell": "选中石墨表格单元格(Web)",
-  "ShimoOnlineSheet.web_select_range": "选中石墨表格区域(Web)",
-  "ShimoOnlineSheet.web_get_row_col_count": "读取石墨表格总行列数(Web)",
-  "ShimoOnlineSheet.web_read_range": "读取石墨表格区域(Web)",
-  "ShimoOnlineSheet.web_read_cell": "读取石墨表格单元格(Web)",
-  "ShimoOnlineSheet.web_write_range": "写入石墨表格区域(Web)",
-  "ShimoOnlineSheet.web_write_cell": "写入石墨表格单元格(Web)",
-  "ShimoOnlineSheet.web_switch_sheet": "切换石墨表格Sheet页(Web)",
-  "ShimoOnlineSheet.web_add_sheet": "添加石墨表格Sheet页(Web)",
-  "ShimoOnlineSheet.web_rename_sheet": "重命名石墨表格Sheet页(Web)",
-  "ShimoOnlineSheet.web_delete_sheet": "删除石墨表格Sheet页(Web)",
-  "ShimoOnlineSheet.web_clear_range": "清空石墨表格区域(Web)",
-  "ShimoOnlineSheet.web_insert_row_col": "插入石墨表格行/列(Web)",
-  "ShimoOnlineSheet.web_delete_row_col": "删除石墨表格行/列(Web)",
-  "ShimoOnlineSheet.web_append_data": "追加数据到石墨表格(Web)",
-  "ShimoOnlineSheet.web_read_row": "按行读取石墨表格(Web)",
-  "ShimoOnlineSheet.web_read_column": "按列读取石墨表格(Web)",
-  "ShimoOnlineSheet.web_write_row": "按行写入石墨表格(Web)",
-  "ShimoOnlineSheet.web_write_column": "按列写入石墨表格(Web)",
-  "ShimoOnlineSheet.web_get_first_free_row_col": "获取石墨表格首个空行空列(Web)",
-  "ShimoOnlineSheet.web_get_first_free_row": "获取石墨表格首个空行(Web)",
-  "ShimoOnlineSheet.web_copy_range": "拷贝石墨表格区域(Web)",
-  "ShimoOnlineSheet.web_paste_range": "粘贴石墨表格区域(Web)",
-  "ShimoOnlineSheet.web_find_cells": "查找石墨表格单元格(Web)",
-  "ShimoOnlineSheet.web_replace_text": "查找并替换石墨表格文本(Web)",
-  "ShimoOnlineSheet.web_filter_rows": "按条件筛选石墨表格行(Web)",
-  "ShimoOnlineSheet.web_delete_rows_by_condition": "按条件删除石墨表格行(Web)",
-  "ShimoOnlineSheet.web_export_csv": "导出石墨表格为CSV(Web)",
-  "ShimoOnlineSheet.web_import_csv": "导入CSV到石墨表格(Web)",
-  "ShimoOnlineSheet.web_set_cell_style": "设置石墨表格单元格样式(Web)",
-  "ShimoOnlineSheet.web_merge_cells": "合并石墨表格单元格(Web)",
-  "ShimoOnlineSheet.web_unmerge_cells": "取消合并石墨表格单元格(Web)",
-  "ShimoOnlineSheet.web_hide_row_col": "隐藏石墨表格行/列(Web)",
-  "ShimoOnlineSheet.web_show_row_col": "取消隐藏石墨表格行/列(Web)",
-  "ShimoOnlineSheet.web_set_row_col_size": "设置石墨表格行高/列宽(Web)",
-  "ShimoOnlineSheet.web_batch_write_cells": "批量写入石墨表格单元格(Web)",
-  "ShimoOnlineSheet.web_duplicate_sheet": "拷贝并新建石墨表格Sheet页(Web)",
-  "ShimoOnlineSheet.web_copy_and_paste_range": "复制并粘贴石墨表格区域(Web)"
+  "TencentOnlineSheet.web_batch_write_cells": {
+    "title": "批量写入腾讯文档单元格(Web)"
+  },
+  "TencentOnlineSheet.web_duplicate_sheet": {
+    "title": "拷贝并新建腾讯文档Sheet页(Web)"
+  },
+  "TencentOnlineSheet.web_copy_and_paste_range": {
+    "title": "复制并粘贴腾讯文档区域(Web)"
+  },
+  "GoogleOnlineSheet.web_init_sheet": {
+    "title": "Google表格初始化(Web)"
+  },
+  "GoogleOnlineSheet.web_check_connection": {
+    "title": "检查Google表格连接(Web)"
+  },
+  "GoogleOnlineSheet.web_list_sheets": {
+    "title": "获取Google表格Sheet列表(Web)"
+  },
+  "GoogleOnlineSheet.web_select_cell": {
+    "title": "选中Google表格单元格(Web)"
+  },
+  "GoogleOnlineSheet.web_select_range": {
+    "title": "选中Google表格区域(Web)"
+  },
+  "GoogleOnlineSheet.web_get_row_col_count": {
+    "title": "读取Google表格总行列数(Web)"
+  },
+  "GoogleOnlineSheet.web_read_range": {
+    "title": "读取Google表格区域(Web)"
+  },
+  "GoogleOnlineSheet.web_read_cell": {
+    "title": "读取Google表格单元格(Web)"
+  },
+  "GoogleOnlineSheet.web_write_range": {
+    "title": "写入Google表格区域(Web)"
+  },
+  "GoogleOnlineSheet.web_write_cell": {
+    "title": "写入Google表格单元格(Web)"
+  },
+  "GoogleOnlineSheet.web_switch_sheet": {
+    "title": "切换Google表格Sheet页(Web)"
+  },
+  "GoogleOnlineSheet.web_add_sheet": {
+    "title": "添加Google表格Sheet页(Web)"
+  },
+  "GoogleOnlineSheet.web_rename_sheet": {
+    "title": "重命名Google表格Sheet页(Web)"
+  },
+  "GoogleOnlineSheet.web_delete_sheet": {
+    "title": "删除Google表格Sheet页(Web)"
+  },
+  "GoogleOnlineSheet.web_clear_range": {
+    "title": "清空Google表格区域(Web)"
+  },
+  "GoogleOnlineSheet.web_insert_row_col": {
+    "title": "插入Google表格行/列(Web)"
+  },
+  "GoogleOnlineSheet.web_delete_row_col": {
+    "title": "删除Google表格行/列(Web)"
+  },
+  "GoogleOnlineSheet.web_append_data": {
+    "title": "追加数据到Google表格(Web)"
+  },
+  "GoogleOnlineSheet.web_read_row": {
+    "title": "按行读取Google表格(Web)"
+  },
+  "GoogleOnlineSheet.web_read_column": {
+    "title": "按列读取Google表格(Web)"
+  },
+  "GoogleOnlineSheet.web_write_row": {
+    "title": "按行写入Google表格(Web)"
+  },
+  "GoogleOnlineSheet.web_write_column": {
+    "title": "按列写入Google表格(Web)"
+  },
+  "GoogleOnlineSheet.web_get_first_free_row_col": {
+    "title": "获取Google表格首个空行空列(Web)"
+  },
+  "GoogleOnlineSheet.web_get_first_free_row": {
+    "title": "获取Google表格首个空行(Web)"
+  },
+  "GoogleOnlineSheet.web_copy_range": {
+    "title": "拷贝Google表格区域(Web)"
+  },
+  "GoogleOnlineSheet.web_paste_range": {
+    "title": "粘贴Google表格区域(Web)"
+  },
+  "GoogleOnlineSheet.web_find_cells": {
+    "title": "查找Google表格单元格(Web)"
+  },
+  "GoogleOnlineSheet.web_replace_text": {
+    "title": "查找并替换Google表格文本(Web)"
+  },
+  "GoogleOnlineSheet.web_filter_rows": {
+    "title": "按条件筛选Google表格行(Web)"
+  },
+  "GoogleOnlineSheet.web_delete_rows_by_condition": {
+    "title": "按条件删除Google表格行(Web)"
+  },
+  "GoogleOnlineSheet.web_export_csv": {
+    "title": "导出Google表格为CSV(Web)"
+  },
+  "GoogleOnlineSheet.web_import_csv": {
+    "title": "导入CSV到Google表格(Web)"
+  },
+  "GoogleOnlineSheet.web_set_cell_style": {
+    "title": "设置Google表格单元格样式(Web)"
+  },
+  "GoogleOnlineSheet.web_merge_cells": {
+    "title": "合并Google表格单元格(Web)"
+  },
+  "GoogleOnlineSheet.web_unmerge_cells": {
+    "title": "取消合并Google表格单元格(Web)"
+  },
+  "GoogleOnlineSheet.web_hide_row_col": {
+    "title": "隐藏Google表格行/列(Web)"
+  },
+  "GoogleOnlineSheet.web_show_row_col": {
+    "title": "取消隐藏Google表格行/列(Web)"
+  },
+  "GoogleOnlineSheet.web_set_row_col_size": {
+    "title": "设置Google表格行高/列宽(Web)"
+  },
+  "GoogleOnlineSheet.web_batch_write_cells": {
+    "title": "批量写入Google表格单元格(Web)"
+  },
+  "GoogleOnlineSheet.web_duplicate_sheet": {
+    "title": "拷贝并新建Google表格Sheet页(Web)"
+  },
+  "GoogleOnlineSheet.web_copy_and_paste_range": {
+    "title": "复制并粘贴Google表格区域(Web)"
+  },
+  "ExcelOnlineSheet.web_init_sheet": {
+    "title": "Excel在线表格初始化(Web)"
+  },
+  "ExcelOnlineSheet.web_check_connection": {
+    "title": "检查Excel在线表格连接(Web)"
+  },
+  "ExcelOnlineSheet.web_list_sheets": {
+    "title": "获取Excel在线表格Sheet列表(Web)"
+  },
+  "ExcelOnlineSheet.web_select_cell": {
+    "title": "选中Excel在线表格单元格(Web)"
+  },
+  "ExcelOnlineSheet.web_select_range": {
+    "title": "选中Excel在线表格区域(Web)"
+  },
+  "ExcelOnlineSheet.web_get_row_col_count": {
+    "title": "读取Excel在线表格总行列数(Web)"
+  },
+  "ExcelOnlineSheet.web_read_range": {
+    "title": "读取Excel在线表格区域(Web)"
+  },
+  "ExcelOnlineSheet.web_read_cell": {
+    "title": "读取Excel在线表格单元格(Web)"
+  },
+  "ExcelOnlineSheet.web_write_range": {
+    "title": "写入Excel在线表格区域(Web)"
+  },
+  "ExcelOnlineSheet.web_write_cell": {
+    "title": "写入Excel在线表格单元格(Web)"
+  },
+  "ExcelOnlineSheet.web_switch_sheet": {
+    "title": "切换Excel在线表格Sheet页(Web)"
+  },
+  "ExcelOnlineSheet.web_add_sheet": {
+    "title": "添加Excel在线表格Sheet页(Web)"
+  },
+  "ExcelOnlineSheet.web_rename_sheet": {
+    "title": "重命名Excel在线表格Sheet页(Web)"
+  },
+  "ExcelOnlineSheet.web_delete_sheet": {
+    "title": "删除Excel在线表格Sheet页(Web)"
+  },
+  "ExcelOnlineSheet.web_clear_range": {
+    "title": "清空Excel在线表格区域(Web)"
+  },
+  "ExcelOnlineSheet.web_insert_row_col": {
+    "title": "插入Excel在线表格行/列(Web)"
+  },
+  "ExcelOnlineSheet.web_delete_row_col": {
+    "title": "删除Excel在线表格行/列(Web)"
+  },
+  "ExcelOnlineSheet.web_append_data": {
+    "title": "追加数据到Excel在线表格(Web)"
+  },
+  "ExcelOnlineSheet.web_read_row": {
+    "title": "按行读取Excel在线表格(Web)"
+  },
+  "ExcelOnlineSheet.web_read_column": {
+    "title": "按列读取Excel在线表格(Web)"
+  },
+  "ExcelOnlineSheet.web_write_row": {
+    "title": "按行写入Excel在线表格(Web)"
+  },
+  "ExcelOnlineSheet.web_write_column": {
+    "title": "按列写入Excel在线表格(Web)"
+  },
+  "ExcelOnlineSheet.web_get_first_free_row_col": {
+    "title": "获取Excel在线表格首个空行空列(Web)"
+  },
+  "ExcelOnlineSheet.web_get_first_free_row": {
+    "title": "获取Excel在线表格首个空行(Web)"
+  },
+  "ExcelOnlineSheet.web_copy_range": {
+    "title": "拷贝Excel在线表格区域(Web)"
+  },
+  "ExcelOnlineSheet.web_paste_range": {
+    "title": "粘贴Excel在线表格区域(Web)"
+  },
+  "ExcelOnlineSheet.web_find_cells": {
+    "title": "查找Excel在线表格单元格(Web)"
+  },
+  "ExcelOnlineSheet.web_replace_text": {
+    "title": "查找并替换Excel在线表格文本(Web)"
+  },
+  "ExcelOnlineSheet.web_filter_rows": {
+    "title": "按条件筛选Excel在线表格行(Web)"
+  },
+  "ExcelOnlineSheet.web_delete_rows_by_condition": {
+    "title": "按条件删除Excel在线表格行(Web)"
+  },
+  "ExcelOnlineSheet.web_export_csv": {
+    "title": "导出Excel在线表格为CSV(Web)"
+  },
+  "ExcelOnlineSheet.web_import_csv": {
+    "title": "导入CSV到Excel在线表格(Web)"
+  },
+  "ExcelOnlineSheet.web_set_cell_style": {
+    "title": "设置Excel在线表格单元格样式(Web)"
+  },
+  "ExcelOnlineSheet.web_merge_cells": {
+    "title": "合并Excel在线表格单元格(Web)"
+  },
+  "ExcelOnlineSheet.web_unmerge_cells": {
+    "title": "取消合并Excel在线表格单元格(Web)"
+  },
+  "ExcelOnlineSheet.web_hide_row_col": {
+    "title": "隐藏Excel在线表格行/列(Web)"
+  },
+  "ExcelOnlineSheet.web_show_row_col": {
+    "title": "取消隐藏Excel在线表格行/列(Web)"
+  },
+  "ExcelOnlineSheet.web_set_row_col_size": {
+    "title": "设置Excel在线表格行高/列宽(Web)"
+  },
+  "ExcelOnlineSheet.web_batch_write_cells": {
+    "title": "批量写入Excel在线表格单元格(Web)"
+  },
+  "ExcelOnlineSheet.web_duplicate_sheet": {
+    "title": "拷贝并新建Excel在线表格Sheet页(Web)"
+  },
+  "ExcelOnlineSheet.web_copy_and_paste_range": {
+    "title": "复制并粘贴Excel在线表格区域(Web)"
+  },
+  "SynologyOfficeSheet.check_connection": {
+    "title": "检查群晖表格连接(Web)"
+  },
+  "SynologyOfficeSheet.select_cell": {
+    "title": "选中单元格(群晖)"
+  },
+  "SynologyOfficeSheet.select_range": {
+    "title": "选中区域(群晖)"
+  },
+  "SynologyOfficeSheet.read_row": {
+    "title": "按行读取(群晖)"
+  },
+  "SynologyOfficeSheet.read_column": {
+    "title": "按列读取(群晖)"
+  },
+  "SynologyOfficeSheet.write_row": {
+    "title": "按行写入(群晖)"
+  },
+  "SynologyOfficeSheet.write_column": {
+    "title": "按列写入(群晖)"
+  },
+  "SynologyOfficeSheet.get_first_free_row_col": {
+    "title": "获取首个空行空列(群晖)"
+  },
+  "SynologyOfficeSheet.get_first_free_row": {
+    "title": "获取首个空行(群晖)"
+  },
+  "SynologyOfficeSheet.find_cells": {
+    "title": "查找单元格(群晖)"
+  },
+  "SynologyOfficeSheet.replace_text": {
+    "title": "查找并替换文本(群晖)"
+  },
+  "SynologyOfficeSheet.filter_rows": {
+    "title": "按条件筛选行(群晖)"
+  },
+  "SynologyOfficeSheet.delete_rows_by_condition": {
+    "title": "按条件删除行(群晖)"
+  },
+  "SynologyOfficeSheet.export_csv": {
+    "title": "导出为CSV(群晖)"
+  },
+  "SynologyOfficeSheet.import_csv": {
+    "title": "导入CSV(群晖)"
+  },
+  "SynologyOfficeSheet.insert_row_col": {
+    "title": "插入行/列(群晖)"
+  },
+  "SynologyOfficeSheet.delete_row_col": {
+    "title": "删除行/列(群晖)"
+  },
+  "SynologyOfficeSheet.set_cell_style": {
+    "title": "设置单元格样式(群晖)"
+  },
+  "SynologyOfficeSheet.merge_cells": {
+    "title": "合并单元格(群晖)"
+  },
+  "SynologyOfficeSheet.unmerge_cells": {
+    "title": "取消合并单元格(群晖)"
+  },
+  "SynologyOfficeSheet.hide_row_col": {
+    "title": "隐藏行/列(群晖)"
+  },
+  "SynologyOfficeSheet.show_row_col": {
+    "title": "取消隐藏行/列(群晖)"
+  },
+  "SynologyOfficeSheet.set_row_col_size": {
+    "title": "设置行高/列宽(群晖)"
+  },
+  "ShimoOnlineSheet.web_init_sheet": {
+    "title": "石墨表格初始化(Web)"
+  },
+  "ShimoOnlineSheet.web_check_connection": {
+    "title": "检查石墨表格连接(Web)"
+  },
+  "ShimoOnlineSheet.web_list_sheets": {
+    "title": "获取石墨表格Sheet列表(Web)"
+  },
+  "ShimoOnlineSheet.web_select_cell": {
+    "title": "选中石墨表格单元格(Web)"
+  },
+  "ShimoOnlineSheet.web_select_range": {
+    "title": "选中石墨表格区域(Web)"
+  },
+  "ShimoOnlineSheet.web_get_row_col_count": {
+    "title": "读取石墨表格总行列数(Web)"
+  },
+  "ShimoOnlineSheet.web_read_range": {
+    "title": "读取石墨表格区域(Web)"
+  },
+  "ShimoOnlineSheet.web_read_cell": {
+    "title": "读取石墨表格单元格(Web)"
+  },
+  "ShimoOnlineSheet.web_write_range": {
+    "title": "写入石墨表格区域(Web)"
+  },
+  "ShimoOnlineSheet.web_write_cell": {
+    "title": "写入石墨表格单元格(Web)"
+  },
+  "ShimoOnlineSheet.web_switch_sheet": {
+    "title": "切换石墨表格Sheet页(Web)"
+  },
+  "ShimoOnlineSheet.web_add_sheet": {
+    "title": "添加石墨表格Sheet页(Web)"
+  },
+  "ShimoOnlineSheet.web_rename_sheet": {
+    "title": "重命名石墨表格Sheet页(Web)"
+  },
+  "ShimoOnlineSheet.web_delete_sheet": {
+    "title": "删除石墨表格Sheet页(Web)"
+  },
+  "ShimoOnlineSheet.web_clear_range": {
+    "title": "清空石墨表格区域(Web)"
+  },
+  "ShimoOnlineSheet.web_insert_row_col": {
+    "title": "插入石墨表格行/列(Web)"
+  },
+  "ShimoOnlineSheet.web_delete_row_col": {
+    "title": "删除石墨表格行/列(Web)"
+  },
+  "ShimoOnlineSheet.web_append_data": {
+    "title": "追加数据到石墨表格(Web)"
+  },
+  "ShimoOnlineSheet.web_read_row": {
+    "title": "按行读取石墨表格(Web)"
+  },
+  "ShimoOnlineSheet.web_read_column": {
+    "title": "按列读取石墨表格(Web)"
+  },
+  "ShimoOnlineSheet.web_write_row": {
+    "title": "按行写入石墨表格(Web)"
+  },
+  "ShimoOnlineSheet.web_write_column": {
+    "title": "按列写入石墨表格(Web)"
+  },
+  "ShimoOnlineSheet.web_get_first_free_row_col": {
+    "title": "获取石墨表格首个空行空列(Web)"
+  },
+  "ShimoOnlineSheet.web_get_first_free_row": {
+    "title": "获取石墨表格首个空行(Web)"
+  },
+  "ShimoOnlineSheet.web_copy_range": {
+    "title": "拷贝石墨表格区域(Web)"
+  },
+  "ShimoOnlineSheet.web_paste_range": {
+    "title": "粘贴石墨表格区域(Web)"
+  },
+  "ShimoOnlineSheet.web_find_cells": {
+    "title": "查找石墨表格单元格(Web)"
+  },
+  "ShimoOnlineSheet.web_replace_text": {
+    "title": "查找并替换石墨表格文本(Web)"
+  },
+  "ShimoOnlineSheet.web_filter_rows": {
+    "title": "按条件筛选石墨表格行(Web)"
+  },
+  "ShimoOnlineSheet.web_delete_rows_by_condition": {
+    "title": "按条件删除石墨表格行(Web)"
+  },
+  "ShimoOnlineSheet.web_export_csv": {
+    "title": "导出石墨表格为CSV(Web)"
+  },
+  "ShimoOnlineSheet.web_import_csv": {
+    "title": "导入CSV到石墨表格(Web)"
+  },
+  "ShimoOnlineSheet.web_set_cell_style": {
+    "title": "设置石墨表格单元格样式(Web)"
+  },
+  "ShimoOnlineSheet.web_merge_cells": {
+    "title": "合并石墨表格单元格(Web)"
+  },
+  "ShimoOnlineSheet.web_unmerge_cells": {
+    "title": "取消合并石墨表格单元格(Web)"
+  },
+  "ShimoOnlineSheet.web_hide_row_col": {
+    "title": "隐藏石墨表格行/列(Web)"
+  },
+  "ShimoOnlineSheet.web_show_row_col": {
+    "title": "取消隐藏石墨表格行/列(Web)"
+  },
+  "ShimoOnlineSheet.web_set_row_col_size": {
+    "title": "设置石墨表格行高/列宽(Web)"
+  },
+  "ShimoOnlineSheet.web_batch_write_cells": {
+    "title": "批量写入石墨表格单元格(Web)"
+  },
+  "ShimoOnlineSheet.web_duplicate_sheet": {
+    "title": "拷贝并新建石墨表格Sheet页(Web)"
+  },
+  "ShimoOnlineSheet.web_copy_and_paste_range": {
+    "title": "复制并粘贴石墨表格区域(Web)"
+  }
 }

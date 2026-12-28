@@ -43,7 +43,13 @@ def apply_locale(meta: dict, locale: dict) -> dict:
     options_loc: dict = locale.get("options", {})
 
     for action_key, action in result.items():
-        loc: dict = locale.get(action_key, {})
+        raw_loc = locale.get(action_key, {})
+        if isinstance(raw_loc, str):
+            loc: dict = {"title": raw_loc}
+        elif isinstance(raw_loc, dict):
+            loc = raw_loc
+        else:
+            loc = {}
 
         # 叠加 action 级别文本
         if "title" in loc:
@@ -54,9 +60,11 @@ def apply_locale(meta: dict, locale: dict) -> dict:
         # 叠加 inputList + outputList 字段文本
         # locale 格式: loc["inputList"] / loc["outputList"] 为 {field_key: {title, tip, subTitle}}
         for list_key in ("inputList", "outputList"):
-            list_loc: dict = loc.get(list_key, {})
+            raw_list_loc = loc.get(list_key, {})
+            list_loc: dict = raw_list_loc if isinstance(raw_list_loc, dict) else {}
             for field in action.get(list_key) or []:
-                fl: dict = list_loc.get(field["key"], {})
+                raw_fl = list_loc.get(field["key"], {})
+                fl: dict = raw_fl if isinstance(raw_fl, dict) else ({"title": raw_fl} if isinstance(raw_fl, str) else {})
                 if "title" in fl:
                     field["title"] = fl["title"]
                 if "tip" in fl:
@@ -65,7 +73,8 @@ def apply_locale(meta: dict, locale: dict) -> dict:
                     field["subTitle"] = fl["subTitle"]
 
                 # 按 types 类型名全局复用 options label
-                type_opts: dict = options_loc.get(field.get("types") or "", {})
+                type_opts_raw = options_loc.get(field.get("types") or "", {})
+                type_opts: dict = type_opts_raw if isinstance(type_opts_raw, dict) else {}
                 for opt in field.get("options") or []:
                     if opt["value"] in type_opts:
                         opt["label"] = type_opts[opt["value"]]

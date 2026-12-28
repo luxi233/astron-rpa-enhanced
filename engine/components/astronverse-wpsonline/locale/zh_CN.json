@@ -873,10 +873,22 @@
       }
     }
   },
-  "WpsOnlineSheet.web_set_cell_style": "设置WPS 表格单元格样式",
-  "WpsOnlineSheet.web_merge_cells": "合并WPS 表格单元格",
-  "WpsOnlineSheet.web_unmerge_cells": "取消合并WPS 表格单元格",
-  "WpsOnlineSheet.web_hide_row_col": "隐藏WPS 表格行/列",
-  "WpsOnlineSheet.web_show_row_col": "取消隐藏WPS 表格行/列",
-  "WpsOnlineSheet.web_set_row_col_size": "设置WPS 表格行高/列宽"
+  "WpsOnlineSheet.web_set_cell_style": {
+    "title": "设置WPS 表格单元格样式"
+  },
+  "WpsOnlineSheet.web_merge_cells": {
+    "title": "合并WPS 表格单元格"
+  },
+  "WpsOnlineSheet.web_unmerge_cells": {
+    "title": "取消合并WPS 表格单元格"
+  },
+  "WpsOnlineSheet.web_hide_row_col": {
+    "title": "隐藏WPS 表格行/列"
+  },
+  "WpsOnlineSheet.web_show_row_col": {
+    "title": "取消隐藏WPS 表格行/列"
+  },
+  "WpsOnlineSheet.web_set_row_col_size": {
+    "title": "设置WPS 表格行高/列宽"
+  }
 }

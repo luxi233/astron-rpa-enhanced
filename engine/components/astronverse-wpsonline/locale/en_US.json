@@ -873,10 +873,22 @@
       }
     }
   },
-  "WpsOnlineSheet.web_set_cell_style": "Set WPS Sheet Cell Style",
-  "WpsOnlineSheet.web_merge_cells": "Merge WPS Sheet Cells",
-  "WpsOnlineSheet.web_unmerge_cells": "Unmerge WPS Sheet Cells",
-  "WpsOnlineSheet.web_hide_row_col": "Hide WPS Sheet Row/Col",
-  "WpsOnlineSheet.web_show_row_col": "Show WPS Sheet Row/Col",
-  "WpsOnlineSheet.web_set_row_col_size": "Set WPS Sheet Row/Col Size"
+  "WpsOnlineSheet.web_set_cell_style": {
+    "title": "Set WPS Sheet Cell Style"
+  },
+  "WpsOnlineSheet.web_merge_cells": {
+    "title": "Merge WPS Sheet Cells"
+  },
+  "WpsOnlineSheet.web_unmerge_cells": {
+    "title": "Unmerge WPS Sheet Cells"
+  },
+  "WpsOnlineSheet.web_hide_row_col": {
+    "title": "Hide WPS Sheet Row/Col"
+  },
+  "WpsOnlineSheet.web_show_row_col": {
+    "title": "Show WPS Sheet Row/Col"
+  },
+  "WpsOnlineSheet.web_set_row_col_size": {
+    "title": "Set WPS Sheet Row/Col Size"
+  }
 }

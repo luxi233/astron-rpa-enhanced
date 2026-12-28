@@ -1266,12 +1266,24 @@
       }
     }
   },
-  "TencentOnlineSheet.web_set_cell_style": "Set Tencent Sheet Cell Style",
-  "TencentOnlineSheet.web_merge_cells": "Merge Tencent Sheet Cells",
-  "TencentOnlineSheet.web_unmerge_cells": "Unmerge Tencent Sheet Cells",
-  "TencentOnlineSheet.web_hide_row_col": "Hide Tencent Sheet Row/Col",
-  "TencentOnlineSheet.web_show_row_col": "Show Tencent Sheet Row/Col",
-  "TencentOnlineSheet.web_set_row_col_size": "Set Tencent Sheet Row/Col Size",
+  "TencentOnlineSheet.web_set_cell_style": {
+    "title": "Set Tencent Sheet Cell Style"
+  },
+  "TencentOnlineSheet.web_merge_cells": {
+    "title": "Merge Tencent Sheet Cells"
+  },
+  "TencentOnlineSheet.web_unmerge_cells": {
+    "title": "Unmerge Tencent Sheet Cells"
+  },
+  "TencentOnlineSheet.web_hide_row_col": {
+    "title": "Hide Tencent Sheet Row/Col"
+  },
+  "TencentOnlineSheet.web_show_row_col": {
+    "title": "Show Tencent Sheet Row/Col"
+  },
+  "TencentOnlineSheet.web_set_row_col_size": {
+    "title": "Set Tencent Sheet Row/Col Size"
+  },
   "SynologyOfficeSheet.init_office": {
     "title": "Initialize Synology Office",
     "comment": "Initialize Synology Office session and save to @{office_session}",
@@ -1380,153 +1392,451 @@
     "inputList": {},
     "outputList": {}
   },
-  "TencentOnlineSheet.web_batch_write_cells": "Tencent Online Sheet: Web Batch Write Cells",
-  "TencentOnlineSheet.web_duplicate_sheet": "Tencent Online Sheet: Web Duplicate Sheet",
-  "TencentOnlineSheet.web_copy_and_paste_range": "Tencent Online Sheet: Web Copy And Paste Range",
-  "GoogleOnlineSheet.web_init_sheet": "Google Online Sheet: Web Init Sheet",
-  "GoogleOnlineSheet.web_check_connection": "Google Online Sheet: Web Check Connection",
-  "GoogleOnlineSheet.web_list_sheets": "Google Online Sheet: Web List Sheets",
-  "GoogleOnlineSheet.web_select_cell": "Google Online Sheet: Web Select Cell",
-  "GoogleOnlineSheet.web_select_range": "Google Online Sheet: Web Select Range",
-  "GoogleOnlineSheet.web_get_row_col_count": "Google Online Sheet: Web Get Row Col Count",
-  "GoogleOnlineSheet.web_read_range": "Google Online Sheet: Web Read Range",
-  "GoogleOnlineSheet.web_read_cell": "Google Online Sheet: Web Read Cell",
-  "GoogleOnlineSheet.web_write_range": "Google Online Sheet: Web Write Range",
-  "GoogleOnlineSheet.web_write_cell": "Google Online Sheet: Web Write Cell",
-  "GoogleOnlineSheet.web_switch_sheet": "Google Online Sheet: Web Switch Sheet",
-  "GoogleOnlineSheet.web_add_sheet": "Google Online Sheet: Web Add Sheet",
-  "GoogleOnlineSheet.web_rename_sheet": "Google Online Sheet: Web Rename Sheet",
-  "GoogleOnlineSheet.web_delete_sheet": "Google Online Sheet: Web Delete Sheet",
-  "GoogleOnlineSheet.web_clear_range": "Google Online Sheet: Web Clear Range",
-  "GoogleOnlineSheet.web_insert_row_col": "Google Online Sheet: Web Insert Row Col",
-  "GoogleOnlineSheet.web_delete_row_col": "Google Online Sheet: Web Delete Row Col",
-  "GoogleOnlineSheet.web_append_data": "Google Online Sheet: Web Append Data",
-  "GoogleOnlineSheet.web_read_row": "Google Online Sheet: Web Read Row",
-  "GoogleOnlineSheet.web_read_column": "Google Online Sheet: Web Read Column",
-  "GoogleOnlineSheet.web_write_row": "Google Online Sheet: Web Write Row",
-  "GoogleOnlineSheet.web_write_column": "Google Online Sheet: Web Write Column",
-  "GoogleOnlineSheet.web_get_first_free_row_col": "Google Online Sheet: Web Get First Free Row Col",
-  "GoogleOnlineSheet.web_get_first_free_row": "Google Online Sheet: Web Get First Free Row",
-  "GoogleOnlineSheet.web_copy_range": "Google Online Sheet: Web Copy Range",
-  "GoogleOnlineSheet.web_paste_range": "Google Online Sheet: Web Paste Range",
-  "GoogleOnlineSheet.web_find_cells": "Google Online Sheet: Web Find Cells",
-  "GoogleOnlineSheet.web_replace_text": "Google Online Sheet: Web Replace Text",
-  "GoogleOnlineSheet.web_filter_rows": "Google Online Sheet: Web Filter Rows",
-  "GoogleOnlineSheet.web_delete_rows_by_condition": "Google Online Sheet: Web Delete Rows By Condition",
-  "GoogleOnlineSheet.web_export_csv": "Google Online Sheet: Web Export Csv",
-  "GoogleOnlineSheet.web_import_csv": "Google Online Sheet: Web Import Csv",
-  "GoogleOnlineSheet.web_set_cell_style": "Google Online Sheet: Web Set Cell Style",
-  "GoogleOnlineSheet.web_merge_cells": "Google Online Sheet: Web Merge Cells",
-  "GoogleOnlineSheet.web_unmerge_cells": "Google Online Sheet: Web Unmerge Cells",
-  "GoogleOnlineSheet.web_hide_row_col": "Google Online Sheet: Web Hide Row Col",
-  "GoogleOnlineSheet.web_show_row_col": "Google Online Sheet: Web Show Row Col",
-  "GoogleOnlineSheet.web_set_row_col_size": "Google Online Sheet: Web Set Row Col Size",
-  "GoogleOnlineSheet.web_batch_write_cells": "Google Online Sheet: Web Batch Write Cells",
-  "GoogleOnlineSheet.web_duplicate_sheet": "Google Online Sheet: Web Duplicate Sheet",
-  "GoogleOnlineSheet.web_copy_and_paste_range": "Google Online Sheet: Web Copy And Paste Range",
-  "ExcelOnlineSheet.web_init_sheet": "Excel Online Sheet: Web Init Sheet",
-  "ExcelOnlineSheet.web_check_connection": "Excel Online Sheet: Web Check Connection",
-  "ExcelOnlineSheet.web_list_sheets": "Excel Online Sheet: Web List Sheets",
-  "ExcelOnlineSheet.web_select_cell": "Excel Online Sheet: Web Select Cell",
-  "ExcelOnlineSheet.web_select_range": "Excel Online Sheet: Web Select Range",
-  "ExcelOnlineSheet.web_get_row_col_count": "Excel Online Sheet: Web Get Row Col Count",
-  "ExcelOnlineSheet.web_read_range": "Excel Online Sheet: Web Read Range",
-  "ExcelOnlineSheet.web_read_cell": "Excel Online Sheet: Web Read Cell",
-  "ExcelOnlineSheet.web_write_range": "Excel Online Sheet: Web Write Range",
-  "ExcelOnlineSheet.web_write_cell": "Excel Online Sheet: Web Write Cell",
-  "ExcelOnlineSheet.web_switch_sheet": "Excel Online Sheet: Web Switch Sheet",
-  "ExcelOnlineSheet.web_add_sheet": "Excel Online Sheet: Web Add Sheet",
-  "ExcelOnlineSheet.web_rename_sheet": "Excel Online Sheet: Web Rename Sheet",
-  "ExcelOnlineSheet.web_delete_sheet": "Excel Online Sheet: Web Delete Sheet",
-  "ExcelOnlineSheet.web_clear_range": "Excel Online Sheet: Web Clear Range",
-  "ExcelOnlineSheet.web_insert_row_col": "Excel Online Sheet: Web Insert Row Col",
-  "ExcelOnlineSheet.web_delete_row_col": "Excel Online Sheet: Web Delete Row Col",
-  "ExcelOnlineSheet.web_append_data": "Excel Online Sheet: Web Append Data",
-  "ExcelOnlineSheet.web_read_row": "Excel Online Sheet: Web Read Row",
-  "ExcelOnlineSheet.web_read_column": "Excel Online Sheet: Web Read Column",
-  "ExcelOnlineSheet.web_write_row": "Excel Online Sheet: Web Write Row",
-  "ExcelOnlineSheet.web_write_column": "Excel Online Sheet: Web Write Column",
-  "ExcelOnlineSheet.web_get_first_free_row_col": "Excel Online Sheet: Web Get First Free Row Col",
-  "ExcelOnlineSheet.web_get_first_free_row": "Excel Online Sheet: Web Get First Free Row",
-  "ExcelOnlineSheet.web_copy_range": "Excel Online Sheet: Web Copy Range",
-  "ExcelOnlineSheet.web_paste_range": "Excel Online Sheet: Web Paste Range",
-  "ExcelOnlineSheet.web_find_cells": "Excel Online Sheet: Web Find Cells",
-  "ExcelOnlineSheet.web_replace_text": "Excel Online Sheet: Web Replace Text",
-  "ExcelOnlineSheet.web_filter_rows": "Excel Online Sheet: Web Filter Rows",
-  "ExcelOnlineSheet.web_delete_rows_by_condition": "Excel Online Sheet: Web Delete Rows By Condition",
-  "ExcelOnlineSheet.web_export_csv": "Excel Online Sheet: Web Export Csv",
-  "ExcelOnlineSheet.web_import_csv": "Excel Online Sheet: Web Import Csv",
-  "ExcelOnlineSheet.web_set_cell_style": "Excel Online Sheet: Web Set Cell Style",
-  "ExcelOnlineSheet.web_merge_cells": "Excel Online Sheet: Web Merge Cells",
-  "ExcelOnlineSheet.web_unmerge_cells": "Excel Online Sheet: Web Unmerge Cells",
-  "ExcelOnlineSheet.web_hide_row_col": "Excel Online Sheet: Web Hide Row Col",
-  "ExcelOnlineSheet.web_show_row_col": "Excel Online Sheet: Web Show Row Col",
-  "ExcelOnlineSheet.web_set_row_col_size": "Excel Online Sheet: Web Set Row Col Size",
-  "ExcelOnlineSheet.web_batch_write_cells": "Excel Online Sheet: Web Batch Write Cells",
-  "ExcelOnlineSheet.web_duplicate_sheet": "Excel Online Sheet: Web Duplicate Sheet",
-  "ExcelOnlineSheet.web_copy_and_paste_range": "Excel Online Sheet: Web Copy And Paste Range",
-  "SynologyOfficeSheet.check_connection": "Synology Office Sheet: Check Connection",
-  "SynologyOfficeSheet.select_cell": "Synology Office Sheet: Select Cell",
-  "SynologyOfficeSheet.select_range": "Synology Office Sheet: Select Range",
-  "SynologyOfficeSheet.read_row": "Synology Office Sheet: Read Row",
-  "SynologyOfficeSheet.read_column": "Synology Office Sheet: Read Column",
-  "SynologyOfficeSheet.write_row": "Synology Office Sheet: Write Row",
-  "SynologyOfficeSheet.write_column": "Synology Office Sheet: Write Column",
-  "SynologyOfficeSheet.get_first_free_row_col": "Synology Office Sheet: Get First Free Row Col",
-  "SynologyOfficeSheet.get_first_free_row": "Synology Office Sheet: Get First Free Row",
-  "SynologyOfficeSheet.find_cells": "Synology Office Sheet: Find Cells",
-  "SynologyOfficeSheet.replace_text": "Synology Office Sheet: Replace Text",
-  "SynologyOfficeSheet.filter_rows": "Synology Office Sheet: Filter Rows",
-  "SynologyOfficeSheet.delete_rows_by_condition": "Synology Office Sheet: Delete Rows By Condition",
-  "SynologyOfficeSheet.export_csv": "Synology Office Sheet: Export Csv",
-  "SynologyOfficeSheet.import_csv": "Synology Office Sheet: Import Csv",
-  "SynologyOfficeSheet.insert_row_col": "Synology Office Sheet: Insert Row Col",
-  "SynologyOfficeSheet.delete_row_col": "Synology Office Sheet: Delete Row Col",
-  "SynologyOfficeSheet.set_cell_style": "Synology Office Sheet: Set Cell Style",
-  "SynologyOfficeSheet.merge_cells": "Synology Office Sheet: Merge Cells",
-  "SynologyOfficeSheet.unmerge_cells": "Synology Office Sheet: Unmerge Cells",
-  "SynologyOfficeSheet.hide_row_col": "Synology Office Sheet: Hide Row Col",
-  "SynologyOfficeSheet.show_row_col": "Synology Office Sheet: Show Row Col",
-  "SynologyOfficeSheet.set_row_col_size": "Synology Office Sheet: Set Row Col Size",
-  "ShimoOnlineSheet.web_init_sheet": "Shimo Online Sheet: Web Init Sheet",
-  "ShimoOnlineSheet.web_check_connection": "Shimo Online Sheet: Web Check Connection",
-  "ShimoOnlineSheet.web_list_sheets": "Shimo Online Sheet: Web List Sheets",
-  "ShimoOnlineSheet.web_select_cell": "Shimo Online Sheet: Web Select Cell",
-  "ShimoOnlineSheet.web_select_range": "Shimo Online Sheet: Web Select Range",
-  "ShimoOnlineSheet.web_get_row_col_count": "Shimo Online Sheet: Web Get Row Col Count",
-  "ShimoOnlineSheet.web_read_range": "Shimo Online Sheet: Web Read Range",
-  "ShimoOnlineSheet.web_read_cell": "Shimo Online Sheet: Web Read Cell",
-  "ShimoOnlineSheet.web_write_range": "Shimo Online Sheet: Web Write Range",
-  "ShimoOnlineSheet.web_write_cell": "Shimo Online Sheet: Web Write Cell",
-  "ShimoOnlineSheet.web_switch_sheet": "Shimo Online Sheet: Web Switch Sheet",
-  "ShimoOnlineSheet.web_add_sheet": "Shimo Online Sheet: Web Add Sheet",
-  "ShimoOnlineSheet.web_rename_sheet": "Shimo Online Sheet: Web Rename Sheet",
-  "ShimoOnlineSheet.web_delete_sheet": "Shimo Online Sheet: Web Delete Sheet",
-  "ShimoOnlineSheet.web_clear_range": "Shimo Online Sheet: Web Clear Range",
-  "ShimoOnlineSheet.web_insert_row_col": "Shimo Online Sheet: Web Insert Row Col",
-  "ShimoOnlineSheet.web_delete_row_col": "Shimo Online Sheet: Web Delete Row Col",
-  "ShimoOnlineSheet.web_append_data": "Shimo Online Sheet: Web Append Data",
-  "ShimoOnlineSheet.web_read_row": "Shimo Online Sheet: Web Read Row",
-  "ShimoOnlineSheet.web_read_column": "Shimo Online Sheet: Web Read Column",
-  "ShimoOnlineSheet.web_write_row": "Shimo Online Sheet: Web Write Row",
-  "ShimoOnlineSheet.web_write_column": "Shimo Online Sheet: Web Write Column",
-  "ShimoOnlineSheet.web_get_first_free_row_col": "Shimo Online Sheet: Web Get First Free Row Col",
-  "ShimoOnlineSheet.web_get_first_free_row": "Shimo Online Sheet: Web Get First Free Row",
-  "ShimoOnlineSheet.web_copy_range": "Shimo Online Sheet: Web Copy Range",
-  "ShimoOnlineSheet.web_paste_range": "Shimo Online Sheet: Web Paste Range",
-  "ShimoOnlineSheet.web_find_cells": "Shimo Online Sheet: Web Find Cells",
-  "ShimoOnlineSheet.web_replace_text": "Shimo Online Sheet: Web Replace Text",
-  "ShimoOnlineSheet.web_filter_rows": "Shimo Online Sheet: Web Filter Rows",
-  "ShimoOnlineSheet.web_delete_rows_by_condition": "Shimo Online Sheet: Web Delete Rows By Condition",
-  "ShimoOnlineSheet.web_export_csv": "Shimo Online Sheet: Web Export Csv",
-  "ShimoOnlineSheet.web_import_csv": "Shimo Online Sheet: Web Import Csv",
-  "ShimoOnlineSheet.web_set_cell_style": "Shimo Online Sheet: Web Set Cell Style",
-  "ShimoOnlineSheet.web_merge_cells": "Shimo Online Sheet: Web Merge Cells",
-  "ShimoOnlineSheet.web_unmerge_cells": "Shimo Online Sheet: Web Unmerge Cells",
-  "ShimoOnlineSheet.web_hide_row_col": "Shimo Online Sheet: Web Hide Row Col",
-  "ShimoOnlineSheet.web_show_row_col": "Shimo Online Sheet: Web Show Row Col",
-  "ShimoOnlineSheet.web_set_row_col_size": "Shimo Online Sheet: Web Set Row Col Size",
-  "ShimoOnlineSheet.web_batch_write_cells": "Shimo Online Sheet: Web Batch Write Cells",
-  "ShimoOnlineSheet.web_duplicate_sheet": "Shimo Online Sheet: Web Duplicate Sheet",
-  "ShimoOnlineSheet.web_copy_and_paste_range": "Shimo Online Sheet: Web Copy And Paste Range"
+  "TencentOnlineSheet.web_batch_write_cells": {
+    "title": "Tencent Online Sheet: Web Batch Write Cells"
+  },
+  "TencentOnlineSheet.web_duplicate_sheet": {
+    "title": "Tencent Online Sheet: Web Duplicate Sheet"
+  },
+  "TencentOnlineSheet.web_copy_and_paste_range": {
+    "title": "Tencent Online Sheet: Web Copy And Paste Range"
+  },
+  "GoogleOnlineSheet.web_init_sheet": {
+    "title": "Google Online Sheet: Web Init Sheet"
+  },
+  "GoogleOnlineSheet.web_check_connection": {
+    "title": "Google Online Sheet: Web Check Connection"
+  },
+  "GoogleOnlineSheet.web_list_sheets": {
+    "title": "Google Online Sheet: Web List Sheets"
+  },
+  "GoogleOnlineSheet.web_select_cell": {
+    "title": "Google Online Sheet: Web Select Cell"
+  },
+  "GoogleOnlineSheet.web_select_range": {
+    "title": "Google Online Sheet: Web Select Range"
+  },
+  "GoogleOnlineSheet.web_get_row_col_count": {
+    "title": "Google Online Sheet: Web Get Row Col Count"
+  },
+  "GoogleOnlineSheet.web_read_range": {
+    "title": "Google Online Sheet: Web Read Range"
+  },
+  "GoogleOnlineSheet.web_read_cell": {
+    "title": "Google Online Sheet: Web Read Cell"
+  },
+  "GoogleOnlineSheet.web_write_range": {
+    "title": "Google Online Sheet: Web Write Range"
+  },
+  "GoogleOnlineSheet.web_write_cell": {
+    "title": "Google Online Sheet: Web Write Cell"
+  },
+  "GoogleOnlineSheet.web_switch_sheet": {
+    "title": "Google Online Sheet: Web Switch Sheet"
+  },
+  "GoogleOnlineSheet.web_add_sheet": {
+    "title": "Google Online Sheet: Web Add Sheet"
+  },
+  "GoogleOnlineSheet.web_rename_sheet": {
+    "title": "Google Online Sheet: Web Rename Sheet"
+  },
+  "GoogleOnlineSheet.web_delete_sheet": {
+    "title": "Google Online Sheet: Web Delete Sheet"
+  },
+  "GoogleOnlineSheet.web_clear_range": {
+    "title": "Google Online Sheet: Web Clear Range"
+  },
+  "GoogleOnlineSheet.web_insert_row_col": {
+    "title": "Google Online Sheet: Web Insert Row Col"
+  },
+  "GoogleOnlineSheet.web_delete_row_col": {
+    "title": "Google Online Sheet: Web Delete Row Col"
+  },
+  "GoogleOnlineSheet.web_append_data": {
+    "title": "Google Online Sheet: Web Append Data"
+  },
+  "GoogleOnlineSheet.web_read_row": {
+    "title": "Google Online Sheet: Web Read Row"
+  },
+  "GoogleOnlineSheet.web_read_column": {
+    "title": "Google Online Sheet: Web Read Column"
+  },
+  "GoogleOnlineSheet.web_write_row": {
+    "title": "Google Online Sheet: Web Write Row"
+  },
+  "GoogleOnlineSheet.web_write_column": {
+    "title": "Google Online Sheet: Web Write Column"
+  },
+  "GoogleOnlineSheet.web_get_first_free_row_col": {
+    "title": "Google Online Sheet: Web Get First Free Row Col"
+  },
+  "GoogleOnlineSheet.web_get_first_free_row": {
+    "title": "Google Online Sheet: Web Get First Free Row"
+  },
+  "GoogleOnlineSheet.web_copy_range": {
+    "title": "Google Online Sheet: Web Copy Range"
+  },
+  "GoogleOnlineSheet.web_paste_range": {
+    "title": "Google Online Sheet: Web Paste Range"
+  },
+  "GoogleOnlineSheet.web_find_cells": {
+    "title": "Google Online Sheet: Web Find Cells"
+  },
+  "GoogleOnlineSheet.web_replace_text": {
+    "title": "Google Online Sheet: Web Replace Text"
+  },
+  "GoogleOnlineSheet.web_filter_rows": {
+    "title": "Google Online Sheet: Web Filter Rows"
+  },
+  "GoogleOnlineSheet.web_delete_rows_by_condition": {
+    "title": "Google Online Sheet: Web Delete Rows By Condition"
+  },
+  "GoogleOnlineSheet.web_export_csv": {
+    "title": "Google Online Sheet: Web Export Csv"
+  },
+  "GoogleOnlineSheet.web_import_csv": {
+    "title": "Google Online Sheet: Web Import Csv"
+  },
+  "GoogleOnlineSheet.web_set_cell_style": {
+    "title": "Google Online Sheet: Web Set Cell Style"
+  },
+  "GoogleOnlineSheet.web_merge_cells": {
+    "title": "Google Online Sheet: Web Merge Cells"
+  },
+  "GoogleOnlineSheet.web_unmerge_cells": {
+    "title": "Google Online Sheet: Web Unmerge Cells"
+  },
+  "GoogleOnlineSheet.web_hide_row_col": {
+    "title": "Google Online Sheet: Web Hide Row Col"
+  },
+  "GoogleOnlineSheet.web_show_row_col": {
+    "title": "Google Online Sheet: Web Show Row Col"
+  },
+  "GoogleOnlineSheet.web_set_row_col_size": {
+    "title": "Google Online Sheet: Web Set Row Col Size"
+  },
+  "GoogleOnlineSheet.web_batch_write_cells": {
+    "title": "Google Online Sheet: Web Batch Write Cells"
+  },
+  "GoogleOnlineSheet.web_duplicate_sheet": {
+    "title": "Google Online Sheet: Web Duplicate Sheet"
+  },
+  "GoogleOnlineSheet.web_copy_and_paste_range": {
+    "title": "Google Online Sheet: Web Copy And Paste Range"
+  },
+  "ExcelOnlineSheet.web_init_sheet": {
+    "title": "Excel Online Sheet: Web Init Sheet"
+  },
+  "ExcelOnlineSheet.web_check_connection": {
+    "title": "Excel Online Sheet: Web Check Connection"
+  },
+  "ExcelOnlineSheet.web_list_sheets": {
+    "title": "Excel Online Sheet: Web List Sheets"
+  },
+  "ExcelOnlineSheet.web_select_cell": {
+    "title": "Excel Online Sheet: Web Select Cell"
+  },
+  "ExcelOnlineSheet.web_select_range": {
+    "title": "Excel Online Sheet: Web Select Range"
+  },
+  "ExcelOnlineSheet.web_get_row_col_count": {
+    "title": "Excel Online Sheet: Web Get Row Col Count"
+  },
+  "ExcelOnlineSheet.web_read_range": {
+    "title": "Excel Online Sheet: Web Read Range"
+  },
+  "ExcelOnlineSheet.web_read_cell": {
+    "title": "Excel Online Sheet: Web Read Cell"
+  },
+  "ExcelOnlineSheet.web_write_range": {
+    "title": "Excel Online Sheet: Web Write Range"
+  },
+  "ExcelOnlineSheet.web_write_cell": {
+    "title": "Excel Online Sheet: Web Write Cell"
+  },
+  "ExcelOnlineSheet.web_switch_sheet": {
+    "title": "Excel Online Sheet: Web Switch Sheet"
+  },
+  "ExcelOnlineSheet.web_add_sheet": {
+    "title": "Excel Online Sheet: Web Add Sheet"
+  },
+  "ExcelOnlineSheet.web_rename_sheet": {
+    "title": "Excel Online Sheet: Web Rename Sheet"
+  },
+  "ExcelOnlineSheet.web_delete_sheet": {
+    "title": "Excel Online Sheet: Web Delete Sheet"
+  },
+  "ExcelOnlineSheet.web_clear_range": {
+    "title": "Excel Online Sheet: Web Clear Range"
+  },
+  "ExcelOnlineSheet.web_insert_row_col": {
+    "title": "Excel Online Sheet: Web Insert Row Col"
+  },
+  "ExcelOnlineSheet.web_delete_row_col": {
+    "title": "Excel Online Sheet: Web Delete Row Col"
+  },
+  "ExcelOnlineSheet.web_append_data": {
+    "title": "Excel Online Sheet: Web Append Data"
+  },
+  "ExcelOnlineSheet.web_read_row": {
+    "title": "Excel Online Sheet: Web Read Row"
+  },
+  "ExcelOnlineSheet.web_read_column": {
+    "title": "Excel Online Sheet: Web Read Column"
+  },
+  "ExcelOnlineSheet.web_write_row": {
+    "title": "Excel Online Sheet: Web Write Row"
+  },
+  "ExcelOnlineSheet.web_write_column": {
+    "title": "Excel Online Sheet: Web Write Column"
+  },
+  "ExcelOnlineSheet.web_get_first_free_row_col": {
+    "title": "Excel Online Sheet: Web Get First Free Row Col"
+  },
+  "ExcelOnlineSheet.web_get_first_free_row": {
+    "title": "Excel Online Sheet: Web Get First Free Row"
+  },
+  "ExcelOnlineSheet.web_copy_range": {
+    "title": "Excel Online Sheet: Web Copy Range"
+  },
+  "ExcelOnlineSheet.web_paste_range": {
+    "title": "Excel Online Sheet: Web Paste Range"
+  },
+  "ExcelOnlineSheet.web_find_cells": {
+    "title": "Excel Online Sheet: Web Find Cells"
+  },
+  "ExcelOnlineSheet.web_replace_text": {
+    "title": "Excel Online Sheet: Web Replace Text"
+  },
+  "ExcelOnlineSheet.web_filter_rows": {
+    "title": "Excel Online Sheet: Web Filter Rows"
+  },
+  "ExcelOnlineSheet.web_delete_rows_by_condition": {
+    "title": "Excel Online Sheet: Web Delete Rows By Condition"
+  },
+  "ExcelOnlineSheet.web_export_csv": {
+    "title": "Excel Online Sheet: Web Export Csv"
+  },
+  "ExcelOnlineSheet.web_import_csv": {
+    "title": "Excel Online Sheet: Web Import Csv"
+  },
+  "ExcelOnlineSheet.web_set_cell_style": {
+    "title": "Excel Online Sheet: Web Set Cell Style"
+  },
+  "ExcelOnlineSheet.web_merge_cells": {
+    "title": "Excel Online Sheet: Web Merge Cells"
+  },
+  "ExcelOnlineSheet.web_unmerge_cells": {
+    "title": "Excel Online Sheet: Web Unmerge Cells"
+  },
+  "ExcelOnlineSheet.web_hide_row_col": {
+    "title": "Excel Online Sheet: Web Hide Row Col"
+  },
+  "ExcelOnlineSheet.web_show_row_col": {
+    "title": "Excel Online Sheet: Web Show Row Col"
+  },
+  "ExcelOnlineSheet.web_set_row_col_size": {
+    "title": "Excel Online Sheet: Web Set Row Col Size"
+  },
+  "ExcelOnlineSheet.web_batch_write_cells": {
+    "title": "Excel Online Sheet: Web Batch Write Cells"
+  },
+  "ExcelOnlineSheet.web_duplicate_sheet": {
+    "title": "Excel Online Sheet: Web Duplicate Sheet"
+  },
+  "ExcelOnlineSheet.web_copy_and_paste_range": {
+    "title": "Excel Online Sheet: Web Copy And Paste Range"
+  },
+  "SynologyOfficeSheet.check_connection": {
+    "title": "Synology Office Sheet: Check Connection"
+  },
+  "SynologyOfficeSheet.select_cell": {
+    "title": "Synology Office Sheet: Select Cell"
+  },
+  "SynologyOfficeSheet.select_range": {
+    "title": "Synology Office Sheet: Select Range"
+  },
+  "SynologyOfficeSheet.read_row": {
+    "title": "Synology Office Sheet: Read Row"
+  },
+  "SynologyOfficeSheet.read_column": {
+    "title": "Synology Office Sheet: Read Column"
+  },
+  "SynologyOfficeSheet.write_row": {
+    "title": "Synology Office Sheet: Write Row"
+  },
+  "SynologyOfficeSheet.write_column": {
+    "title": "Synology Office Sheet: Write Column"
+  },
+  "SynologyOfficeSheet.get_first_free_row_col": {
+    "title": "Synology Office Sheet: Get First Free Row Col"
+  },
+  "SynologyOfficeSheet.get_first_free_row": {
+    "title": "Synology Office Sheet: Get First Free Row"
+  },
+  "SynologyOfficeSheet.find_cells": {
+    "title": "Synology Office Sheet: Find Cells"
+  },
+  "SynologyOfficeSheet.replace_text": {
+    "title": "Synology Office Sheet: Replace Text"
+  },
+  "SynologyOfficeSheet.filter_rows": {
+    "title": "Synology Office Sheet: Filter Rows"
+  },
+  "SynologyOfficeSheet.delete_rows_by_condition": {
+    "title": "Synology Office Sheet: Delete Rows By Condition"
+  },
+  "SynologyOfficeSheet.export_csv": {
+    "title": "Synology Office Sheet: Export Csv"
+  },
+  "SynologyOfficeSheet.import_csv": {
+    "title": "Synology Office Sheet: Import Csv"
+  },
+  "SynologyOfficeSheet.insert_row_col": {
+    "title": "Synology Office Sheet: Insert Row Col"
+  },
+  "SynologyOfficeSheet.delete_row_col": {
+    "title": "Synology Office Sheet: Delete Row Col"
+  },
+  "SynologyOfficeSheet.set_cell_style": {
+    "title": "Synology Office Sheet: Set Cell Style"
+  },
+  "SynologyOfficeSheet.merge_cells": {
+    "title": "Synology Office Sheet: Merge Cells"
+  },
+  "SynologyOfficeSheet.unmerge_cells": {
+    "title": "Synology Office Sheet: Unmerge Cells"
+  },
+  "SynologyOfficeSheet.hide_row_col": {
+    "title": "Synology Office Sheet: Hide Row Col"
+  },
+  "SynologyOfficeSheet.show_row_col": {
+    "title": "Synology Office Sheet: Show Row Col"
+  },
+  "SynologyOfficeSheet.set_row_col_size": {
+    "title": "Synology Office Sheet: Set Row Col Size"
+  },
+  "ShimoOnlineSheet.web_init_sheet": {
+    "title": "Shimo Online Sheet: Web Init Sheet"
+  },
+  "ShimoOnlineSheet.web_check_connection": {
+    "title": "Shimo Online Sheet: Web Check Connection"
+  },
+  "ShimoOnlineSheet.web_list_sheets": {
+    "title": "Shimo Online Sheet: Web List Sheets"
+  },
+  "ShimoOnlineSheet.web_select_cell": {
+    "title": "Shimo Online Sheet: Web Select Cell"
+  },
+  "ShimoOnlineSheet.web_select_range": {
+    "title": "Shimo Online Sheet: Web Select Range"
+  },
+  "ShimoOnlineSheet.web_get_row_col_count": {
+    "title": "Shimo Online Sheet: Web Get Row Col Count"
+  },
+  "ShimoOnlineSheet.web_read_range": {
+    "title": "Shimo Online Sheet: Web Read Range"
+  },
+  "ShimoOnlineSheet.web_read_cell": {
+    "title": "Shimo Online Sheet: Web Read Cell"
+  },
+  "ShimoOnlineSheet.web_write_range": {
+    "title": "Shimo Online Sheet: Web Write Range"
+  },
+  "ShimoOnlineSheet.web_write_cell": {
+    "title": "Shimo Online Sheet: Web Write Cell"
+  },
+  "ShimoOnlineSheet.web_switch_sheet": {
+    "title": "Shimo Online Sheet: Web Switch Sheet"
+  },
+  "ShimoOnlineSheet.web_add_sheet": {
+    "title": "Shimo Online Sheet: Web Add Sheet"
+  },
+  "ShimoOnlineSheet.web_rename_sheet": {
+    "title": "Shimo Online Sheet: Web Rename Sheet"
+  },
+  "ShimoOnlineSheet.web_delete_sheet": {
+    "title": "Shimo Online Sheet: Web Delete Sheet"
+  },
+  "ShimoOnlineSheet.web_clear_range": {
+    "title": "Shimo Online Sheet: Web Clear Range"
+  },
+  "ShimoOnlineSheet.web_insert_row_col": {
+    "title": "Shimo Online Sheet: Web Insert Row Col"
+  },
+  "ShimoOnlineSheet.web_delete_row_col": {
+    "title": "Shimo Online Sheet: Web Delete Row Col"
+  },
+  "ShimoOnlineSheet.web_append_data": {
+    "title": "Shimo Online Sheet: Web Append Data"
+  },
+  "ShimoOnlineSheet.web_read_row": {
+    "title": "Shimo Online Sheet: Web Read Row"
+  },
+  "ShimoOnlineSheet.web_read_column": {
+    "title": "Shimo Online Sheet: Web Read Column"
+  },
+  "ShimoOnlineSheet.web_write_row": {
+    "title": "Shimo Online Sheet: Web Write Row"
+  },
+  "ShimoOnlineSheet.web_write_column": {
+    "title": "Shimo Online Sheet: Web Write Column"
+  },
+  "ShimoOnlineSheet.web_get_first_free_row_col": {
+    "title": "Shimo Online Sheet: Web Get First Free Row Col"
+  },
+  "ShimoOnlineSheet.web_get_first_free_row": {
+    "title": "Shimo Online Sheet: Web Get First Free Row"
+  },
+  "ShimoOnlineSheet.web_copy_range": {
+    "title": "Shimo Online Sheet: Web Copy Range"
+  },
+  "ShimoOnlineSheet.web_paste_range": {
+    "title": "Shimo Online Sheet: Web Paste Range"
+  },
+  "ShimoOnlineSheet.web_find_cells": {
+    "title": "Shimo Online Sheet: Web Find Cells"
+  },
+  "ShimoOnlineSheet.web_replace_text": {
+    "title": "Shimo Online Sheet: Web Replace Text"
+  },
+  "ShimoOnlineSheet.web_filter_rows": {
+    "title": "Shimo Online Sheet: Web Filter Rows"
+  },
+  "ShimoOnlineSheet.web_delete_rows_by_condition": {
+    "title": "Shimo Online Sheet: Web Delete Rows By Condition"
+  },
+  "ShimoOnlineSheet.web_export_csv": {
+    "title": "Shimo Online Sheet: Web Export Csv"
+  },
+  "ShimoOnlineSheet.web_import_csv": {
+    "title": "Shimo Online Sheet: Web Import Csv"
+  },
+  "ShimoOnlineSheet.web_set_cell_style": {
+    "title": "Shimo Online Sheet: Web Set Cell Style"
+  },
+  "ShimoOnlineSheet.web_merge_cells": {
+    "title": "Shimo Online Sheet: Web Merge Cells"
+  },
+  "ShimoOnlineSheet.web_unmerge_cells": {
+    "title": "Shimo Online Sheet: Web Unmerge Cells"
+  },
+  "ShimoOnlineSheet.web_hide_row_col": {
+    "title": "Shimo Online Sheet: Web Hide Row Col"
+  },
+  "ShimoOnlineSheet.web_show_row_col": {
+    "title": "Shimo Online Sheet: Web Show Row Col"
+  },
+  "ShimoOnlineSheet.web_set_row_col_size": {
+    "title": "Shimo Online Sheet: Web Set Row Col Size"
+  },
+  "ShimoOnlineSheet.web_batch_write_cells": {
+    "title": "Shimo Online Sheet: Web Batch Write Cells"
+  },
+  "ShimoOnlineSheet.web_duplicate_sheet": {
+    "title": "Shimo Online Sheet: Web Duplicate Sheet"
+  },
+  "ShimoOnlineSheet.web_copy_and_paste_range": {
+    "title": "Shimo Online Sheet: Web Copy And Paste Range"
+  }
 }

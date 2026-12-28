@@ -399,14 +399,34 @@
       "False": "No"
     }
   },
-  "PdfExt.extract_table_by_spacing": "Extract PDF Table by Text Spacing",
-  "PdfExt.encrypt_pdf": "Encrypt PDF",
-  "PdfExt.get_pdf_tables": "Get PDF Tables",
-  "PdfExt.extract_region_text": "Extract Text from PDF Region",
-  "PdfExt.get_typed_regions": "Get Typed PDF Regions",
-  "PdfExt.rotate_pdf": "Rotate PDF",
-  "PdfExt.get_page_size": "Get PDF Page Size",
-  "PdfExt.split_pdf": "Split PDF",
-  "PdfExt.delete_pdf_pages": "Delete PDF Pages",
-  "PdfExt.save_pages_as_images": "Save PDF Pages As Images (Xinchuang)"
+  "PdfExt.extract_table_by_spacing": {
+    "title": "Extract PDF Table by Text Spacing"
+  },
+  "PdfExt.encrypt_pdf": {
+    "title": "Encrypt PDF"
+  },
+  "PdfExt.get_pdf_tables": {
+    "title": "Get PDF Tables"
+  },
+  "PdfExt.extract_region_text": {
+    "title": "Extract Text from PDF Region"
+  },
+  "PdfExt.get_typed_regions": {
+    "title": "Get Typed PDF Regions"
+  },
+  "PdfExt.rotate_pdf": {
+    "title": "Rotate PDF"
+  },
+  "PdfExt.get_page_size": {
+    "title": "Get PDF Page Size"
+  },
+  "PdfExt.split_pdf": {
+    "title": "Split PDF"
+  },
+  "PdfExt.delete_pdf_pages": {
+    "title": "Delete PDF Pages"
+  },
+  "PdfExt.save_pages_as_images": {
+    "title": "Save PDF Pages As Images (Xinchuang)"
+  }
 }

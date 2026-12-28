@@ -1464,7 +1464,13 @@
       }
     }
   },
-  "OfflineNLP.sentiment_analysis": "Offline NLP Sentiment Analysis",
-  "OfflineNLP.extract_data": "Offline NLP Data Extraction",
-  "OfflineNLP.opinion_analysis": "Offline NLP Opinion Analysis"
+  "OfflineNLP.sentiment_analysis": {
+    "title": "Offline NLP Sentiment Analysis"
+  },
+  "OfflineNLP.extract_data": {
+    "title": "Offline NLP Data Extraction"
+  },
+  "OfflineNLP.opinion_analysis": {
+    "title": "Offline NLP Opinion Analysis"
+  }
 }

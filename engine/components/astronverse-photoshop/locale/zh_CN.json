@@ -114,28 +114,76 @@
     },
     "comment": "基于数据表批量替换 PSD 模板中的文字与图片图层并导出成品图"
   },
-  "PhotoshopExt.duplicate_artboard": "复制画板（图层组）",
-  "PhotoshopExt.save_as_psd": "另存为PSD文件",
-  "PhotoshopExt.get_all_layer_names": "获取所有图层名",
-  "PhotoshopExt.activate_layer": "激活图层",
-  "PhotoshopExt.replace_layer_image": "替换图层图片",
-  "PhotoshopExt.get_layer_text": "获取图层文字",
-  "PhotoshopExt.set_text_layer_font": "设置文字图层字体",
-  "PhotoshopExt.get_layer_group": "获取图层所属组",
-  "PhotoshopExt.rename_layer": "重命名图层",
-  "PhotoshopExt.content_aware_fill": "内容识别填充",
-  "PhotoshopExt.modify_color_fill_layer": "修改颜色填充图层",
-  "PhotoshopExt.set_shape_layer_stroke": "设置形状图层描边",
-  "PhotoshopExt.export_layer_as_png": "导出图层为PNG",
-  "PhotoshopExt.add_text_layer": "添加文字图层",
-  "PhotoshopExt.add_image_layer": "添加图片图层",
-  "PhotoshopExt.delete_layer": "删除图层",
-  "PhotoshopExt.get_layer_font_info": "获取图层字体信息",
-  "PhotoshopExt.activate_document": "激活文档",
-  "PhotoshopExt.export_artboards": "画板切图",
-  "PhotoshopExt.replace_frame_image": "替换图框",
-  "PhotoshopExt.get_active_ps": "获取激活的PS对象",
-  "PhotoshopExt.edit_smart_object": "编辑智能对象",
-  "PhotoshopExt.set_text_layer_style": "设置文字图层样式",
-  "PhotoshopExt.replace_layer_image_auto_scale": "替换图层图片(自动缩放)"
+  "PhotoshopExt.duplicate_artboard": {
+    "title": "复制画板（图层组）"
+  },
+  "PhotoshopExt.save_as_psd": {
+    "title": "另存为PSD文件"
+  },
+  "PhotoshopExt.get_all_layer_names": {
+    "title": "获取所有图层名"
+  },
+  "PhotoshopExt.activate_layer": {
+    "title": "激活图层"
+  },
+  "PhotoshopExt.replace_layer_image": {
+    "title": "替换图层图片"
+  },
+  "PhotoshopExt.get_layer_text": {
+    "title": "获取图层文字"
+  },
+  "PhotoshopExt.set_text_layer_font": {
+    "title": "设置文字图层字体"
+  },
+  "PhotoshopExt.get_layer_group": {
+    "title": "获取图层所属组"
+  },
+  "PhotoshopExt.rename_layer": {
+    "title": "重命名图层"
+  },
+  "PhotoshopExt.content_aware_fill": {
+    "title": "内容识别填充"
+  },
+  "PhotoshopExt.modify_color_fill_layer": {
+    "title": "修改颜色填充图层"
+  },
+  "PhotoshopExt.set_shape_layer_stroke": {
+    "title": "设置形状图层描边"
+  },
+  "PhotoshopExt.export_layer_as_png": {
+    "title": "导出图层为PNG"
+  },
+  "PhotoshopExt.add_text_layer": {
+    "title": "添加文字图层"
+  },
+  "PhotoshopExt.add_image_layer": {
+    "title": "添加图片图层"
+  },
+  "PhotoshopExt.delete_layer": {
+    "title": "删除图层"
+  },
+  "PhotoshopExt.get_layer_font_info": {
+    "title": "获取图层字体信息"
+  },
+  "PhotoshopExt.activate_document": {
+    "title": "激活文档"
+  },
+  "PhotoshopExt.export_artboards": {
+    "title": "画板切图"
+  },
+  "PhotoshopExt.replace_frame_image": {
+    "title": "替换图框"
+  },
+  "PhotoshopExt.get_active_ps": {
+    "title": "获取激活的PS对象"
+  },
+  "PhotoshopExt.edit_smart_object": {
+    "title": "编辑智能对象"
+  },
+  "PhotoshopExt.set_text_layer_style": {
+    "title": "设置文字图层样式"
+  },
+  "PhotoshopExt.replace_layer_image_auto_scale": {
+    "title": "替换图层图片(自动缩放)"
+  }
 }

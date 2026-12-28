@@ -612,5 +612,7 @@
       }
     }
   },
-  "Concurrency.spawn_subflow": "Spawn Subflow Concurrently"
+  "Concurrency.spawn_subflow": {
+    "title": "Spawn Subflow Concurrently"
+  }
 }

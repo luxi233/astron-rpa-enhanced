@@ -1178,10 +1178,22 @@
       }
     }
   },
-  "DingTalkOnlineSheet.web_set_cell_style": "Set DingTalk Sheet Cell Style",
-  "DingTalkOnlineSheet.web_merge_cells": "Merge DingTalk Sheet Cells",
-  "DingTalkOnlineSheet.web_unmerge_cells": "Unmerge DingTalk Sheet Cells",
-  "DingTalkOnlineSheet.web_hide_row_col": "Hide DingTalk Sheet Row/Col",
-  "DingTalkOnlineSheet.web_show_row_col": "Show DingTalk Sheet Row/Col",
-  "DingTalkOnlineSheet.web_set_row_col_size": "Set DingTalk Sheet Row/Col Size"
+  "DingTalkOnlineSheet.web_set_cell_style": {
+    "title": "Set DingTalk Sheet Cell Style"
+  },
+  "DingTalkOnlineSheet.web_merge_cells": {
+    "title": "Merge DingTalk Sheet Cells"
+  },
+  "DingTalkOnlineSheet.web_unmerge_cells": {
+    "title": "Unmerge DingTalk Sheet Cells"
+  },
+  "DingTalkOnlineSheet.web_hide_row_col": {
+    "title": "Hide DingTalk Sheet Row/Col"
+  },
+  "DingTalkOnlineSheet.web_show_row_col": {
+    "title": "Show DingTalk Sheet Row/Col"
+  },
+  "DingTalkOnlineSheet.web_set_row_col_size": {
+    "title": "Set DingTalk Sheet Row/Col Size"
+  }
 }

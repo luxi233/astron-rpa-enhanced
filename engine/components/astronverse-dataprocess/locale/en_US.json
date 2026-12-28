@@ -1755,55 +1755,157 @@
       }
     }
   },
-  "TextExt.arabic_to_chinese": "Arabic to Chinese Number",
-  "TextExt.chinese_to_arabic": "Chinese to Arabic Number",
-  "TextExt.merge_lines_to_one": "Merge Lines to One",
-  "TextExt.concat_texts": "Concatenate Texts",
-  "TextExt.remove_blank_lines": "Remove Blank Lines",
-  "TextExt.en_to_zh_punctuation": "English to Chinese Punctuation",
-  "TextExt.zh_to_en_punctuation": "Chinese to English Punctuation",
-  "TextExt.fullwidth_to_halfwidth": "Fullwidth to Halfwidth",
-  "TextExt.compare_texts": "Compare Two Texts",
-  "TextExt.match_similar_text": "Match Similar Text",
-  "TextExt.split_china_address": "Split China Address",
-  "TextExt.round_number": "Round Number",
-  "TextExt.truncate_decimal": "Truncate Decimal",
-  "TextExt.convert_number_percent": "Convert Number and Percent",
-  "TextExt.zh_en_translate": "Chinese-English Translate",
-  "TextExt.generate_random_string": "Generate Random String",
-  "ListExt.get_extrema": "Get List Extrema",
-  "ListExt.list_to_dict_keys": "List Items to Dict Keys",
-  "ListExt.filter_empty_items": "Filter Empty Items",
-  "ListExt.strip_text_items": "Strip Text Items",
-  "ListExt.transpose_list": "Transpose List",
-  "ListExt.flatten_list": "Flatten Multi-Dim List",
-  "ListExt.reshape_1d_to_2d": "Reshape 1D List to 2D",
-  "ListExt.replace_text_nested": "Replace Text in Nested List",
-  "ListExt.sum_list": "Sum List",
-  "ListExt.count_items": "Count List Items",
-  "ListExt.zip_lists": "Zip Lists",
-  "ListExt.delete_2d_column": "Delete 2D List Column",
-  "ListExt.get_2d_column": "Get 2D List Column",
-  "ListExt.copy_list": "Copy List",
-  "ListExt.average_list": "Get List Average",
-  "ListExt.deduplicate_2d_by_column": "Deduplicate 2D List by Column",
-  "ListExt.slice_list": "Slice List",
-  "ListExt.add_2d_column": "Add 2D List Column",
-  "ListExt.replace_items": "Replace List Items",
-  "ListExt.filter_2d_list": "Filter 2D List",
-  "ListExt.group_2d_list": "Group 2D List",
-  "ListExt.sort_2d_list": "Sort 2D List",
-  "ListExt.convert_item_types": "Convert List Item Types",
-  "ListExt.contains_item": "Check List Contains Item",
-  "DictExt.merge_dicts": "Merge Dictionaries",
-  "DictExt.clear_dict": "Clear Dictionary",
-  "DictExt.strip_dict_keys": "Strip Dictionary Keys",
-  "DictExt.strip_dict_values": "Strip Dictionary Values",
-  "DictExt.has_key": "Check Dictionary Key Exists",
-  "DictExt.format_dict_to_text": "Format Dictionary to Text",
-  "DateTimeExt.date_to_chinese": "Date to Chinese Characters",
-  "DateTimeExt.get_common_date": "Get Common Date",
-  "DateTimeExt.get_datetime_list": "Get DateTime List",
-  "DateTimeExt.modify_datetime": "Modify DateTime",
-  "DateTimeExt.is_holiday": "Check Is Holiday"
+  "TextExt.arabic_to_chinese": {
+    "title": "Arabic to Chinese Number"
+  },
+  "TextExt.chinese_to_arabic": {
+    "title": "Chinese to Arabic Number"
+  },
+  "TextExt.merge_lines_to_one": {
+    "title": "Merge Lines to One"
+  },
+  "TextExt.concat_texts": {
+    "title": "Concatenate Texts"
+  },
+  "TextExt.remove_blank_lines": {
+    "title": "Remove Blank Lines"
+  },
+  "TextExt.en_to_zh_punctuation": {
+    "title": "English to Chinese Punctuation"
+  },
+  "TextExt.zh_to_en_punctuation": {
+    "title": "Chinese to English Punctuation"
+  },
+  "TextExt.fullwidth_to_halfwidth": {
+    "title": "Fullwidth to Halfwidth"
+  },
+  "TextExt.compare_texts": {
+    "title": "Compare Two Texts"
+  },
+  "TextExt.match_similar_text": {
+    "title": "Match Similar Text"
+  },
+  "TextExt.split_china_address": {
+    "title": "Split China Address"
+  },
+  "TextExt.round_number": {
+    "title": "Round Number"
+  },
+  "TextExt.truncate_decimal": {
+    "title": "Truncate Decimal"
+  },
+  "TextExt.convert_number_percent": {
+    "title": "Convert Number and Percent"
+  },
+  "TextExt.zh_en_translate": {
+    "title": "Chinese-English Translate"
+  },
+  "TextExt.generate_random_string": {
+    "title": "Generate Random String"
+  },
+  "ListExt.get_extrema": {
+    "title": "Get List Extrema"
+  },
+  "ListExt.list_to_dict_keys": {
+    "title": "List Items to Dict Keys"
+  },
+  "ListExt.filter_empty_items": {
+    "title": "Filter Empty Items"
+  },
+  "ListExt.strip_text_items": {
+    "title": "Strip Text Items"
+  },
+  "ListExt.transpose_list": {
+    "title": "Transpose List"
+  },
+  "ListExt.flatten_list": {
+    "title": "Flatten Multi-Dim List"
+  },
+  "ListExt.reshape_1d_to_2d": {
+    "title": "Reshape 1D List to 2D"
+  },
+  "ListExt.replace_text_nested": {
+    "title": "Replace Text in Nested List"
+  },
+  "ListExt.sum_list": {
+    "title": "Sum List"
+  },
+  "ListExt.count_items": {
+    "title": "Count List Items"
+  },
+  "ListExt.zip_lists": {
+    "title": "Zip Lists"
+  },
+  "ListExt.delete_2d_column": {
+    "title": "Delete 2D List Column"
+  },
+  "ListExt.get_2d_column": {
+    "title": "Get 2D List Column"
+  },
+  "ListExt.copy_list": {
+    "title": "Copy List"
+  },
+  "ListExt.average_list": {
+    "title": "Get List Average"
+  },
+  "ListExt.deduplicate_2d_by_column": {
+    "title": "Deduplicate 2D List by Column"
+  },
+  "ListExt.slice_list": {
+    "title": "Slice List"
+  },
+  "ListExt.add_2d_column": {
+    "title": "Add 2D List Column"
+  },
+  "ListExt.replace_items": {
+    "title": "Replace List Items"
+  },
+  "ListExt.filter_2d_list": {
+    "title": "Filter 2D List"
+  },
+  "ListExt.group_2d_list": {
+    "title": "Group 2D List"
+  },
+  "ListExt.sort_2d_list": {
+    "title": "Sort 2D List"
+  },
+  "ListExt.convert_item_types": {
+    "title": "Convert List Item Types"
+  },
+  "ListExt.contains_item": {
+    "title": "Check List Contains Item"
+  },
+  "DictExt.merge_dicts": {
+    "title": "Merge Dictionaries"
+  },
+  "DictExt.clear_dict": {
+    "title": "Clear Dictionary"
+  },
+  "DictExt.strip_dict_keys": {
+    "title": "Strip Dictionary Keys"
+  },
+  "DictExt.strip_dict_values": {
+    "title": "Strip Dictionary Values"
+  },
+  "DictExt.has_key": {
+    "title": "Check Dictionary Key Exists"
+  },
+  "DictExt.format_dict_to_text": {
+    "title": "Format Dictionary to Text"
+  },
+  "DateTimeExt.date_to_chinese": {
+    "title": "Date to Chinese Characters"
+  },
+  "DateTimeExt.get_common_date": {
+    "title": "Get Common Date"
+  },
+  "DateTimeExt.get_datetime_list": {
+    "title": "Get DateTime List"
+  },
+  "DateTimeExt.modify_datetime": {
+    "title": "Modify DateTime"
+  },
+  "DateTimeExt.is_holiday": {
+    "title": "Check Is Holiday"
+  }
 }

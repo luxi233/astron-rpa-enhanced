@@ -391,8 +391,14 @@ class AtomicManager:
                         # 普通元素
                         else:
                             result.append(item)
+                declared_keys = (
+                    set(outputMap.keys())
+                    | set(inputMap.keys())
+                    | {a.key for a in (v.inputList or []) if getattr(a, "key", None)}
+                    | {o.key for o in (v.outputList or []) if getattr(o, "key", None)}
+                )
                 for res in result:
-                    if (res in outputMap) or (res in inputMap):
+                    if res in declared_keys:
                         continue
                     else:
                         raise BizException(REQUIRED_PARAM_MISSING.format(res), "comment存在未定义的数据:{}".format(res))

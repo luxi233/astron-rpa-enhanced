@@ -2103,8 +2103,16 @@
     "inputList": {},
     "outputList": {}
   },
-  "AppInfoExt.get_current_flow_name": "获取当前流程名称",
-  "AppInfoExt.get_current_account_name": "获取当前帐号名称",
-  "AppInfoExt.get_current_app_name": "获取当前应用名称",
-  "AppInfoExt.get_current_app_uuid": "获取当前应用 UUID"
+  "AppInfoExt.get_current_flow_name": {
+    "title": "获取当前流程名称"
+  },
+  "AppInfoExt.get_current_account_name": {
+    "title": "获取当前帐号名称"
+  },
+  "AppInfoExt.get_current_app_name": {
+    "title": "获取当前应用名称"
+  },
+  "AppInfoExt.get_current_app_uuid": {
+    "title": "获取当前应用 UUID"
+  }
 }

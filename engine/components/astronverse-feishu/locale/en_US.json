@@ -1224,10 +1224,22 @@
       }
     }
   },
-  "FeishuOnlineSheet.web_set_cell_style": "Set Feishu Sheet Cell Style",
-  "FeishuOnlineSheet.web_merge_cells": "Merge Feishu Sheet Cells",
-  "FeishuOnlineSheet.web_unmerge_cells": "Unmerge Feishu Sheet Cells",
-  "FeishuOnlineSheet.web_hide_row_col": "Hide Feishu Sheet Row/Col",
-  "FeishuOnlineSheet.web_show_row_col": "Show Feishu Sheet Row/Col",
-  "FeishuOnlineSheet.web_set_row_col_size": "Set Feishu Sheet Row/Col Size"
+  "FeishuOnlineSheet.web_set_cell_style": {
+    "title": "Set Feishu Sheet Cell Style"
+  },
+  "FeishuOnlineSheet.web_merge_cells": {
+    "title": "Merge Feishu Sheet Cells"
+  },
+  "FeishuOnlineSheet.web_unmerge_cells": {
+    "title": "Unmerge Feishu Sheet Cells"
+  },
+  "FeishuOnlineSheet.web_hide_row_col": {
+    "title": "Hide Feishu Sheet Row/Col"
+  },
+  "FeishuOnlineSheet.web_show_row_col": {
+    "title": "Show Feishu Sheet Row/Col"
+  },
+  "FeishuOnlineSheet.web_set_row_col_size": {
+    "title": "Set Feishu Sheet Row/Col Size"
+  }
 }

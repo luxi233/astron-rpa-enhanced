@@ -1755,55 +1755,157 @@
       }
     }
   },
-  "TextExt.arabic_to_chinese": "阿拉伯数字转汉字",
-  "TextExt.chinese_to_arabic": "汉字转阿拉伯数字",
-  "TextExt.merge_lines_to_one": "多行合并成一行",
-  "TextExt.concat_texts": "合成一个文本",
-  "TextExt.remove_blank_lines": "去除空白行",
-  "TextExt.en_to_zh_punctuation": "英文符号转中文",
-  "TextExt.zh_to_en_punctuation": "中文符号转英文",
-  "TextExt.fullwidth_to_halfwidth": "中文全角转半角",
-  "TextExt.compare_texts": "两个文本比较",
-  "TextExt.match_similar_text": "相似文本匹配",
-  "TextExt.split_china_address": "切分省市区地址",
-  "TextExt.round_number": "四舍五入",
-  "TextExt.truncate_decimal": "小数取整",
-  "TextExt.convert_number_percent": "转换数字和百分比",
-  "TextExt.zh_en_translate": "中英互译",
-  "TextExt.generate_random_string": "生成随机字符串",
-  "ListExt.get_extrema": "获取列表最值",
-  "ListExt.list_to_dict_keys": "列表项转字典键",
-  "ListExt.filter_empty_items": "过滤空值项",
-  "ListExt.strip_text_items": "删除文本项两端空格",
-  "ListExt.transpose_list": "列表转置",
-  "ListExt.flatten_list": "多维列表转一维列表",
-  "ListExt.reshape_1d_to_2d": "一维列表转二维列表",
-  "ListExt.replace_text_nested": "多维列表文本替换",
-  "ListExt.sum_list": "列表求和",
-  "ListExt.count_items": "列表计数",
-  "ListExt.zip_lists": "列表组装",
-  "ListExt.delete_2d_column": "删除二维列表指定列",
-  "ListExt.get_2d_column": "获取二维列表指定列",
-  "ListExt.copy_list": "复制列表",
-  "ListExt.average_list": "获取列表平均值",
-  "ListExt.deduplicate_2d_by_column": "二维列表按列去重",
-  "ListExt.slice_list": "截取列表项",
-  "ListExt.add_2d_column": "二维列表添加列",
-  "ListExt.replace_items": "列表项替换",
-  "ListExt.filter_2d_list": "筛选二维列表",
-  "ListExt.group_2d_list": "二维列表分组",
-  "ListExt.sort_2d_list": "二维列表排序",
-  "ListExt.convert_item_types": "列表项类型转换",
-  "ListExt.contains_item": "列表项判断包含",
-  "DictExt.merge_dicts": "合并字典",
-  "DictExt.clear_dict": "清空字典",
-  "DictExt.strip_dict_keys": "删除字典键两端空格",
-  "DictExt.strip_dict_values": "删除字典值两端空格",
-  "DictExt.has_key": "字典指定键是否存在",
-  "DictExt.format_dict_to_text": "字典格式成文本",
-  "DateTimeExt.date_to_chinese": "汉字表示日期",
-  "DateTimeExt.get_common_date": "常用日期",
-  "DateTimeExt.get_datetime_list": "获取日期时间列表",
-  "DateTimeExt.modify_datetime": "修改日期时间",
-  "DateTimeExt.is_holiday": "是否放假"
+  "TextExt.arabic_to_chinese": {
+    "title": "阿拉伯数字转汉字"
+  },
+  "TextExt.chinese_to_arabic": {
+    "title": "汉字转阿拉伯数字"
+  },
+  "TextExt.merge_lines_to_one": {
+    "title": "多行合并成一行"
+  },
+  "TextExt.concat_texts": {
+    "title": "合成一个文本"
+  },
+  "TextExt.remove_blank_lines": {
+    "title": "去除空白行"
+  },
+  "TextExt.en_to_zh_punctuation": {
+    "title": "英文符号转中文"
+  },
+  "TextExt.zh_to_en_punctuation": {
+    "title": "中文符号转英文"
+  },
+  "TextExt.fullwidth_to_halfwidth": {
+    "title": "中文全角转半角"
+  },
+  "TextExt.compare_texts": {
+    "title": "两个文本比较"
+  },
+  "TextExt.match_similar_text": {
+    "title": "相似文本匹配"
+  },
+  "TextExt.split_china_address": {
+    "title": "切分省市区地址"
+  },
+  "TextExt.round_number": {
+    "title": "四舍五入"
+  },
+  "TextExt.truncate_decimal": {
+    "title": "小数取整"
+  },
+  "TextExt.convert_number_percent": {
+    "title": "转换数字和百分比"
+  },
+  "TextExt.zh_en_translate": {
+    "title": "中英互译"
+  },
+  "TextExt.generate_random_string": {
+    "title": "生成随机字符串"
+  },
+  "ListExt.get_extrema": {
+    "title": "获取列表最值"
+  },
+  "ListExt.list_to_dict_keys": {
+    "title": "列表项转字典键"
+  },
+  "ListExt.filter_empty_items": {
+    "title": "过滤空值项"
+  },
+  "ListExt.strip_text_items": {
+    "title": "删除文本项两端空格"
+  },
+  "ListExt.transpose_list": {
+    "title": "列表转置"
+  },
+  "ListExt.flatten_list": {
+    "title": "多维列表转一维列表"
+  },
+  "ListExt.reshape_1d_to_2d": {
+    "title": "一维列表转二维列表"
+  },
+  "ListExt.replace_text_nested": {
+    "title": "多维列表文本替换"
+  },
+  "ListExt.sum_list": {
+    "title": "列表求和"
+  },
+  "ListExt.count_items": {
+    "title": "列表计数"
+  },
+  "ListExt.zip_lists": {
+    "title": "列表组装"
+  },
+  "ListExt.delete_2d_column": {
+    "title": "删除二维列表指定列"
+  },
+  "ListExt.get_2d_column": {
+    "title": "获取二维列表指定列"
+  },
+  "ListExt.copy_list": {
+    "title": "复制列表"
+  },
+  "ListExt.average_list": {
+    "title": "获取列表平均值"
+  },
+  "ListExt.deduplicate_2d_by_column": {
+    "title": "二维列表按列去重"
+  },
+  "ListExt.slice_list": {
+    "title": "截取列表项"
+  },
+  "ListExt.add_2d_column": {
+    "title": "二维列表添加列"
+  },
+  "ListExt.replace_items": {
+    "title": "列表项替换"
+  },
+  "ListExt.filter_2d_list": {
+    "title": "筛选二维列表"
+  },
+  "ListExt.group_2d_list": {
+    "title": "二维列表分组"
+  },
+  "ListExt.sort_2d_list": {
+    "title": "二维列表排序"
+  },
+  "ListExt.convert_item_types": {
+    "title": "列表项类型转换"
+  },
+  "ListExt.contains_item": {
+    "title": "列表项判断包含"
+  },
+  "DictExt.merge_dicts": {
+    "title": "合并字典"
+  },
+  "DictExt.clear_dict": {
+    "title": "清空字典"
+  },
+  "DictExt.strip_dict_keys": {
+    "title": "删除字典键两端空格"
+  },
+  "DictExt.strip_dict_values": {
+    "title": "删除字典值两端空格"
+  },
+  "DictExt.has_key": {
+    "title": "字典指定键是否存在"
+  },
+  "DictExt.format_dict_to_text": {
+    "title": "字典格式成文本"
+  },
+  "DateTimeExt.date_to_chinese": {
+    "title": "汉字表示日期"
+  },
+  "DateTimeExt.get_common_date": {
+    "title": "常用日期"
+  },
+  "DateTimeExt.get_datetime_list": {
+    "title": "获取日期时间列表"
+  },
+  "DateTimeExt.modify_datetime": {
+    "title": "修改日期时间"
+  },
+  "DateTimeExt.is_holiday": {
+    "title": "是否放假"
+  }
 }

@@ -399,14 +399,34 @@
       "False": "否"
     }
   },
-  "PdfExt.extract_table_by_spacing": "提取表格内容(基于文本间距)",
-  "PdfExt.encrypt_pdf": "加密PDF",
-  "PdfExt.get_pdf_tables": "获取PDF表格",
-  "PdfExt.extract_region_text": "提取PDF指定区域文字",
-  "PdfExt.get_typed_regions": "获取指定类型的区域",
-  "PdfExt.rotate_pdf": "旋转PDF",
-  "PdfExt.get_page_size": "获取页面的高和宽",
-  "PdfExt.split_pdf": "分割 PDF",
-  "PdfExt.delete_pdf_pages": "删除 PDF 页",
-  "PdfExt.save_pages_as_images": "将PDF指定页另存为图片(支持信创)"
+  "PdfExt.extract_table_by_spacing": {
+    "title": "提取表格内容(基于文本间距)"
+  },
+  "PdfExt.encrypt_pdf": {
+    "title": "加密PDF"
+  },
+  "PdfExt.get_pdf_tables": {
+    "title": "获取PDF表格"
+  },
+  "PdfExt.extract_region_text": {
+    "title": "提取PDF指定区域文字"
+  },
+  "PdfExt.get_typed_regions": {
+    "title": "获取指定类型的区域"
+  },
+  "PdfExt.rotate_pdf": {
+    "title": "旋转PDF"
+  },
+  "PdfExt.get_page_size": {
+    "title": "获取页面的高和宽"
+  },
+  "PdfExt.split_pdf": {
+    "title": "分割 PDF"
+  },
+  "PdfExt.delete_pdf_pages": {
+    "title": "删除 PDF 页"
+  },
+  "PdfExt.save_pages_as_images": {
+    "title": "将PDF指定页另存为图片(支持信创)"
+  }
 }

@@ -131,5 +131,7 @@
       }
     }
   },
-  "Archive.extract_rar": "解压RAR文件"
+  "Archive.extract_rar": {
+    "title": "解压RAR文件"
+  }
 }

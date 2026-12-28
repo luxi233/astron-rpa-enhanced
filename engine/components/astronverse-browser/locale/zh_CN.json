@@ -3368,18 +3368,46 @@
     "title": "虚拟列表全唤醒",
     "comment": "分段滚动虚拟列表容器并采集去重后的全部渲染项"
   },
-  "DatePickerExt.select_date_web_v2": "通用日期选择二(web)",
-  "DatePickerExt.select_date_web": "通用日期选择(web)",
-  "DatePickerExt.select_date_win": "通用日期选择(win)",
-  "DatePickerExt.calendar_picker_v1_web": "日历日期选择器一(web)",
-  "DatePickerExt.calendar_picker_v2_web": "日历日期选择器二(web)",
-  "DatePickerExt.switch_by_button_web": "按钮切换至指定内容(web)",
-  "DatePickerExt.click_element_by_text_web": "点击指定内容的元素(web)",
-  "BrowserWindowExt.hide_browser_window": "隐藏浏览器窗口",
-  "BrowserWindowExt.show_browser_window": "恢复显示指定浏览器窗口",
-  "BrowserWindowExt.hide_all_browsers": "隐藏浏览器",
-  "CanvasTableExt.init_table": "初始化表格",
-  "CanvasTableExt.get_table_data": "获取表格数据",
-  "CanvasTableExt.edit_table_data": "编辑表格数据",
-  "CanvasTableExt.set_cell_value": "设置单元格内容"
+  "DatePickerExt.select_date_web_v2": {
+    "title": "通用日期选择二(web)"
+  },
+  "DatePickerExt.select_date_web": {
+    "title": "通用日期选择(web)"
+  },
+  "DatePickerExt.select_date_win": {
+    "title": "通用日期选择(win)"
+  },
+  "DatePickerExt.calendar_picker_v1_web": {
+    "title": "日历日期选择器一(web)"
+  },
+  "DatePickerExt.calendar_picker_v2_web": {
+    "title": "日历日期选择器二(web)"
+  },
+  "DatePickerExt.switch_by_button_web": {
+    "title": "按钮切换至指定内容(web)"
+  },
+  "DatePickerExt.click_element_by_text_web": {
+    "title": "点击指定内容的元素(web)"
+  },
+  "BrowserWindowExt.hide_browser_window": {
+    "title": "隐藏浏览器窗口"
+  },
+  "BrowserWindowExt.show_browser_window": {
+    "title": "恢复显示指定浏览器窗口"
+  },
+  "BrowserWindowExt.hide_all_browsers": {
+    "title": "隐藏浏览器"
+  },
+  "CanvasTableExt.init_table": {
+    "title": "初始化表格"
+  },
+  "CanvasTableExt.get_table_data": {
+    "title": "获取表格数据"
+  },
+  "CanvasTableExt.edit_table_data": {
+    "title": "编辑表格数据"
+  },
+  "CanvasTableExt.set_cell_value": {
+    "title": "设置单元格内容"
+  }
 }

@@ -198,6 +198,10 @@
       "sha512": "SHA512"
     }
   },
-  "UrlCodecExt.url_encode": "URL Encode",
-  "UrlCodecExt.url_decode": "URL Decode"
+  "UrlCodecExt.url_encode": {
+    "title": "URL Encode"
+  },
+  "UrlCodecExt.url_decode": {
+    "title": "URL Decode"
+  }
 }

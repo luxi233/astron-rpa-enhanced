@@ -614,5 +614,7 @@
       }
     }
   },
-  "Concurrency.spawn_subflow": "并发调用子流程"
+  "Concurrency.spawn_subflow": {
+    "title": "并发调用子流程"
+  }
 }

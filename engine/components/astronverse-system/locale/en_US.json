@@ -2103,8 +2103,16 @@
     "inputList": {},
     "outputList": {}
   },
-  "AppInfoExt.get_current_flow_name": "Get Current Flow Name",
-  "AppInfoExt.get_current_account_name": "Get Current Account Name",
-  "AppInfoExt.get_current_app_name": "Get Current App Name",
-  "AppInfoExt.get_current_app_uuid": "Get Current App UUID"
+  "AppInfoExt.get_current_flow_name": {
+    "title": "Get Current Flow Name"
+  },
+  "AppInfoExt.get_current_account_name": {
+    "title": "Get Current Account Name"
+  },
+  "AppInfoExt.get_current_app_name": {
+    "title": "Get Current App Name"
+  },
+  "AppInfoExt.get_current_app_uuid": {
+    "title": "Get Current App UUID"
+  }
 }

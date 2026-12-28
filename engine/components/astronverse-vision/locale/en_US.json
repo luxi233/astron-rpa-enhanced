@@ -756,39 +756,109 @@
       }
     }
   },
-  "ImageExt.get_dpi": "Get Image DPI",
-  "ImageExt.resize_by_pixels": "Resize Image by Pixels",
-  "ImageExt.resize_by_ratio": "Resize Image by Ratio",
-  "ImageExt.get_dimensions": "Get Image Dimensions",
-  "ImageExt.convert_format": "Convert Image Format",
-  "ImageExt.split_by_size": "Split Image by Size",
-  "ImageExt.crop_image": "Crop Image",
-  "ImageExt.stitch_images": "Stitch Images",
-  "ImageExt.overlay_layer": "Overlay Image Layer",
-  "ImageExt.split_equal_grid": "Split Image into Equal Grid",
-  "ImageExt.trim_border": "Trim Image Border",
-  "ImageExt.add_image_watermark": "Add Image Watermark",
-  "ImageExt.add_text_watermark": "Add Text Watermark",
-  "ImageExt.set_dpi": "Set Image DPI",
-  "ImageExt.compare_similarity": "Compare Image Similarity",
-  "ImageExt.save_clipboard_image": "Save Clipboard Image",
-  "ImageExt.compress_image": "Compress Image",
-  "ImageExt.adjust_opacity": "Adjust Image Opacity",
-  "ImageExt.fix_extension": "Fix Image File Extension",
-  "ImageExt.color_to_sketch": "Convert Color Image to Sketch",
-  "ImageExt.replace_id_photo_bg": "Replace ID Photo Background",
-  "BarcodeExt.generate_barcode": "Generate Barcode",
-  "BarcodeExt.decode_code": "Decode QR Code / Barcode",
-  "BarcodeExt.generate_qrcode": "Generate QR Code",
-  "VideoExt.check_video_integrity": "Check Video Integrity",
-  "VideoExt.add_image_watermark": "Add Image Watermark to Video",
-  "VideoExt.get_video_duration": "Get Video Duration",
-  "VideoExt.split_video": "Split Video",
-  "VideoExt.remove_audio": "Remove Video Audio",
-  "VideoExt.extract_audio": "Extract Audio from Video",
-  "VideoExt.video_to_gif": "Convert Video to GIF",
-  "VideoExt.change_video_speed": "Change Video Speed",
-  "VideoExt.batch_add_outro": "Batch Add Outro",
-  "VideoExt.batch_add_intro": "Batch Add Intro",
-  "VideoExt.concat_videos": "Concatenate Videos"
+  "ImageExt.get_dpi": {
+    "title": "Get Image DPI"
+  },
+  "ImageExt.resize_by_pixels": {
+    "title": "Resize Image by Pixels"
+  },
+  "ImageExt.resize_by_ratio": {
+    "title": "Resize Image by Ratio"
+  },
+  "ImageExt.get_dimensions": {
+    "title": "Get Image Dimensions"
+  },
+  "ImageExt.convert_format": {
+    "title": "Convert Image Format"
+  },
+  "ImageExt.split_by_size": {
+    "title": "Split Image by Size"
+  },
+  "ImageExt.crop_image": {
+    "title": "Crop Image"
+  },
+  "ImageExt.stitch_images": {
+    "title": "Stitch Images"
+  },
+  "ImageExt.overlay_layer": {
+    "title": "Overlay Image Layer"
+  },
+  "ImageExt.split_equal_grid": {
+    "title": "Split Image into Equal Grid"
+  },
+  "ImageExt.trim_border": {
+    "title": "Trim Image Border"
+  },
+  "ImageExt.add_image_watermark": {
+    "title": "Add Image Watermark"
+  },
+  "ImageExt.add_text_watermark": {
+    "title": "Add Text Watermark"
+  },
+  "ImageExt.set_dpi": {
+    "title": "Set Image DPI"
+  },
+  "ImageExt.compare_similarity": {
+    "title": "Compare Image Similarity"
+  },
+  "ImageExt.save_clipboard_image": {
+    "title": "Save Clipboard Image"
+  },
+  "ImageExt.compress_image": {
+    "title": "Compress Image"
+  },
+  "ImageExt.adjust_opacity": {
+    "title": "Adjust Image Opacity"
+  },
+  "ImageExt.fix_extension": {
+    "title": "Fix Image File Extension"
+  },
+  "ImageExt.color_to_sketch": {
+    "title": "Convert Color Image to Sketch"
+  },
+  "ImageExt.replace_id_photo_bg": {
+    "title": "Replace ID Photo Background"
+  },
+  "BarcodeExt.generate_barcode": {
+    "title": "Generate Barcode"
+  },
+  "BarcodeExt.decode_code": {
+    "title": "Decode QR Code / Barcode"
+  },
+  "BarcodeExt.generate_qrcode": {
+    "title": "Generate QR Code"
+  },
+  "VideoExt.check_video_integrity": {
+    "title": "Check Video Integrity"
+  },
+  "VideoExt.add_image_watermark": {
+    "title": "Add Image Watermark to Video"
+  },
+  "VideoExt.get_video_duration": {
+    "title": "Get Video Duration"
+  },
+  "VideoExt.split_video": {
+    "title": "Split Video"
+  },
+  "VideoExt.remove_audio": {
+    "title": "Remove Video Audio"
+  },
+  "VideoExt.extract_audio": {
+    "title": "Extract Audio from Video"
+  },
+  "VideoExt.video_to_gif": {
+    "title": "Convert Video to GIF"
+  },
+  "VideoExt.change_video_speed": {
+    "title": "Change Video Speed"
+  },
+  "VideoExt.batch_add_outro": {
+    "title": "Batch Add Outro"
+  },
+  "VideoExt.batch_add_intro": {
+    "title": "Batch Add Intro"
+  },
+  "VideoExt.concat_videos": {
+    "title": "Concatenate Videos"
+  }
 }

@@ -1183,10 +1183,22 @@
       }
     }
   },
-  "DingTalkOnlineSheet.web_set_cell_style": "设置钉钉表格单元格样式",
-  "DingTalkOnlineSheet.web_merge_cells": "合并钉钉表格单元格",
-  "DingTalkOnlineSheet.web_unmerge_cells": "取消合并钉钉表格单元格",
-  "DingTalkOnlineSheet.web_hide_row_col": "隐藏钉钉表格行/列",
-  "DingTalkOnlineSheet.web_show_row_col": "取消隐藏钉钉表格行/列",
-  "DingTalkOnlineSheet.web_set_row_col_size": "设置钉钉表格行高/列宽"
+  "DingTalkOnlineSheet.web_set_cell_style": {
+    "title": "设置钉钉表格单元格样式"
+  },
+  "DingTalkOnlineSheet.web_merge_cells": {
+    "title": "合并钉钉表格单元格"
+  },
+  "DingTalkOnlineSheet.web_unmerge_cells": {
+    "title": "取消合并钉钉表格单元格"
+  },
+  "DingTalkOnlineSheet.web_hide_row_col": {
+    "title": "隐藏钉钉表格行/列"
+  },
+  "DingTalkOnlineSheet.web_show_row_col": {
+    "title": "取消隐藏钉钉表格行/列"
+  },
+  "DingTalkOnlineSheet.web_set_row_col_size": {
+    "title": "设置钉钉表格行高/列宽"
+  }
 }

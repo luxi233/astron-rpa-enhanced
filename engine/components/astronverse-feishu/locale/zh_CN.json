@@ -1239,10 +1239,22 @@
       }
     }
   },
-  "FeishuOnlineSheet.web_set_cell_style": "设置飞书表格单元格样式",
-  "FeishuOnlineSheet.web_merge_cells": "合并飞书表格单元格",
-  "FeishuOnlineSheet.web_unmerge_cells": "取消合并飞书表格单元格",
-  "FeishuOnlineSheet.web_hide_row_col": "隐藏飞书表格行/列",
-  "FeishuOnlineSheet.web_show_row_col": "取消隐藏飞书表格行/列",
-  "FeishuOnlineSheet.web_set_row_col_size": "设置飞书表格行高/列宽"
+  "FeishuOnlineSheet.web_set_cell_style": {
+    "title": "设置飞书表格单元格样式"
+  },
+  "FeishuOnlineSheet.web_merge_cells": {
+    "title": "合并飞书表格单元格"
+  },
+  "FeishuOnlineSheet.web_unmerge_cells": {
+    "title": "取消合并飞书表格单元格"
+  },
+  "FeishuOnlineSheet.web_hide_row_col": {
+    "title": "隐藏飞书表格行/列"
+  },
+  "FeishuOnlineSheet.web_show_row_col": {
+    "title": "取消隐藏飞书表格行/列"
+  },
+  "FeishuOnlineSheet.web_set_row_col_size": {
+    "title": "设置飞书表格行高/列宽"
+  }
 }

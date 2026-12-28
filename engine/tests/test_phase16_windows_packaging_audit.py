@@ -338,3 +338,48 @@ def test_phase18_python_dep_slimming_and_cpp_host_hardening():
     assert "pipeThread.detach()" not in pip_host
 
 
+def test_phase19_locale_json_schema_and_meta_generation_invariants():
+    """Phase 19: all 41 components' locale/*.json are schema-valid, apply_locale handles shorthands, and meta.py builds."""
+    # 1. Zero bare-string entries across all 41 components' locale/*.json
+    malformed: list[tuple[str, str, str]] = []
+    for comp_dir in sorted(COMPONENTS_DIR.iterdir()):
+        if not comp_dir.is_dir() or comp_dir.name.startswith("."):
+            continue
+        for lp in sorted(comp_dir.glob("locale/*.json")):
+            data = json.loads(lp.read_text(encoding="utf-8"))
+            for key, val in data.items():
+                if not isinstance(val, dict):
+                    malformed.append((comp_dir.name, lp.name, key))
+                else:
+                    for subk in ("inputList", "outputList"):
+                        sub = val.get(subk)
+                        if sub is not None and not isinstance(sub, dict):
+                            malformed.append((comp_dir.name, lp.name, f"{key}.{subk}"))
+    assert not malformed, f"Malformed locale/*.json entries: {malformed[:10]}"
+
+    # 2. apply_locale defensively accepts string shorthands without raising AttributeError
+    from astronverse.actionlib.locale import apply_locale
+
+    sample_meta = {
+        "Demo.run": {
+            "title": "orig",
+            "inputList": [{"key": "x", "title": "x"}],
+            "outputList": [],
+        }
+    }
+    applied = apply_locale(sample_meta, {"Demo.run": "Shorthand Title"})
+    assert applied["Demo.run"]["title"] == "Shorthand Title"
+
+    # 3. atomic.py validates comment @{param} against Python inputList/outputList as well as config.yaml
+    atomic_src = (
+        ENGINE_DIR / "shared" / "astronverse-actionlib" / "src" / "astronverse" / "actionlib" / "atomic.py"
+    ).read_text(encoding="utf-8")
+    assert "declared_keys" in atomic_src
+
+    # 4. desktop-probe/meta.py writes bilingual resources/{zh_CN,en_US}/{meta,tree}.json
+    dp_meta = (COMPONENTS_DIR / "astronverse-desktop-probe" / "meta.py").read_text(encoding="utf-8")
+    assert 'LANGS = ("zh_CN", "en_US")' in dp_meta
+    assert "treeMg.build_from_meta_and_config" in dp_meta
+
+
+

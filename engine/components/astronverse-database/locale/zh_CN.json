@@ -1849,5 +1849,7 @@
       }
     }
   },
-  "SQLServer.bulk_import": "SQLServer 批量导入数据"
+  "SQLServer.bulk_import": {
+    "title": "SQLServer 批量导入数据"
+  }
 }

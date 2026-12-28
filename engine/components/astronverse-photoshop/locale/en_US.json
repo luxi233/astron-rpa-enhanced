@@ -108,28 +108,76 @@
       }
     }
   },
-  "PhotoshopExt.duplicate_artboard": "Duplicate Artboard (Layer Group)",
-  "PhotoshopExt.save_as_psd": "Save As PSD",
-  "PhotoshopExt.get_all_layer_names": "Get All Layer Names",
-  "PhotoshopExt.activate_layer": "Activate Layer",
-  "PhotoshopExt.replace_layer_image": "Replace Layer Image",
-  "PhotoshopExt.get_layer_text": "Get Layer Text",
-  "PhotoshopExt.set_text_layer_font": "Set Text Layer Font",
-  "PhotoshopExt.get_layer_group": "Get Layer Group",
-  "PhotoshopExt.rename_layer": "Rename Layer",
-  "PhotoshopExt.content_aware_fill": "Content-Aware Fill",
-  "PhotoshopExt.modify_color_fill_layer": "Modify Color Fill Layer",
-  "PhotoshopExt.set_shape_layer_stroke": "Set Shape Layer Stroke",
-  "PhotoshopExt.export_layer_as_png": "Export Layer As PNG",
-  "PhotoshopExt.add_text_layer": "Add Text Layer",
-  "PhotoshopExt.add_image_layer": "Add Image Layer",
-  "PhotoshopExt.delete_layer": "Delete Layer",
-  "PhotoshopExt.get_layer_font_info": "Get Layer Font Info",
-  "PhotoshopExt.activate_document": "Activate Document",
-  "PhotoshopExt.export_artboards": "Export Artboards",
-  "PhotoshopExt.replace_frame_image": "Replace Frame Image",
-  "PhotoshopExt.get_active_ps": "Get Active Photoshop Instance",
-  "PhotoshopExt.edit_smart_object": "Edit Smart Object",
-  "PhotoshopExt.set_text_layer_style": "Set Text Layer Style",
-  "PhotoshopExt.replace_layer_image_auto_scale": "Replace Layer Image (Auto Scale)"
+  "PhotoshopExt.duplicate_artboard": {
+    "title": "Duplicate Artboard (Layer Group)"
+  },
+  "PhotoshopExt.save_as_psd": {
+    "title": "Save As PSD"
+  },
+  "PhotoshopExt.get_all_layer_names": {
+    "title": "Get All Layer Names"
+  },
+  "PhotoshopExt.activate_layer": {
+    "title": "Activate Layer"
+  },
+  "PhotoshopExt.replace_layer_image": {
+    "title": "Replace Layer Image"
+  },
+  "PhotoshopExt.get_layer_text": {
+    "title": "Get Layer Text"
+  },
+  "PhotoshopExt.set_text_layer_font": {
+    "title": "Set Text Layer Font"
+  },
+  "PhotoshopExt.get_layer_group": {
+    "title": "Get Layer Group"
+  },
+  "PhotoshopExt.rename_layer": {
+    "title": "Rename Layer"
+  },
+  "PhotoshopExt.content_aware_fill": {
+    "title": "Content-Aware Fill"
+  },
+  "PhotoshopExt.modify_color_fill_layer": {
+    "title": "Modify Color Fill Layer"
+  },
+  "PhotoshopExt.set_shape_layer_stroke": {
+    "title": "Set Shape Layer Stroke"
+  },
+  "PhotoshopExt.export_layer_as_png": {
+    "title": "Export Layer As PNG"
+  },
+  "PhotoshopExt.add_text_layer": {
+    "title": "Add Text Layer"
+  },
+  "PhotoshopExt.add_image_layer": {
+    "title": "Add Image Layer"
+  },
+  "PhotoshopExt.delete_layer": {
+    "title": "Delete Layer"
+  },
+  "PhotoshopExt.get_layer_font_info": {
+    "title": "Get Layer Font Info"
+  },
+  "PhotoshopExt.activate_document": {
+    "title": "Activate Document"
+  },
+  "PhotoshopExt.export_artboards": {
+    "title": "Export Artboards"
+  },
+  "PhotoshopExt.replace_frame_image": {
+    "title": "Replace Frame Image"
+  },
+  "PhotoshopExt.get_active_ps": {
+    "title": "Get Active Photoshop Instance"
+  },
+  "PhotoshopExt.edit_smart_object": {
+    "title": "Edit Smart Object"
+  },
+  "PhotoshopExt.set_text_layer_style": {
+    "title": "Set Text Layer Style"
+  },
+  "PhotoshopExt.replace_layer_image_auto_scale": {
+    "title": "Replace Layer Image (Auto Scale)"
+  }
 }

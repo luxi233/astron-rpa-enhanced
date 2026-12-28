@@ -1678,5 +1678,7 @@
       }
     }
   },
-  "SQLServer.bulk_import": "SQLServer Bulk Import"
+  "SQLServer.bulk_import": {
+    "title": "SQLServer Bulk Import"
+  }
 }

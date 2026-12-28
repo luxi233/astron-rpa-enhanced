@@ -756,39 +756,109 @@
       }
     }
   },
-  "ImageExt.get_dpi": "获取图片 DPI",
-  "ImageExt.resize_by_pixels": "调整图片大小(按像素)",
-  "ImageExt.resize_by_ratio": "调整图片大小(按比例)",
-  "ImageExt.get_dimensions": "获取图片尺寸",
-  "ImageExt.convert_format": "格式转换",
-  "ImageExt.split_by_size": "图片按尺寸切割",
-  "ImageExt.crop_image": "图片裁剪",
-  "ImageExt.stitch_images": "图片拼接",
-  "ImageExt.overlay_layer": "图层叠加",
-  "ImageExt.split_equal_grid": "等比切割图片",
-  "ImageExt.trim_border": "去除图片边框",
-  "ImageExt.add_image_watermark": "添加图片水印",
-  "ImageExt.add_text_watermark": "添加文字水印",
-  "ImageExt.set_dpi": "调整图片 DPI",
-  "ImageExt.compare_similarity": "图片相似度",
-  "ImageExt.save_clipboard_image": "保存剪贴板图片",
-  "ImageExt.compress_image": "压缩图片",
-  "ImageExt.adjust_opacity": "调整图片透明度",
-  "ImageExt.fix_extension": "更正扩展名",
-  "ImageExt.color_to_sketch": "彩图转线稿",
-  "ImageExt.replace_id_photo_bg": "证件照换底色",
-  "BarcodeExt.generate_barcode": "生成条形码",
-  "BarcodeExt.decode_code": "识别二维码/条形码",
-  "BarcodeExt.generate_qrcode": "生成二维码",
-  "VideoExt.check_video_integrity": "检测视频是否损坏",
-  "VideoExt.add_image_watermark": "视频加图片水印",
-  "VideoExt.get_video_duration": "获取视频时长",
-  "VideoExt.split_video": "切分视频",
-  "VideoExt.remove_audio": "去除视频原声",
-  "VideoExt.extract_audio": "视频提取音频",
-  "VideoExt.video_to_gif": "视频转 GIF",
-  "VideoExt.change_video_speed": "调整视频速度",
-  "VideoExt.batch_add_outro": "批量加片尾",
-  "VideoExt.batch_add_intro": "批量加片头",
-  "VideoExt.concat_videos": "拼接视频"
+  "ImageExt.get_dpi": {
+    "title": "获取图片 DPI"
+  },
+  "ImageExt.resize_by_pixels": {
+    "title": "调整图片大小(按像素)"
+  },
+  "ImageExt.resize_by_ratio": {
+    "title": "调整图片大小(按比例)"
+  },
+  "ImageExt.get_dimensions": {
+    "title": "获取图片尺寸"
+  },
+  "ImageExt.convert_format": {
+    "title": "格式转换"
+  },
+  "ImageExt.split_by_size": {
+    "title": "图片按尺寸切割"
+  },
+  "ImageExt.crop_image": {
+    "title": "图片裁剪"
+  },
+  "ImageExt.stitch_images": {
+    "title": "图片拼接"
+  },
+  "ImageExt.overlay_layer": {
+    "title": "图层叠加"
+  },
+  "ImageExt.split_equal_grid": {
+    "title": "等比切割图片"
+  },
+  "ImageExt.trim_border": {
+    "title": "去除图片边框"
+  },
+  "ImageExt.add_image_watermark": {
+    "title": "添加图片水印"
+  },
+  "ImageExt.add_text_watermark": {
+    "title": "添加文字水印"
+  },
+  "ImageExt.set_dpi": {
+    "title": "调整图片 DPI"
+  },
+  "ImageExt.compare_similarity": {
+    "title": "图片相似度"
+  },
+  "ImageExt.save_clipboard_image": {
+    "title": "保存剪贴板图片"
+  },
+  "ImageExt.compress_image": {
+    "title": "压缩图片"
+  },
+  "ImageExt.adjust_opacity": {
+    "title": "调整图片透明度"
+  },
+  "ImageExt.fix_extension": {
+    "title": "更正扩展名"
+  },
+  "ImageExt.color_to_sketch": {
+    "title": "彩图转线稿"
+  },
+  "ImageExt.replace_id_photo_bg": {
+    "title": "证件照换底色"
+  },
+  "BarcodeExt.generate_barcode": {
+    "title": "生成条形码"
+  },
+  "BarcodeExt.decode_code": {
+    "title": "识别二维码/条形码"
+  },
+  "BarcodeExt.generate_qrcode": {
+    "title": "生成二维码"
+  },
+  "VideoExt.check_video_integrity": {
+    "title": "检测视频是否损坏"
+  },
+  "VideoExt.add_image_watermark": {
+    "title": "视频加图片水印"
+  },
+  "VideoExt.get_video_duration": {
+    "title": "获取视频时长"
+  },
+  "VideoExt.split_video": {
+    "title": "切分视频"
+  },
+  "VideoExt.remove_audio": {
+    "title": "去除视频原声"
+  },
+  "VideoExt.extract_audio": {
+    "title": "视频提取音频"
+  },
+  "VideoExt.video_to_gif": {
+    "title": "视频转 GIF"
+  },
+  "VideoExt.change_video_speed": {
+    "title": "调整视频速度"
+  },
+  "VideoExt.batch_add_outro": {
+    "title": "批量加片尾"
+  },
+  "VideoExt.batch_add_intro": {
+    "title": "批量加片头"
+  },
+  "VideoExt.concat_videos": {
+    "title": "拼接视频"
+  }
 }

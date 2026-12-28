@@ -320,12 +320,28 @@
       "180": 180
     }
   },
-  "CaptchaExt.recognize_local_chaojiying": "本地验证码识别(超级鹰)",
-  "CaptchaExt.solve_slider_puzzle": "滑动拼图验证",
-  "CaptchaExt.solve_click_captcha": "坐标点选验证",
-  "CaptchaExt.solve_rotate_captcha": "图片旋转验证",
-  "CaptchaExt.solve_reasoning_puzzle": "推理拼图验证",
-  "CaptchaExt.get_screen_scale": "获取当前屏幕缩放比例",
-  "CaptchaExt.highlight_captcha_color": "突出验证码颜色",
-  "CaptchaExt.recognize_chaojiying": "验证码识别(超级鹰)"
+  "CaptchaExt.recognize_local_chaojiying": {
+    "title": "本地验证码识别(超级鹰)"
+  },
+  "CaptchaExt.solve_slider_puzzle": {
+    "title": "滑动拼图验证"
+  },
+  "CaptchaExt.solve_click_captcha": {
+    "title": "坐标点选验证"
+  },
+  "CaptchaExt.solve_rotate_captcha": {
+    "title": "图片旋转验证"
+  },
+  "CaptchaExt.solve_reasoning_puzzle": {
+    "title": "推理拼图验证"
+  },
+  "CaptchaExt.get_screen_scale": {
+    "title": "获取当前屏幕缩放比例"
+  },
+  "CaptchaExt.highlight_captcha_color": {
+    "title": "突出验证码颜色"
+  },
+  "CaptchaExt.recognize_chaojiying": {
+    "title": "验证码识别(超级鹰)"
+  }
 }
