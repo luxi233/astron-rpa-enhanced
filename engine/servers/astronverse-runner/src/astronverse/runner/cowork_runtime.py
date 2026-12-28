@@ -72,6 +72,218 @@ class VirtualDesktopStrategySelector:
         }
 
 
+class VirtualDesktopLauncher:
+    """Real OS virtual desktop execution backend:
+    - Windows (all editions including Home): pure ctypes CreateDesktopW + CreateProcessW(lpDesktop)
+    - Windows Pro/Enterprise/Server: wtsapi32 WTSEnableChildSessions + MsTscAx Child Session host
+    - Linux: xvfb-run isolated virtual X11 display
+    """
+
+    _ACTIVE_DESKTOPS: dict[str, dict[str, Any]] = {}
+
+    @classmethod
+    def launch_offscreen_desktop_process(
+        cls,
+        *,
+        command_line: str,
+        desktop_name: str = "AstronHiddenDesktop",
+    ) -> dict[str, Any]:
+        """Create a real Win32 offscreen desktop via CreateDesktopW and spawn a process inside it."""
+        if platform.system().lower() != "windows":
+            return {
+                "ok": False,
+                "supported": False,
+                "mode": "offscreen_desktop",
+                "reason": "Win32 CreateDesktopW offscreen desktop is only available on Windows.",
+            }
+        import ctypes
+        import ctypes.wintypes as wt
+
+        GENERIC_ALL = 0x10000000
+        user32 = ctypes.windll.user32
+        kernel32 = ctypes.windll.kernel32
+        user32.CreateDesktopW.restype = wt.HANDLE
+        h_desk = user32.CreateDesktopW(str(desktop_name), None, None, 0, GENERIC_ALL, None)
+        if not h_desk:
+            err = ctypes.get_last_error()
+            return {"ok": False, "supported": True, "mode": "offscreen_desktop", "reason": f"CreateDesktopW failed (err={err})"}
+
+        class STARTUPINFOW(ctypes.Structure):
+            _fields_ = [
+                ("cb", wt.DWORD),
+                ("lpReserved", wt.LPWSTR),
+                ("lpDesktop", wt.LPWSTR),
+                ("lpTitle", wt.LPWSTR),
+                ("dwX", wt.DWORD),
+                ("dwY", wt.DWORD),
+                ("dwXSize", wt.DWORD),
+                ("dwYSize", wt.DWORD),
+                ("dwXCountChars", wt.DWORD),
+                ("dwYCountChars", wt.DWORD),
+                ("dwFillAttribute", wt.DWORD),
+                ("dwFlags", wt.DWORD),
+                ("wShowWindow", wt.WORD),
+                ("cbReserved2", wt.WORD),
+                ("lpReserved2", ctypes.POINTER(ctypes.c_byte)),
+                ("hStdInput", wt.HANDLE),
+                ("hStdOutput", wt.HANDLE),
+                ("hStdError", wt.HANDLE),
+            ]
+
+        class PROCESS_INFORMATION(ctypes.Structure):
+            _fields_ = [
+                ("hProcess", wt.HANDLE),
+                ("hThread", wt.HANDLE),
+                ("dwProcessId", wt.DWORD),
+                ("dwThreadId", wt.DWORD),
+            ]
+
+        si = STARTUPINFOW()
+        si.cb = ctypes.sizeof(STARTUPINFOW)
+        si.lpDesktop = str(desktop_name)
+        pi = PROCESS_INFORMATION()
+        cmd_buf = ctypes.create_unicode_buffer(str(command_line))
+        ok = kernel32.CreateProcessW(
+            None,
+            cmd_buf,
+            None,
+            None,
+            False,
+            0,
+            None,
+            None,
+            ctypes.byref(si),
+            ctypes.byref(pi),
+        )
+        if not ok:
+            err = ctypes.get_last_error()
+            user32.CloseDesktop(h_desk)
+            return {"ok": False, "supported": True, "mode": "offscreen_desktop", "reason": f"CreateProcessW failed (err={err})"}
+
+        kernel32.CloseHandle(pi.hThread)
+        cls._ACTIVE_DESKTOPS[desktop_name] = {
+            "desktop_handle": int(h_desk),
+            "process_handle": int(pi.hProcess),
+            "pid": int(pi.dwProcessId),
+            "command_line": command_line,
+            "created_at": time.time(),
+        }
+        return {
+            "ok": True,
+            "supported": True,
+            "mode": "offscreen_desktop",
+            "desktop_name": desktop_name,
+            "pid": int(pi.dwProcessId),
+        }
+
+    @classmethod
+    def close_offscreen_desktop(cls, desktop_name: str = "AstronHiddenDesktop", *, terminate_process: bool = True) -> dict[str, Any]:
+        info = cls._ACTIVE_DESKTOPS.pop(desktop_name, None)
+        if not info:
+            return {"ok": False, "reason": "desktop_not_found"}
+        if platform.system().lower() == "windows":
+            import ctypes
+
+            kernel32 = ctypes.windll.kernel32
+            user32 = ctypes.windll.user32
+            if terminate_process and info.get("process_handle"):
+                kernel32.TerminateProcess(info["process_handle"], 0)
+            if info.get("process_handle"):
+                kernel32.CloseHandle(info["process_handle"])
+            if info.get("desktop_handle"):
+                user32.CloseDesktop(info["desktop_handle"])
+        return {"ok": True, "desktop_name": desktop_name, "pid": info.get("pid")}
+
+    @staticmethod
+    def build_rdp_child_session_ps_script(width: int = 1280, height: int = 800, title: str = "AstronRPA PiP Child Session") -> str:
+        """Build a Windows STA PowerShell host script using MsTscAx (IMsRdpClient9) ConnectToChildSession."""
+        w = max(640, int(width))
+        h = max(480, int(height))
+        safe_title = str(title).replace("'", "''")
+        return (
+            "Add-Type -AssemblyName System.Windows.Forms\n"
+            "$form = New-Object System.Windows.Forms.Form\n"
+            f"$form.Text = '{safe_title}'\n"
+            f"$form.Width = {w}; $form.Height = {h}\n"
+            "$rdp = New-Object -ComObject MsTscAx.MsTscAx.11\n"
+            "$rdp.Server = 'localhost'\n"
+            "$rdp.AdvancedSettings9.EnableCredSspSupport = $true\n"
+            "$rdp.AdvancedSettings9.ConnectToChildSession = $true\n"
+            f"$rdp.DesktopWidth = {w}; $rdp.DesktopHeight = {h}\n"
+            "$rdp.Connect()\n"
+            "$form.ShowDialog() | Out-Null\n"
+        )
+
+    @classmethod
+    def enable_and_launch_child_session(
+        cls,
+        *,
+        host_exe: str = "",
+        width: int = 1280,
+        height: int = 800,
+    ) -> dict[str, Any]:
+        """Enable Windows RDP Child Sessions via wtsapi32.dll and launch the PiP child session host."""
+        if platform.system().lower() != "windows":
+            return {
+                "ok": False,
+                "supported": False,
+                "mode": "child_session",
+                "fallback_mode": "isolated_browser",
+                "reason": "RDP Child Sessions require Windows Pro/Enterprise/Server.",
+            }
+        import ctypes
+        import subprocess
+
+        try:
+            wts = ctypes.windll.wtsapi32
+            enabled = ctypes.c_bool(False)
+            wts.WTSIsChildSessionsEnabled(ctypes.byref(enabled))
+            if not enabled.value:
+                wts.WTSEnableChildSessions(True)
+                wts.WTSIsChildSessionsEnabled(ctypes.byref(enabled))
+            if not enabled.value:
+                return {
+                    "ok": False,
+                    "supported": False,
+                    "mode": "child_session",
+                    "fallback_mode": "offscreen_desktop",
+                    "reason": "Windows edition or Group Policy does not permit RDP Child Sessions (e.g., Windows Home).",
+                }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "supported": False,
+                "mode": "child_session",
+                "fallback_mode": "offscreen_desktop",
+                "reason": f"wtsapi32 Child Session probe failed: {exc}",
+            }
+
+        exe = (host_exe or os.environ.get("ASTRON_PIP_HOST_EXE", "")).strip()
+        if exe and Path(exe).is_file():
+            proc = subprocess.Popen([exe, "--width", str(width), "--height", str(height)])
+            return {"ok": True, "supported": True, "mode": "child_session", "launcher": "custom_pip_host", "pid": proc.pid}
+
+        ps = shutil.which("powershell") or shutil.which("pwsh")
+        if not ps:
+            return {"ok": False, "supported": True, "mode": "child_session", "reason": "powershell.exe not found"}
+        script = cls.build_rdp_child_session_ps_script(width=width, height=height)
+        proc = subprocess.Popen([ps, "-STA", "-NoProfile", "-Command", script])
+        return {"ok": True, "supported": True, "mode": "child_session", "launcher": "mstscax_powershell", "pid": proc.pid}
+
+    @classmethod
+    def launch_linux_xvfb_process(cls, *, command_line: list[str] | str) -> dict[str, Any]:
+        """Launch a process inside an isolated Linux Xvfb virtual framebuffer display."""
+        import shlex
+        import subprocess
+
+        xvfb = shutil.which("xvfb-run")
+        if not xvfb:
+            return {"ok": False, "supported": False, "mode": "xvfb_virtual_display", "reason": "xvfb-run is not installed"}
+        args = shlex.split(command_line) if isinstance(command_line, str) else list(command_line)
+        proc = subprocess.Popen([xvfb, "-a", *args])
+        return {"ok": True, "supported": True, "mode": "xvfb_virtual_display", "pid": proc.pid}
+
+
 class DesktopReadinessProbe:
     """Multi-dimensional virtual desktop / Child Session readiness probe (shell, DWM, non-black ratio, pwsh)."""
 

@@ -206,3 +206,147 @@ class ElementHealer:
             "best_match": best if healed else None,
             "top_candidates": ranked[:5],
         }
+
+    @staticmethod
+    def build_dom_candidate_scan_js(max_candidates: int = 250) -> str:
+        """Return a self-contained browser JS function that scans visible DOM candidates with stable CSS paths."""
+        limit = max(20, min(int(max_candidates), 600))
+        return (
+            f"(() => {{\n"
+            f"  const limit = {limit};\n"
+            "  const esc = (s) => (window.CSS && CSS.escape) ? CSS.escape(s) : String(s).replace(/([ #;?%&,.+*~':\"!^$\\[\\]()=>|\\/\\\\@])/g, '\\\\$1');\n"
+            "  const cssPath = (el) => {\n"
+            "    if (!el || el.nodeType !== 1) return '';\n"
+            "    if (el.id && !/^\\d+$/.test(el.id)) return '#' + esc(el.id);\n"
+            "    const parts = [];\n"
+            "    let cur = el;\n"
+            "    while (cur && cur.nodeType === 1 && parts.length < 6) {\n"
+            "      let seg = cur.tagName.toLowerCase();\n"
+            "      const nm = cur.getAttribute && cur.getAttribute('name');\n"
+            "      if (nm) { seg += '[name=\"' + nm.replace(/\"/g, '\\\\\"') + '\"]'; parts.unshift(seg); break; }\n"
+            "      let idx = 1, sib = cur.previousElementSibling;\n"
+            "      while (sib) { if (sib.tagName === cur.tagName) idx++; sib = sib.previousElementSibling; }\n"
+            "      seg += ':nth-of-type(' + idx + ')';\n"
+            "      parts.unshift(seg);\n"
+            "      cur = cur.parentElement;\n"
+            "    }\n"
+            "    return parts.join(' > ');\n"
+            "  };\n"
+            "  const nodes = document.querySelectorAll('a,button,input,select,textarea,[role],[onclick],[tabindex],label,td,th,span,div');\n"
+            "  const out = [];\n"
+            "  for (const el of nodes) {\n"
+            "    if (out.length >= limit) break;\n"
+            "    const r = el.getBoundingClientRect ? el.getBoundingClientRect() : null;\n"
+            "    if (!r || (r.width <= 0 && r.height <= 0)) continue;\n"
+            "    const txt = (el.innerText || el.textContent || el.value || '').trim().slice(0, 120);\n"
+            "    const tag = el.tagName.toLowerCase();\n"
+            "    if ((tag === 'div' || tag === 'span') && !el.id && !el.getAttribute('role') && !el.onclick && (!txt || txt.length > 80)) continue;\n"
+            "    const prev = el.previousElementSibling;\n"
+            "    const neighbor = prev ? (prev.innerText || prev.textContent || '').trim().slice(0, 80) : '';\n"
+            "    out.push({\n"
+            "      tag,\n"
+            "      id: el.id || '',\n"
+            "      name: el.getAttribute('name') || '',\n"
+            "      role: el.getAttribute('role') || '',\n"
+            "      aria_label: el.getAttribute('aria-label') || '',\n"
+            "      placeholder: el.getAttribute('placeholder') || '',\n"
+            "      text: txt,\n"
+            "      classes: typeof el.className === 'string' ? el.className : '',\n"
+            "      neighbor_text: neighbor,\n"
+            "      css_selector: cssPath(el),\n"
+            "      bbox: [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)]\n"
+            "    });\n"
+            "  }\n"
+            "  return out;\n"
+            "})()"
+        )
+
+    @staticmethod
+    def rescan_and_heal_on_page(
+        page_or_session_id: Any,
+        fingerprint: dict[str, Any],
+        min_score: float = 0.6,
+        max_candidates: int = 250,
+    ) -> dict[str, Any]:
+        """Scan live DOM candidates on a Playwright page or ControlledBrowser session_id and heal a broken selector."""
+        page = page_or_session_id
+        if isinstance(page_or_session_id, str):
+            from astronverse.browser.core.cdp_backend import _DEFAULT_MANAGER
+
+            page = _DEFAULT_MANAGER.get(page_or_session_id).page
+        js = ElementHealer.build_dom_candidate_scan_js(max_candidates=max_candidates)
+        raw_candidates = page.evaluate(js) or []
+        candidates = list(raw_candidates) if isinstance(raw_candidates, list) else []
+        res = ElementHealer.heal_element_selector(
+            fingerprint=fingerprint,
+            candidates=candidates,
+            min_score=min_score,
+        )
+        return {"live": True, "scanned_count": len(candidates), **res}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "ElementHealer",
+        inputList=[
+            atomicMg.param("session_id", types="Str"),
+            atomicMg.param("selector", types="Str"),
+            atomicMg.param("fingerprint", types="Dict", required=False),
+            atomicMg.param("action", types="Str", required=False),
+            atomicMg.param("value", types="Str", required=False),
+            atomicMg.param("min_score", types="Float", required=False),
+        ],
+        outputList=[atomicMg.param("action_result", types="Dict")],
+    )
+    def locate_with_auto_heal(
+        session_id: str,
+        selector: str,
+        fingerprint: dict[str, Any] | None = None,
+        action: str = "locate",
+        value: str = "",
+        min_score: float = 0.6,
+    ) -> dict[str, Any]:
+        """Locate or interact with a live CDP element; on selector miss, auto-rescan DOM and self-heal."""
+        from astronverse.browser.core.cdp_backend import _DEFAULT_MANAGER
+
+        sess = _DEFAULT_MANAGER.get(session_id)
+        page = sess.page
+        used_selector = str(selector or "").strip()
+        healed = False
+        heal_score = 1.0
+
+        count = page.locator(used_selector).count() if used_selector else 0
+        if count == 0:
+            if not fingerprint:
+                raise LookupError(f"Element '{used_selector}' not found and no fingerprint provided for auto-healing.")
+            heal = ElementHealer.rescan_and_heal_on_page(page, fingerprint=fingerprint, min_score=min_score)
+            if not heal.get("healed") or not heal.get("healed_selector"):
+                raise LookupError(
+                    f"Element '{used_selector}' not found and auto-heal failed "
+                    f"(best_score={heal.get('best_score', 0)}, scanned={heal.get('scanned_count', 0)})."
+                )
+            used_selector = str(heal["healed_selector"])
+            healed = True
+            heal_score = float(heal.get("best_score", 0.0))
+
+        act = str(action or "locate").strip().lower()
+        loc = page.locator(used_selector).first
+        action_out: Any = {"matched": True}
+        if act == "click":
+            loc.click()
+            action_out = {"clicked": True}
+        elif act == "fill":
+            loc.fill(str(value or ""))
+            action_out = {"filled": True, "length": len(str(value or ""))}
+        elif act == "extract_text":
+            action_out = {"text": loc.inner_text()}
+
+        return {
+            "ok": True,
+            "live": True,
+            "healed": healed,
+            "original_selector": selector,
+            "selector_used": used_selector,
+            "heal_score": heal_score,
+            "action": act,
+            "result": action_out,
+        }

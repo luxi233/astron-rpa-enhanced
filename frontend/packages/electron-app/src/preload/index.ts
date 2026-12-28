@@ -1,6 +1,9 @@
 import { contextBridge, ipcRenderer } from 'electron'
 
 const ALLOWED_IPC_CHANNELS = new Set<string>([
+  'applet-window-close',
+  'applet-window-list',
+  'applet-window-open',
   'check-for-updates',
   'clipboard-read-text',
   'clipboard-write-text',

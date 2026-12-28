@@ -11,6 +11,8 @@ import logger from './log'
 import { openPath } from './path'
 import { getMainWindow, getWindowFromLabel } from './window'
 import { checkForUpdates, quitAndInstallUpdates } from './updater'
+import { closeSandboxedAppletWindow, listOpenAppletWindows, openSandboxedAppletWindow } from './appletHost'
+import type { AppletOpenOptions } from './appletHost'
 import { config } from './config'
 import { loadExtensions } from './extension'
 import { hideOsdBanner, syncGlobalHotkeysFromBackend, updateOsdBanner } from './osdBanner'
@@ -333,6 +335,18 @@ export function listenRender() {
       logger.error('Failed to resume browser takeover:', err)
       return { ok: false, error: String(err) }
     }
+  })
+
+  ipcMain.handle('applet-window-open', (_event, options: AppletOpenOptions) => {
+    return openSandboxedAppletWindow(options)
+  })
+
+  ipcMain.handle('applet-window-close', (_event, appletId: string) => {
+    return { ok: closeSandboxedAppletWindow(appletId) }
+  })
+
+  ipcMain.handle('applet-window-list', () => {
+    return { ok: true, windows: listOpenAppletWindows() }
   })
 
   ipcMain.handle('global-shortcut-unregister', (_event, shortcut) => {

@@ -78,8 +78,15 @@ class ActionRecorderManager:
 
     def __init__(self) -> None:
         self._sessions: dict[str, dict[str, Any]] = {}
+        self._os_hooks: dict[str, Any] = {}
 
-    def start_session(self, mode: str = "web", start_url: str = "") -> dict[str, Any]:
+    def start_session(
+        self,
+        mode: str = "web",
+        start_url: str = "",
+        browser_session_id: str = "",
+        attach_os_hook: bool = False,
+    ) -> dict[str, Any]:
         sid = f"rec_{uuid.uuid4().hex[:8]}"
         events: list[RecordedEvent] = []
         if mode == "web" and start_url.strip():
@@ -90,13 +97,81 @@ class ActionRecorderManager:
             "active": True,
             "started_at": time.time(),
             "events": events,
+            "cdp_attached": False,
+            "os_hook_attached": False,
         }
-        return {
+        cdp_info: dict[str, Any] | None = None
+        if mode == "web" and browser_session_id.strip():
+            cdp_info = self.attach_cdp_session(sid, browser_session_id.strip())
+        os_hook_info: dict[str, Any] | None = None
+        if attach_os_hook or mode == "desktop_live":
+            os_hook_info = self.attach_os_desktop_hook(sid)
+        out: dict[str, Any] = {
             "session_id": sid,
             "mode": mode,
             "active": True,
             "browser_inject_js": BROWSER_RECORDER_INJECT_JS if mode == "web" else "",
         }
+        if cdp_info is not None:
+            out["cdp_attach"] = cdp_info
+        if os_hook_info is not None:
+            out["os_hook"] = os_hook_info
+        return out
+
+    def attach_cdp_session(self, session_id: str, browser_session_id: str) -> dict[str, Any]:
+        """Inject live DOM click/input/change listeners onto a ControlledBrowser CDP session."""
+        sess = self._sessions.get(session_id)
+        if sess is None:
+            raise KeyError(f"Recorder session '{session_id}' not found")
+        from astronverse.browser.core.cdp_backend import _DEFAULT_MANAGER
+
+        browser_sess = _DEFAULT_MANAGER.get(browser_session_id)
+        page = browser_sess.page
+
+        def _bridge(ev: dict[str, Any]) -> dict[str, Any]:
+            if not sess["active"]:
+                return {"ignored": True}
+            return self.record_event(session_id, dict(ev or {}))
+
+        if hasattr(page, "expose_function"):
+            try:
+                page.expose_function("__astronRecordEvent", _bridge)
+            except Exception:
+                # Already exposed on this page; reuse existing binding
+                pass
+        if hasattr(page, "add_init_script"):
+            page.add_init_script(BROWSER_RECORDER_INJECT_JS)
+        if hasattr(page, "evaluate"):
+            page.evaluate(BROWSER_RECORDER_INJECT_JS)
+        if hasattr(page, "on"):
+            def _on_nav(frame: Any) -> None:
+                if not sess["active"]:
+                    return
+                if getattr(page, "main_frame", None) in (None, frame):
+                    url = getattr(frame, "url", "") or ""
+                    if url and not url.startswith("about:"):
+                        self.record_event(session_id, {"target": "web", "action": "navigate", "url": url})
+
+            page.on("framenavigated", _on_nav)
+
+        sess["cdp_attached"] = True
+        sess["browser_session_id"] = browser_session_id
+        return {"ok": True, "live": True, "session_id": session_id, "browser_session_id": browser_session_id}
+
+    def attach_os_desktop_hook(self, session_id: str) -> dict[str, Any]:
+        """Attach native OS low-level mouse/keyboard hook to capture desktop interactions live."""
+        sess = self._sessions.get(session_id)
+        if sess is None:
+            raise KeyError(f"Recorder session '{session_id}' not found")
+        from astronverse.runner.os_hooks import NativeInputHookListener
+
+        listener = NativeInputHookListener(
+            on_event=lambda ev: self.record_event(session_id, ev) if sess["active"] else None
+        )
+        st = listener.start()
+        self._os_hooks[session_id] = listener
+        sess["os_hook_attached"] = bool(st.get("active"))
+        return {"ok": bool(st.get("active")), **st}
 
     def record_event(self, session_id: str, event_data: dict[str, Any]) -> dict[str, Any]:
         sess = self._sessions.get(session_id)
@@ -149,6 +224,12 @@ class ActionRecorderManager:
         if sess is None:
             raise KeyError(f"Recorder session '{session_id}' not found")
         sess["active"] = False
+        hook = self._os_hooks.pop(session_id, None)
+        if hook is not None:
+            try:
+                hook.stop()
+            except Exception:
+                pass
         nodes = compile_recorded_events_to_nodes(sess["events"])
         return {
             "session_id": session_id,

@@ -1124,6 +1124,8 @@ def create_local_api_router(
         return {"ok": True, **recorder_mgr.start_session(
             mode=str(payload.get("mode") or "web"),
             start_url=str(payload.get("start_url") or ""),
+            browser_session_id=str(payload.get("browser_session_id") or ""),
+            attach_os_hook=bool(payload.get("attach_os_hook", False)),
         )}
 
     @router.post("/recorder/record-event")
@@ -1593,6 +1595,18 @@ def create_local_api_router(
     def elements_heal(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         from astronverse.browser.element_healer import ElementHealer
 
+        if payload.get("session_id"):
+            fp = payload.get("fingerprint") or ElementHealer.make_element_fingerprint(
+                element_info=dict(payload.get("element_info") or {})
+            )
+            return {
+                "ok": True,
+                **ElementHealer.rescan_and_heal_on_page(
+                    str(payload["session_id"]),
+                    fingerprint=dict(fp),
+                    min_score=float(payload.get("min_score", 0.55) or 0.55),
+                ),
+            }
         if payload.get("candidates") is not None:
             fp = payload.get("fingerprint") or ElementHealer.make_element_fingerprint(
                 element_info=dict(payload.get("element_info") or {})
@@ -2275,20 +2289,23 @@ def create_local_api_router(
     @router.post("/triggers/window/create")
     def triggers_window_create(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         try:
-            return win_triggers.register(
+            res = win_triggers.register(
                 flow_id=str(payload.get("flow_id") or ""),
                 event_type=str(payload.get("event_type") or "window_created"),
                 title_contains=str(payload.get("title_contains") or ""),
                 process_name=str(payload.get("process_name") or ""),
                 name=str(payload.get("name") or ""),
             )
+            if bool(payload.get("auto_start_monitor", True)):
+                win_triggers.start_native_monitor(dispatch_fn=_dispatch_event_trigger)
+            return res
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc))
 
     @router.get("/triggers/window/list")
     def triggers_window_list() -> dict[str, Any]:
         items = win_triggers.list_triggers()
-        return {"ok": True, "count": len(items), "triggers": items}
+        return {"ok": True, "count": len(items), "triggers": items, "monitor": win_triggers.monitor_status()}
 
     @router.post("/triggers/window/evaluate")
     def triggers_window_evaluate(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
@@ -3099,8 +3116,25 @@ def create_local_api_router(
     def desktop_readiness_probe(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         import base64
 
-        from astronverse.runner.cowork_runtime import DesktopReadinessProbe
+        from astronverse.runner.cowork_runtime import DesktopReadinessProbe, VirtualDesktopLauncher
 
+        action = str(payload.get("action") or "probe").strip().lower()
+        if action == "launch_offscreen":
+            return VirtualDesktopLauncher.launch_offscreen_desktop_process(
+                command_line=str(payload.get("command_line") or ""),
+                desktop_name=str(payload.get("desktop_name") or "AstronHiddenDesktop"),
+            )
+        if action == "close_offscreen":
+            return VirtualDesktopLauncher.close_offscreen_desktop(
+                desktop_name=str(payload.get("desktop_name") or "AstronHiddenDesktop"),
+                terminate_process=bool(payload.get("terminate_process", True)),
+            )
+        if action == "launch_child_session":
+            return VirtualDesktopLauncher.enable_and_launch_child_session(
+                host_exe=str(payload.get("host_exe") or ""),
+                width=int(payload.get("width", 1280) or 1280),
+                height=int(payload.get("height", 800) or 800),
+            )
         img_b64 = str(payload.get("image_base64") or "").strip()
         img_bytes = base64.b64decode(img_b64) if img_b64 else None
         return DesktopReadinessProbe.probe_once(
@@ -3617,6 +3651,7 @@ def create_local_api_router(
         "hotkey_mgr": hotkey_mgr,
         "mcp_flow_reg": mcp_flow_reg,
         "agent_guard": agent_guard,
+        "win_triggers": win_triggers,
     }
     return router
 
@@ -3677,6 +3712,9 @@ def create_standalone_app(
             yield
         finally:
             bg_daemon.stop()
+            wt = services.get("win_triggers")
+            if wt is not None:
+                wt.stop_native_monitor()
 
     app = FastAPI(title="AstronRPA Local Runner & MCP", version="1.0.1", lifespan=_lifespan)
     app.state.offline_store = offline_store

@@ -61,6 +61,59 @@ class WindowEventTriggerRegistry:
     def __init__(self) -> None:
         self._lock = threading.Lock()
         self._triggers: dict[str, dict[str, Any]] = {}
+        self._monitor: Any = None
+        self._dispatched_history: list[dict[str, Any]] = []
+
+    def start_native_monitor(
+        self,
+        dispatch_fn: Any = None,
+        poll_interval_seconds: float = 0.8,
+        window_probe: Any = None,
+    ) -> dict[str, Any]:
+        """Start a live OS window lifecycle monitor that automatically dispatches matching triggers."""
+        from astronverse.runner.os_hooks import NativeWindowEventMonitor
+
+        if self._monitor is not None and self._monitor.running:
+            return self._monitor.status()
+
+        def _handle(ev_type: str, title: str, proc: str) -> None:
+            res = self.evaluate_event(ev_type, window_title=title, process_name=proc)
+            for trig in res.get("matched", []):
+                entry = {
+                    "trigger_id": trig["trigger_id"],
+                    "flow_id": trig["flow_id"],
+                    "event_type": ev_type,
+                    "window_title": title,
+                    "process_name": proc,
+                    "fired_at": time.time(),
+                }
+                with self._lock:
+                    self._dispatched_history.append(entry)
+                    if len(self._dispatched_history) > 100:
+                        self._dispatched_history = self._dispatched_history[-100:]
+                if callable(dispatch_fn):
+                    try:
+                        dispatch_fn(trig["flow_id"], entry, f"window:{ev_type}")
+                    except Exception:
+                        pass
+
+        self._monitor = NativeWindowEventMonitor(
+            on_window_event=_handle,
+            poll_interval_seconds=poll_interval_seconds,
+            window_probe=window_probe,
+        )
+        return self._monitor.start()
+
+    def stop_native_monitor(self) -> dict[str, Any]:
+        if self._monitor is None:
+            return {"running": False}
+        return self._monitor.stop()
+
+    def monitor_status(self) -> dict[str, Any]:
+        base = self._monitor.status() if self._monitor is not None else {"running": False, "events_emitted": 0}
+        with self._lock:
+            base["recent_dispatches"] = list(self._dispatched_history[-20:])
+        return base
 
     def register(
         self,

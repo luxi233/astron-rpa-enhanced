@@ -655,10 +655,21 @@ class ControlledBrowser:
         selector: str,
         jitter_px: int = 4,
         move_steps: int = 12,
-    ) -> dict[str, float]:
-        """Move pointer smoothly with bounded random offset and click the matched element."""
+        fingerprint: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Move pointer smoothly with bounded random offset and click the matched element (with optional auto-heal)."""
         sess = _DEFAULT_MANAGER.get(session_id)
-        bbox = sess.page.locator(selector).first.bounding_box()
+        used_selector = selector
+        healed = False
+        bbox = sess.page.locator(used_selector).first.bounding_box()
+        if not bbox and fingerprint:
+            from astronverse.browser.element_healer import ElementHealer
+
+            heal = ElementHealer.rescan_and_heal_on_page(sess.page, fingerprint=fingerprint, min_score=0.6)
+            if heal.get("healed") and heal.get("healed_selector"):
+                used_selector = str(heal["healed_selector"])
+                bbox = sess.page.locator(used_selector).first.bounding_box()
+                healed = True
         if not bbox:
             raise RuntimeError(f"Element '{selector}' has no visible bounding box.")
         cx = float(bbox["x"]) + float(bbox["width"]) / 2.0
@@ -669,7 +680,7 @@ class ControlledBrowser:
         ty = cy + (rng.uniform(-j, j) if j > 0 else 0.0)
         sess.page.mouse.move(tx, ty, steps=max(1, int(move_steps)))
         sess.page.mouse.click(tx, ty)
-        return {"x": round(tx, 2), "y": round(ty, 2)}
+        return {"x": round(tx, 2), "y": round(ty, 2), "selector_used": used_selector, "healed": healed}
 
     @staticmethod
     @atomicMg.atomic(
