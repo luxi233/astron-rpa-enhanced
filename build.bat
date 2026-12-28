@@ -321,7 +321,7 @@ if exist "%HOST_SRC%" (
     where cl >nul 2>&1
     if not errorlevel 1 (
         echo Compiling native prebuilt flow host astron_flow_host.exe...
-        cl /nologo /std:c++17 /O2 /MT /EHsc /utf-8 /DUNICODE /D_UNICODE "%HOST_SRC%" /Fo"%BUILD_DIR%\astron_flow_host.obj" /Fe:"%ARCHIVE_DIST_DIR%\astron_flow_host.exe" /link user32.lib shell32.lib advapi32.lib
+        cl /nologo /std:c++17 /O2 /MT /EHsc /GS /guard:cf /sdl /utf-8 /DUNICODE /D_UNICODE "%HOST_SRC%" /Fo"%BUILD_DIR%\astron_flow_host.obj" /Fe:"%ARCHIVE_DIST_DIR%\astron_flow_host.exe" /link /DYNAMICBASE /HIGHENTROPYVA /NXCOMPAT /CETCOMPAT user32.lib shell32.lib advapi32.lib
         if errorlevel 1 (
             echo Failed to compile astron_flow_host.exe
             exit /b 1
@@ -338,7 +338,7 @@ if exist "%PIP_SRC%" (
     where cl >nul 2>&1
     if not errorlevel 1 (
         echo Compiling Windows Child Session PiP host astron_pip_host.exe...
-        cl /nologo /std:c++17 /O2 /MT /EHsc /utf-8 /DUNICODE /D_UNICODE /DWIN32_LEAN_AND_MEAN "%PIP_SRC%" /Fo"%BUILD_DIR%\astron_pip_host.obj" /Fe:"%ARCHIVE_DIST_DIR%\astron_pip_host.exe" /link /SUBSYSTEM:WINDOWS wtsapi32.lib userenv.lib ole32.lib oleaut32.lib advapi32.lib user32.lib gdi32.lib shell32.lib
+        cl /nologo /std:c++17 /O2 /MT /EHsc /GS /guard:cf /sdl /utf-8 /DUNICODE /D_UNICODE /DWIN32_LEAN_AND_MEAN "%PIP_SRC%" /Fo"%BUILD_DIR%\astron_pip_host.obj" /Fe:"%ARCHIVE_DIST_DIR%\astron_pip_host.exe" /link /SUBSYSTEM:WINDOWS /DYNAMICBASE /HIGHENTROPYVA /NXCOMPAT /CETCOMPAT wtsapi32.lib userenv.lib ole32.lib oleaut32.lib advapi32.lib user32.lib gdi32.lib shell32.lib
         if errorlevel 1 (
             echo Warning: Failed to compile astron_pip_host.exe, continuing without PiP binary
         ) else (

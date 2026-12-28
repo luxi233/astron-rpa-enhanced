@@ -208,7 +208,7 @@ void RunNamedPipeControlLoop(PipAppState* state) {
         HANDLE pipe = CreateNamedPipeW(
             pipeName.c_str(),
             PIPE_ACCESS_DUPLEX,
-            PIPE_TYPE_MESSAGE | PIPE_READMODE_MESSAGE | PIPE_WAIT,
+            PIPE_TYPE_MESSAGE | PIPE_READMODE_MESSAGE | PIPE_WAIT | PIPE_REJECT_REMOTE_CLIENTS,
             4,
             4096,
             4096,
@@ -382,7 +382,6 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR, int nCmdShow) {
     }
 
     std::thread pipeThread(RunNamedPipeControlLoop, &state);
-    pipeThread.detach();
 
     ShowWindow(hwnd, nCmdShow);
     UpdateWindow(hwnd);
@@ -392,6 +391,17 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR, int nCmdShow) {
     while (GetMessageW(&msg, nullptr, 0, 0) > 0) {
         TranslateMessage(&msg);
         DispatchMessageW(&msg);
+    }
+
+    // Wake and cleanly join the pipe thread before stack-allocated `state` is destroyed
+    state.stopPipeServer.store(true);
+    std::wstring wakePipeName = L"\\\\.\\pipe\\AstronRpaPipHost_" + std::to_wstring(state.args.port);
+    HANDLE wakeHandle = CreateFileW(wakePipeName.c_str(), GENERIC_READ | GENERIC_WRITE, 0, nullptr, OPEN_EXISTING, 0, nullptr);
+    if (wakeHandle != INVALID_HANDLE_VALUE) {
+        CloseHandle(wakeHandle);
+    }
+    if (pipeThread.joinable()) {
+        pipeThread.join();
     }
 
     OleUninitialize();

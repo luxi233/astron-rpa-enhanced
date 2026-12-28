@@ -312,27 +312,47 @@ int wmain(int argc, wchar_t* argv[]) {
         cmdline += L" " + quote_arg(a);
     }
 
+    // Bind child process tree to a Job Object so killing or closing the host never leaves orphan python.exe processes
+    HANDLE job = CreateJobObjectW(nullptr, nullptr);
+    if (job) {
+        JOBOBJECT_EXTENDED_LIMIT_INFORMATION jeli{};
+        jeli.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+        if (!SetInformationJobObject(job, JobObjectExtendedLimitInformation, &jeli, sizeof(jeli))) {
+            CloseHandle(job);
+            job = nullptr;
+        }
+    }
+
     STARTUPINFOW si{};
     si.cb = sizeof(si);
     PROCESS_INFORMATION pi{};
     std::vector<wchar_t> mutable_cmd(cmdline.begin(), cmdline.end());
     mutable_cmd.push_back(L'\0');
 
+    DWORD create_flags = job ? CREATE_SUSPENDED : 0;
     BOOL ok = CreateProcessW(
         python_exe.c_str(),
         mutable_cmd.data(),
         nullptr,
         nullptr,
-        TRUE,
-        0,
+        FALSE,
+        create_flags,
         nullptr,
         exe_dir.c_str(),
         &si,
         &pi);
     if (!ok) {
+        if (job) {
+            CloseHandle(job);
+        }
         std::wstring msg = L"启动 Python 运行时失败：\n" + python_exe;
         MessageBoxW(nullptr, msg.c_str(), app_title.c_str(), MB_OK | MB_ICONERROR);
         return 3;
+    }
+
+    if (job) {
+        AssignProcessToJobObject(job, pi.hProcess);
+        ResumeThread(pi.hThread);
     }
 
     WaitForSingleObject(pi.hProcess, INFINITE);
@@ -340,5 +360,8 @@ int wmain(int argc, wchar_t* argv[]) {
     GetExitCodeProcess(pi.hProcess, &exit_code);
     CloseHandle(pi.hThread);
     CloseHandle(pi.hProcess);
+    if (job) {
+        CloseHandle(job);
+    }
     return static_cast<int>(exit_code);
 }

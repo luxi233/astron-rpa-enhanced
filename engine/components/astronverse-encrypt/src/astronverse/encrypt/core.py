@@ -21,7 +21,7 @@ from astronverse.encrypt import (
     OTPType,
     SHAType,
 )
-from Cryptodome.Cipher import AES
+from Crypto.Cipher import AES
 
 
 class EncryptCore:  # pylint: disable=too-few-public-methods

@@ -430,12 +430,13 @@ def build_standalone_exe_bundle(
         "    bundle_root = _resolve_bundle_root()\n"
         "    ini = _load_start_ini(bundle_root)\n"
         "    _maybe_apply_hot_update(bundle_root, ini)\n"
+        f'    default_host = ini.get("host", "127.0.0.1")\n'
         f'    default_port = int(ini.get("port", {int(port)}))\n'
         f'    default_auto_run = _as_bool(ini.get("auto_run"), {bool(auto_run)!r})\n'
         f'    default_delay = int(ini.get("delay_seconds", {max(0, int(delay_seconds))}))\n'
         f'    default_finish_exit = _as_bool(ini.get("finish_exit"), {bool(finish_exit)!r})\n\n'
         '    parser = argparse.ArgumentParser(description="AstronRPA Standalone Flow Executable")\n'
-        '    parser.add_argument("--host", default="0.0.0.0")\n'
+        '    parser.add_argument("--host", default=default_host)\n'
         '    parser.add_argument("--port", type=int, default=default_port)\n'
         '    parser.add_argument("--token", default="")\n'
         '    parser.add_argument("--serve", action="store_true", help="Start lightweight local HTTP microservice")\n'

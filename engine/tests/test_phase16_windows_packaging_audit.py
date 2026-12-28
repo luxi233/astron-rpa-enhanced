@@ -277,3 +277,64 @@ def test_phase17_native_tooling_staging_url_and_dep_cleanup(tmp_path: Path, monk
     assert "https://www.7-zip.org/a/7zr.exe" in workflow
     assert "ffmpeg-release-essentials.zip" in workflow
 
+
+def test_phase18_python_dep_slimming_and_cpp_host_hardening():
+    """Phase 18: unused bloat removal, pycryptodome unification, 127.0.0.1 default, C++ host hardening."""
+    # 1. astronverse-control stripped of 11 unused heavy dependencies; genuine deps relocated
+    control_toml = (COMPONENTS_DIR / "astronverse-control" / "pyproject.toml").read_text(encoding="utf-8")
+    for bloat in (
+        "matplotlib",
+        "seaborn",
+        "skia-pathops",
+        "uharfbuzz",
+        "svglib",
+        "mammoth",
+        "markdownify",
+        "ebooklib",
+        "nbconvert",
+        "google-genai",
+        "curl_cffi",
+    ):
+        assert bloat not in control_toml, f"Unused dependency still in astronverse-control: {bloat}"
+
+    pdf_toml = (COMPONENTS_DIR / "astronverse-pdf" / "pyproject.toml").read_text(encoding="utf-8")
+    assert "PyMuPDF" in pdf_toml and "reportlab" in pdf_toml
+    ai_toml = (COMPONENTS_DIR / "astronverse-ai" / "pyproject.toml").read_text(encoding="utf-8")
+    assert "edge-tts" in ai_toml
+
+    # 2. Crypto deduplication: pycryptodomex -> pycryptodome, AES round-trip still passes
+    encrypt_toml = (COMPONENTS_DIR / "astronverse-encrypt" / "pyproject.toml").read_text(encoding="utf-8")
+    assert "pycryptodomex" not in encrypt_toml
+    assert "pycryptodome" in encrypt_toml
+
+    from astronverse.encrypt.core import EncryptCore
+
+    cipher = EncryptCore.symmetric_encrypt("astron-phase18-secret", "1234567890abcdef")
+    assert EncryptCore.symmetric_decrypt(cipher, "1234567890abcdef") == "astron-phase18-secret"
+
+    # 3. Exported standalone EXE HTTP server defaults to loopback 127.0.0.1
+    packager_src = (
+        ENGINE_DIR / "servers" / "astronverse-runner" / "src" / "astronverse" / "runner" / "packager.py"
+    ).read_text(encoding="utf-8")
+    assert 'default_host = ini.get("host", "127.0.0.1")' in packager_src
+    assert 'default="0.0.0.0"' not in packager_src
+
+    # 4. C++ native hosts hardened with CFG/ASLR/DEP/CET, Job Object, and local-only Named Pipe + join
+    build_bat = (REPO_ROOT / "build.bat").read_text(encoding="utf-8")
+    assert "/GS /guard:cf /sdl" in build_bat
+    assert "/DYNAMICBASE /HIGHENTROPYVA /NXCOMPAT /CETCOMPAT" in build_bat
+
+    flow_host = (ENGINE_DIR / "servers" / "astronverse-runner" / "host" / "astron_flow_host.cpp").read_text(
+        encoding="utf-8"
+    )
+    assert "JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE" in flow_host
+    assert "AssignProcessToJobObject" in flow_host
+
+    pip_host = (ENGINE_DIR / "native" / "win-virtual-desktop" / "src" / "child_session_host.cpp").read_text(
+        encoding="utf-8"
+    )
+    assert "PIPE_REJECT_REMOTE_CLIENTS" in pip_host
+    assert "pipeThread.join()" in pip_host
+    assert "pipeThread.detach()" not in pip_host
+
+
