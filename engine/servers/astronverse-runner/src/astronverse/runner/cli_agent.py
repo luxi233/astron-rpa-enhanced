@@ -227,6 +227,11 @@ def _build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("version", help="Print astron-cli version")
 
+    p_doc = sub.add_parser("doctor", help="Run read-only redacted runtime diagnostics")
+    p_doc.add_argument("--scenario", default="current", choices=["current", "recent", "startup", "workflow", "agent"])
+    p_doc.add_argument("--since", type=int, default=30, help="Lookback window in minutes")
+    p_doc.add_argument("--export", type=Path, default=None, help="Optional path to save redacted JSON report")
+
     p_agent = sub.add_parser("agent", help="Discover, run, inspect, and submit HITL forms to local flows")
     asub = p_agent.add_subparsers(dest="action", required=True)
 
@@ -287,6 +292,16 @@ def run_cli(
 
     if args.group == "version":
         return {"cli": "astron-cli", "version": CLI_VERSION}
+
+    if args.group == "doctor":
+        from astronverse.runner.doctor_service import AstronDoctorService
+
+        svc = AstronDoctorService(workspace_dir=args.workspace)
+        report = svc.run_diagnosis(scenario=args.scenario, since_minutes=args.since)
+        if args.export:
+            exported = svc.export_redacted_bundle(report, args.export)
+            report["exported_path"] = exported
+        return report
 
     if args.group == "skills":
         mgr = SkillsManager(args.workspace / "skills")

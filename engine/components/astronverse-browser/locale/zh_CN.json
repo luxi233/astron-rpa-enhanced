@@ -3409,5 +3409,32 @@
   },
   "CanvasTableExt.set_cell_value": {
     "title": "设置单元格内容"
+  },
+  "IeBrowserExt.ie_open_url": {
+    "title": "打开 IE 浏览器网页(COM)"
+  },
+  "IeBrowserExt.ie_attach_window": {
+    "title": "附着已打开 IE 浏览器窗口"
+  },
+  "IeBrowserExt.ie_click_element": {
+    "title": "点击 IE 网页元素"
+  },
+  "IeBrowserExt.ie_input_text": {
+    "title": "在 IE 网页输入框填写文本"
+  },
+  "IeBrowserExt.ie_get_element_text": {
+    "title": "获取 IE 网页元素文本"
+  },
+  "IeBrowserExt.ie_execute_script": {
+    "title": "在 IE 页面执行 JavaScript"
+  },
+  "IeBrowserExt.ie_close_window": {
+    "title": "关闭 IE 浏览器窗口"
+  },
+  "UnifiedBrowserBatchExt.validate_browser_batch_plan": {
+    "title": "校验浏览器双模批处理计划"
+  },
+  "UnifiedBrowserBatchExt.execute_browser_batch": {
+    "title": "批量执行声明式浏览器动作"
   }
 }

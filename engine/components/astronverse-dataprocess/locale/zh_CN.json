@@ -1907,5 +1907,11 @@
   },
   "DateTimeExt.is_holiday": {
     "title": "是否放假"
+  },
+  "OoxmlValidatorExt.validate_ooxml_file": {
+    "title": "OOXML 文档完整性校验(docx/xlsx/pptx)"
+  },
+  "OoxmlValidatorExt.repair_ooxml_archive": {
+    "title": "OOXML 文档悬空关系自动修复"
   }
 }

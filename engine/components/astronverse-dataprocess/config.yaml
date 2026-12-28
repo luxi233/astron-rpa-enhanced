@@ -856,3 +856,13 @@ atomic:
     comment: 从网页或邮件 HTML 中零依赖解析全部 table 元素为表头与二维行数据列表
     icon: create-new-list
     path: *id001
+  OoxmlValidatorExt.validate_ooxml_file:
+    title: OOXML 文档完整性校验(docx/xlsx/pptx)
+    comment: 零依赖校验 @{file_path} 的 ZIP 容器、核心部件、XML 合法性与内部关系完整性
+    icon: create-new-dict
+    path: *id002
+  OoxmlValidatorExt.repair_ooxml_archive:
+    title: OOXML 文档悬空关系自动修复
+    comment: 清理 @{input_path} 中损坏/悬空的内部关系并重打包输出至 @{output_path}
+    icon: create-new-dict
+    path: *id002

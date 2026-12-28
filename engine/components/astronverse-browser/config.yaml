@@ -919,3 +919,48 @@ atomic:
     comment: 调用云登指纹浏览器本地接口启动隔离环境并返回 CDP 调试地址，支持直接附着接管
     icon: open-web-page
     path: *id001
+  IeBrowserExt.ie_open_url:
+    title: 打开 IE 浏览器网页(COM)
+    comment: 通过 Windows COM 启动 IE/政企兼容浏览器并打开 @{url}
+    icon: open-web-page
+    path: *id001
+  IeBrowserExt.ie_attach_window:
+    title: 附着已打开 IE 浏览器窗口
+    comment: 按标题或网址关键词 @{title_or_url_contains} 接管已打开的 IE 浏览器实例
+    icon: open-web-page
+    path: *id001
+  IeBrowserExt.ie_click_element:
+    title: 点击 IE 网页元素
+    comment: 在 IE 会话 @{session_id} 中定位并点击元素 @{selector}
+    icon: click-element-web
+    path: *id001
+  IeBrowserExt.ie_input_text:
+    title: 在 IE 网页输入框填写文本
+    comment: 在 IE 会话 @{session_id} 的 @{selector} 中填写 @{text}
+    icon: click-element-web
+    path: *id001
+  IeBrowserExt.ie_get_element_text:
+    title: 获取 IE 网页元素文本
+    comment: 读取 IE 会话 @{session_id} 中元素 @{selector} 的文本内容
+    icon: click-element-web
+    path: *id001
+  IeBrowserExt.ie_execute_script:
+    title: 在 IE 页面执行 JavaScript
+    comment: 在 IE 会话 @{session_id} 中执行自定义 JavaScript 脚本
+    icon: click-element-web
+    path: *id001
+  IeBrowserExt.ie_close_window:
+    title: 关闭 IE 浏览器窗口
+    comment: 关闭并释放 IE 会话 @{session_id}
+    icon: open-web-page
+    path: *id001
+  UnifiedBrowserBatchExt.validate_browser_batch_plan:
+    title: 校验浏览器双模批处理计划
+    comment: 校验 @{backend} 后端的多步声明式浏览器动作计划与隔离边界（严禁静默切换后端）
+    icon: open-web-page
+    path: *id001
+  UnifiedBrowserBatchExt.execute_browser_batch:
+    title: 批量执行声明式浏览器动作
+    comment: 在指定 @{backend} 后端一次下发并顺序执行多步浏览器动作
+    icon: click-element-web
+    path: *id001

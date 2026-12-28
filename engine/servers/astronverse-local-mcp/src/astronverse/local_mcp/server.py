@@ -1240,6 +1240,78 @@ def _tool_defs() -> list[dict[str, Any]]:
                 "required": ["action"],
             },
         },
+        {
+            "name": "astron_apa_inspect_har",
+            "description": "Inspect a HAR 1.2 HTTP traffic capture to discover API endpoints, auth schemes, and field provenance for zero-UI APA automation.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "har": {"type": "object"},
+                    "har_path": {"type": "string"},
+                },
+            },
+        },
+        {
+            "name": "astron_apa_scaffold_flow",
+            "description": "Scaffold a runnable zero-UI Python APA workflow and contract manifest from an inspected HAR payload.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "inspection": {"type": "object"},
+                    "har": {"type": "object"},
+                    "flow_name": {"type": "string", "default": "apa_generated_flow"},
+                    "selected_endpoint_ids": {"type": "array", "items": {"type": "string"}},
+                },
+            },
+        },
+        {
+            "name": "astron_doctor_diagnose",
+            "description": "Run read-only AstronDoctor runtime diagnostics (environment, packages, resources, recent failures) with automatic credential/PII redaction.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "scenario": {
+                        "type": "string",
+                        "enum": ["current", "recent", "startup", "workflow", "agent"],
+                        "default": "current",
+                    },
+                    "since_minutes": {"type": "integer", "default": 30},
+                },
+            },
+        },
+        {
+            "name": "astron_ooxml_validate",
+            "description": "Validate or repair Office Open XML (.docx/.xlsx/.pptx) archives for ZIP integrity, XML well-formedness, and dangling relationships.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "file_path": {"type": "string"},
+                    "repair": {"type": "boolean", "default": False},
+                    "output_path": {"type": "string", "default": ""},
+                },
+                "required": ["file_path"],
+            },
+        },
+        {
+            "name": "astron_virtual_desktop_strategy",
+            "description": "Detect OS edition and select the optimal desktop isolation mode (Child Session vs Offscreen Desktop vs Isolated Browser).",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "prefer_mode": {"type": "string", "default": "auto"},
+                },
+            },
+        },
+        {
+            "name": "astron_plugin_digest_verify",
+            "description": "Verify SHA-256 contentDigest integrity of all installed transactional plugins in the workspace registry.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "registry_dir": {"type": "string", "default": ""},
+                },
+            },
+        },
     ]
 
 
@@ -2430,6 +2502,55 @@ class LocalMCPServer:
             if act == "extract_html_tables":
                 return HtmlCleanExt.extract_html_tables(html_content=str(args.get("html_content") or ""))
             raise ValueError(f"Unsupported sql/html action: {act}")
+        if name == "astron_apa_inspect_har":
+            from astronverse.runner.apa_synthesis import ApaSynthesisEngine
+
+            har_input = args.get("har") if "har" in args else args.get("har_path")
+            if har_input is None:
+                raise ValueError("har or har_path is required")
+            return ApaSynthesisEngine().inspect_har(har_input)
+        if name == "astron_apa_scaffold_flow":
+            from astronverse.runner.apa_synthesis import ApaSynthesisEngine
+
+            eng = ApaSynthesisEngine()
+            inspection = args.get("inspection")
+            if not isinstance(inspection, dict):
+                if "har" not in args:
+                    raise ValueError("inspection or har is required")
+                inspection = eng.inspect_har(args["har"])
+            return eng.scaffold_apa_flow(
+                inspection,
+                flow_name=str(args.get("flow_name") or "apa_generated_flow"),
+                selected_endpoint_ids=args.get("selected_endpoint_ids"),
+            )
+        if name == "astron_doctor_diagnose":
+            from astronverse.runner.doctor_service import AstronDoctorService
+
+            ws_root = getattr(self, "_workspace_root", None) or getattr(self, "workspace_dir", None)
+            doc = AstronDoctorService(workspace_dir=ws_root)
+            return doc.run_diagnosis(
+                scenario=str(args.get("scenario") or "current"),
+                since_minutes=int(args.get("since_minutes", 30) or 30),
+            )
+        if name == "astron_ooxml_validate":
+            from astronverse.dataprocess.ooxml_validator_ext import OoxmlValidatorExt
+
+            fp = str(args.get("file_path") or "")
+            if args.get("repair") and args.get("output_path"):
+                return OoxmlValidatorExt.repair_ooxml_archive(input_path=fp, output_path=str(args["output_path"]))
+            return OoxmlValidatorExt.validate_ooxml_file(file_path=fp)
+        if name == "astron_virtual_desktop_strategy":
+            from astronverse.runner.cowork_runtime import VirtualDesktopStrategySelector
+
+            return VirtualDesktopStrategySelector.detect_strategy(
+                prefer_mode=str(args.get("prefer_mode") or "auto")
+            )
+        if name == "astron_plugin_digest_verify":
+            from astronverse.runner.cowork_runtime import DigestPluginRegistry
+
+            ws_root = getattr(self, "_workspace_root", None) or getattr(self, "workspace_dir", None) or (Path.home() / ".astron-rpa")
+            reg_dir = Path(args["registry_dir"]) if args.get("registry_dir") else (Path(ws_root) / "digest_plugins")
+            return DigestPluginRegistry(reg_dir).verify_all_installed()
         raise ValueError(f"Unknown tool: {name}")
 
     def handle_jsonrpc(self, message: dict[str, Any]) -> dict[str, Any] | None:

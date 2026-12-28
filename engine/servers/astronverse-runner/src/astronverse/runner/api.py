@@ -2617,6 +2617,126 @@ def create_local_api_router(
             kw["allowed_tags"] = str(payload["allowed_tags"])
         return HtmlCleanExt.clean_html(**kw)
 
+    # ── Phase 20: AstronCowork-inspired APA, Doctor, OOXML, Browser Batch, Virtual Desktop & Digest Plugins ──
+    from astronverse.runner.apa_synthesis import ApaSynthesisEngine
+    from astronverse.runner.cowork_runtime import DigestPluginRegistry, VirtualDesktopStrategySelector
+    from astronverse.runner.doctor_service import AstronDoctorService, RedactEngine
+
+    apa_engine = ApaSynthesisEngine()
+    doctor_svc = AstronDoctorService(
+        workspace_dir=bundle_root,
+        store=offline_store,
+    )
+    digest_plugin_dir = (Path(bundle_root) if bundle_root else Path.home() / ".astron-rpa") / "digest_plugins"
+    digest_registry = DigestPluginRegistry(digest_plugin_dir)
+
+    @router.post("/apa/inspect-har")
+    def apa_inspect_har(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        har_input = payload.get("har") if "har" in payload else payload.get("har_path")
+        if har_input is None:
+            raise HTTPException(status_code=400, detail="Missing 'har' or 'har_path'")
+        try:
+            return apa_engine.inspect_har(har_input)
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/apa/scaffold")
+    def apa_scaffold(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        inspection = payload.get("inspection")
+        if not isinstance(inspection, dict):
+            har_input = payload.get("har")
+            if har_input is None:
+                raise HTTPException(status_code=400, detail="Provide 'inspection' or 'har'")
+            inspection = apa_engine.inspect_har(har_input)
+        try:
+            return apa_engine.scaffold_apa_flow(
+                inspection,
+                flow_name=str(payload.get("flow_name") or "apa_generated_flow"),
+                selected_endpoint_ids=payload.get("selected_endpoint_ids"),
+            )
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/apa/validate")
+    def apa_validate(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        manifest = payload.get("manifest")
+        if not isinstance(manifest, dict):
+            raise HTTPException(status_code=400, detail="Missing 'manifest' object")
+        return apa_engine.validate_apa_contract(
+            manifest,
+            replay_observations=payload.get("replay_observations"),
+        )
+
+    @router.get("/doctor/diagnose")
+    def doctor_diagnose(scenario: str = "current", since_minutes: int = 30) -> dict[str, Any]:
+        return doctor_svc.run_diagnosis(scenario=scenario, since_minutes=since_minutes)
+
+    @router.post("/doctor/redact")
+    def doctor_redact(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        if "text" in payload and isinstance(payload["text"], str):
+            return {"redacted_text": RedactEngine.redact_text(payload["text"])}
+        return {"redacted": RedactEngine.redact_obj(payload.get("data", payload))}
+
+    @router.post("/ooxml/validate")
+    def ooxml_validate(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.dataprocess.ooxml_validator_ext import OoxmlValidatorExt
+
+        file_path = str(payload.get("file_path") or "").strip()
+        if not file_path:
+            raise HTTPException(status_code=400, detail="Missing 'file_path'")
+        try:
+            if payload.get("repair") and payload.get("output_path"):
+                return OoxmlValidatorExt.repair_ooxml_archive(
+                    input_path=file_path,
+                    output_path=str(payload["output_path"]),
+                )
+            return OoxmlValidatorExt.validate_ooxml_file(file_path=file_path)
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/browser/batch-plan")
+    def browser_batch_plan(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.browser.browser_batch_ext import UnifiedBrowserBatchExt
+
+        return UnifiedBrowserBatchExt.validate_browser_batch_plan(
+            backend=str(payload.get("backend") or "builtin"),
+            steps=payload.get("steps") or [],
+        )
+
+    @router.get("/virtual-desktop/strategy")
+    def virtual_desktop_strategy(prefer_mode: str = "auto") -> dict[str, Any]:
+        return VirtualDesktopStrategySelector.detect_strategy(prefer_mode=prefer_mode)
+
+    @router.get("/plugins/digest-index")
+    def plugins_digest_index() -> dict[str, Any]:
+        return digest_registry.load_index()
+
+    @router.post("/plugins/digest-install")
+    def plugins_digest_install(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        plugin_id = str(payload.get("plugin_id") or "").strip()
+        source_path = str(payload.get("source_path") or "").strip()
+        if not plugin_id or not source_path:
+            raise HTTPException(status_code=400, detail="plugin_id and source_path are required")
+        try:
+            return digest_registry.install_or_upgrade(
+                plugin_id=plugin_id,
+                source_path=source_path,
+                version=str(payload.get("version") or "1.0.0"),
+                expected_digest=payload.get("expected_digest"),
+            )
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/plugins/digest-verify")
+    def plugins_digest_verify() -> dict[str, Any]:
+        return digest_registry.verify_all_installed()
+
+    @router.delete("/plugins/digest/{plugin_id}")
+    def plugins_digest_uninstall(plugin_id: str) -> dict[str, Any]:
+        return digest_registry.uninstall(plugin_id)
+
     if mcp_server is not None:
         gateway = LocalRobotAgentGateway(mcp_server=mcp_server, manager=manager, repo=repo, sandbox=sandbox)
         router.include_router(create_robot_agent_router(gateway), prefix="/agent", tags=["robot-agent"])

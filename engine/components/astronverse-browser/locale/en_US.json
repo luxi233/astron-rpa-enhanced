@@ -3390,5 +3390,32 @@
   },
   "CanvasTableExt.set_cell_value": {
     "title": "Set Canvas Table Cell Value"
+  },
+  "IeBrowserExt.ie_open_url": {
+    "title": "Open IE Browser URL (COM)"
+  },
+  "IeBrowserExt.ie_attach_window": {
+    "title": "Attach IE Browser Window"
+  },
+  "IeBrowserExt.ie_click_element": {
+    "title": "Click IE Element"
+  },
+  "IeBrowserExt.ie_input_text": {
+    "title": "Input Text in IE Element"
+  },
+  "IeBrowserExt.ie_get_element_text": {
+    "title": "Get IE Element Text"
+  },
+  "IeBrowserExt.ie_execute_script": {
+    "title": "Execute JS in IE Page"
+  },
+  "IeBrowserExt.ie_close_window": {
+    "title": "Close IE Browser Window"
+  },
+  "UnifiedBrowserBatchExt.validate_browser_batch_plan": {
+    "title": "Validate Browser Batch Plan"
+  },
+  "UnifiedBrowserBatchExt.execute_browser_batch": {
+    "title": "Execute Browser Batch Actions"
   }
 }

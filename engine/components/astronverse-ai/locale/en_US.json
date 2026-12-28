@@ -1472,5 +1472,29 @@
   },
   "OfflineNLP.opinion_analysis": {
     "title": "Offline NLP Opinion Analysis"
+  },
+  "DocumentWriteExt.format_document": {
+    "title": "AI Format Document"
+  },
+  "DocumentWriteExt.polish_document": {
+    "title": "AI Polish Document"
+  },
+  "DocumentWriteExt.organize_notes": {
+    "title": "AI Organize Notes"
+  },
+  "DocumentWriteExt.sentence_expand": {
+    "title": "AI Expand Paragraph"
+  },
+  "DocumentWriteExt.sentence_reduce": {
+    "title": "AI Condense Paragraph"
+  },
+  "DocumentWriteExt.theme_expand": {
+    "title": "AI Expand Topic Outline"
+  },
+  "ImageAiExt.generate_image": {
+    "title": "AI Generate Image"
+  },
+  "ImageAiExt.understand_image": {
+    "title": "AI Understand Image (VLM)"
   }
 }

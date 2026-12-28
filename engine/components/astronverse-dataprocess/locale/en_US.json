@@ -1907,5 +1907,11 @@
   },
   "DateTimeExt.is_holiday": {
     "title": "Check Is Holiday"
+  },
+  "OoxmlValidatorExt.validate_ooxml_file": {
+    "title": "Validate OOXML Document (docx/xlsx/pptx)"
+  },
+  "OoxmlValidatorExt.repair_ooxml_archive": {
+    "title": "Repair OOXML Dangling Relationships"
   }
 }

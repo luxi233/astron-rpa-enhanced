@@ -18,6 +18,7 @@ from astronverse.dataprocess.list import ListProcess
 from astronverse.dataprocess.list_ext import ListExt
 from astronverse.dataprocess.math import MathProcess
 from astronverse.dataprocess.math_ext import MathExt
+from astronverse.dataprocess.ooxml_validator_ext import OoxmlValidatorExt
 from astronverse.dataprocess.query_ini_cron_ext import DataToolsExt
 from astronverse.dataprocess.string import StringProcess
 from astronverse.dataprocess.text_ext import TextExt
@@ -46,6 +47,7 @@ if __name__ == "__main__":
     atomicMg.register(BloomExtractExt, version=version)
     atomicMg.register(HtmlCleanExt, version=version)
     atomicMg.register(DataToolsExt, version=version)
+    atomicMg.register(OoxmlValidatorExt, version=version)
     atomicMg.meta()
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

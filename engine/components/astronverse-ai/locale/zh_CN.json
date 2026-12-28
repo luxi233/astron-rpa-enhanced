@@ -1472,5 +1472,29 @@
   },
   "OfflineNLP.opinion_analysis": {
     "title": "影刀离线NLP观点分析"
+  },
+  "DocumentWriteExt.format_document": {
+    "title": "AI 文档智能排版"
+  },
+  "DocumentWriteExt.polish_document": {
+    "title": "AI 文档润色优化"
+  },
+  "DocumentWriteExt.organize_notes": {
+    "title": "AI 自动整理笔记与待办"
+  },
+  "DocumentWriteExt.sentence_expand": {
+    "title": "AI 段落扩写"
+  },
+  "DocumentWriteExt.sentence_reduce": {
+    "title": "AI 段落精简缩写"
+  },
+  "DocumentWriteExt.theme_expand": {
+    "title": "AI 主题大纲扩写"
+  },
+  "ImageAiExt.generate_image": {
+    "title": "AI 文生图"
+  },
+  "ImageAiExt.understand_image": {
+    "title": "AI 图像理解与视觉问答"
   }
 }

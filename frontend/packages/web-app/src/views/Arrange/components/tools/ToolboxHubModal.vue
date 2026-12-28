@@ -1917,6 +1917,98 @@ async function handleProductivityAndSqlHtml(mode: 'save_cache' | 'save_preset' |
   }
 }
 
+// --- Phase 20: Cowork-inspired APA / Doctor / OOXML / Browser Batch / Virtual Desktop / Digest Plugins ---
+const coworkOutput = ref('')
+const coworkOoxmlPath = ref('')
+const coworkPluginId = ref('demo-plugin')
+const coworkPluginSource = ref('')
+
+async function handleCoworkAction(action: 'apa_inspect' | 'apa_scaffold' | 'apa_validate' | 'doctor' | 'redact' | 'ooxml' | 'batch_plan' | 'vd_strategy' | 'plugin_index' | 'plugin_install' | 'plugin_verify' | 'plugin_uninstall') {
+  try {
+    const sampleHar = {
+      log: {
+        entries: [
+          {
+            request: {
+              method: 'POST',
+              url: 'https://api.example.com/v1/orders/12345/sync?env=prod',
+              headers: [{ name: 'Authorization', value: 'Bearer sample-secret-token' }],
+              postData: { text: JSON.stringify({ order_no: 'ORD-001', priority: 1 }) },
+            },
+            response: { status: 200, content: { mimeType: 'application/json', text: '{"ok":true,"id":"12345"}' } },
+          },
+        ],
+      },
+    }
+    if (action === 'apa_inspect') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/apa/inspect-har'), { har: sampleHar })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'apa_scaffold') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/apa/scaffold'), { har: sampleHar, flow_name: 'order_sync_apa' })
+      coworkOutput.value = JSON.stringify({ flow_name: res.data?.flow_name, step_count: res.data?.step_count, manifest: res.data?.manifest }, null, 2)
+    }
+    else if (action === 'apa_validate') {
+      const scRes = await axios.post(apiUrl('/scheduler/local-api/v1/apa/scaffold'), { har: sampleHar, flow_name: 'order_sync_apa' })
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/apa/validate'), { manifest: scRes.data?.manifest })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'doctor') {
+      const res = await axios.get(apiUrl('/scheduler/local-api/v1/doctor/diagnose?scenario=current&since_minutes=30'))
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'redact') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/doctor/redact'), {
+        text: 'Authorization: Bearer secret_token_1234567890 mobile=13812345678',
+      })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'ooxml') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/ooxml/validate'), {
+        file_path: coworkOoxmlPath.value.trim(),
+      })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'batch_plan') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/browser/batch-plan'), {
+        backend: 'builtin',
+        steps: [
+          { action: 'navigate', url: 'https://example.com' },
+          { action: 'extract_text', selector: 'h1', save_as: 'heading' },
+        ],
+      })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'vd_strategy') {
+      const res = await axios.get(apiUrl('/scheduler/local-api/v1/virtual-desktop/strategy?prefer_mode=auto'))
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'plugin_index') {
+      const res = await axios.get(apiUrl('/scheduler/local-api/v1/plugins/digest-index'))
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'plugin_install') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/plugins/digest-install'), {
+        plugin_id: coworkPluginId.value.trim(),
+        source_path: coworkPluginSource.value.trim(),
+      })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'plugin_verify') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/plugins/digest-verify'), {})
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else {
+      const pid = encodeURIComponent(coworkPluginId.value.trim() || 'demo-plugin')
+      const res = await axios.delete(apiUrl(`/scheduler/local-api/v1/plugins/digest/${pid}`))
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || 'Cowork 进阶工具调用失败')
+  }
+}
+
 async function handleBrowserUseSnapshot() {
   try {
     const res = await axios.post(apiUrl('/scheduler/local-api/v1/browser/use/snapshot'), { max_elements: 100 })
@@ -3255,6 +3347,69 @@ watch(open, (v) => {
             </div>
             <a-textarea v-if="templateOutput" :value="templateOutput" :rows="4" readonly class="font-mono text-xs" />
           </div>
+        </div>
+      </a-tab-pane>
+
+      <a-tab-pane key="cowork_suite" tab="APA / 诊断医生 / 插件事务">
+        <div class="flex flex-col gap-3 text-xs">
+          <div class="p-3 border rounded bg-gray-50 flex flex-col gap-2">
+            <div class="font-medium">
+              APA 抓包转接口自动化 · 运行诊断医生 · 双模浏览器批处理 · 虚拟桌面策略
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <a-button size="small" type="primary" @click="handleCoworkAction('apa_inspect')">
+                HAR 解析发现接口
+              </a-button>
+              <a-button size="small" @click="handleCoworkAction('apa_scaffold')">
+                生成 APA 流程脚本
+              </a-button>
+              <a-button size="small" @click="handleCoworkAction('apa_validate')">
+                校验 APA 契约
+              </a-button>
+              <a-button size="small" @click="handleCoworkAction('doctor')">
+                一键脱敏运行诊断 (Doctor)
+              </a-button>
+              <a-button size="small" @click="handleCoworkAction('redact')">
+                敏感日志脱敏预览
+              </a-button>
+              <a-button size="small" @click="handleCoworkAction('batch_plan')">
+                校验双模浏览器批处理计划
+              </a-button>
+              <a-button size="small" @click="handleCoworkAction('vd_strategy')">
+                探测虚拟桌面隔离策略
+              </a-button>
+            </div>
+          </div>
+
+          <div class="p-3 border rounded flex flex-col gap-2">
+            <div class="font-medium">
+              OOXML 文档质检 (docx/xlsx/pptx) &amp; SHA-256 摘要插件事务
+            </div>
+            <div class="flex gap-2">
+              <a-input v-model:value="coworkOoxmlPath" size="small" placeholder="输入待校验 .docx / .xlsx / .pptx 文件路径" />
+              <a-button size="small" @click="handleCoworkAction('ooxml')">
+                校验 OOXML
+              </a-button>
+            </div>
+            <div class="flex gap-2">
+              <a-input v-model:value="coworkPluginId" size="small" placeholder="插件 ID" style="max-width: 160px" />
+              <a-input v-model:value="coworkPluginSource" size="small" placeholder="插件目录或 .zip 路径" />
+              <a-button size="small" @click="handleCoworkAction('plugin_install')">
+                事务安装/升级
+              </a-button>
+              <a-button size="small" @click="handleCoworkAction('plugin_index')">
+                摘要清单
+              </a-button>
+              <a-button size="small" @click="handleCoworkAction('plugin_verify')">
+                全量完整性核验
+              </a-button>
+              <a-button size="small" danger @click="handleCoworkAction('plugin_uninstall')">
+                卸载
+              </a-button>
+            </div>
+          </div>
+
+          <a-textarea v-if="coworkOutput" :value="coworkOutput" :rows="10" readonly class="font-mono text-xs" />
         </div>
       </a-tab-pane>
 

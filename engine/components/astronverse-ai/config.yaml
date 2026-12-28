@@ -248,3 +248,43 @@ atomic:
     comment: 将多条条件分支的输出按首个非空、合并列表、合并字典或文本拼接策略统一聚合
     icon: ai-edit
     path: *id001
+  DocumentWriteExt.format_document:
+    title: AI 文档智能排版
+    comment: 按 @{style} 风格对文本执行结构化排版并输出 @{formatted_text}
+    icon: ai-edit
+    path: *id001
+  DocumentWriteExt.polish_document:
+    title: AI 文档润色优化
+    comment: 按 @{tone} 语气润色文档内容并输出 @{polished_text}
+    icon: ai-edit
+    path: *id001
+  DocumentWriteExt.organize_notes:
+    title: AI 自动整理笔记与待办
+    comment: 自动将零散笔记提炼为核心要点、行动项与待确认问题并保存至 @{organized}
+    icon: ai-edit
+    path: *id001
+  DocumentWriteExt.sentence_expand:
+    title: AI 段落扩写
+    comment: 将短句或要点扩写为包含背景与细节的完整段落并保存至 @{expanded_text}
+    icon: ai-edit
+    path: *id001
+  DocumentWriteExt.sentence_reduce:
+    title: AI 段落精简缩写
+    comment: 将长段文本压缩精简至 @{max_chars} 字以内并保存至 @{reduced_text}
+    icon: ai-edit
+    path: *id001
+  DocumentWriteExt.theme_expand:
+    title: AI 主题大纲扩写
+    comment: 围绕主题 @{theme} 生成多章节结构化大纲并保存至 @{outline_markdown}
+    icon: ai-edit
+    path: *id001
+  ImageAiExt.generate_image:
+    title: AI 文生图
+    comment: 根据提示词 @{prompt} 生成图片并保存至 @{output_path}
+    icon: ai-edit
+    path: *id001
+  ImageAiExt.understand_image:
+    title: AI 图像理解与视觉问答
+    comment: 对图片 @{image_path} 进行视觉理解分析并保存至 @{analysis}
+    icon: ai-edit
+    path: *id001
