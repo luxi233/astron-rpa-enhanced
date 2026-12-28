@@ -1,21 +1,45 @@
 FinanceOps.parse_einvoice_xml_or_ofd:
-  title: "Parse E-Invoice XML or OFD"
-  comment: "Extract structured fields from China digital e-invoice XML or OFD files"
+  title: Parse E-Invoice XML or OFD
+  comment: Extract structured fields from China digital e-invoice XML or OFD files
 FinanceOps.parse_invoice_text:
-  title: "Parse VAT Invoice Text"
-  comment: "Extract structured invoice metadata from OCR or PDF plain text"
+  title: Parse VAT Invoice Text
+  comment: Extract structured invoice metadata from OCR or PDF plain text
 FinanceOps.build_invoice_ledger:
-  title: "Build Invoice Ledger"
-  comment: "Deduplicate invoices, aggregate amounts by seller, and optionally export CSV"
+  title: Build Invoice Ledger
+  comment: Deduplicate invoices, aggregate amounts by seller, and optionally export
+    CSV
 FinanceOps.reconcile_statements:
-  title: "Reconcile Bank & Ledger Statements"
-  comment: "Auto-match bank statement rows against ledger rows with amount tolerance"
+  title: Reconcile Bank & Ledger Statements
+  comment: Auto-match bank statement rows against ledger rows with amount tolerance
 FinanceOps.amount_to_chinese_upper:
-  title: "Amount to Chinese Financial Uppercase"
-  comment: "Convert numeric currency amounts to standard Chinese financial words"
+  title: Amount to Chinese Financial Uppercase
+  comment: Convert numeric currency amounts to standard Chinese financial words
 FinanceOps.calculate_tax_breakdown:
-  title: "Calculate Tax Breakdown"
-  comment: "Compute exact Decimal tax-exclusive, tax, and tax-inclusive totals"
+  title: Calculate Tax Breakdown
+  comment: Compute exact Decimal tax-exclusive, tax, and tax-inclusive totals
 FinanceOps.validate_china_tax_id:
-  title: "Validate China Tax ID / USCC"
-  comment: "Validate 18-character GB 32100-2015 Unified Social Credit Code or 15-digit tax ID"
+  title: Validate China Tax ID / USCC
+  comment: Validate 18-character GB 32100-2015 Unified Social Credit Code or 15-digit
+    tax ID
+FinanceOps.recognize_einvoice_general:
+  title: Recognize Einvoice General
+  comment: Recognize China General E-Invoice (电子发票-普通发票) from XML/OFD/PDF/image/text.
+FinanceOps.recognize_einvoice_special:
+  title: Recognize Einvoice Special
+  comment: Recognize China VAT Special E-Invoice (电子发票-增值税专用发票) from XML/OFD/PDF/image/text.
+FinanceOps.recognize_railway_eticket:
+  title: Recognize Railway Eticket
+  comment: Recognize China Railway E-Ticket (铁路电子客票) from XML/OFD/PDF/image/text.
+FinanceOps.recognize_customs_declaration:
+  title: Recognize Customs Declaration
+  comment: Recognize China Customs Import/Export Declaration (报关单识别) from PDF/image/XML/text.
+FinanceOps.recognize_einvoice:
+  title: Recognize Einvoice
+  comment: Auto-detect and recognize e-invoices (VAT Special, General, Railway E-Ticket,
+    Customs Declaration).
+FxRateExt.query_cny_central_parity:
+  title: Query Cny Central Parity
+  comment: 'FxRateExt: Query Cny Central Parity'
+FxRateExt.query_latest_fx_rates:
+  title: Query Latest Fx Rates
+  comment: 'FxRateExt: Query Latest Fx Rates'

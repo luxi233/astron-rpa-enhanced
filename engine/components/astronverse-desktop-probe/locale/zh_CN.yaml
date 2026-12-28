@@ -6,3 +6,11 @@ DesktopProbe:
   inspect_qt_tree: 采集 Qt 控件树
   ui_explorer_search: UI Explorer 控件检索
   ui_explorer_export_snapshot: 导出控件快照
+DesktopProbe.detect_jab_runtime: 检测 JAB 环境
+DesktopProbe.inspect_jab_tree: 采集 Java 控件树
+DesktopProbe.detect_qt_accessibility: 检测 Qt 无障碍
+DesktopProbe.inspect_qt_tree: 采集 Qt 控件树
+DesktopProbe.ui_explorer_search: UI Explorer 控件检索
+DesktopProbe.ui_explorer_export_snapshot: 导出控件快照
+DesktopProbe.java_scrape_table_once: Java 单次表格数据抓取
+DesktopProbe.java_scrape_table_multipage: Java 多页连续表格数据抓取

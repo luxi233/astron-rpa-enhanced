@@ -12,6 +12,8 @@ from astronverse.browser.browser_dialog import BrowserDialog
 from astronverse.browser.browser_element import BrowserElement
 from astronverse.browser.browser_script import BrowserScript
 from astronverse.browser.browser_software import BrowserSoftware
+from astronverse.browser.browser_window_ext import BrowserWindowExt
+from astronverse.browser.canvas_table_ext import CanvasTableExt
 from astronverse.browser.core.cdp_backend import ControlledBrowser
 from astronverse.browser.core.chart_extractor import ChartDataExtractor
 from astronverse.browser.core.cookie_auth import CookieAuth
@@ -23,6 +25,7 @@ from astronverse.browser.core.smart_popup_guard import SmartPopupGuard
 from astronverse.browser.core.wait_any_web import WaitAnyWeb
 from astronverse.browser.core.web_ext import WebExt
 from astronverse.browser.core.web_scraper import WebScraper
+from astronverse.browser.date_picker_ext import DatePickerExt
 
 LANGS = ("zh_CN", "en_US")
 
@@ -46,6 +49,9 @@ if __name__ == "__main__":
     atomicMg.register(WaitAnyWeb, version=version)
     atomicMg.register(WebExt, version=version)
     atomicMg.register(WebScraper, version=version)
+    atomicMg.register(BrowserWindowExt, version=version)
+    atomicMg.register(CanvasTableExt, version=version)
+    atomicMg.register(DatePickerExt, version=version)
     atomicMg.meta("meta.json")
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))
 

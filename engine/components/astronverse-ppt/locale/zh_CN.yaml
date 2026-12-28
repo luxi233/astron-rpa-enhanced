@@ -1,24 +1,60 @@
 PowerPoint.create_presentation:
-  title: "新建PPT演示文稿"
-  comment: "创建新的 .pptx 演示文稿，可选封面标题与副标题"
+  title: 新建PPT演示文稿
+  comment: 创建新的 .pptx 演示文稿，可选封面标题与副标题
 PowerPoint.add_slide:
-  title: "新增内容幻灯片"
-  comment: "向 .pptx 追加包含标题、要点列表与演讲者备注的幻灯片"
+  title: 新增内容幻灯片
+  comment: 向 .pptx 追加包含标题、要点列表与演讲者备注的幻灯片
 PowerPoint.add_table_slide:
-  title: "新增表格幻灯片"
-  comment: "将二维数组数据写入新的幻灯片表格"
+  title: 新增表格幻灯片
+  comment: 将二维数组数据写入新的幻灯片表格
 PowerPoint.add_image_slide:
-  title: "新增图片幻灯片"
-  comment: "向 .pptx 追加包含标题与本地图片的幻灯片"
+  title: 新增图片幻灯片
+  comment: 向 .pptx 追加包含标题与本地图片的幻灯片
 PowerPoint.read_slides_text:
-  title: "读取幻灯片文本与表格"
-  comment: "提取 .pptx 每页幻灯片的标题、正文、表格与备注"
+  title: 读取幻灯片文本与表格
+  comment: 提取 .pptx 每页幻灯片的标题、正文、表格与备注
 PowerPoint.replace_placeholders:
-  title: "批量替换PPT模板占位符"
-  comment: "遍历所有幻灯片与表格替换 {{变量}} 占位符并另存"
+  title: 批量替换PPT模板占位符
+  comment: 遍历所有幻灯片与表格替换 {{变量}} 占位符并另存
 PowerPoint.merge_presentations:
-  title: "合并多个PPT文件"
-  comment: "将多个 .pptx 演示文稿的幻灯片按顺序合并为一个文件"
+  title: 合并多个PPT文件
+  comment: 将多个 .pptx 演示文稿的幻灯片按顺序合并为一个文件
 PowerPoint.export_outline_markdown:
-  title: "导出PPT大纲为Markdown"
-  comment: "将 .pptx 演示文稿内容导出为结构化 Markdown 文本"
+  title: 导出PPT大纲为Markdown
+  comment: 将 .pptx 演示文稿内容导出为结构化 Markdown 文本
+PptExt.launch_ppt:
+  title: 启动PPT
+  comment: PptExt - 启动PPT
+PptExt.close_ppt:
+  title: 关闭PPT
+  comment: PptExt - 关闭PPT
+PptExt.add_slide:
+  title: 新增幻灯片
+  comment: PptExt - 新增幻灯片
+PptExt.delete_slide:
+  title: 删除幻灯片
+  comment: PptExt - 删除幻灯片
+PptExt.set_slide_title:
+  title: 设置幻灯片title
+  comment: PptExt - 设置幻灯片title
+PptExt.replace_slide_text:
+  title: 替换幻灯片文本
+  comment: PptExt - 替换幻灯片文本
+PptExt.add_text_to_slide:
+  title: 新增文本转幻灯片
+  comment: PptExt - 新增文本转幻灯片
+PptExt.add_image_to_slide:
+  title: 新增图片转幻灯片
+  comment: PptExt - 新增图片转幻灯片
+PptExt.paste_to_slide:
+  title: 粘贴转幻灯片
+  comment: PptExt - 粘贴转幻灯片
+PptExt.replace_slide_table_text:
+  title: 替换幻灯片数据表文本
+  comment: PptExt - 替换幻灯片数据表文本
+PptExt.add_text_to_slide_table_create:
+  title: 新增文本转幻灯片数据表创建
+  comment: PptExt - 新增文本转幻灯片数据表创建
+PptExt.add_text_to_slide_table_existing:
+  title: 新增文本转幻灯片数据表existing
+  comment: PptExt - 新增文本转幻灯片数据表existing

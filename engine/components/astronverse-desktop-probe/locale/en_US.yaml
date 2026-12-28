@@ -6,3 +6,11 @@ DesktopProbe:
   inspect_qt_tree: Inspect Qt UI Tree
   ui_explorer_search: UI Explorer Search
   ui_explorer_export_snapshot: Export UI Explorer Snapshot
+DesktopProbe.detect_jab_runtime: Detect JAB Runtime
+DesktopProbe.inspect_jab_tree: Inspect Java UI Tree
+DesktopProbe.detect_qt_accessibility: Detect Qt Accessibility
+DesktopProbe.inspect_qt_tree: Inspect Qt UI Tree
+DesktopProbe.ui_explorer_search: UI Explorer Search
+DesktopProbe.ui_explorer_export_snapshot: Export UI Explorer Snapshot
+DesktopProbe.java_scrape_table_once: Java Scrape Table Once
+DesktopProbe.java_scrape_table_multipage: Java Scrape Table Multipage

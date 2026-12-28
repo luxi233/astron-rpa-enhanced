@@ -1,24 +1,672 @@
 CloudSheet.google_read_range:
-  title: "Google Sheets Read Range"
-  comment: "Read a 2D A1 range via Google Sheets API v4 (accepts full URL or spreadsheet ID)"
+  title: Google Sheets Read Range
+  comment: Read a 2D A1 range via Google Sheets API v4 (accepts full URL or spreadsheet
+    ID)
 CloudSheet.google_write_range:
-  title: "Google Sheets Write Range"
-  comment: "Write a 2D array to an A1 range via Google Sheets API v4"
+  title: Google Sheets Write Range
+  comment: Write a 2D array to an A1 range via Google Sheets API v4
 CloudSheet.google_append_rows:
-  title: "Google Sheets Append Rows"
-  comment: "Append rows to the bottom of a Google Sheets range"
+  title: Google Sheets Append Rows
+  comment: Append rows to the bottom of a Google Sheets range
 CloudSheet.google_batch_clear:
-  title: "Google Sheets Batch Clear Ranges"
-  comment: "Clear one or more A1 ranges in a Google Sheet"
+  title: Google Sheets Batch Clear Ranges
+  comment: Clear one or more A1 ranges in a Google Sheet
 CloudSheet.google_list_sheets:
-  title: "Google Sheets List Worksheets"
-  comment: "List all worksheet titles and IDs in a Google Spreadsheet"
+  title: Google Sheets List Worksheets
+  comment: List all worksheet titles and IDs in a Google Spreadsheet
 CloudSheet.tencent_read_range:
-  title: "Tencent Docs Read Range"
-  comment: "Read a range from a Tencent Docs online spreadsheet"
+  title: Tencent Docs Read Range
+  comment: Read a range from a Tencent Docs online spreadsheet
 CloudSheet.tencent_write_range:
-  title: "Tencent Docs Write Range"
-  comment: "Write a 2D array to a Tencent Docs online spreadsheet"
+  title: Tencent Docs Write Range
+  comment: Write a 2D array to a Tencent Docs online spreadsheet
 CloudSheet.tencent_list_sheets:
-  title: "Tencent Docs List Worksheets"
-  comment: "List worksheet metadata from a Tencent Docs online spreadsheet"
+  title: Tencent Docs List Worksheets
+  comment: List worksheet metadata from a Tencent Docs online spreadsheet
+CloudSheet.google_get_credentials:
+  title: Google Get Credentials
+  comment: Obtain a Google Sheets API access token via OAuth refresh, Service Account
+    JSON, or direct token.
+CloudSheet.google_get_client:
+  title: Google Get Client
+  comment: Create a reusable Google Sheets API client handle from credentials or a
+    Bearer token.
+CloudSheet.google_get_used_dimensions:
+  title: Google Get Used Dimensions
+  comment: Return used row count, used column count, and non-empty cell count of a
+    Google Sheets worksheet.
+CloudSheet.google_add_sheet:
+  title: Google Add Sheet
+  comment: Add a new worksheet tab to a Google Spreadsheet via batchUpdate addSheet.
+CloudSheet.google_delete_sheet:
+  title: Google Delete Sheet
+  comment: Delete a worksheet tab by title or numeric sheetId via batchUpdate deleteSheet.
+ExcelOnlineSheet.web_init_sheet:
+  title: Web Init Sheet
+  comment: 'ExcelOnlineSheet: Web Init Sheet'
+ExcelOnlineSheet.web_check_connection:
+  title: Web Check Connection
+  comment: 'ExcelOnlineSheet: Web Check Connection'
+ExcelOnlineSheet.web_list_sheets:
+  title: Web List Sheets
+  comment: 'ExcelOnlineSheet: Web List Sheets'
+ExcelOnlineSheet.web_select_cell:
+  title: Web Select Cell
+  comment: 'ExcelOnlineSheet: Web Select Cell'
+ExcelOnlineSheet.web_select_range:
+  title: Web Select Range
+  comment: 'ExcelOnlineSheet: Web Select Range'
+ExcelOnlineSheet.web_get_row_col_count:
+  title: Web Get Row Col Count
+  comment: 'ExcelOnlineSheet: Web Get Row Col Count'
+ExcelOnlineSheet.web_read_range:
+  title: Web Read Range
+  comment: 'ExcelOnlineSheet: Web Read Range'
+ExcelOnlineSheet.web_read_cell:
+  title: Web Read Cell
+  comment: 'ExcelOnlineSheet: Web Read Cell'
+ExcelOnlineSheet.web_write_range:
+  title: Web Write Range
+  comment: 'ExcelOnlineSheet: Web Write Range'
+ExcelOnlineSheet.web_write_cell:
+  title: Web Write Cell
+  comment: 'ExcelOnlineSheet: Web Write Cell'
+ExcelOnlineSheet.web_switch_sheet:
+  title: Web Switch Sheet
+  comment: 'ExcelOnlineSheet: Web Switch Sheet'
+ExcelOnlineSheet.web_add_sheet:
+  title: Web Add Sheet
+  comment: 'ExcelOnlineSheet: Web Add Sheet'
+ExcelOnlineSheet.web_rename_sheet:
+  title: Web Rename Sheet
+  comment: 'ExcelOnlineSheet: Web Rename Sheet'
+ExcelOnlineSheet.web_delete_sheet:
+  title: Web Delete Sheet
+  comment: 'ExcelOnlineSheet: Web Delete Sheet'
+ExcelOnlineSheet.web_clear_range:
+  title: Web Clear Range
+  comment: 'ExcelOnlineSheet: Web Clear Range'
+ExcelOnlineSheet.web_insert_row_col:
+  title: Web Insert Row Col
+  comment: 'ExcelOnlineSheet: Web Insert Row Col'
+ExcelOnlineSheet.web_delete_row_col:
+  title: Web Delete Row Col
+  comment: 'ExcelOnlineSheet: Web Delete Row Col'
+ExcelOnlineSheet.web_append_data:
+  title: Web Append Data
+  comment: 'ExcelOnlineSheet: Web Append Data'
+ExcelOnlineSheet.web_read_row:
+  title: Web Read Row
+  comment: 'ExcelOnlineSheet: Web Read Row'
+ExcelOnlineSheet.web_read_column:
+  title: Web Read Column
+  comment: 'ExcelOnlineSheet: Web Read Column'
+ExcelOnlineSheet.web_write_row:
+  title: Web Write Row
+  comment: 'ExcelOnlineSheet: Web Write Row'
+ExcelOnlineSheet.web_write_column:
+  title: Web Write Column
+  comment: 'ExcelOnlineSheet: Web Write Column'
+ExcelOnlineSheet.web_get_first_free_row_col:
+  title: Web Get First Free Row Col
+  comment: 'ExcelOnlineSheet: Web Get First Free Row Col'
+ExcelOnlineSheet.web_get_first_free_row:
+  title: Web Get First Free Row
+  comment: 'ExcelOnlineSheet: Web Get First Free Row'
+ExcelOnlineSheet.web_copy_range:
+  title: Web Copy Range
+  comment: 'ExcelOnlineSheet: Web Copy Range'
+ExcelOnlineSheet.web_paste_range:
+  title: Web Paste Range
+  comment: 'ExcelOnlineSheet: Web Paste Range'
+ExcelOnlineSheet.web_find_cells:
+  title: Web Find Cells
+  comment: 'ExcelOnlineSheet: Web Find Cells'
+ExcelOnlineSheet.web_replace_text:
+  title: Web Replace Text
+  comment: 'ExcelOnlineSheet: Web Replace Text'
+ExcelOnlineSheet.web_filter_rows:
+  title: Web Filter Rows
+  comment: 'ExcelOnlineSheet: Web Filter Rows'
+ExcelOnlineSheet.web_delete_rows_by_condition:
+  title: Web Delete Rows By Condition
+  comment: 'ExcelOnlineSheet: Web Delete Rows By Condition'
+ExcelOnlineSheet.web_export_csv:
+  title: Web Export CSV
+  comment: 'ExcelOnlineSheet: Web Export CSV'
+ExcelOnlineSheet.web_import_csv:
+  title: Web Import CSV
+  comment: 'ExcelOnlineSheet: Web Import CSV'
+ExcelOnlineSheet.web_set_cell_style:
+  title: Web Set Cell Style
+  comment: 'ExcelOnlineSheet: Web Set Cell Style'
+ExcelOnlineSheet.web_merge_cells:
+  title: Web Merge Cells
+  comment: 'ExcelOnlineSheet: Web Merge Cells'
+ExcelOnlineSheet.web_unmerge_cells:
+  title: Web Unmerge Cells
+  comment: 'ExcelOnlineSheet: Web Unmerge Cells'
+ExcelOnlineSheet.web_hide_row_col:
+  title: Web Hide Row Col
+  comment: 'ExcelOnlineSheet: Web Hide Row Col'
+ExcelOnlineSheet.web_show_row_col:
+  title: Web Show Row Col
+  comment: 'ExcelOnlineSheet: Web Show Row Col'
+ExcelOnlineSheet.web_set_row_col_size:
+  title: Web Set Row Col Size
+  comment: 'ExcelOnlineSheet: Web Set Row Col Size'
+ExcelOnlineSheet.web_batch_write_cells:
+  title: Web Batch Write Cells
+  comment: 'ExcelOnlineSheet: Web Batch Write Cells'
+ExcelOnlineSheet.web_duplicate_sheet:
+  title: Web Duplicate Sheet
+  comment: 'ExcelOnlineSheet: Web Duplicate Sheet'
+ExcelOnlineSheet.web_copy_and_paste_range:
+  title: Web Copy And Paste Range
+  comment: 'ExcelOnlineSheet: Web Copy And Paste Range'
+GoogleOnlineSheet.web_init_sheet:
+  title: Web Init Sheet
+  comment: 'GoogleOnlineSheet: Web Init Sheet'
+GoogleOnlineSheet.web_check_connection:
+  title: Web Check Connection
+  comment: 'GoogleOnlineSheet: Web Check Connection'
+GoogleOnlineSheet.web_list_sheets:
+  title: Web List Sheets
+  comment: 'GoogleOnlineSheet: Web List Sheets'
+GoogleOnlineSheet.web_select_cell:
+  title: Web Select Cell
+  comment: 'GoogleOnlineSheet: Web Select Cell'
+GoogleOnlineSheet.web_select_range:
+  title: Web Select Range
+  comment: 'GoogleOnlineSheet: Web Select Range'
+GoogleOnlineSheet.web_get_row_col_count:
+  title: Web Get Row Col Count
+  comment: 'GoogleOnlineSheet: Web Get Row Col Count'
+GoogleOnlineSheet.web_read_range:
+  title: Web Read Range
+  comment: 'GoogleOnlineSheet: Web Read Range'
+GoogleOnlineSheet.web_read_cell:
+  title: Web Read Cell
+  comment: 'GoogleOnlineSheet: Web Read Cell'
+GoogleOnlineSheet.web_write_range:
+  title: Web Write Range
+  comment: 'GoogleOnlineSheet: Web Write Range'
+GoogleOnlineSheet.web_write_cell:
+  title: Web Write Cell
+  comment: 'GoogleOnlineSheet: Web Write Cell'
+GoogleOnlineSheet.web_switch_sheet:
+  title: Web Switch Sheet
+  comment: 'GoogleOnlineSheet: Web Switch Sheet'
+GoogleOnlineSheet.web_add_sheet:
+  title: Web Add Sheet
+  comment: 'GoogleOnlineSheet: Web Add Sheet'
+GoogleOnlineSheet.web_rename_sheet:
+  title: Web Rename Sheet
+  comment: 'GoogleOnlineSheet: Web Rename Sheet'
+GoogleOnlineSheet.web_delete_sheet:
+  title: Web Delete Sheet
+  comment: 'GoogleOnlineSheet: Web Delete Sheet'
+GoogleOnlineSheet.web_clear_range:
+  title: Web Clear Range
+  comment: 'GoogleOnlineSheet: Web Clear Range'
+GoogleOnlineSheet.web_insert_row_col:
+  title: Web Insert Row Col
+  comment: 'GoogleOnlineSheet: Web Insert Row Col'
+GoogleOnlineSheet.web_delete_row_col:
+  title: Web Delete Row Col
+  comment: 'GoogleOnlineSheet: Web Delete Row Col'
+GoogleOnlineSheet.web_append_data:
+  title: Web Append Data
+  comment: 'GoogleOnlineSheet: Web Append Data'
+GoogleOnlineSheet.web_read_row:
+  title: Web Read Row
+  comment: 'GoogleOnlineSheet: Web Read Row'
+GoogleOnlineSheet.web_read_column:
+  title: Web Read Column
+  comment: 'GoogleOnlineSheet: Web Read Column'
+GoogleOnlineSheet.web_write_row:
+  title: Web Write Row
+  comment: 'GoogleOnlineSheet: Web Write Row'
+GoogleOnlineSheet.web_write_column:
+  title: Web Write Column
+  comment: 'GoogleOnlineSheet: Web Write Column'
+GoogleOnlineSheet.web_get_first_free_row_col:
+  title: Web Get First Free Row Col
+  comment: 'GoogleOnlineSheet: Web Get First Free Row Col'
+GoogleOnlineSheet.web_get_first_free_row:
+  title: Web Get First Free Row
+  comment: 'GoogleOnlineSheet: Web Get First Free Row'
+GoogleOnlineSheet.web_copy_range:
+  title: Web Copy Range
+  comment: 'GoogleOnlineSheet: Web Copy Range'
+GoogleOnlineSheet.web_paste_range:
+  title: Web Paste Range
+  comment: 'GoogleOnlineSheet: Web Paste Range'
+GoogleOnlineSheet.web_find_cells:
+  title: Web Find Cells
+  comment: 'GoogleOnlineSheet: Web Find Cells'
+GoogleOnlineSheet.web_replace_text:
+  title: Web Replace Text
+  comment: 'GoogleOnlineSheet: Web Replace Text'
+GoogleOnlineSheet.web_filter_rows:
+  title: Web Filter Rows
+  comment: 'GoogleOnlineSheet: Web Filter Rows'
+GoogleOnlineSheet.web_delete_rows_by_condition:
+  title: Web Delete Rows By Condition
+  comment: 'GoogleOnlineSheet: Web Delete Rows By Condition'
+GoogleOnlineSheet.web_export_csv:
+  title: Web Export CSV
+  comment: 'GoogleOnlineSheet: Web Export CSV'
+GoogleOnlineSheet.web_import_csv:
+  title: Web Import CSV
+  comment: 'GoogleOnlineSheet: Web Import CSV'
+GoogleOnlineSheet.web_set_cell_style:
+  title: Web Set Cell Style
+  comment: 'GoogleOnlineSheet: Web Set Cell Style'
+GoogleOnlineSheet.web_merge_cells:
+  title: Web Merge Cells
+  comment: 'GoogleOnlineSheet: Web Merge Cells'
+GoogleOnlineSheet.web_unmerge_cells:
+  title: Web Unmerge Cells
+  comment: 'GoogleOnlineSheet: Web Unmerge Cells'
+GoogleOnlineSheet.web_hide_row_col:
+  title: Web Hide Row Col
+  comment: 'GoogleOnlineSheet: Web Hide Row Col'
+GoogleOnlineSheet.web_show_row_col:
+  title: Web Show Row Col
+  comment: 'GoogleOnlineSheet: Web Show Row Col'
+GoogleOnlineSheet.web_set_row_col_size:
+  title: Web Set Row Col Size
+  comment: 'GoogleOnlineSheet: Web Set Row Col Size'
+GoogleOnlineSheet.web_batch_write_cells:
+  title: Web Batch Write Cells
+  comment: 'GoogleOnlineSheet: Web Batch Write Cells'
+GoogleOnlineSheet.web_duplicate_sheet:
+  title: Web Duplicate Sheet
+  comment: 'GoogleOnlineSheet: Web Duplicate Sheet'
+GoogleOnlineSheet.web_copy_and_paste_range:
+  title: Web Copy And Paste Range
+  comment: 'GoogleOnlineSheet: Web Copy And Paste Range'
+ShimoOnlineSheet.web_init_sheet:
+  title: Web Init Sheet
+  comment: Initialize a Shimo Docs Online Spreadsheet session (Main World bridge or
+    memory fallback).
+ShimoOnlineSheet.web_check_connection:
+  title: Web Check Connection
+  comment: Check whether the Shimo Docs Online Spreadsheet bridge connection is alive.
+ShimoOnlineSheet.web_list_sheets:
+  title: Web List Sheets
+  comment: List all worksheets in the Shimo Docs workbook.
+ShimoOnlineSheet.web_select_cell:
+  title: Web Select Cell
+  comment: Select a single cell (e.g. ``A1``).
+ShimoOnlineSheet.web_select_range:
+  title: Web Select Range
+  comment: Select a cell range (e.g. ``A1:C5``).
+ShimoOnlineSheet.web_get_row_col_count:
+  title: Web Get Row Col Count
+  comment: Get used row count and column count of the active or specified Shimo sheet.
+ShimoOnlineSheet.web_read_range:
+  title: Web Read Range
+  comment: Read a 2D matrix from ``cell_range`` or the entire used range.
+ShimoOnlineSheet.web_read_cell:
+  title: Web Read Cell
+  comment: Read a single cell value (e.g. ``A1``).
+ShimoOnlineSheet.web_write_range:
+  title: Web Write Range
+  comment: Write a 2D matrix starting at ``start_cell``.
+ShimoOnlineSheet.web_write_cell:
+  title: Web Write Cell
+  comment: Write a value to a single cell (e.g. ``B2``).
+ShimoOnlineSheet.web_switch_sheet:
+  title: Web Switch Sheet
+  comment: Switch the active worksheet to ``sheet_name``.
+ShimoOnlineSheet.web_add_sheet:
+  title: Web Add Sheet
+  comment: Add a new worksheet to the Shimo workbook.
+ShimoOnlineSheet.web_rename_sheet:
+  title: Web Rename Sheet
+  comment: Rename the active or specified worksheet.
+ShimoOnlineSheet.web_delete_sheet:
+  title: Web Delete Sheet
+  comment: Delete a worksheet by name.
+ShimoOnlineSheet.web_clear_range:
+  title: Web Clear Range
+  comment: Clear a cell range or the entire sheet when ``cell_range`` is empty.
+ShimoOnlineSheet.web_insert_row_col:
+  title: Web Insert Row Col
+  comment: Insert ``count`` blank rows or columns at 1-based ``index``.
+ShimoOnlineSheet.web_delete_row_col:
+  title: Web Delete Row Col
+  comment: Delete ``count`` rows or columns starting at 1-based ``index``.
+ShimoOnlineSheet.web_append_data:
+  title: Web Append Data
+  comment: Append 1D or 2D row data after the last used row.
+ShimoOnlineSheet.web_read_row:
+  title: Web Read Row
+  comment: Read a single row (1-based ``row_index``) as a 1D list.
+ShimoOnlineSheet.web_read_column:
+  title: Web Read Column
+  comment: Read a single column (letter or 1-based index) as a 1D list.
+ShimoOnlineSheet.web_write_row:
+  title: Web Write Row
+  comment: Write a 1D list horizontally into ``row_index`` starting at ``start_col``.
+ShimoOnlineSheet.web_write_column:
+  title: Web Write Column
+  comment: Write a 1D list vertically into ``col`` starting at ``start_row``.
+ShimoOnlineSheet.web_get_first_free_row_col:
+  title: Web Get First Free Row Col
+  comment: Return the first completely empty 1-based row and column.
+ShimoOnlineSheet.web_get_first_free_row:
+  title: Web Get First Free Row
+  comment: Return the first free 1-based row (whole sheet or within a specific column).
+ShimoOnlineSheet.web_copy_range:
+  title: Web Copy Range
+  comment: Copy a cell range into the Shimo session clipboard buffer.
+ShimoOnlineSheet.web_paste_range:
+  title: Web Paste Range
+  comment: Paste the copied clipboard buffer starting at ``target_cell``.
+ShimoOnlineSheet.web_find_cells:
+  title: Web Find Cells
+  comment: Find all cells matching ``keyword`` and return their coordinates and values.
+ShimoOnlineSheet.web_replace_text:
+  title: Web Replace Text
+  comment: Find and replace text across the sheet or ``cell_range``.
+ShimoOnlineSheet.web_filter_rows:
+  title: Web Filter Rows
+  comment: Filter rows where column ``col`` satisfies ``operator`` against ``value``.
+ShimoOnlineSheet.web_delete_rows_by_condition:
+  title: Web Delete Rows By Condition
+  comment: Delete all rows matching a column condition (deleted bottom-up to preserve
+    indices).
+ShimoOnlineSheet.web_export_csv:
+  title: Web Export CSV
+  comment: Export sheet or range data to a local UTF-8 CSV file.
+ShimoOnlineSheet.web_import_csv:
+  title: Web Import CSV
+  comment: Import a local CSV file into the Shimo sheet starting at ``start_cell``.
+ShimoOnlineSheet.web_set_cell_style:
+  title: Web Set Cell Style
+  comment: Apply font/background styles to ``cell_range``.
+ShimoOnlineSheet.web_merge_cells:
+  title: Web Merge Cells
+  comment: Merge cells in ``cell_range``.
+ShimoOnlineSheet.web_unmerge_cells:
+  title: Web Unmerge Cells
+  comment: Unmerge cells in ``cell_range``.
+ShimoOnlineSheet.web_hide_row_col:
+  title: Web Hide Row Col
+  comment: Hide rows or columns starting at 1-based ``index``.
+ShimoOnlineSheet.web_show_row_col:
+  title: Web Show Row Col
+  comment: Unhide/show rows or columns starting at 1-based ``index``.
+ShimoOnlineSheet.web_set_row_col_size:
+  title: Web Set Row Col Size
+  comment: Set row height or column width (in pixels) at 1-based ``index``.
+ShimoOnlineSheet.web_batch_write_cells:
+  title: Web Batch Write Cells
+  comment: Batch write multiple non-contiguous cells given a dict or ``[{"cell", "value"}]``
+    list.
+ShimoOnlineSheet.web_duplicate_sheet:
+  title: Web Duplicate Sheet
+  comment: Duplicate an existing Shimo worksheet into a new sheet.
+ShimoOnlineSheet.web_copy_and_paste_range:
+  title: Web Copy And Paste Range
+  comment: Copy ``source_range`` and paste directly into ``target_cell`` (supports
+    cross-sheet copy/paste).
+SynologyOfficeSheet.init_office:
+  title: Init Office
+  comment: Initialize a Synology Office Spreadsheet session (Web API Main World bridge
+    or in-memory fallback).
+SynologyOfficeSheet.read_cell:
+  title: Read Cell
+  comment: Read a single cell value (e.g. ``A1``) from a Synology Office sheet.
+SynologyOfficeSheet.write_cell:
+  title: Write Cell
+  comment: Write a value to a single cell (e.g. ``B2``) in a Synology Office sheet.
+SynologyOfficeSheet.clear_cells:
+  title: Clear Cells
+  comment: Clear a single cell, A1 range (e.g. ``A1:C5``), or entire sheet when ``cell_range``
+    is empty.
+SynologyOfficeSheet.get_sheet_data:
+  title: Get Sheet Data
+  comment: Read a 2D matrix from ``cell_range`` or the entire used range of a Synology
+    Office sheet.
+SynologyOfficeSheet.set_sheet_data:
+  title: Set Sheet Data
+  comment: Write a 2D table matrix starting at ``start_cell`` (optionally clearing
+    existing data first).
+SynologyOfficeSheet.batch_write_cells:
+  title: Batch Write Cells
+  comment: 'Batch write multiple cells given a ``{"A1": val, ...}`` dict or ``[{"cell":
+    "A1", "value": val}]`` list.'
+SynologyOfficeSheet.get_row_col_count:
+  title: Get Row Col Count
+  comment: Return total used rows and columns of the active or specified Synology
+    Office sheet.
+SynologyOfficeSheet.list_sheets:
+  title: List Sheets
+  comment: List metadata (index, name, active flag, row_count, col_count) for all
+    sheets.
+SynologyOfficeSheet.append_rows:
+  title: Append Rows
+  comment: Append one row (1D list) or multiple rows (2D list) after the last used
+    row.
+SynologyOfficeSheet.add_sheet:
+  title: Add Sheet
+  comment: Add a new worksheet to the Synology Office workbook.
+SynologyOfficeSheet.switch_sheet:
+  title: Switch Sheet
+  comment: Switch the active worksheet to ``sheet_name``.
+SynologyOfficeSheet.delete_sheet:
+  title: Delete Sheet
+  comment: Delete a worksheet by name (cannot delete the last remaining sheet).
+SynologyOfficeSheet.rename_sheet:
+  title: Rename Sheet
+  comment: Rename the active or specified worksheet to ``new_name``.
+SynologyOfficeSheet.duplicate_sheet:
+  title: Duplicate Sheet
+  comment: Duplicate an existing worksheet into a new sheet.
+SynologyOfficeSheet.copy_cells:
+  title: Copy Cells
+  comment: Copy cell range values into the Synology Office session clipboard buffer.
+SynologyOfficeSheet.paste_cells:
+  title: Paste Cells
+  comment: Paste previously copied cell range data starting at ``target_cell``.
+SynologyOfficeSheet.copy_and_paste_cells:
+  title: Copy And Paste Cells
+  comment: Copy ``source_range`` and paste directly into ``target_cell`` (supports
+    cross-sheet copy/paste).
+SynologyOfficeSheet.check_connection:
+  title: Check Connection
+  comment: Check whether the Synology Office Spreadsheet bridge connection is alive.
+SynologyOfficeSheet.select_cell:
+  title: Select Cell
+  comment: Select a single cell (e.g. ``A1``) in a Synology Office sheet.
+SynologyOfficeSheet.select_range:
+  title: Select Range
+  comment: Select a cell range (e.g. ``A1:C5``) in a Synology Office sheet.
+SynologyOfficeSheet.read_row:
+  title: Read Row
+  comment: Read a single row (1-based ``row_index``) as a 1D list.
+SynologyOfficeSheet.read_column:
+  title: Read Column
+  comment: Read a single column (letter or 1-based index) as a 1D list.
+SynologyOfficeSheet.write_row:
+  title: Write Row
+  comment: Write a 1D list horizontally into ``row_index`` starting at ``start_col``.
+SynologyOfficeSheet.write_column:
+  title: Write Column
+  comment: Write a 1D list vertically into ``col`` starting at ``start_row``.
+SynologyOfficeSheet.get_first_free_row_col:
+  title: Get First Free Row Col
+  comment: Return the first completely empty 1-based row and column.
+SynologyOfficeSheet.get_first_free_row:
+  title: Get First Free Row
+  comment: Return the first free 1-based row (whole sheet or within a specific column).
+SynologyOfficeSheet.find_cells:
+  title: Find Cells
+  comment: Find all cells matching ``keyword`` and return their coordinates and values.
+SynologyOfficeSheet.replace_text:
+  title: Replace Text
+  comment: Find and replace text across the sheet or ``cell_range``.
+SynologyOfficeSheet.filter_rows:
+  title: Filter Rows
+  comment: Filter rows where column ``col`` satisfies ``operator`` against ``value``.
+SynologyOfficeSheet.delete_rows_by_condition:
+  title: Delete Rows By Condition
+  comment: Delete all rows matching a column condition (deleted bottom-up to preserve
+    indices).
+SynologyOfficeSheet.export_csv:
+  title: Export CSV
+  comment: Export sheet or range data to a local UTF-8 CSV file.
+SynologyOfficeSheet.import_csv:
+  title: Import CSV
+  comment: Import a local CSV file into the Synology Office sheet starting at ``start_cell``.
+SynologyOfficeSheet.insert_row_col:
+  title: Insert Row Col
+  comment: Insert ``count`` blank rows or columns at 1-based ``index``.
+SynologyOfficeSheet.delete_row_col:
+  title: Delete Row Col
+  comment: Delete ``count`` rows or columns starting at 1-based ``index``.
+SynologyOfficeSheet.set_cell_style:
+  title: Set Cell Style
+  comment: Apply font/background styles to ``cell_range``.
+SynologyOfficeSheet.merge_cells:
+  title: Merge Cells
+  comment: Merge cells in ``cell_range``.
+SynologyOfficeSheet.unmerge_cells:
+  title: Unmerge Cells
+  comment: Unmerge cells in ``cell_range``.
+SynologyOfficeSheet.hide_row_col:
+  title: Hide Row Col
+  comment: Hide rows or columns starting at 1-based ``index``.
+SynologyOfficeSheet.show_row_col:
+  title: Show Row Col
+  comment: Unhide/show rows or columns starting at 1-based ``index``.
+SynologyOfficeSheet.set_row_col_size:
+  title: Set Row Col Size
+  comment: Set row height or column width (in pixels) at 1-based ``index``.
+TencentOnlineSheet.web_init_sheet:
+  title: Web Init Sheet
+  comment: 'TencentOnlineSheet: Web Init Sheet'
+TencentOnlineSheet.web_check_connection:
+  title: Web Check Connection
+  comment: 'TencentOnlineSheet: Web Check Connection'
+TencentOnlineSheet.web_list_sheets:
+  title: Web List Sheets
+  comment: 'TencentOnlineSheet: Web List Sheets'
+TencentOnlineSheet.web_select_cell:
+  title: Web Select Cell
+  comment: 'TencentOnlineSheet: Web Select Cell'
+TencentOnlineSheet.web_select_range:
+  title: Web Select Range
+  comment: 'TencentOnlineSheet: Web Select Range'
+TencentOnlineSheet.web_get_row_col_count:
+  title: Web Get Row Col Count
+  comment: 'TencentOnlineSheet: Web Get Row Col Count'
+TencentOnlineSheet.web_read_range:
+  title: Web Read Range
+  comment: 'TencentOnlineSheet: Web Read Range'
+TencentOnlineSheet.web_read_cell:
+  title: Web Read Cell
+  comment: 'TencentOnlineSheet: Web Read Cell'
+TencentOnlineSheet.web_write_range:
+  title: Web Write Range
+  comment: 'TencentOnlineSheet: Web Write Range'
+TencentOnlineSheet.web_write_cell:
+  title: Web Write Cell
+  comment: 'TencentOnlineSheet: Web Write Cell'
+TencentOnlineSheet.web_switch_sheet:
+  title: Web Switch Sheet
+  comment: 'TencentOnlineSheet: Web Switch Sheet'
+TencentOnlineSheet.web_add_sheet:
+  title: Web Add Sheet
+  comment: 'TencentOnlineSheet: Web Add Sheet'
+TencentOnlineSheet.web_rename_sheet:
+  title: Web Rename Sheet
+  comment: 'TencentOnlineSheet: Web Rename Sheet'
+TencentOnlineSheet.web_delete_sheet:
+  title: Web Delete Sheet
+  comment: 'TencentOnlineSheet: Web Delete Sheet'
+TencentOnlineSheet.web_clear_range:
+  title: Web Clear Range
+  comment: 'TencentOnlineSheet: Web Clear Range'
+TencentOnlineSheet.web_insert_row_col:
+  title: Web Insert Row Col
+  comment: 'TencentOnlineSheet: Web Insert Row Col'
+TencentOnlineSheet.web_delete_row_col:
+  title: Web Delete Row Col
+  comment: 'TencentOnlineSheet: Web Delete Row Col'
+TencentOnlineSheet.web_append_data:
+  title: Web Append Data
+  comment: 'TencentOnlineSheet: Web Append Data'
+TencentOnlineSheet.web_read_row:
+  title: Web Read Row
+  comment: 'TencentOnlineSheet: Web Read Row'
+TencentOnlineSheet.web_read_column:
+  title: Web Read Column
+  comment: 'TencentOnlineSheet: Web Read Column'
+TencentOnlineSheet.web_write_row:
+  title: Web Write Row
+  comment: 'TencentOnlineSheet: Web Write Row'
+TencentOnlineSheet.web_write_column:
+  title: Web Write Column
+  comment: 'TencentOnlineSheet: Web Write Column'
+TencentOnlineSheet.web_get_first_free_row_col:
+  title: Web Get First Free Row Col
+  comment: 'TencentOnlineSheet: Web Get First Free Row Col'
+TencentOnlineSheet.web_get_first_free_row:
+  title: Web Get First Free Row
+  comment: 'TencentOnlineSheet: Web Get First Free Row'
+TencentOnlineSheet.web_copy_range:
+  title: Web Copy Range
+  comment: 'TencentOnlineSheet: Web Copy Range'
+TencentOnlineSheet.web_paste_range:
+  title: Web Paste Range
+  comment: 'TencentOnlineSheet: Web Paste Range'
+TencentOnlineSheet.web_find_cells:
+  title: Web Find Cells
+  comment: 'TencentOnlineSheet: Web Find Cells'
+TencentOnlineSheet.web_replace_text:
+  title: Web Replace Text
+  comment: 'TencentOnlineSheet: Web Replace Text'
+TencentOnlineSheet.web_filter_rows:
+  title: Web Filter Rows
+  comment: 'TencentOnlineSheet: Web Filter Rows'
+TencentOnlineSheet.web_delete_rows_by_condition:
+  title: Web Delete Rows By Condition
+  comment: 'TencentOnlineSheet: Web Delete Rows By Condition'
+TencentOnlineSheet.web_export_csv:
+  title: Web Export CSV
+  comment: 'TencentOnlineSheet: Web Export CSV'
+TencentOnlineSheet.web_import_csv:
+  title: Web Import CSV
+  comment: 'TencentOnlineSheet: Web Import CSV'
+TencentOnlineSheet.web_set_cell_style:
+  title: Web Set Cell Style
+  comment: 'TencentOnlineSheet: Web Set Cell Style'
+TencentOnlineSheet.web_merge_cells:
+  title: Web Merge Cells
+  comment: 'TencentOnlineSheet: Web Merge Cells'
+TencentOnlineSheet.web_unmerge_cells:
+  title: Web Unmerge Cells
+  comment: 'TencentOnlineSheet: Web Unmerge Cells'
+TencentOnlineSheet.web_hide_row_col:
+  title: Web Hide Row Col
+  comment: 'TencentOnlineSheet: Web Hide Row Col'
+TencentOnlineSheet.web_show_row_col:
+  title: Web Show Row Col
+  comment: 'TencentOnlineSheet: Web Show Row Col'
+TencentOnlineSheet.web_set_row_col_size:
+  title: Web Set Row Col Size
+  comment: 'TencentOnlineSheet: Web Set Row Col Size'
+TencentOnlineSheet.web_batch_write_cells:
+  title: Web Batch Write Cells
+  comment: 'TencentOnlineSheet: Web Batch Write Cells'
+TencentOnlineSheet.web_duplicate_sheet:
+  title: Web Duplicate Sheet
+  comment: 'TencentOnlineSheet: Web Duplicate Sheet'
+TencentOnlineSheet.web_copy_and_paste_range:
+  title: Web Copy And Paste Range
+  comment: 'TencentOnlineSheet: Web Copy And Paste Range'

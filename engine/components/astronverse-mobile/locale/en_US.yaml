@@ -1,10 +1,47 @@
-MobileDevice.list_devices: "List Connected Mobile Devices"
-MobileDevice.start_app: "Start Mobile App"
-MobileDevice.stop_app: "Stop Mobile App"
-MobileDevice.tap: "Tap Screen Coordinates"
-MobileDevice.swipe: "Swipe Screen"
-MobileDevice.input_text: "Input Text on Device"
-MobileDevice.press_key: "Send Android Keyevent"
-MobileDevice.take_screenshot: "Capture Mobile Screenshot"
-MobileDevice.dump_ui_hierarchy: "Dump Mobile UI Hierarchy"
-MobileDevice.tap_element_by_text: "Tap UI Element by Text"
+MobileDevice.list_devices: List Connected Mobile Devices
+MobileDevice.start_app: Start Mobile App
+MobileDevice.stop_app: Stop Mobile App
+MobileDevice.tap: Tap Screen Coordinates
+MobileDevice.swipe: Swipe Screen
+MobileDevice.input_text: Input Text on Device
+MobileDevice.press_key: Send Android Keyevent
+MobileDevice.take_screenshot: Capture Mobile Screenshot
+MobileDevice.dump_ui_hierarchy: Dump Mobile UI Hierarchy
+MobileDevice.tap_element_by_text: Tap UI Element by Text
+MobileDevice.contains_element_or_text: Contains Element Or Text
+MobileDevice.image_exists: Image Exists
+MobileDevice.find_similar_elements: Find Similar Elements
+MobileDevice.loop_similar_elements: Loop Similar Elements
+MobileDevice.connect_device: Connect Device
+MobileDevice.disconnect_device: Disconnect Device
+MobileDevice.wait_image: Wait Image
+MobileDevice.wait_element: Wait Element
+MobileDevice.get_element: Get Element
+MobileDevice.get_element_info: Get Element Info
+MobileDevice.screenshot_element: Screenshot Element
+MobileDevice.list_users: List Users
+MobileDevice.get_clipboard: Get Clipboard
+MobileDevice.set_clipboard: Set Clipboard
+MobileDevice.get_screen_orientation: Get Screen Orientation
+MobileDevice.set_screen_orientation: Set Screen Orientation
+MobileDevice.set_screen_lock: Set Screen Lock
+MobileDevice.push_file: Push File
+MobileDevice.pull_file: Pull File
+MobileDevice.get_device_info: Get Device Info
+MobileDevice.install_apk: Install Apk
+MobileDevice.delete_folder: Delete Folder
+MobileDevice.create_folder: Create Folder
+MobileDevice.delete_file: Delete File
+MobileDevice.rename_folder: Rename Folder
+MobileDevice.rename_file: Rename File
+MobileDevice.folder_exists: Folder Exists
+MobileDevice.file_exists: File Exists
+MobileDevice.list_folders: List Folders
+MobileDevice.list_files: List Files
+MobileDevice.refresh_media_file: Refresh Media File
+MobileDevice.run_adb_command: Run Adb Command
+MobileDevice.wake_screen: Wake Screen
+MobileDevice.lazy_load_xpath: Lazy Load Xpath
+MobileDevice.lazy_load_elements: Lazy Load Elements
+MobileDevice.click: Click
+MobileDevice.scroll_long_screenshot: Scroll Long Screenshot

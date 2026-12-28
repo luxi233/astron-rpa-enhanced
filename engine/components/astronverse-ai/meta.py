@@ -10,6 +10,7 @@ from astronverse.ai.ai_ops import AIOps
 from astronverse.ai.chat import ChatAI
 from astronverse.ai.contract import ContractAI
 from astronverse.ai.document import DocumentAI
+from astronverse.ai.offline_nlp import OfflineNLP
 from astronverse.ai.recruit import RecruitAI
 from astronverse.ai.screen_agent import ScreenAgent
 from astronverse.ai.semantic import SemanticAI
@@ -30,6 +31,7 @@ if __name__ == "__main__":
     atomicMg.register(ScreenAgent, version=version)
     atomicMg.register(AIOps, version=version)
     atomicMg.register(VoiceAssistant, version=version)
+    atomicMg.register(OfflineNLP, version=version)
     atomicMg.meta("meta.json")
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

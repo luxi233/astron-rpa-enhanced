@@ -1,18 +1,50 @@
-WpsOnlineSheet.web_open_sheet: "Open WPS Online Sheet (Web)"
-WpsOnlineSheet.web_select_range: "Select Range via Name Box (Web)"
-WpsOnlineSheet.web_read_range: "Read Range (Web TSV)"
-WpsOnlineSheet.web_write_range: "Write Range (Web TSV)"
-WpsOnlineSheet.web_list_sheets: "List Sheet Tabs (Web)"
-WpsOnlineSheet.web_switch_sheet: "Switch or Create Sheet Tab (Web)"
-WpsOnlineSheet.airscript_invoke: "Invoke KDocs AirScript Webhook"
-WpsOnlineSheet.airscript_read_range: "Read Range (AirScript)"
-WpsOnlineSheet.airscript_write_range: "Write Range (AirScript)"
-WpsOnlineSheet.airscript_append_rows: "Append Rows (AirScript)"
-WpsOnlineSheet.airscript_insert_rows: "Insert Rows (AirScript)"
-WpsOnlineSheet.airscript_delete_rows: "Delete Rows (AirScript)"
-WpsOnlineSheet.airscript_clear_range: "Clear Range (AirScript)"
-WpsOnlineSheet.airscript_find_replace: "Find and Replace (AirScript)"
-WpsOnlineSheet.airscript_list_sheets: "List Worksheets (AirScript)"
-WpsOnlineSheet.generate_airscript_template: "Generate AirScript Bridge Template"
-WpsOnlineSheet.openapi_read_range: "Read Range (WPS OpenAPI)"
-WpsOnlineSheet.openapi_write_range: "Write Range (WPS OpenAPI)"
+WpsOnlineSheet.web_open_sheet: Open WPS Online Sheet (Web)
+WpsOnlineSheet.web_select_range: Select Range via Name Box (Web)
+WpsOnlineSheet.web_read_range: Read Range (Web TSV)
+WpsOnlineSheet.web_write_range: Write Range (Web TSV)
+WpsOnlineSheet.web_list_sheets: List Sheet Tabs (Web)
+WpsOnlineSheet.web_switch_sheet: Switch or Create Sheet Tab (Web)
+WpsOnlineSheet.airscript_invoke: Invoke KDocs AirScript Webhook
+WpsOnlineSheet.airscript_read_range: Read Range (AirScript)
+WpsOnlineSheet.airscript_write_range: Write Range (AirScript)
+WpsOnlineSheet.airscript_append_rows: Append Rows (AirScript)
+WpsOnlineSheet.airscript_insert_rows: Insert Rows (AirScript)
+WpsOnlineSheet.airscript_delete_rows: Delete Rows (AirScript)
+WpsOnlineSheet.airscript_clear_range: Clear Range (AirScript)
+WpsOnlineSheet.airscript_find_replace: Find and Replace (AirScript)
+WpsOnlineSheet.airscript_list_sheets: List Worksheets (AirScript)
+WpsOnlineSheet.generate_airscript_template: Generate AirScript Bridge Template
+WpsOnlineSheet.openapi_read_range: Read Range (WPS OpenAPI)
+WpsOnlineSheet.openapi_write_range: Write Range (WPS OpenAPI)
+WpsOnlineSheet.web_init_sheet: Web Init Sheet
+WpsOnlineSheet.web_check_connection: Web Check Connection
+WpsOnlineSheet.web_read_cell: Web Read Cell
+WpsOnlineSheet.web_read_row: Web Read Row
+WpsOnlineSheet.web_read_column: Web Read Column
+WpsOnlineSheet.web_write_cell: Web Write Cell
+WpsOnlineSheet.web_write_row: Web Write Row
+WpsOnlineSheet.web_write_column: Web Write Column
+WpsOnlineSheet.web_add_sheet: Web Add Sheet
+WpsOnlineSheet.web_delete_sheet: Web Delete Sheet
+WpsOnlineSheet.web_rename_sheet: Web Rename Sheet
+WpsOnlineSheet.web_get_row_col_count: Web Get Row Col Count
+WpsOnlineSheet.web_get_first_free_row_col: Web Get First Free Row Col
+WpsOnlineSheet.web_get_first_free_row: Web Get First Free Row
+WpsOnlineSheet.web_delete_row_col: Web Delete Row Col
+WpsOnlineSheet.web_insert_row_col: Web Insert Row Col
+WpsOnlineSheet.web_copy_range: Web Copy Range
+WpsOnlineSheet.web_paste_range: Web Paste Range
+WpsOnlineSheet.web_clear_range: Web Clear Range
+WpsOnlineSheet.web_append_data: Web Append Data
+WpsOnlineSheet.web_find_cells: Web Find Cells
+WpsOnlineSheet.web_replace_text: Web Replace Text
+WpsOnlineSheet.web_filter_rows: Web Filter Rows
+WpsOnlineSheet.web_delete_rows_by_condition: Web Delete Rows By Condition
+WpsOnlineSheet.web_export_csv: Web Export CSV
+WpsOnlineSheet.web_import_csv: Web Import CSV
+WpsOnlineSheet.web_set_cell_style: Web Set Cell Style
+WpsOnlineSheet.web_merge_cells: Web Merge Cells
+WpsOnlineSheet.web_unmerge_cells: Web Unmerge Cells
+WpsOnlineSheet.web_hide_row_col: Web Hide Row Col
+WpsOnlineSheet.web_show_row_col: Web Show Row Col
+WpsOnlineSheet.web_set_row_col_size: Web Set Row Col Size

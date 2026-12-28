@@ -1,18 +1,50 @@
-WpsOnlineSheet.web_open_sheet: "打开WPS在线表格(网页模式)"
-WpsOnlineSheet.web_select_range: "名称框选中区域(网页模式)"
-WpsOnlineSheet.web_read_range: "读取区域数据(网页模式)"
-WpsOnlineSheet.web_write_range: "写入区域数据(网页模式)"
-WpsOnlineSheet.web_list_sheets: "获取工作表列表(网页模式)"
-WpsOnlineSheet.web_switch_sheet: "切换或新建工作表(网页模式)"
-WpsOnlineSheet.airscript_invoke: "调用金山文档AirScript脚本"
-WpsOnlineSheet.airscript_read_range: "读取区域数据(AirScript)"
-WpsOnlineSheet.airscript_write_range: "写入区域数据(AirScript)"
-WpsOnlineSheet.airscript_append_rows: "追加行数据(AirScript)"
-WpsOnlineSheet.airscript_insert_rows: "插入行数据(AirScript)"
-WpsOnlineSheet.airscript_delete_rows: "删除指定行(AirScript)"
-WpsOnlineSheet.airscript_clear_range: "清空区域内容(AirScript)"
-WpsOnlineSheet.airscript_find_replace: "查找并替换文本(AirScript)"
-WpsOnlineSheet.airscript_list_sheets: "获取工作表列表(AirScript)"
-WpsOnlineSheet.generate_airscript_template: "生成AirScript服务端脚本模板"
-WpsOnlineSheet.openapi_read_range: "读取区域数据(WPS企业API)"
-WpsOnlineSheet.openapi_write_range: "写入区域数据(WPS企业API)"
+WpsOnlineSheet.web_open_sheet: 打开WPS在线表格(网页模式)
+WpsOnlineSheet.web_select_range: 名称框选中区域(网页模式)
+WpsOnlineSheet.web_read_range: 读取区域数据(网页模式)
+WpsOnlineSheet.web_write_range: 写入区域数据(网页模式)
+WpsOnlineSheet.web_list_sheets: 获取工作表列表(网页模式)
+WpsOnlineSheet.web_switch_sheet: 切换或新建工作表(网页模式)
+WpsOnlineSheet.airscript_invoke: 调用金山文档AirScript脚本
+WpsOnlineSheet.airscript_read_range: 读取区域数据(AirScript)
+WpsOnlineSheet.airscript_write_range: 写入区域数据(AirScript)
+WpsOnlineSheet.airscript_append_rows: 追加行数据(AirScript)
+WpsOnlineSheet.airscript_insert_rows: 插入行数据(AirScript)
+WpsOnlineSheet.airscript_delete_rows: 删除指定行(AirScript)
+WpsOnlineSheet.airscript_clear_range: 清空区域内容(AirScript)
+WpsOnlineSheet.airscript_find_replace: 查找并替换文本(AirScript)
+WpsOnlineSheet.airscript_list_sheets: 获取工作表列表(AirScript)
+WpsOnlineSheet.generate_airscript_template: 生成AirScript服务端脚本模板
+WpsOnlineSheet.openapi_read_range: 读取区域数据(WPS企业API)
+WpsOnlineSheet.openapi_write_range: 写入区域数据(WPS企业API)
+WpsOnlineSheet.web_init_sheet: WPS 表格初始化
+WpsOnlineSheet.web_check_connection: 检查已初始化的 WPS 网页对象连接是否有效
+WpsOnlineSheet.web_read_cell: 读取指定单元格的内容
+WpsOnlineSheet.web_read_row: 读取指定行的数据列表
+WpsOnlineSheet.web_read_column: 读取指定列的数据列表
+WpsOnlineSheet.web_write_cell: 向指定单元格写入内容
+WpsOnlineSheet.web_write_row: 按行写入一维数据列表到指定行
+WpsOnlineSheet.web_write_column: 按列写入一维数据列表到指定列
+WpsOnlineSheet.web_add_sheet: 添加一个新的 WPS Sheet 页并激活
+WpsOnlineSheet.web_delete_sheet: 删除指定名称的 WPS Sheet 页
+WpsOnlineSheet.web_rename_sheet: 重命名 WPS Sheet 页
+WpsOnlineSheet.web_get_row_col_count: 网页获取行列统计数量
+WpsOnlineSheet.web_get_first_free_row_col: 网页获取首个free行列
+WpsOnlineSheet.web_get_first_free_row: 获取整个工作表或指定列的第一个可用空行行号
+WpsOnlineSheet.web_delete_row_col: 删除 WPS 表格中的指定行或列
+WpsOnlineSheet.web_insert_row_col: 在 WPS 表格指定位置插入一行/多行或一列/多列
+WpsOnlineSheet.web_copy_range: 拷贝 WPS 表格指定区域
+WpsOnlineSheet.web_paste_range: 粘贴到 WPS 表格指定目标单元格
+WpsOnlineSheet.web_clear_range: 清空 WPS 表格指定区域的内容或格式
+WpsOnlineSheet.web_append_data: 向 WPS 表格末尾第一个可用空行追加一行或多行数据
+WpsOnlineSheet.web_find_cells: 网页查找单元格
+WpsOnlineSheet.web_replace_text: 在WPS表格指定区域或全表中批量查找并替换文本
+WpsOnlineSheet.web_filter_rows: 网页筛选行
+WpsOnlineSheet.web_delete_rows_by_condition: 按指定列条件批量删除WPS表格匹配行
+WpsOnlineSheet.web_export_csv: 将WPS表格指定区域或整个工作表导出为本地 CSV 文件
+WpsOnlineSheet.web_import_csv: 将本地 CSV 文件批量导入WPS表格
+WpsOnlineSheet.web_set_cell_style: 设置WPS 表格指定区域单元格的背景色与字体颜色
+WpsOnlineSheet.web_merge_cells: 合并WPS 表格指定单元格区域
+WpsOnlineSheet.web_unmerge_cells: 取消合并WPS 表格指定单元格区域
+WpsOnlineSheet.web_hide_row_col: 隐藏WPS 表格指定的行或列
+WpsOnlineSheet.web_show_row_col: 取消隐藏
+WpsOnlineSheet.web_set_row_col_size: 设置WPS 表格指定行高或列宽

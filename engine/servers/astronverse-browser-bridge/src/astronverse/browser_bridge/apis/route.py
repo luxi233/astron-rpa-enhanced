@@ -12,9 +12,13 @@ def handler(app: FastAPI):
     app.add_exception_handler(BaseException, http_base_exception)
     app.add_exception_handler(Exception, http_exception)
 
-    # 添加全局中间件
+    # 添加全局中间件（仅允许本机环回与浏览器扩展来源）
     app.add_middleware(
-        CORSMiddleware, allow_origins=["*"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"]
+        CORSMiddleware,
+        allow_origin_regex=r"^(https?://(127\.0\.0\.1|localhost)(:\d+)?|(chrome|moz|edge)-extension://.+)$",
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
     )
 
     # 绑定websocket路由

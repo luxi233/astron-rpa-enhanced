@@ -1,24 +1,657 @@
 CloudSheet.google_read_range:
-  title: "Google Sheets读取区域"
-  comment: "通过 Google Sheets API v4 读取指定 A1 区域二维数据（支持直接传 URL 或 ID）"
+  title: Google Sheets读取区域
+  comment: 通过 Google Sheets API v4 读取指定 A1 区域二维数据（支持直接传 URL 或 ID）
 CloudSheet.google_write_range:
-  title: "Google Sheets写入区域"
-  comment: "通过 Google Sheets API v4 写入指定 A1 区域二维数据"
+  title: Google Sheets写入区域
+  comment: 通过 Google Sheets API v4 写入指定 A1 区域二维数据
 CloudSheet.google_append_rows:
-  title: "Google Sheets追加多行"
-  comment: "向 Google Sheets 表尾追加多行记录"
+  title: Google Sheets追加多行
+  comment: 向 Google Sheets 表尾追加多行记录
 CloudSheet.google_batch_clear:
-  title: "Google Sheets批量清空区域"
-  comment: "批量清空 Google Sheets 中一个或多个 A1 区域内容"
+  title: Google Sheets批量清空区域
+  comment: 批量清空 Google Sheets 中一个或多个 A1 区域内容
 CloudSheet.google_list_sheets:
-  title: "Google Sheets获取工作表列表"
-  comment: "列出 Google Sheets 文档内全部工作表名称与 ID"
+  title: Google Sheets获取工作表列表
+  comment: 列出 Google Sheets 文档内全部工作表名称与 ID
 CloudSheet.tencent_read_range:
-  title: "腾讯文档表格读取区域"
-  comment: "通过腾讯文档开放平台接口读取在线表格指定区域"
+  title: 腾讯文档表格读取区域
+  comment: 通过腾讯文档开放平台接口读取在线表格指定区域
 CloudSheet.tencent_write_range:
-  title: "腾讯文档表格写入区域"
-  comment: "通过腾讯文档开放平台接口写入在线表格指定区域"
+  title: 腾讯文档表格写入区域
+  comment: 通过腾讯文档开放平台接口写入在线表格指定区域
 CloudSheet.tencent_list_sheets:
-  title: "腾讯文档获取工作表列表"
-  comment: "列出腾讯文档在线表格的全部工作表元信息"
+  title: 腾讯文档获取工作表列表
+  comment: 列出腾讯文档在线表格的全部工作表元信息
+CloudSheet.google_get_credentials:
+  title: Google表格获取凭据
+  comment: CloudSheet - Google表格获取凭据
+CloudSheet.google_get_client:
+  title: Google表格获取client
+  comment: CloudSheet - Google表格获取client
+CloudSheet.google_get_used_dimensions:
+  title: Google表格获取useddimensions
+  comment: CloudSheet - Google表格获取useddimensions
+CloudSheet.google_add_sheet:
+  title: Google表格新增工作表
+  comment: CloudSheet - Google表格新增工作表
+CloudSheet.google_delete_sheet:
+  title: Google表格删除工作表
+  comment: CloudSheet - Google表格删除工作表
+ExcelOnlineSheet.web_init_sheet:
+  title: Excel在线表格初始化
+  comment: Excel在线表格初始化：与已打开的 Excel Online 网页建立免 OAuth 网页端 API 交互连接。
+ExcelOnlineSheet.web_check_connection:
+  title: 检查已初始化的 Excel 在线表格对象连接是否有效
+  comment: 检查已初始化的 Excel 在线表格对象连接是否有效。
+ExcelOnlineSheet.web_list_sheets:
+  title: 获取 Excel 在线表格的所有 Sheet 页名称列表
+  comment: 获取 Excel 在线表格的所有 Sheet 页名称列表。
+ExcelOnlineSheet.web_select_cell:
+  title: 选中 Excel 在线表格中的指定单元格
+  comment: 选中 Excel 在线表格中的指定单元格（如 A1）。
+ExcelOnlineSheet.web_select_range:
+  title: 选中 Excel 在线表格中的指定区域
+  comment: 选中 Excel 在线表格中的指定区域（如 A1:D10）。
+ExcelOnlineSheet.web_get_row_col_count:
+  title: 网页获取行列统计数量
+  comment: 读取 Excel 在线表格当前或指定 Sheet 页的已使用总行数与总列数。
+ExcelOnlineSheet.web_read_range:
+  title: 读取 Excel 在线表格指定区域
+  comment: 读取 Excel 在线表格指定区域（留空则读取整个已使用区域）的二维数据。
+ExcelOnlineSheet.web_read_cell:
+  title: 读取 Excel 在线表格指定单元格的内容
+  comment: 读取 Excel 在线表格指定单元格的内容。
+ExcelOnlineSheet.web_write_range:
+  title: 网页写入区域
+  comment: 向 Excel 在线表格指定单元格或区域写入一维或二维数据。
+ExcelOnlineSheet.web_write_cell:
+  title: 向 Excel 在线表格指定单元格写入内容
+  comment: 向 Excel 在线表格指定单元格写入内容。
+ExcelOnlineSheet.web_switch_sheet:
+  title: 网页切换工作表
+  comment: 切换/激活指定名称的 Excel 在线表格 Sheet 页。
+ExcelOnlineSheet.web_add_sheet:
+  title: 添加一个新的 Excel 在线表格 Sheet 页
+  comment: 添加一个新的 Excel 在线表格 Sheet 页（可选指定名称）。
+ExcelOnlineSheet.web_rename_sheet:
+  title: 重命名 Excel 在线表格 Sheet 页
+  comment: 重命名 Excel 在线表格 Sheet 页（old_name 留空则重命名当前激活表）。
+ExcelOnlineSheet.web_delete_sheet:
+  title: 删除指定名称的 Excel 在线表格 Sheet 页
+  comment: 删除指定名称的 Excel 在线表格 Sheet 页。
+ExcelOnlineSheet.web_clear_range:
+  title: 清空 Excel 在线表格指定区域的内容或格式
+  comment: 清空 Excel 在线表格指定区域的内容或格式。
+ExcelOnlineSheet.web_insert_row_col:
+  title: 在 Excel 在线表格指定位置插入行或列
+  comment: 在 Excel 在线表格指定位置插入行或列。
+ExcelOnlineSheet.web_delete_row_col:
+  title: 删除 Excel 在线表格指定位置的行或列
+  comment: 删除 Excel 在线表格指定位置的行或列。
+ExcelOnlineSheet.web_append_data:
+  title: 网页追加data
+  comment: 向 Excel 在线表格末尾第一个可用空行追加一行或多行数据。
+ExcelOnlineSheet.web_read_row:
+  title: 读取 Excel 在线表格指定行的一维数据列表
+  comment: 读取 Excel 在线表格指定行的一维数据列表。
+ExcelOnlineSheet.web_read_column:
+  title: 读取 Excel 在线表格指定列的一维数据列表
+  comment: 读取 Excel 在线表格指定列的一维数据列表。
+ExcelOnlineSheet.web_write_row:
+  title: 向 Excel 在线表格指定行按行写入一维数据列表
+  comment: 向 Excel 在线表格指定行按行写入一维数据列表。
+ExcelOnlineSheet.web_write_column:
+  title: 向 Excel 在线表格指定列按列写入一维数据列表
+  comment: 向 Excel 在线表格指定列按列写入一维数据列表。
+ExcelOnlineSheet.web_get_first_free_row_col:
+  title: 网页获取首个free行列
+  comment: 获取 Excel 在线表格工作表第一个可用空行行号和空列列号。
+ExcelOnlineSheet.web_get_first_free_row:
+  title: 网页获取首个free行
+  comment: 获取 Excel 在线表格整个工作表或指定列的第一个可用空行行号（从 1 开始）。
+ExcelOnlineSheet.web_copy_range:
+  title: 拷贝 Excel 在线表格指定区域数据到内置剪切板缓存
+  comment: 拷贝 Excel 在线表格指定区域数据到内置剪切板缓存。
+ExcelOnlineSheet.web_paste_range:
+  title: 网页粘贴区域
+  comment: 将最近一次拷贝的区域数据粘贴到 Excel 在线表格指定目标起始单元格。
+ExcelOnlineSheet.web_find_cells:
+  title: 网页查找单元格
+  comment: 在 Excel 在线表格中按包含/精确/正则查找单元格，返回所有匹配位置与内容列表。
+ExcelOnlineSheet.web_replace_text:
+  title: 网页替换文本
+  comment: 在 Excel 在线表格指定区域或全表中批量查找并替换文本。
+ExcelOnlineSheet.web_filter_rows:
+  title: 网页筛选行
+  comment: 按指定列条件筛选 Excel 在线表格行数据，返回匹配的行号与整行内容列表。
+ExcelOnlineSheet.web_delete_rows_by_condition:
+  title: 按指定列条件批量删除 Excel 在线表格匹配行
+  comment: 按指定列条件批量删除 Excel 在线表格匹配行（自动倒序删除避免行号错位）。
+ExcelOnlineSheet.web_export_csv:
+  title: 网页导出CSV
+  comment: 将 Excel 在线表格指定区域或整个工作表导出为本地 CSV 文件。
+ExcelOnlineSheet.web_import_csv:
+  title: 将本地 CSV 文件批量导入 Excel 在线表格
+  comment: 将本地 CSV 文件批量导入 Excel 在线表格（支持指定起始单元格覆盖写入或末尾追加）。
+ExcelOnlineSheet.web_set_cell_style:
+  title: 网页设置单元格样式
+  comment: '设置 Excel 在线表格指定区域单元格的背景色与字体颜色（支持 #RRGGBB 十六进制色值）。'
+ExcelOnlineSheet.web_merge_cells:
+  title: 合并 Excel 在线表格指定单元格区域
+  comment: 合并 Excel 在线表格指定单元格区域（如 A1:C2）。
+ExcelOnlineSheet.web_unmerge_cells:
+  title: 取消合并 Excel 在线表格指定单元格区域
+  comment: 取消合并 Excel 在线表格指定单元格区域（如 A1:C2）。
+ExcelOnlineSheet.web_hide_row_col:
+  title: 隐藏 Excel 在线表格指定的行或列
+  comment: 隐藏 Excel 在线表格指定的行或列。
+ExcelOnlineSheet.web_show_row_col:
+  title: 取消隐藏
+  comment: 取消隐藏（显示）Excel 在线表格指定的行或列。
+ExcelOnlineSheet.web_set_row_col_size:
+  title: 设置 Excel 在线表格指定行高或列宽
+  comment: 设置 Excel 在线表格指定行高或列宽（像素/字符宽）。
+ExcelOnlineSheet.web_batch_write_cells:
+  title: 批量写入多个非连续单元格
+  comment: '批量写入多个非连续单元格（支持 ``{"A1": val}`` 字典或 ``[{"cell": "A1", "value": val}]``
+    列表）。'
+ExcelOnlineSheet.web_duplicate_sheet:
+  title: 网页复制工作表
+  comment: 拷贝指定或当前 Excel 在线表格 Sheet 页的数据并新建工作表。
+ExcelOnlineSheet.web_copy_and_paste_range:
+  title: 一步将源区域复制并粘贴至目标单元格
+  comment: 一步将源区域复制并粘贴至目标单元格（支持跨 Sheet 页操作）。
+GoogleOnlineSheet.web_init_sheet:
+  title: Google表格初始化
+  comment: Google表格初始化：与已打开的 Google Sheets 页面建立免 OAuth 网页交互连接。
+GoogleOnlineSheet.web_check_connection:
+  title: 检查已初始化的 Google 在线表格对象连接是否有效
+  comment: 检查已初始化的 Google 在线表格对象连接是否有效。
+GoogleOnlineSheet.web_list_sheets:
+  title: 网页获取列表工作表
+  comment: 获取 Google 在线表格的所有 Sheet 页名称列表。
+GoogleOnlineSheet.web_select_cell:
+  title: 选中 Google 在线表格中的指定单元格
+  comment: 选中 Google 在线表格中的指定单元格（如 A1）。
+GoogleOnlineSheet.web_select_range:
+  title: 选中 Google 在线表格中的指定区域
+  comment: 选中 Google 在线表格中的指定区域（如 A1:D10）。
+GoogleOnlineSheet.web_get_row_col_count:
+  title: 网页获取行列统计数量
+  comment: 读取 Google 在线表格当前或指定 Sheet 页的已使用总行数与总列数。
+GoogleOnlineSheet.web_read_range:
+  title: 读取 Google 在线表格指定区域
+  comment: 读取 Google 在线表格指定区域（留空则读取整个已使用区域）的二维数据。
+GoogleOnlineSheet.web_read_cell:
+  title: 读取 Google 在线表格指定单元格的内容
+  comment: 读取 Google 在线表格指定单元格的内容。
+GoogleOnlineSheet.web_write_range:
+  title: 网页写入区域
+  comment: 向 Google 在线表格指定单元格或区域写入一维或二维数据。
+GoogleOnlineSheet.web_write_cell:
+  title: 向 Google 在线表格指定单元格写入内容
+  comment: 向 Google 在线表格指定单元格写入内容。
+GoogleOnlineSheet.web_switch_sheet:
+  title: 网页切换工作表
+  comment: 切换/激活指定名称的 Google 在线表格 Sheet 页。
+GoogleOnlineSheet.web_add_sheet:
+  title: 添加一个新的 Google 在线表格 Sheet 页
+  comment: 添加一个新的 Google 在线表格 Sheet 页（可选指定名称）。
+GoogleOnlineSheet.web_rename_sheet:
+  title: 重命名 Google 在线表格 Sheet 页
+  comment: 重命名 Google 在线表格 Sheet 页（old_name 留空则重命名当前激活表）。
+GoogleOnlineSheet.web_delete_sheet:
+  title: 删除指定名称的 Google 在线表格 Sheet 页
+  comment: 删除指定名称的 Google 在线表格 Sheet 页。
+GoogleOnlineSheet.web_clear_range:
+  title: 清空 Google 在线表格指定区域的内容或格式
+  comment: 清空 Google 在线表格指定区域的内容或格式。
+GoogleOnlineSheet.web_insert_row_col:
+  title: 在 Google 在线表格指定位置插入行或列
+  comment: 在 Google 在线表格指定位置插入行或列。
+GoogleOnlineSheet.web_delete_row_col:
+  title: 删除 Google 在线表格指定位置的行或列
+  comment: 删除 Google 在线表格指定位置的行或列。
+GoogleOnlineSheet.web_append_data:
+  title: 网页追加data
+  comment: 向 Google 在线表格末尾第一个可用空行追加一行或多行数据。
+GoogleOnlineSheet.web_read_row:
+  title: 读取 Google 表格指定行的一维数据列表
+  comment: 读取 Google 表格指定行的一维数据列表。
+GoogleOnlineSheet.web_read_column:
+  title: 读取 Google 表格指定列的一维数据列表
+  comment: 读取 Google 表格指定列的一维数据列表。
+GoogleOnlineSheet.web_write_row:
+  title: 向 Google 表格指定行按行写入一维数据列表
+  comment: 向 Google 表格指定行按行写入一维数据列表。
+GoogleOnlineSheet.web_write_column:
+  title: 向 Google 表格指定列按列写入一维数据列表
+  comment: 向 Google 表格指定列按列写入一维数据列表。
+GoogleOnlineSheet.web_get_first_free_row_col:
+  title: 网页获取首个free行列
+  comment: 获取 Google 表格工作表第一个可用空行行号和空列列号。
+GoogleOnlineSheet.web_get_first_free_row:
+  title: 网页获取首个free行
+  comment: 获取 Google 表格整个工作表或指定列的第一个可用空行行号（从 1 开始）。
+GoogleOnlineSheet.web_copy_range:
+  title: 拷贝 Google 表格指定区域数据到内置剪切板缓存
+  comment: 拷贝 Google 表格指定区域数据到内置剪切板缓存。
+GoogleOnlineSheet.web_paste_range:
+  title: 网页粘贴区域
+  comment: 将最近一次拷贝的区域数据粘贴到 Google 表格指定目标起始单元格。
+GoogleOnlineSheet.web_find_cells:
+  title: 网页查找单元格
+  comment: 在 Google 表格中按包含/精确/正则查找单元格，返回所有匹配位置与内容列表。
+GoogleOnlineSheet.web_replace_text:
+  title: 在 Google 表格指定区域或全表中批量查找并替换文本
+  comment: 在 Google 表格指定区域或全表中批量查找并替换文本。
+GoogleOnlineSheet.web_filter_rows:
+  title: 网页筛选行
+  comment: 按指定列条件筛选 Google 表格行数据，返回匹配的行号与整行内容列表。
+GoogleOnlineSheet.web_delete_rows_by_condition:
+  title: 按指定列条件批量删除 Google 表格匹配行
+  comment: 按指定列条件批量删除 Google 表格匹配行（自动倒序删除避免行号错位）。
+GoogleOnlineSheet.web_export_csv:
+  title: 网页导出CSV
+  comment: 将 Google 表格指定区域或整个工作表导出为本地 CSV 文件。
+GoogleOnlineSheet.web_import_csv:
+  title: 将本地 CSV 文件批量导入 Google 表格
+  comment: 将本地 CSV 文件批量导入 Google 表格（支持指定起始单元格覆盖写入或末尾追加）。
+GoogleOnlineSheet.web_set_cell_style:
+  title: 设置 Google 表格指定区域单元格的背景色与字体颜色
+  comment: '设置 Google 表格指定区域单元格的背景色与字体颜色（支持 #RRGGBB 十六进制色值）。'
+GoogleOnlineSheet.web_merge_cells:
+  title: 合并 Google 表格指定单元格区域
+  comment: 合并 Google 表格指定单元格区域（如 A1:C2）。
+GoogleOnlineSheet.web_unmerge_cells:
+  title: 取消合并 Google 表格指定单元格区域
+  comment: 取消合并 Google 表格指定单元格区域（如 A1:C2）。
+GoogleOnlineSheet.web_hide_row_col:
+  title: 隐藏 Google 表格指定的行或列
+  comment: 隐藏 Google 表格指定的行或列。
+GoogleOnlineSheet.web_show_row_col:
+  title: 取消隐藏
+  comment: 取消隐藏（显示）Google 表格指定的行或列。
+GoogleOnlineSheet.web_set_row_col_size:
+  title: 设置 Google 表格指定行高或列宽
+  comment: 设置 Google 表格指定行高或列宽（像素）。
+GoogleOnlineSheet.web_batch_write_cells:
+  title: 批量写入多个非连续单元格
+  comment: '批量写入多个非连续单元格（支持 ``{"A1": val}`` 字典或 ``[{"cell": "A1", "value": val}]``
+    列表）。'
+GoogleOnlineSheet.web_duplicate_sheet:
+  title: 网页复制工作表
+  comment: 拷贝指定或当前 Google 表格 Sheet 页的数据并新建工作表。
+GoogleOnlineSheet.web_copy_and_paste_range:
+  title: 一步将源区域复制并粘贴至目标单元格
+  comment: 一步将源区域复制并粘贴至目标单元格（支持跨 Sheet 页操作）。
+ShimoOnlineSheet.web_init_sheet:
+  title: 网页初始化工作表
+  comment: ShimoOnlineSheet - 网页初始化工作表
+ShimoOnlineSheet.web_check_connection:
+  title: 网页检查连接
+  comment: ShimoOnlineSheet - 网页检查连接
+ShimoOnlineSheet.web_list_sheets:
+  title: 网页获取列表工作表
+  comment: ShimoOnlineSheet - 网页获取列表工作表
+ShimoOnlineSheet.web_select_cell:
+  title: 网页选中单元格
+  comment: ShimoOnlineSheet - 网页选中单元格
+ShimoOnlineSheet.web_select_range:
+  title: 网页选中区域
+  comment: ShimoOnlineSheet - 网页选中区域
+ShimoOnlineSheet.web_get_row_col_count:
+  title: 网页获取行列统计数量
+  comment: ShimoOnlineSheet - 网页获取行列统计数量
+ShimoOnlineSheet.web_read_range:
+  title: 网页读取区域
+  comment: ShimoOnlineSheet - 网页读取区域
+ShimoOnlineSheet.web_read_cell:
+  title: 网页读取单元格
+  comment: ShimoOnlineSheet - 网页读取单元格
+ShimoOnlineSheet.web_write_range:
+  title: 网页写入区域
+  comment: ShimoOnlineSheet - 网页写入区域
+ShimoOnlineSheet.web_write_cell:
+  title: 网页写入单元格
+  comment: ShimoOnlineSheet - 网页写入单元格
+ShimoOnlineSheet.web_switch_sheet:
+  title: 网页切换工作表
+  comment: ShimoOnlineSheet - 网页切换工作表
+ShimoOnlineSheet.web_add_sheet:
+  title: 网页新增工作表
+  comment: ShimoOnlineSheet - 网页新增工作表
+ShimoOnlineSheet.web_rename_sheet:
+  title: 网页重命名工作表
+  comment: ShimoOnlineSheet - 网页重命名工作表
+ShimoOnlineSheet.web_delete_sheet:
+  title: 网页删除工作表
+  comment: ShimoOnlineSheet - 网页删除工作表
+ShimoOnlineSheet.web_clear_range:
+  title: 网页清空区域
+  comment: ShimoOnlineSheet - 网页清空区域
+ShimoOnlineSheet.web_insert_row_col:
+  title: 网页插入行列
+  comment: ShimoOnlineSheet - 网页插入行列
+ShimoOnlineSheet.web_delete_row_col:
+  title: 网页删除行列
+  comment: ShimoOnlineSheet - 网页删除行列
+ShimoOnlineSheet.web_append_data:
+  title: 网页追加data
+  comment: ShimoOnlineSheet - 网页追加data
+ShimoOnlineSheet.web_read_row:
+  title: 网页读取行
+  comment: ShimoOnlineSheet - 网页读取行
+ShimoOnlineSheet.web_read_column:
+  title: 网页读取列
+  comment: ShimoOnlineSheet - 网页读取列
+ShimoOnlineSheet.web_write_row:
+  title: 网页写入行
+  comment: ShimoOnlineSheet - 网页写入行
+ShimoOnlineSheet.web_write_column:
+  title: 网页写入列
+  comment: ShimoOnlineSheet - 网页写入列
+ShimoOnlineSheet.web_get_first_free_row_col:
+  title: 网页获取首个free行列
+  comment: ShimoOnlineSheet - 网页获取首个free行列
+ShimoOnlineSheet.web_get_first_free_row:
+  title: 网页获取首个free行
+  comment: ShimoOnlineSheet - 网页获取首个free行
+ShimoOnlineSheet.web_copy_range:
+  title: 网页复制区域
+  comment: ShimoOnlineSheet - 网页复制区域
+ShimoOnlineSheet.web_paste_range:
+  title: 网页粘贴区域
+  comment: ShimoOnlineSheet - 网页粘贴区域
+ShimoOnlineSheet.web_find_cells:
+  title: 网页查找单元格
+  comment: ShimoOnlineSheet - 网页查找单元格
+ShimoOnlineSheet.web_replace_text:
+  title: 网页替换文本
+  comment: ShimoOnlineSheet - 网页替换文本
+ShimoOnlineSheet.web_filter_rows:
+  title: 网页筛选行
+  comment: ShimoOnlineSheet - 网页筛选行
+ShimoOnlineSheet.web_delete_rows_by_condition:
+  title: 网页删除行按condition
+  comment: ShimoOnlineSheet - 网页删除行按condition
+ShimoOnlineSheet.web_export_csv:
+  title: 网页导出CSV
+  comment: ShimoOnlineSheet - 网页导出CSV
+ShimoOnlineSheet.web_import_csv:
+  title: 网页导入CSV
+  comment: ShimoOnlineSheet - 网页导入CSV
+ShimoOnlineSheet.web_set_cell_style:
+  title: 网页设置单元格样式
+  comment: ShimoOnlineSheet - 网页设置单元格样式
+ShimoOnlineSheet.web_merge_cells:
+  title: 网页合并单元格
+  comment: ShimoOnlineSheet - 网页合并单元格
+ShimoOnlineSheet.web_unmerge_cells:
+  title: 网页取消合并单元格
+  comment: ShimoOnlineSheet - 网页取消合并单元格
+ShimoOnlineSheet.web_hide_row_col:
+  title: 网页隐藏行列
+  comment: ShimoOnlineSheet - 网页隐藏行列
+ShimoOnlineSheet.web_show_row_col:
+  title: 网页显示行列
+  comment: ShimoOnlineSheet - 网页显示行列
+ShimoOnlineSheet.web_set_row_col_size:
+  title: 网页设置行列尺寸
+  comment: ShimoOnlineSheet - 网页设置行列尺寸
+ShimoOnlineSheet.web_batch_write_cells:
+  title: 网页批量写入单元格
+  comment: ShimoOnlineSheet - 网页批量写入单元格
+ShimoOnlineSheet.web_duplicate_sheet:
+  title: 网页复制工作表
+  comment: ShimoOnlineSheet - 网页复制工作表
+ShimoOnlineSheet.web_copy_and_paste_range:
+  title: 网页复制与粘贴区域
+  comment: ShimoOnlineSheet - 网页复制与粘贴区域
+SynologyOfficeSheet.init_office:
+  title: 初始化office
+  comment: SynologyOfficeSheet - 初始化office
+SynologyOfficeSheet.read_cell:
+  title: 读取单元格
+  comment: SynologyOfficeSheet - 读取单元格
+SynologyOfficeSheet.write_cell:
+  title: 写入单元格
+  comment: SynologyOfficeSheet - 写入单元格
+SynologyOfficeSheet.clear_cells:
+  title: 清空单元格
+  comment: SynologyOfficeSheet - 清空单元格
+SynologyOfficeSheet.get_sheet_data:
+  title: 获取工作表data
+  comment: SynologyOfficeSheet - 获取工作表data
+SynologyOfficeSheet.set_sheet_data:
+  title: 设置工作表data
+  comment: SynologyOfficeSheet - 设置工作表data
+SynologyOfficeSheet.batch_write_cells:
+  title: 批量写入单元格
+  comment: SynologyOfficeSheet - 批量写入单元格
+SynologyOfficeSheet.get_row_col_count:
+  title: 获取行列统计数量
+  comment: SynologyOfficeSheet - 获取行列统计数量
+SynologyOfficeSheet.list_sheets:
+  title: 获取列表工作表
+  comment: SynologyOfficeSheet - 获取列表工作表
+SynologyOfficeSheet.append_rows:
+  title: 追加行
+  comment: SynologyOfficeSheet - 追加行
+SynologyOfficeSheet.add_sheet:
+  title: 新增工作表
+  comment: SynologyOfficeSheet - 新增工作表
+SynologyOfficeSheet.switch_sheet:
+  title: 切换工作表
+  comment: SynologyOfficeSheet - 切换工作表
+SynologyOfficeSheet.delete_sheet:
+  title: 删除工作表
+  comment: SynologyOfficeSheet - 删除工作表
+SynologyOfficeSheet.rename_sheet:
+  title: 重命名工作表
+  comment: SynologyOfficeSheet - 重命名工作表
+SynologyOfficeSheet.duplicate_sheet:
+  title: 复制工作表
+  comment: SynologyOfficeSheet - 复制工作表
+SynologyOfficeSheet.copy_cells:
+  title: 复制单元格
+  comment: SynologyOfficeSheet - 复制单元格
+SynologyOfficeSheet.paste_cells:
+  title: 粘贴单元格
+  comment: SynologyOfficeSheet - 粘贴单元格
+SynologyOfficeSheet.copy_and_paste_cells:
+  title: 复制与粘贴单元格
+  comment: SynologyOfficeSheet - 复制与粘贴单元格
+SynologyOfficeSheet.check_connection:
+  title: 检查连接
+  comment: SynologyOfficeSheet - 检查连接
+SynologyOfficeSheet.select_cell:
+  title: 选中单元格
+  comment: SynologyOfficeSheet - 选中单元格
+SynologyOfficeSheet.select_range:
+  title: 选中区域
+  comment: SynologyOfficeSheet - 选中区域
+SynologyOfficeSheet.read_row:
+  title: 读取行
+  comment: SynologyOfficeSheet - 读取行
+SynologyOfficeSheet.read_column:
+  title: 读取列
+  comment: SynologyOfficeSheet - 读取列
+SynologyOfficeSheet.write_row:
+  title: 写入行
+  comment: SynologyOfficeSheet - 写入行
+SynologyOfficeSheet.write_column:
+  title: 写入列
+  comment: SynologyOfficeSheet - 写入列
+SynologyOfficeSheet.get_first_free_row_col:
+  title: 获取首个free行列
+  comment: SynologyOfficeSheet - 获取首个free行列
+SynologyOfficeSheet.get_first_free_row:
+  title: 获取首个free行
+  comment: SynologyOfficeSheet - 获取首个free行
+SynologyOfficeSheet.find_cells:
+  title: 查找单元格
+  comment: SynologyOfficeSheet - 查找单元格
+SynologyOfficeSheet.replace_text:
+  title: 替换文本
+  comment: SynologyOfficeSheet - 替换文本
+SynologyOfficeSheet.filter_rows:
+  title: 筛选行
+  comment: SynologyOfficeSheet - 筛选行
+SynologyOfficeSheet.delete_rows_by_condition:
+  title: 删除行按condition
+  comment: SynologyOfficeSheet - 删除行按condition
+SynologyOfficeSheet.export_csv:
+  title: 导出CSV
+  comment: SynologyOfficeSheet - 导出CSV
+SynologyOfficeSheet.import_csv:
+  title: 导入CSV
+  comment: SynologyOfficeSheet - 导入CSV
+SynologyOfficeSheet.insert_row_col:
+  title: 插入行列
+  comment: SynologyOfficeSheet - 插入行列
+SynologyOfficeSheet.delete_row_col:
+  title: 删除行列
+  comment: SynologyOfficeSheet - 删除行列
+SynologyOfficeSheet.set_cell_style:
+  title: 设置单元格样式
+  comment: SynologyOfficeSheet - 设置单元格样式
+SynologyOfficeSheet.merge_cells:
+  title: 合并单元格
+  comment: SynologyOfficeSheet - 合并单元格
+SynologyOfficeSheet.unmerge_cells:
+  title: 取消合并单元格
+  comment: SynologyOfficeSheet - 取消合并单元格
+SynologyOfficeSheet.hide_row_col:
+  title: 隐藏行列
+  comment: SynologyOfficeSheet - 隐藏行列
+SynologyOfficeSheet.show_row_col:
+  title: 显示行列
+  comment: SynologyOfficeSheet - 显示行列
+SynologyOfficeSheet.set_row_col_size:
+  title: 设置行列尺寸
+  comment: SynologyOfficeSheet - 设置行列尺寸
+TencentOnlineSheet.web_init_sheet:
+  title: 腾讯文档初始化
+  comment: 腾讯文档初始化：与已打开的腾讯在线表格页面建立交互连接并返回已初始化的腾讯文档对象。
+TencentOnlineSheet.web_check_connection:
+  title: 检查已初始化的腾讯在线表格对象连接是否有效
+  comment: 检查已初始化的腾讯在线表格对象连接是否有效。
+TencentOnlineSheet.web_list_sheets:
+  title: 获取腾讯在线表格的所有 Sheet 页名称列表
+  comment: 获取腾讯在线表格的所有 Sheet 页名称列表。
+TencentOnlineSheet.web_select_cell:
+  title: 选中腾讯在线表格中的指定单元格
+  comment: 选中腾讯在线表格中的指定单元格（如 A1）。
+TencentOnlineSheet.web_select_range:
+  title: 选中腾讯在线表格中的指定区域
+  comment: 选中腾讯在线表格中的指定区域（如 A1:D10）。
+TencentOnlineSheet.web_get_row_col_count:
+  title: 网页获取行列统计数量
+  comment: 读取腾讯在线表格当前或指定 Sheet 页的已使用总行数与总列数。
+TencentOnlineSheet.web_read_range:
+  title: 读取腾讯在线表格指定区域
+  comment: 读取腾讯在线表格指定区域（留空则读取整个已使用区域）的二维数据。
+TencentOnlineSheet.web_read_cell:
+  title: 读取腾讯在线表格指定单元格的内容
+  comment: 读取腾讯在线表格指定单元格的内容。
+TencentOnlineSheet.web_write_range:
+  title: 向腾讯在线表格指定单元格或区域写入一维或二维数据
+  comment: 向腾讯在线表格指定单元格或区域写入一维或二维数据。
+TencentOnlineSheet.web_write_cell:
+  title: 向腾讯在线表格指定单元格写入内容
+  comment: 向腾讯在线表格指定单元格写入内容。
+TencentOnlineSheet.web_switch_sheet:
+  title: 切换/激活指定名称的腾讯在线表格 Sheet 页
+  comment: 切换/激活指定名称的腾讯在线表格 Sheet 页。
+TencentOnlineSheet.web_add_sheet:
+  title: 添加一个新的腾讯在线表格 Sheet 页
+  comment: 添加一个新的腾讯在线表格 Sheet 页（可选指定名称）。
+TencentOnlineSheet.web_rename_sheet:
+  title: 重命名腾讯在线表格 Sheet 页
+  comment: 重命名腾讯在线表格 Sheet 页（old_name 留空则重命名当前激活表）。
+TencentOnlineSheet.web_delete_sheet:
+  title: 删除指定名称的腾讯在线表格 Sheet 页
+  comment: 删除指定名称的腾讯在线表格 Sheet 页。
+TencentOnlineSheet.web_clear_range:
+  title: 清空腾讯在线表格指定区域的内容或格式
+  comment: 清空腾讯在线表格指定区域的内容或格式（留空则清空整个已使用区域）。
+TencentOnlineSheet.web_insert_row_col:
+  title: 在腾讯在线表格指定位置插入行或列
+  comment: 在腾讯在线表格指定位置插入行或列。
+TencentOnlineSheet.web_delete_row_col:
+  title: 删除腾讯在线表格指定位置的行或列
+  comment: 删除腾讯在线表格指定位置的行或列。
+TencentOnlineSheet.web_append_data:
+  title: 向腾讯在线表格末尾第一个可用空行追加一行或多行数据
+  comment: 向腾讯在线表格末尾第一个可用空行追加一行或多行数据。
+TencentOnlineSheet.web_read_row:
+  title: 读取腾讯文档指定行的一维数据列表
+  comment: 读取腾讯文档指定行的一维数据列表。
+TencentOnlineSheet.web_read_column:
+  title: 读取腾讯文档指定列的一维数据列表
+  comment: 读取腾讯文档指定列的一维数据列表。
+TencentOnlineSheet.web_write_row:
+  title: 向腾讯文档指定行按行写入一维数据列表
+  comment: 向腾讯文档指定行按行写入一维数据列表。
+TencentOnlineSheet.web_write_column:
+  title: 向腾讯文档指定列按列写入一维数据列表
+  comment: 向腾讯文档指定列按列写入一维数据列表。
+TencentOnlineSheet.web_get_first_free_row_col:
+  title: 获取腾讯文档工作表第一个可用空行行号和空列列号
+  comment: 获取腾讯文档工作表第一个可用空行行号和空列列号。
+TencentOnlineSheet.web_get_first_free_row:
+  title: 获取腾讯文档整个工作表或指定列的第一个可用空行行号
+  comment: 获取腾讯文档整个工作表或指定列的第一个可用空行行号（从 1 开始）。
+TencentOnlineSheet.web_copy_range:
+  title: 拷贝腾讯文档指定区域数据到内置剪切板缓存
+  comment: 拷贝腾讯文档指定区域数据到内置剪切板缓存（可配合粘贴指令跨区域/跨表粘贴）。
+TencentOnlineSheet.web_paste_range:
+  title: 将最近一次拷贝的区域数据粘贴到腾讯文档指定目标起始单元格
+  comment: 将最近一次拷贝的区域数据粘贴到腾讯文档指定目标起始单元格（如 E1）。
+TencentOnlineSheet.web_find_cells:
+  title: 网页查找单元格
+  comment: 在腾讯文档中按包含/精确/正则查找单元格，返回所有匹配位置与内容列表。
+TencentOnlineSheet.web_replace_text:
+  title: 在腾讯文档指定区域或全表中批量查找并替换文本
+  comment: 在腾讯文档指定区域或全表中批量查找并替换文本。
+TencentOnlineSheet.web_filter_rows:
+  title: 网页筛选行
+  comment: 按指定列条件筛选腾讯文档行数据，返回匹配的行号与整行内容列表。
+TencentOnlineSheet.web_delete_rows_by_condition:
+  title: 按指定列条件批量删除腾讯文档匹配行
+  comment: 按指定列条件批量删除腾讯文档匹配行（自动从下往上倒序删除避免行号错位）。
+TencentOnlineSheet.web_export_csv:
+  title: 将腾讯文档指定区域或整个工作表导出为本地 CSV 文件
+  comment: 将腾讯文档指定区域或整个工作表导出为本地 CSV 文件。
+TencentOnlineSheet.web_import_csv:
+  title: 将本地 CSV 文件批量导入腾讯文档
+  comment: 将本地 CSV 文件批量导入腾讯文档（支持指定起始单元格覆盖写入或末尾追加）。
+TencentOnlineSheet.web_set_cell_style:
+  title: 设置腾讯文档表格指定区域单元格的背景色与字体颜色
+  comment: '设置腾讯文档表格指定区域单元格的背景色与字体颜色（支持 #RRGGBB 十六进制色值）。'
+TencentOnlineSheet.web_merge_cells:
+  title: 合并腾讯文档表格指定单元格区域
+  comment: 合并腾讯文档表格指定单元格区域（如 A1:C2）。
+TencentOnlineSheet.web_unmerge_cells:
+  title: 取消合并腾讯文档表格指定单元格区域
+  comment: 取消合并腾讯文档表格指定单元格区域（如 A1:C2）。
+TencentOnlineSheet.web_hide_row_col:
+  title: 隐藏腾讯文档表格指定的行或列
+  comment: 隐藏腾讯文档表格指定的行或列。
+TencentOnlineSheet.web_show_row_col:
+  title: 取消隐藏
+  comment: 取消隐藏（显示）腾讯文档表格指定的行或列。
+TencentOnlineSheet.web_set_row_col_size:
+  title: 设置腾讯文档表格指定行高或列宽
+  comment: 设置腾讯文档表格指定行高或列宽。
+TencentOnlineSheet.web_batch_write_cells:
+  title: 批量写入多个非连续单元格
+  comment: '批量写入多个非连续单元格（支持 ``{"A1": val}`` 字典或 ``[{"cell": "A1", "value": val}]``
+    列表）。'
+TencentOnlineSheet.web_duplicate_sheet:
+  title: 拷贝指定或当前腾讯文档 Sheet 页的数据并新建工作表
+  comment: 拷贝指定或当前腾讯文档 Sheet 页的数据并新建工作表。
+TencentOnlineSheet.web_copy_and_paste_range:
+  title: 一步将源区域复制并粘贴至目标单元格
+  comment: 一步将源区域复制并粘贴至目标单元格（支持跨 Sheet 页操作）。

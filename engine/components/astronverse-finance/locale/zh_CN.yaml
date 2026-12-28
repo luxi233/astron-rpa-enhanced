@@ -1,21 +1,42 @@
 FinanceOps.parse_einvoice_xml_or_ofd:
-  title: "解析数电票XML或OFD电子发票"
-  comment: "从数电票 XML 或 OFD 容器提取发票号码、税号、金额、税额与价税合计"
+  title: 解析数电票XML或OFD电子发票
+  comment: 从数电票 XML 或 OFD 容器提取发票号码、税号、金额、税额与价税合计
 FinanceOps.parse_invoice_text:
-  title: "从OCR文本提取发票结构化字段"
-  comment: "基于规则正则从 OCR 或 PDF 文本中提取增值税发票关键信息"
+  title: 从OCR文本提取发票结构化字段
+  comment: 基于规则正则从 OCR 或 PDF 文本中提取增值税发票关键信息
 FinanceOps.build_invoice_ledger:
-  title: "生成发票台账汇总"
-  comment: "对多张发票按号码去重、按销方汇总金额与税额，可选导出 CSV"
+  title: 生成发票台账汇总
+  comment: 对多张发票按号码去重、按销方汇总金额与税额，可选导出 CSV
 FinanceOps.reconcile_statements:
-  title: "银行流水与财务台账自动勾稽"
-  comment: "按金额容差与对手方自动匹配对账单，输出已匹配与差异明细"
+  title: 银行流水与财务台账自动勾稽
+  comment: 按金额容差与对手方自动匹配对账单，输出已匹配与差异明细
 FinanceOps.amount_to_chinese_upper:
-  title: "金额转中文财务大写"
-  comment: "使用 Decimal 精确转换数字金额为标准中文财务大写"
+  title: 金额转中文财务大写
+  comment: 使用 Decimal 精确转换数字金额为标准中文财务大写
 FinanceOps.calculate_tax_breakdown:
-  title: "含税/不含税金额与税额换算"
-  comment: "基于 Decimal 精确计算不含税金额、税额与价税合计"
+  title: 含税/不含税金额与税额换算
+  comment: 基于 Decimal 精确计算不含税金额、税额与价税合计
 FinanceOps.validate_china_tax_id:
-  title: "校验统一社会信用代码/税号"
-  comment: "按 GB 32100-2015 Mod-31 校验 18 位统一社会信用代码或 15 位旧税号"
+  title: 校验统一社会信用代码/税号
+  comment: 按 GB 32100-2015 Mod-31 校验 18 位统一社会信用代码或 15 位旧税号
+FinanceOps.recognize_einvoice_general:
+  title: 识别数电发票普票
+  comment: Recognize China General E-Invoice (电子发票-普通发票) from XML/OFD/PDF/image/text.
+FinanceOps.recognize_einvoice_special:
+  title: 识别数电发票专票
+  comment: Recognize China VAT Special E-Invoice (电子发票-增值税专用发票) from XML/OFD/PDF/image/text.
+FinanceOps.recognize_railway_eticket:
+  title: 识别railwayeticket
+  comment: Recognize China Railway E-Ticket (铁路电子客票) from XML/OFD/PDF/image/text.
+FinanceOps.recognize_customs_declaration:
+  title: 识别customsdeclaration
+  comment: Recognize China Customs Import/Export Declaration (报关单识别) from PDF/image/XML/text.
+FinanceOps.recognize_einvoice:
+  title: 识别数电发票
+  comment: FinanceOps - 识别数电发票
+FxRateExt.query_cny_central_parity:
+  title: queryCNYcentralparity
+  comment: FxRateExt - queryCNYcentralparity
+FxRateExt.query_latest_fx_rates:
+  title: querylatestFXrates
+  comment: FxRateExt - querylatestFXrates

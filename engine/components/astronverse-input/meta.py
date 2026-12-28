@@ -8,6 +8,7 @@ from astronverse.actionlib.tree import treeMg
 from astronverse.baseline.config.config import load_config
 from astronverse.input.gui_key import GuiKeyBoard
 from astronverse.input.gui_mouse import GuiMouse
+from astronverse.input.slider_ext import SliderExt
 
 LANGS = ("zh_CN", "en_US")
 
@@ -17,6 +18,7 @@ if __name__ == "__main__":
     config.set_config_file("config.yaml")
     atomicMg.register(GuiKeyBoard, group_key="Gui", version=version)
     atomicMg.register(GuiMouse, group_key="Gui", version=version)
+    atomicMg.register(SliderExt, version=version)
     atomicMg.meta()
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

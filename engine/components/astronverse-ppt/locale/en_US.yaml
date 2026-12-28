@@ -1,24 +1,60 @@
 PowerPoint.create_presentation:
-  title: "Create PowerPoint Presentation"
-  comment: "Create a new .pptx deck with optional cover title and subtitle"
+  title: Create PowerPoint Presentation
+  comment: Create a new .pptx deck with optional cover title and subtitle
 PowerPoint.add_slide:
-  title: "Add Content Slide"
-  comment: "Append a slide with title, bullet points, and speaker notes"
+  title: Add Content Slide
+  comment: Append a slide with title, bullet points, and speaker notes
 PowerPoint.add_table_slide:
-  title: "Add Table Slide"
-  comment: "Append a slide containing a 2D table"
+  title: Add Table Slide
+  comment: Append a slide containing a 2D table
 PowerPoint.add_image_slide:
-  title: "Add Image Slide"
-  comment: "Append a slide containing a title and embedded local image"
+  title: Add Image Slide
+  comment: Append a slide containing a title and embedded local image
 PowerPoint.read_slides_text:
-  title: "Read Slides Text & Tables"
-  comment: "Extract titles, body paragraphs, tables, and notes from each slide"
+  title: Read Slides Text & Tables
+  comment: Extract titles, body paragraphs, tables, and notes from each slide
 PowerPoint.replace_placeholders:
-  title: "Replace PPT Template Placeholders"
-  comment: "Batch replace {{key}} tokens across all slides and tables"
+  title: Replace PPT Template Placeholders
+  comment: Batch replace {{key}} tokens across all slides and tables
 PowerPoint.merge_presentations:
-  title: "Merge Presentations"
-  comment: "Merge slides from multiple .pptx files into a single deck"
+  title: Merge Presentations
+  comment: Merge slides from multiple .pptx files into a single deck
 PowerPoint.export_outline_markdown:
-  title: "Export PPT Outline to Markdown"
-  comment: "Export slide structure and text to Markdown"
+  title: Export PPT Outline to Markdown
+  comment: Export slide structure and text to Markdown
+PptExt.launch_ppt:
+  title: Launch PPT
+  comment: 'PptExt: Launch PPT'
+PptExt.close_ppt:
+  title: Close PPT
+  comment: 'PptExt: Close PPT'
+PptExt.add_slide:
+  title: Add Slide
+  comment: 'PptExt: Add Slide'
+PptExt.delete_slide:
+  title: Delete Slide
+  comment: 'PptExt: Delete Slide'
+PptExt.set_slide_title:
+  title: Set Slide Title
+  comment: 'PptExt: Set Slide Title'
+PptExt.replace_slide_text:
+  title: Replace Slide Text
+  comment: 'PptExt: Replace Slide Text'
+PptExt.add_text_to_slide:
+  title: Add Text To Slide
+  comment: 'PptExt: Add Text To Slide'
+PptExt.add_image_to_slide:
+  title: Add Image To Slide
+  comment: 'PptExt: Add Image To Slide'
+PptExt.paste_to_slide:
+  title: Paste To Slide
+  comment: 'PptExt: Paste To Slide'
+PptExt.replace_slide_table_text:
+  title: Replace Slide Table Text
+  comment: 'PptExt: Replace Slide Table Text'
+PptExt.add_text_to_slide_table_create:
+  title: Add Text To Slide Table Create
+  comment: 'PptExt: Add Text To Slide Table Create'
+PptExt.add_text_to_slide_table_existing:
+  title: Add Text To Slide Table Existing
+  comment: 'PptExt: Add Text To Slide Table Existing'

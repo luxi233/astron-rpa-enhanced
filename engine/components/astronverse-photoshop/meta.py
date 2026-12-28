@@ -7,6 +7,7 @@ from astronverse.actionlib.locale import apply_locale, load_locale
 from astronverse.actionlib.tree import treeMg
 from astronverse.baseline.config.config import load_config
 from astronverse.photoshop.photoshop import Photoshop
+from astronverse.photoshop.photoshop_ext import PhotoshopExt
 
 LANGS = ("zh_CN", "en_US")
 
@@ -14,6 +15,7 @@ if __name__ == "__main__":
     version = load_config("pyproject.toml")["project"]["version"]
     config.set_config_file("config.yaml")
     atomicMg.register(Photoshop, version=version)
+    atomicMg.register(PhotoshopExt, version=version)
     atomicMg.meta()
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

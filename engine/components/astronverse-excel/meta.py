@@ -8,8 +8,10 @@ from astronverse.actionlib.tree import treeMg
 from astronverse.actionlib.types import typesMg
 from astronverse.baseline.config.config import load_config
 from astronverse.excel.excel import Excel
+from astronverse.excel.excel_ext import ExcelExt
 from astronverse.excel.excel_obj import ExcelObj
 from astronverse.excel.excel_ops import ExcelOps
+from astronverse.excel.wps_ext import WpsExt
 
 LANGS = ("zh_CN", "en_US")
 
@@ -19,6 +21,8 @@ if __name__ == "__main__":
     config.set_config_file("config.yaml")
     atomicMg.register(Excel, version=version)
     atomicMg.register(ExcelOps, version=version)
+    atomicMg.register(ExcelExt, version=version)
+    atomicMg.register(WpsExt, version=version)
     atomicMg.meta()
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))
