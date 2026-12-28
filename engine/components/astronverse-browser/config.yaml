@@ -894,3 +894,28 @@ atomic:
     comment: 通过稳定标签文本向左/右/上/下/父级/同级推算关联控件 XPath，彻底解决动态 ID 表单定位难题
     icon: click-element-web
     path: *id001
+  BrowserTacticalExt.overlay_guard_and_clickable_point:
+    title: 网页遮挡层检测隐藏与可点击点解析
+    comment: 自动检测弹窗/Cookie 横幅/悬浮层是否遮挡目标按钮，支持临时隐藏遮挡层并返回精确可见点击坐标
+    icon: click-element-web
+    path: *id001
+  BrowserTacticalExt.resolve_nearest_scrollable:
+    title: 智能解析最近可滚动容器
+    comment: 沿 DOM 向上探测目标元素所在的局部 overflow 可滚动容器，解决 SPA 内部列表滚动失效问题
+    icon: click-element-web
+    path: *id001
+  BrowserTacticalExt.discover_chromium_profiles:
+    title: 扫描本机 Chromium 多用户配置目录
+    comment: 自动读取本机 Chrome/Edge/Brave 的 Local State，枚举各登录态 Profile 名称与启动参数
+    icon: open-web-page
+    path: *id001
+  BrowserTacticalExt.open_feikua_browser:
+    title: 启动并接管飞跨浏览器(FeiKua)
+    comment: 调用飞跨跨境电商浏览器本地接口启动店铺环境并返回 CDP 调试地址，支持直接附着接管
+    icon: open-web-page
+    path: *id001
+  BrowserTacticalExt.open_yunbrowser:
+    title: 启动并接管云登浏览器(YunBrowser)
+    comment: 调用云登指纹浏览器本地接口启动隔离环境并返回 CDP 调试地址，支持直接附着接管
+    icon: open-web-page
+    path: *id001

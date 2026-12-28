@@ -231,3 +231,61 @@ def test_phase15_mcp_and_rest_api(tmp_path: Path) -> None:
 
     assert client.post("/local-api/v1/devkit/sql/build", json={"table_name": "items", "limit": 10}).json()["ok"] is True
     assert client.post("/local-api/v1/devkit/html/clean", json={"html_content": "<script>x</script><p>ok</p>"}).json()["output"] == "<p>ok</p>"
+
+
+def test_phase15_polish_browser_tactical_ext(tmp_path: Path) -> None:
+    from astronverse.browser.browser_tactical_ext import BrowserTacticalExt
+
+    # 1. Overlay guard & clickable point (mock evaluator + script mode)
+    script_only = BrowserTacticalExt.overlay_guard_and_clickable_point(selector="#submit-btn", hide_overlays=True)
+    assert script_only["ok"] is True and script_only["executed"] is False
+    assert "elementFromPoint" in script_only["script"]
+
+    eval_res = BrowserTacticalExt.overlay_guard_and_clickable_point(
+        selector="#submit-btn",
+        hide_overlays=True,
+        page_or_evaluator=lambda script, arg: {
+            "found": True,
+            "blocked": False,
+            "hidden_count": 1,
+            "clickable_point": {"x": 320, "y": 480},
+        },
+    )
+    assert eval_res["executed"] is True
+    assert eval_res["hidden_count"] == 1
+    assert eval_res["clickable_point"] == {"x": 320, "y": 480}
+
+    # 2. Nearest scrollable container
+    scr_res = BrowserTacticalExt.resolve_nearest_scrollable(
+        selector=".order-row",
+        direction="vertical",
+        page_or_evaluator=lambda script, arg: {"found": True, "is_document": False, "container": {"css_selector": "div.scroll-list", "can_scroll_down": True}},
+    )
+    assert scr_res["container"]["css_selector"] == "div.scroll-list"
+
+    # 3. Chromium Local State profile catalog scanner
+    udir = tmp_path / "ChromeUserData"
+    udir.mkdir()
+    (udir / "Local State").write_text(
+        '{"profile":{"last_used":"Profile 1","info_cache":{"Default":{"name":"个人","user_name":"me@example.com"},"Profile 1":{"name":"电商主号","user_name":"shop@example.com"}}}}',
+        encoding="utf-8",
+    )
+    prof = BrowserTacticalExt.discover_chromium_profiles(browser_name="chrome", custom_user_data_dir=str(udir))
+    assert prof["profile_count"] == 2
+    active = [p for p in prof["profiles"] if p["is_active"]]
+    assert len(active) == 1 and active[0]["display_name"] == "电商主号"
+    assert any("--profile-directory=Profile 1" in a for a in active[0]["launch_args"])
+
+    # 4. FeiKua & YunBrowser CDP connectors (mocked HTTP)
+    fk = BrowserTacticalExt.open_feikua_browser(
+        shop_id="shop_88",
+        _http_post=lambda url, body: {"code": 0, "data": {"ws": "ws://127.0.0.1:9222/devtools/browser/fk", "debuggingPort": 9222}},
+    )
+    assert fk["provider"] == "feikua" and fk["http_debug_addr"] == "127.0.0.1:9222"
+
+    yb = BrowserTacticalExt.open_yunbrowser(
+        profile_id="yb_01",
+        _http_post=lambda url, body: {"code": 200, "data": {"ws": "ws://127.0.0.1:9333/devtools/browser/yb", "debugging_port": 9333}},
+    )
+    assert yb["provider"] == "yunbrowser" and yb["http_debug_addr"] == "127.0.0.1:9333"
+
