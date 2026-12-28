@@ -28,6 +28,7 @@ const form = reactive({
   bundleRuntime: false,
   autoRun: true,
   finishExit: false,
+  closeAsk: false,
   runAsAdmin: false,
   port: 18080,
   delaySeconds: 0,
@@ -136,6 +137,7 @@ async function handleExport() {
         runAsAdmin: form.runAsAdmin,
         autoRun: form.autoRun,
         finishExit: form.finishExit,
+        closeAsk: form.closeAsk,
       },
       { timeout: 300000 },
     )
@@ -212,7 +214,10 @@ async function handleExport() {
           执行完成后自动退出
         </a-checkbox>
         <a-checkbox v-model:checked="form.runAsAdmin">
-          以管理员权限运行
+          以管理员权限运行（自动生成 UAC 清单）
+        </a-checkbox>
+        <a-checkbox v-model:checked="form.closeAsk">
+          关闭窗口前二次确认（防误关值守任务）
         </a-checkbox>
         <a-checkbox v-model:checked="form.hideShareSource">
           分享包隐藏源码（编译为 .pyc）

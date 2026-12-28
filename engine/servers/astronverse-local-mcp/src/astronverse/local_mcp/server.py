@@ -716,6 +716,33 @@ def _tool_defs() -> list[dict[str, Any]]:
                 },
             },
         },
+        {
+            "name": "astron_text_token_count",
+            "description": "Estimate CJK + Latin + code token count offline before sending prompts or flow dumps to an LLM.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "text": {"type": "string"},
+                    "model": {"type": "string", "default": "gpt-4o"},
+                },
+                "required": ["text"],
+            },
+        },
+        {
+            "name": "astron_resource_tx",
+            "description": "Run transactional resource writes (begin/stage_write/commit/rollback) with automatic backup snapshots.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["begin", "stage_write", "commit", "rollback"]},
+                    "transaction_id": {"type": "string"},
+                    "relative_path": {"type": "string"},
+                    "content": {"type": "string"},
+                    "label": {"type": "string"},
+                },
+                "required": ["action"],
+            },
+        },
     ]
 
 
@@ -1343,6 +1370,38 @@ class LocalMCPServer:
                 )
             locks = mgr.list_locks()
             return {"count": len(locks), "locks": locks}
+        if name == "astron_text_token_count":
+            from astronverse.runner.polish_ops import estimate_text_tokens
+
+            return estimate_text_tokens(
+                text=str(args.get("text") or ""),
+                model=str(args.get("model") or "gpt-4o"),
+            )
+        if name == "astron_resource_tx":
+            from astronverse.runner.polish_ops import ResourceTransactionManager
+
+            if not hasattr(self, "_resource_tx_mgr"):
+                ws_root = (
+                    self._flow_repo.root_dir.parent
+                    if self._flow_repo is not None
+                    else (Path.home() / ".astron-rpa")
+                )
+                self._resource_tx_mgr = ResourceTransactionManager(ws_root / "tx_resources")
+            txm = self._resource_tx_mgr
+            act = str(args["action"]).strip().lower()
+            if act == "begin":
+                return txm.begin(label=str(args.get("label") or ""))
+            if act == "stage_write":
+                return txm.stage_write(
+                    transaction_id=str(args["transaction_id"]),
+                    relative_path=str(args["relative_path"]),
+                    content=str(args.get("content") or ""),
+                )
+            if act == "commit":
+                return txm.commit(transaction_id=str(args["transaction_id"]))
+            if act == "rollback":
+                return txm.rollback(transaction_id=str(args["transaction_id"]))
+            raise ValueError(f"Unsupported resource tx action: {act}")
         raise ValueError(f"Unknown tool: {name}")
 
     def handle_jsonrpc(self, message: dict[str, Any]) -> dict[str, Any] | None:

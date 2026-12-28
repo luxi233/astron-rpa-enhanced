@@ -313,6 +313,7 @@ def build_standalone_exe_bundle(
     auto_run: bool = False,
     delay_seconds: int = 0,
     finish_exit: bool = False,
+    close_ask: bool = False,
     update_url: str = "",
     include_browser: bool | None = None,
     prebuilt_host_exe: Path | str | None = None,
@@ -487,6 +488,7 @@ def build_standalone_exe_bundle(
         f"auto_run={str(bool(auto_run)).lower()}",
         f"delay_seconds={max(0, int(delay_seconds))}",
         f"finish_exit={str(bool(finish_exit)).lower()}",
+        f"close_ask={str(bool(close_ask)).lower()}",
         f"include_browser={str(bundle_browser).lower()}",
         f"update_url={update_url.strip()}",
         f"runtime_dir={runtime_dir_val}",
@@ -495,14 +497,34 @@ def build_standalone_exe_bundle(
     start_ini = "\n".join(start_ini_lines) + "\n"
     (out_dir / "start.ini").write_text(start_ini, encoding="utf-8")
 
+    uac_manifest_path = ""
+    if run_as_admin:
+        uac_xml = (
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+            '<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">\n'
+            '  <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">\n'
+            "    <security>\n"
+            "      <requestedPrivileges>\n"
+            '        <requestedExecutionLevel level="requireAdministrator" uiAccess="false"/>\n'
+            "      </requestedPrivileges>\n"
+            "    </security>\n"
+            "  </trustInfo>\n"
+            "</assembly>\n"
+        )
+        mpath = out_dir / f"{exe_name}.exe.manifest"
+        mpath.write_text(uac_xml, encoding="utf-8")
+        uac_manifest_path = str(mpath)
+
     manifest = {
         "exe_name": exe_name,
         "flow_id": info["flow_id"],
         "port": int(port),
         "run_as_admin": bool(run_as_admin),
+        "uac_manifest_path": uac_manifest_path,
         "auto_run": bool(auto_run),
         "delay_seconds": max(0, int(delay_seconds)),
         "finish_exit": bool(finish_exit),
+        "close_ask": bool(close_ask),
         "include_browser": bundle_browser,
         "bundle_runtime": bool(bundle_runtime),
         "update_url": update_url.strip(),

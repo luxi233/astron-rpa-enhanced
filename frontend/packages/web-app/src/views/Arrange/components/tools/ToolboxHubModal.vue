@@ -26,6 +26,11 @@ const customInstrBody = ref('return str(text).strip().replace("-", "").replace("
 const customInstructions = ref<any[]>([])
 const pendingPerm = ref<any>(null)
 const phase7Output = ref('')
+const llmTestBaseUrl = ref('https://api.openai.com/v1')
+const tokenSampleText = ref('用星辰 RPA 自动化处理每日发票对账与邮件汇报')
+const aiSessions = ref<any[]>([])
+const newSessionTitle = ref('')
+const wsSettings = ref<any>({ auto_save_enabled: true, auto_save_interval_sec: 60, debug_minimize_window: true, app_data_path: '' })
 
 // Tab 2: Triggers (IM Long-Connection, File Watch, Email Arrival, Webhook) & PiP
 const webhooks = ref<any[]>([])
@@ -157,10 +162,11 @@ async function handleGenerateMagic() {
 async function handleRunFlowReview() {
   loading.value = true
   try {
-    const [revRes, schemaRes, ciRes] = await Promise.allSettled([
+    const [revRes, schemaRes, ciRes, sessRes] = await Promise.allSettled([
       axios.post(apiUrl('/scheduler/local-api/v1/copilot/review'), { project_id: currentPid() }),
       axios.post(apiUrl('/scheduler/local-api/v1/flows/schema'), {}),
       axios.get(apiUrl('/scheduler/local-api/v1/custom-instructions/list')),
+      axios.get(apiUrl('/scheduler/local-api/v1/ai/sessions/list')),
     ])
     if (revRes.status === 'fulfilled') {
       reviewReport.value = JSON.stringify(revRes.value.data, null, 2)
@@ -170,6 +176,9 @@ async function handleRunFlowReview() {
     }
     if (ciRes.status === 'fulfilled') {
       customInstructions.value = ciRes.value.data?.instructions || []
+    }
+    if (sessRes.status === 'fulfilled') {
+      aiSessions.value = sessRes.value.data?.sessions || []
     }
   }
   catch (e: any) {
@@ -253,6 +262,60 @@ async function handleTestElementHeal() {
   }
   catch (e: any) {
     message.error(e?.response?.data?.detail || '元素自愈测试失败')
+  }
+}
+
+async function handleModelTestAndTokens() {
+  try {
+    const [mRes, tRes] = await Promise.all([
+      axios.post(apiUrl('/scheduler/local-api/v1/llm/model-test'), { base_url: llmTestBaseUrl.value.trim(), dry_run: true }),
+      axios.post(apiUrl('/scheduler/local-api/v1/llm/text/count'), { text: tokenSampleText.value }),
+    ])
+    phase7Output.value = JSON.stringify({ model_test: mRes.data, tokens: tRes.data }, null, 2)
+    message.success(`预估 Token：${tRes.data?.estimated_tokens || 0}`)
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '测速/计数失败')
+  }
+}
+
+async function handleCreateAiSession() {
+  try {
+    await axios.post(apiUrl('/scheduler/local-api/v1/ai/sessions/create'), {
+      title: newSessionTitle.value.trim() || '新 RPA 会话',
+    })
+    newSessionTitle.value = ''
+    const res = await axios.get(apiUrl('/scheduler/local-api/v1/ai/sessions/list'))
+    aiSessions.value = res.data?.sessions || []
+    message.success('已创建 AI 会话')
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '创建会话失败')
+  }
+}
+
+async function handleRenameAiSession(sid: string, oldTitle: string) {
+  try {
+    await axios.post(apiUrl('/scheduler/local-api/v1/ai/sessions/rename'), {
+      session_id: sid,
+      title: `${oldTitle}_已归档`,
+    })
+    const res = await axios.get(apiUrl('/scheduler/local-api/v1/ai/sessions/list'))
+    aiSessions.value = res.data?.sessions || []
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '重命名失败')
+  }
+}
+
+async function handleDeleteAiSession(sid: string) {
+  try {
+    await axios.post(apiUrl('/scheduler/local-api/v1/ai/sessions/delete'), { session_id: sid })
+    const res = await axios.get(apiUrl('/scheduler/local-api/v1/ai/sessions/list'))
+    aiSessions.value = res.data?.sessions || []
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '删除会话失败')
   }
 }
 
@@ -603,11 +666,12 @@ async function exportBuiltinSkills() {
 // --- Tab 4: History, HITL, UV/MCP, Ops ---
 async function loadHistoryAndOps() {
   try {
-    const [hRes, uvRes, arRes, lkRes] = await Promise.allSettled([
+    const [hRes, uvRes, arRes, lkRes, wsRes] = await Promise.allSettled([
       axios.post(apiUrl('/scheduler/local-api/v1/executions/history'), { limit: 30 }),
       axios.get(apiUrl('/scheduler/local-api/v1/runtime/uv/status')),
       axios.get(apiUrl('/scheduler/local-api/v1/system/autorun/status')),
       axios.get(apiUrl('/scheduler/local-api/v1/locks/list')),
+      axios.get(apiUrl('/scheduler/local-api/v1/settings/workspace')),
     ])
     if (hRes.status === 'fulfilled') execHistory.value = hRes.value.data?.executions || []
     if (uvRes.status === 'fulfilled') uvStatus.value = uvRes.value.data?.runtime || uvRes.value.data || null
@@ -616,6 +680,7 @@ async function loadHistoryAndOps() {
       autorunBootFlows.value = (arRes.value.data?.boot_flows || []).join(',')
     }
     if (lkRes.status === 'fulfilled') activeLocks.value = lkRes.value.data?.locks || []
+    if (wsRes.status === 'fulfilled' && wsRes.value.data?.settings) wsSettings.value = wsRes.value.data.settings
   }
   catch {
     // ignore
@@ -902,6 +967,41 @@ async function handleSubWorkflowAndThinking() {
   }
 }
 
+async function handleSaveWorkspaceSettings() {
+  try {
+    const [sRes, pRes] = await Promise.all([
+      axios.post(apiUrl('/scheduler/local-api/v1/settings/workspace'), wsSettings.value),
+      axios.post(apiUrl('/scheduler/local-api/v1/settings/data-path/preflight'), { target_path: wsSettings.value.app_data_path || '.' }),
+    ])
+    opsDiagnosticOutput.value = JSON.stringify({ saved: sRes.data?.settings, preflight: pRes.data }, null, 2)
+    message.success('工作区自动保存与防遮挡偏好已保存')
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '保存工作区设置失败')
+  }
+}
+
+async function handleResourceTxDemo(doRollback: boolean) {
+  try {
+    const b = await axios.post(apiUrl('/scheduler/local-api/v1/resources/tx/begin'), { label: 'studio_demo' })
+    const txId = b.data?.transaction_id
+    await axios.post(apiUrl('/scheduler/local-api/v1/resources/tx/stage'), {
+      transaction_id: txId,
+      relative_path: 'demo_dialog.html',
+      content: '<div>AstronRPA Safe Tx</div>',
+    })
+    const fin = await axios.post(
+      apiUrl(doRollback ? '/scheduler/local-api/v1/resources/tx/rollback' : '/scheduler/local-api/v1/resources/tx/commit'),
+      { transaction_id: txId },
+    )
+    opsDiagnosticOutput.value = JSON.stringify(fin.data, null, 2)
+    message.success(doRollback ? '资源事务已安全回滚' : '资源事务已原子提交')
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '资源事务演练失败')
+  }
+}
+
 // --- Tab 5: Browser & Mobile ---
 async function loadBrowserAndMobile() {
   try {
@@ -1117,6 +1217,24 @@ watch(open, (v) => {
               </template>
             </div>
             <a-textarea v-if="phase7Output" :value="phase7Output" :rows="3" readonly class="font-mono text-xs" />
+            <div class="flex gap-1.5 pt-1 border-t">
+              <a-input v-model:value="llmTestBaseUrl" size="small" placeholder="模型 Base URL" />
+              <a-input v-model:value="tokenSampleText" size="small" placeholder="Token 预估文本" />
+              <a-button size="small" @click="handleModelTestAndTokens">测速 & 计 Token</a-button>
+            </div>
+            <div class="flex gap-1.5">
+              <a-input v-model:value="newSessionTitle" size="small" placeholder="新建 AI 会话名称" />
+              <a-button size="small" @click="handleCreateAiSession">新建会话</a-button>
+            </div>
+            <div v-if="aiSessions.length" class="flex flex-col gap-0.5" style="max-height: 70px; overflow: auto">
+              <div v-for="s in aiSessions" :key="s.session_id" class="flex items-center justify-between border-b">
+                <span>{{ s.title }} ({{ s.session_id }})</span>
+                <div class="flex gap-1">
+                  <a-button size="small" type="link" @click="handleRenameAiSession(s.session_id, s.title)">归档改名</a-button>
+                  <a-button size="small" type="link" danger @click="handleDeleteAiSession(s.session_id)">删除</a-button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </a-tab-pane>
@@ -1413,6 +1531,19 @@ watch(open, (v) => {
                 <a-input v-model:value="subflowTargetId" size="small" placeholder="子流程 ID" />
                 <a-button size="small" type="primary" @click="handleSubWorkflowAndThinking">子流程/思考流</a-button>
               </div>
+            </div>
+          </div>
+
+          <div class="p-2 border rounded flex flex-col gap-1.5">
+            <div class="font-medium">工作区自动保存 / 防遮挡偏好 & 事务性资源快照</div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <a-checkbox v-model:checked="wsSettings.auto_save_enabled">自动保存</a-checkbox>
+              <a-input-number v-model:value="wsSettings.auto_save_interval_sec" size="small" :min="10" :max="3600" style="width: 72px" />
+              <span>秒</span>
+              <a-checkbox v-model:checked="wsSettings.debug_minimize_window">调试自动最小化主窗</a-checkbox>
+              <a-button size="small" type="primary" @click="handleSaveWorkspaceSettings">保存偏好</a-button>
+              <a-button size="small" @click="handleResourceTxDemo(false)">事务提交演练</a-button>
+              <a-button size="small" @click="handleResourceTxDemo(true)">事务回滚演练</a-button>
             </div>
           </div>
         </div>

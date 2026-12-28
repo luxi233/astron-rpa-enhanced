@@ -40,6 +40,13 @@ from astronverse.runner.orchestration_ops import (
     SubWorkflowCaller,
     ThinkingLogStream,
 )
+from astronverse.runner.polish_ops import (
+    AIChatSessionStore,
+    ResourceTransactionManager,
+    WorkspaceSettingsStore,
+    estimate_text_tokens,
+    test_llm_model_connectivity,
+)
 from astronverse.runner.packager import (
     build_standalone_exe_bundle,
     export_share_archive,
@@ -1487,6 +1494,104 @@ def create_local_api_router(
                 element_info=dict(payload.get("element_info") or {})
             ),
         }
+
+    tx_mgr = ResourceTransactionManager(sys_root / "tx_resources")
+    ws_settings = WorkspaceSettingsStore(sys_root / "workspace_settings.json")
+    ai_sessions = AIChatSessionStore(sys_root / "ai_sessions.sqlite3")
+
+    @router.post("/resources/tx/begin")
+    def resources_tx_begin(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        return {"ok": True, **tx_mgr.begin(label=str(payload.get("label") or ""))}
+
+    @router.post("/resources/tx/stage")
+    def resources_tx_stage(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return tx_mgr.stage_write(
+                transaction_id=str(payload.get("transaction_id") or ""),
+                relative_path=str(payload.get("relative_path") or ""),
+                content=str(payload.get("content") or ""),
+            )
+        except (KeyError, ValueError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/resources/tx/commit")
+    def resources_tx_commit(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return tx_mgr.commit(transaction_id=str(payload.get("transaction_id") or ""))
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+
+    @router.post("/resources/tx/rollback")
+    def resources_tx_rollback(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return tx_mgr.rollback(transaction_id=str(payload.get("transaction_id") or ""))
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+
+    @router.get("/settings/workspace")
+    def settings_workspace_get() -> dict[str, Any]:
+        return {"ok": True, "settings": ws_settings.get()}
+
+    @router.post("/settings/workspace")
+    def settings_workspace_update(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        return {"ok": True, "settings": ws_settings.update(payload)}
+
+    @router.post("/settings/data-path/preflight")
+    def settings_data_path_preflight(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        return {"ok": True, **ws_settings.preflight_data_path(str(payload.get("target_path") or ""))}
+
+    @router.post("/llm/model-test")
+    def llm_model_test(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return test_llm_model_connectivity(
+                base_url=str(payload.get("base_url") or ""),
+                api_key=str(payload.get("api_key") or ""),
+                model=str(payload.get("model") or ""),
+                timeout_seconds=float(payload.get("timeout_seconds", 5.0) or 5.0),
+                dry_run=bool(payload.get("dry_run", False)),
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/llm/text/count")
+    def llm_text_count(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        return {
+            "ok": True,
+            **estimate_text_tokens(
+                text=str(payload.get("text") or ""),
+                model=str(payload.get("model") or "gpt-4o"),
+            ),
+        }
+
+    @router.get("/ai/sessions/list")
+    def ai_sessions_list(limit: int = 50) -> dict[str, Any]:
+        items = ai_sessions.list_sessions(limit=limit)
+        return {"ok": True, "count": len(items), "sessions": items}
+
+    @router.post("/ai/sessions/create")
+    def ai_sessions_create(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        sess = ai_sessions.create(
+            title=str(payload.get("title") or "新对话"),
+            model=str(payload.get("model") or ""),
+            session_id=str(payload.get("session_id") or ""),
+        )
+        return {"ok": True, "session": sess}
+
+    @router.post("/ai/sessions/rename")
+    def ai_sessions_rename(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            sess = ai_sessions.rename(
+                session_id=str(payload.get("session_id") or ""),
+                new_title=str(payload.get("title") or ""),
+            )
+            return {"ok": True, "session": sess}
+        except (KeyError, ValueError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/ai/sessions/delete")
+    def ai_sessions_delete(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        deleted = ai_sessions.delete(str(payload.get("session_id") or ""))
+        return {"ok": True, "deleted": deleted}
 
     @router.get("/pip/status")
     def pip_status() -> dict[str, Any]:
