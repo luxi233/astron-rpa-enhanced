@@ -338,3 +338,15 @@ atomic:
     icon: click-image
     path:
     - /atomicTree/cv
+  NativeSystemOcrExt.recognize_image_native:
+    comment: "调用系统原生 OCR（Windows WinRT / macOS Vision）离线极速识别 @{image_path} 文字与坐标框"
+    title: 系统原生零依赖 OCR 识别
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  NativeSystemOcrExt.list_native_ocr_languages:
+    comment: "查询当前操作系统已安装的系统原生 OCR 识别语言列表"
+    title: 查询系统原生 OCR 语言
+    icon: click-image
+    path:
+    - /atomicTree/cv

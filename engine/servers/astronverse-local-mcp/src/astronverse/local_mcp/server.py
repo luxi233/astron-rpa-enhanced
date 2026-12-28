@@ -1437,6 +1437,93 @@ def _tool_defs() -> list[dict[str, Any]]:
                 "required": ["title", "output_path"],
             },
         },
+        {
+            "name": "astron_keyring_diagnose",
+            "description": "Diagnose OS Keyring availability (Windows Credential Manager / macOS Keychain / Linux SecretService), headless session detection, and fallback backend health.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "store_dir": {"type": "string", "default": ""},
+                },
+            },
+        },
+        {
+            "name": "astron_desktop_readiness",
+            "description": "Probe virtual desktop / Child Session readiness (desktop handle, Explorer shell, DWM composition, non-black screen ratio, PowerShell availability).",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "image_base64": {"type": "string", "default": ""},
+                    "min_non_black_pct": {"type": "number", "default": 1.5},
+                },
+            },
+        },
+        {
+            "name": "astron_native_ocr",
+            "description": "Run zero-dependency OS-native OCR (Windows WinRT OcrEngine / macOS Vision) returning text and line/word bounding boxes, or list installed OS OCR languages.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["recognize", "languages"], "default": "recognize"},
+                    "image_path": {"type": "string", "default": ""},
+                    "language": {"type": "string", "default": "zh-Hans"},
+                    "max_dimension": {"type": "integer", "default": 2560},
+                },
+            },
+        },
+        {
+            "name": "astron_excel_session",
+            "description": "Streaming large-workbook session operations: open, read_range, formulas, outline, search, media, cancel, list, close.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["open", "read_range", "formulas", "outline", "search", "media", "cancel", "list", "close"], "default": "list"},
+                    "session_id": {"type": "string", "default": ""},
+                    "file_path": {"type": "string", "default": ""},
+                    "sheet_name": {"type": "string", "default": ""},
+                    "start_row": {"type": "integer", "default": 1},
+                    "end_row": {"type": "integer", "default": 100},
+                    "query": {"type": "string", "default": ""},
+                    "output_dir": {"type": "string", "default": ""},
+                    "request_id": {"type": "string", "default": ""},
+                },
+            },
+        },
+        {
+            "name": "astron_agent_memory_review",
+            "description": "Manage Agent long-term memory (remember/recall/extract/profile), run automatic delivery quality review (review), or record/summarize structured work records.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["remember", "recall", "extract", "profile", "review", "work_record", "work_summary"], "default": "profile"},
+                    "key": {"type": "string", "default": ""},
+                    "value": {"type": "string", "default": ""},
+                    "query": {"type": "string", "default": ""},
+                    "text": {"type": "string", "default": ""},
+                    "task_goal": {"type": "string", "default": ""},
+                    "expected_artifacts": {"type": "array", "items": {"type": "string"}},
+                    "actual_artifacts": {"type": "array", "items": {"type": "string"}},
+                    "execution_log": {"type": "string", "default": ""},
+                    "task_name": {"type": "string", "default": ""},
+                    "days": {"type": "integer", "default": 7},
+                },
+            },
+        },
+        {
+            "name": "astron_work_scope_check",
+            "description": "Validate filesystem paths against WorkScope roots or URLs against HttpScope domain allowlists & SSRF private-IP blocks.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "kind": {"type": "string", "enum": ["path", "http"], "default": "path"},
+                    "target_path": {"type": "string", "default": ""},
+                    "allowed_roots": {"type": "array", "items": {"type": "string"}},
+                    "url": {"type": "string", "default": ""},
+                    "allowed_domains": {"type": "array", "items": {"type": "string"}},
+                    "allow_private_ips": {"type": "boolean", "default": False},
+                },
+            },
+        },
     ]
 
 
@@ -2817,6 +2904,114 @@ class LocalMCPServer:
                 sections=args.get("sections"),
                 tables=args.get("tables"),
             )
+        if name == "astron_keyring_diagnose":
+            from astronverse.actionlib.credential_store import diagnose_keyring
+
+            sd = str(args.get("store_dir") or "").strip()
+            return diagnose_keyring(store_dir=sd or None)
+        if name == "astron_desktop_readiness":
+            import base64
+
+            from astronverse.runner.cowork_runtime import DesktopReadinessProbe
+
+            img_b64 = str(args.get("image_base64") or "").strip()
+            return DesktopReadinessProbe.probe_once(
+                image_bytes=base64.b64decode(img_b64) if img_b64 else None,
+                min_non_black_pct=float(args.get("min_non_black_pct", 1.5) or 1.5),
+            )
+        if name == "astron_native_ocr":
+            from astronverse.vision.native_ocr_ext import NativeSystemOcrExt
+
+            if str(args.get("action") or "recognize").lower() == "languages":
+                return NativeSystemOcrExt.list_native_ocr_languages()
+            return NativeSystemOcrExt.recognize_image_native(
+                image_path=str(args.get("image_path") or ""),
+                language=str(args.get("language") or "zh-Hans"),
+                max_dimension=int(args.get("max_dimension", 2560) or 2560),
+            )
+        if name == "astron_excel_session":
+            from astronverse.excel.excel_session_ext import (
+                ExcelSessionExt,
+                cancel_workbook_request,
+                list_workbook_sessions,
+            )
+
+            act = str(args.get("action") or "list").lower()
+            if act == "open":
+                return ExcelSessionExt.open_workbook_session(file_path=str(args.get("file_path") or ""))
+            if act == "read_range":
+                return ExcelSessionExt.read_range_window(
+                    session_id=str(args.get("session_id") or ""),
+                    sheet_name=str(args.get("sheet_name") or ""),
+                    start_row=int(args.get("start_row", 1) or 1),
+                    end_row=int(args.get("end_row", 100) or 100),
+                )
+            if act == "formulas":
+                return ExcelSessionExt.read_formula_cells(
+                    session_id=str(args.get("session_id") or ""),
+                    sheet_name=str(args.get("sheet_name") or ""),
+                )
+            if act == "outline":
+                return ExcelSessionExt.read_row_outline(
+                    file_path=str(args.get("file_path") or ""),
+                    sheet_name=str(args.get("sheet_name") or ""),
+                )
+            if act == "search":
+                return ExcelSessionExt.search_workbook_cells(
+                    session_id=str(args.get("session_id") or ""),
+                    query=str(args.get("query") or ""),
+                    sheet_name=str(args.get("sheet_name") or ""),
+                    request_id=str(args.get("request_id") or ""),
+                )
+            if act == "media":
+                return ExcelSessionExt.extract_workbook_media(
+                    file_path=str(args.get("file_path") or ""),
+                    output_dir=str(args.get("output_dir") or ""),
+                )
+            if act == "cancel":
+                return cancel_workbook_request(str(args.get("request_id") or ""))
+            if act == "close":
+                return ExcelSessionExt.close_workbook_session(session_id=str(args.get("session_id") or ""))
+            items = list_workbook_sessions()
+            return {"count": len(items), "sessions": items}
+        if name == "astron_agent_memory_review":
+            from astronverse.runner.agent_intelligence import AgentMemoryStore, AutoReviewEngine, WorkRecordReporter
+
+            act = str(args.get("action") or "profile").lower()
+            base_dir = Path(self.experience_db).parent if getattr(self, "experience_db", None) else (Path.home() / ".astron-rpa")
+            if act == "review":
+                return AutoReviewEngine.review_delivery(
+                    task_goal=str(args.get("task_goal") or "自动化任务交付"),
+                    expected_artifacts=args.get("expected_artifacts"),
+                    actual_artifacts=args.get("actual_artifacts"),
+                    execution_log=str(args.get("execution_log") or ""),
+                )
+            if act == "work_record":
+                return WorkRecordReporter(base_dir / "work_records.sqlite3").record_task(
+                    task_name=str(args.get("task_name") or "mcp_task"),
+                    artifacts=args.get("actual_artifacts"),
+                )
+            if act == "work_summary":
+                return WorkRecordReporter(base_dir / "work_records.sqlite3").generate_summary(days=int(args.get("days", 7) or 7))
+            mem = AgentMemoryStore(base_dir / "agent_memory.sqlite3")
+            if act == "remember":
+                return mem.remember(key=str(args.get("key") or ""), value=str(args.get("value") or ""))
+            if act == "extract":
+                return mem.extract_from_transcript(str(args.get("text") or ""))
+            if act == "recall":
+                return mem.recall(query=str(args.get("query") or ""))
+            return mem.profile_summary()
+        if name == "astron_work_scope_check":
+            from astronverse.runner.work_scope import HttpScope, WorkScope
+
+            if str(args.get("kind") or "path").lower() == "http":
+                hs = HttpScope(
+                    allowed_domains=args.get("allowed_domains"),
+                    allow_private_ips=bool(args.get("allow_private_ips", False)),
+                )
+                return hs.check_url(str(args.get("url") or ""))
+            ws = WorkScope(args.get("allowed_roots") or [str(Path.home())])
+            return ws.check_path(str(args.get("target_path") or ""))
         raise ValueError(f"Unknown tool: {name}")
 
     def handle_jsonrpc(self, message: dict[str, Any]) -> dict[str, Any] | None:

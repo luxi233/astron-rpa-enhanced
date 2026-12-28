@@ -2150,6 +2150,58 @@ async function handlePhase22Action(action: 'takeover_req' | 'takeover_resume' | 
   }
 }
 
+// --- Phase 23: Keyring Diagnostics, Desktop Readiness, Native OCR, Excel Session, Memory/Review & WorkScope ---
+const phase23OcrImage = ref('')
+const phase23ScopeInput = ref('')
+
+async function handlePhase23Action(
+  action: 'keyring' | 'desktop_ready' | 'native_ocr' | 'excel_sessions' | 'memory_profile' | 'auto_review' | 'work_record' | 'scope_check',
+) {
+  try {
+    if (action === 'keyring') {
+      const res = await axios.get(apiUrl('/scheduler/local-api/v1/credentials/diagnose'))
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'desktop_ready') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/desktop/readiness'), { min_non_black_pct: 1.5 })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'native_ocr') {
+      const img = phase23OcrImage.value.trim()
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/vision/native-ocr'), img ? { action: 'recognize', image_path: img } : { action: 'languages' })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'excel_sessions') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/excel/session'), { action: 'list' })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'memory_profile') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/agent/memory'), { action: 'profile' })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'auto_review') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/agent/auto-review'), { task_goal: '交付物完整性复盘', expected_artifacts: [], actual_artifacts: [] })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'work_record') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/agent/work-record'), { action: 'summary', days: 7 })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else {
+      const val = phase23ScopeInput.value.trim()
+      const isUrl = /^https?:\/\//i.test(val)
+      const res = await axios.post(
+        apiUrl('/scheduler/local-api/v1/governance/scope-check'),
+        isUrl ? { kind: 'http', url: val } : { kind: 'path', target_path: val || '.' },
+      )
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '底层引擎诊断与治理调用失败')
+  }
+}
+
 async function handleBrowserUseSnapshot() {
   try {
     const res = await axios.post(apiUrl('/scheduler/local-api/v1/browser/use/snapshot'), { max_elements: 100 })
@@ -3619,6 +3671,42 @@ watch(open, (v) => {
               <a-input v-model:value="phase22ReportOut" size="small" placeholder="报告输出路径 (.html/.docx)" />
               <a-button size="small" @click="handlePhase22Action('report_html')">
                 导出交付报告
+              </a-button>
+            </div>
+          </div>
+
+          <div class="p-3 border rounded flex flex-col gap-2">
+            <div class="font-medium">
+              密钥环诊断 · 虚拟桌面探针 · 原生 OCR · 大表格会话 · 长期记忆/台账 · 作用域沙箱
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <a-button size="small" @click="handlePhase23Action('keyring')">
+                OS 密钥环诊断
+              </a-button>
+              <a-button size="small" @click="handlePhase23Action('desktop_ready')">
+                桌面就绪探针
+              </a-button>
+              <a-button size="small" @click="handlePhase23Action('excel_sessions')">
+                大表格会话
+              </a-button>
+              <a-button size="small" @click="handlePhase23Action('memory_profile')">
+                长期记忆画像
+              </a-button>
+              <a-button size="small" @click="handlePhase23Action('auto_review')">
+                交付自动复盘
+              </a-button>
+              <a-button size="small" @click="handlePhase23Action('work_record')">
+                工作台账汇总
+              </a-button>
+            </div>
+            <div class="flex gap-2">
+              <a-input v-model:value="phase23OcrImage" size="small" placeholder="图片路径（留空查系统 OCR 语言）" />
+              <a-button size="small" @click="handlePhase23Action('native_ocr')">
+                系统原生 OCR
+              </a-button>
+              <a-input v-model:value="phase23ScopeInput" size="small" placeholder="校验路径或 URL（防越权/SSRF）" />
+              <a-button size="small" @click="handlePhase23Action('scope_check')">
+                作用域校验
               </a-button>
             </div>
           </div>

@@ -72,6 +72,115 @@ class VirtualDesktopStrategySelector:
         }
 
 
+class DesktopReadinessProbe:
+    """Multi-dimensional virtual desktop / Child Session readiness probe (shell, DWM, non-black ratio, pwsh)."""
+
+    @staticmethod
+    def compute_non_black_pct(image_bytes: bytes, *, black_threshold: int = 12) -> float:
+        """Compute percentage (0..100) of non-black pixels from PNG/JPEG/BMP bytes."""
+        if not image_bytes:
+            return 0.0
+        import io
+        from PIL import Image
+
+        with Image.open(io.BytesIO(image_bytes)) as img:
+            rgb = img.convert("RGB")
+            # Downsample for fast probe on 4K displays
+            rgb.thumbnail((160, 90))
+            raw = rgb.tobytes()
+            total_pixels = len(raw) // 3
+            if total_pixels == 0:
+                return 0.0
+            non_black = sum(
+                1
+                for i in range(0, len(raw), 3)
+                if raw[i] > black_threshold or raw[i + 1] > black_threshold or raw[i + 2] > black_threshold
+            )
+            return round((non_black / total_pixels) * 100.0, 2)
+
+    @classmethod
+    def probe_once(
+        cls,
+        *,
+        image_bytes: bytes | None = None,
+        min_non_black_pct: float = 1.5,
+    ) -> dict[str, Any]:
+        """Run a single desktop readiness check across desktop handle, Explorer shell, DWM, and pixel content."""
+        t0 = time.monotonic()
+        sys_name = platform.system().lower()
+        desktop_opened = True
+        shell_ready = True
+        dwm_enabled: bool | None = None
+        pwsh_path = shutil.which("pwsh") or shutil.which("pwsh.exe") or shutil.which("powershell.exe") or ""
+        warnings: list[str] = []
+
+        if sys_name == "windows":
+            try:
+                import ctypes
+
+                user32 = ctypes.windll.user32
+                hdesk = user32.OpenInputDesktop(0, False, 0x0001)
+                desktop_opened = bool(hdesk)
+                if hdesk:
+                    user32.CloseDesktop(hdesk)
+                progman = user32.FindWindowW("Progman", None)
+                tray = user32.FindWindowW("Shell_TrayWnd", None)
+                shell_ready = bool(progman or tray)
+                if not shell_ready:
+                    warnings.append("Explorer shell windows (Progman/Shell_TrayWnd) not found yet")
+                try:
+                    enabled = ctypes.c_int(0)
+                    ctypes.windll.dwmapi.DwmIsCompositionEnabled(ctypes.byref(enabled))
+                    dwm_enabled = bool(enabled.value)
+                except Exception:
+                    dwm_enabled = None
+            except Exception as exc:
+                desktop_opened = False
+                shell_ready = False
+                warnings.append(f"Win32 desktop probe error: {exc}")
+
+        non_black_pct: float | None = None
+        if image_bytes is not None:
+            non_black_pct = cls.compute_non_black_pct(image_bytes)
+            if non_black_pct < float(min_non_black_pct):
+                warnings.append(f"Screen appears black/blank (non_black_pct={non_black_pct}% < {min_non_black_pct}%)")
+
+        ready = desktop_opened and shell_ready and (non_black_pct is None or non_black_pct >= float(min_non_black_pct))
+        return {
+            "ready": ready,
+            "platform": sys_name,
+            "desktop_opened": desktop_opened,
+            "shell_ready": shell_ready,
+            "dwm_enabled": dwm_enabled,
+            "non_black_pct": non_black_pct,
+            "pwsh_available": bool(pwsh_path),
+            "elapsed_ms": round((time.monotonic() - t0) * 1000.0, 2),
+            "warnings": warnings,
+        }
+
+    @classmethod
+    def wait_until_ready(
+        cls,
+        *,
+        timeout_seconds: float = 10.0,
+        poll_interval: float = 0.25,
+        min_non_black_pct: float = 1.5,
+        frame_provider: Any | None = None,
+    ) -> dict[str, Any]:
+        """Poll desktop readiness until ready or timeout_seconds elapses."""
+        deadline = time.monotonic() + max(0.1, float(timeout_seconds))
+        probes = 0
+        last: dict[str, Any] = {}
+        while True:
+            probes += 1
+            frame = frame_provider() if callable(frame_provider) else None
+            last = cls.probe_once(image_bytes=frame, min_non_black_pct=min_non_black_pct)
+            if last["ready"] or time.monotonic() >= deadline:
+                last["probes"] = probes
+                return last
+            time.sleep(max(0.02, float(poll_interval)))
+
+
 def compute_directory_digest(directory: str | Path) -> str:
     """Compute a deterministic SHA-256 contentDigest over all files in a plugin directory."""
     root = Path(directory).resolve()

@@ -2992,6 +2992,196 @@ def create_local_api_router(
         except Exception as exc:
             raise HTTPException(status_code=400, detail=str(exc))
 
+    # ── Phase 23: Keyring Diagnostics, Desktop Readiness, Native OCR, Excel Session, Memory/Review/WorkRecord & Scope ──
+    @router.get("/credentials/diagnose")
+    def credentials_diagnose() -> dict[str, Any]:
+        from astronverse.actionlib.credential_store import diagnose_keyring
+
+        base = Path(bundle_root) if bundle_root else (Path.home() / ".astron-rpa")
+        return diagnose_keyring(store_dir=base / "credentials")
+
+    @router.post("/desktop/readiness")
+    def desktop_readiness_probe(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        import base64
+
+        from astronverse.runner.cowork_runtime import DesktopReadinessProbe
+
+        img_b64 = str(payload.get("image_base64") or "").strip()
+        img_bytes = base64.b64decode(img_b64) if img_b64 else None
+        return DesktopReadinessProbe.probe_once(
+            image_bytes=img_bytes,
+            min_non_black_pct=float(payload.get("min_non_black_pct", 1.5) or 1.5),
+        )
+
+    @router.post("/vision/native-ocr")
+    def vision_native_ocr(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.vision.native_ocr_ext import NativeSystemOcrExt
+
+        action = str(payload.get("action") or "recognize").strip().lower()
+        try:
+            if action == "languages":
+                return NativeSystemOcrExt.list_native_ocr_languages()
+            return NativeSystemOcrExt.recognize_image_native(
+                image_path=str(payload.get("image_path") or ""),
+                language=str(payload.get("language") or "zh-Hans"),
+                max_dimension=int(payload.get("max_dimension", 2560) or 2560),
+            )
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/excel/session")
+    def excel_session_ops(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.excel.excel_session_ext import (
+            ExcelSessionExt,
+            cancel_workbook_request,
+            list_workbook_sessions,
+        )
+
+        action = str(payload.get("action") or "list").strip().lower()
+        try:
+            if action == "open":
+                return ExcelSessionExt.open_workbook_session(
+                    file_path=str(payload.get("file_path") or ""),
+                    read_only=bool(payload.get("read_only", True)),
+                    data_only=bool(payload.get("data_only", False)),
+                )
+            if action == "read_range":
+                return ExcelSessionExt.read_range_window(
+                    session_id=str(payload.get("session_id") or ""),
+                    sheet_name=str(payload.get("sheet_name") or ""),
+                    start_row=int(payload.get("start_row", 1) or 1),
+                    end_row=int(payload.get("end_row", 100) or 100),
+                    start_col=int(payload.get("start_col", 1) or 1),
+                    end_col=int(payload.get("end_col", 20) or 20),
+                )
+            if action == "formulas":
+                return ExcelSessionExt.read_formula_cells(
+                    session_id=str(payload.get("session_id") or ""),
+                    sheet_name=str(payload.get("sheet_name") or ""),
+                    max_items=int(payload.get("max_items", 500) or 500),
+                )
+            if action == "outline":
+                return ExcelSessionExt.read_row_outline(
+                    file_path=str(payload.get("file_path") or ""),
+                    sheet_name=str(payload.get("sheet_name") or ""),
+                )
+            if action == "search":
+                return ExcelSessionExt.search_workbook_cells(
+                    session_id=str(payload.get("session_id") or ""),
+                    query=str(payload.get("query") or ""),
+                    sheet_name=str(payload.get("sheet_name") or ""),
+                    match_case=bool(payload.get("match_case", False)),
+                    match_entire_cell=bool(payload.get("match_entire_cell", False)),
+                    max_hits=int(payload.get("max_hits", 200) or 200),
+                    request_id=str(payload.get("request_id") or ""),
+                )
+            if action == "media":
+                return ExcelSessionExt.extract_workbook_media(
+                    file_path=str(payload.get("file_path") or ""),
+                    output_dir=str(payload.get("output_dir") or ""),
+                )
+            if action == "cancel":
+                return cancel_workbook_request(str(payload.get("request_id") or ""))
+            if action == "close":
+                return ExcelSessionExt.close_workbook_session(session_id=str(payload.get("session_id") or ""))
+            items = list_workbook_sessions()
+            return {"count": len(items), "sessions": items}
+        except (FileNotFoundError, KeyError) as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/agent/memory")
+    def agent_memory_ops(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.runner.agent_intelligence import AgentMemoryStore
+
+        base = Path(bundle_root) if bundle_root else (Path.home() / ".astron-rpa")
+        store = AgentMemoryStore(base / "agent_memory.sqlite3")
+        action = str(payload.get("action") or "recall").strip().lower()
+        try:
+            if action == "remember":
+                return store.remember(
+                    key=str(payload.get("key") or ""),
+                    value=str(payload.get("value") or ""),
+                    category=str(payload.get("category") or "preference"),
+                    tags=payload.get("tags"),
+                    ttl_days=payload.get("ttl_days"),
+                )
+            if action == "extract":
+                return store.extract_from_transcript(str(payload.get("text") or ""))
+            if action == "forget":
+                return store.forget(str(payload.get("memory_id") or ""))
+            if action == "profile":
+                return store.profile_summary()
+            return store.recall(
+                query=str(payload.get("query") or ""),
+                category=str(payload.get("category") or ""),
+                limit=int(payload.get("limit", 20) or 20),
+            )
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/agent/auto-review")
+    def agent_auto_review(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.runner.agent_intelligence import AutoReviewEngine
+
+        return AutoReviewEngine.review_delivery(
+            task_goal=str(payload.get("task_goal") or "自动化任务交付"),
+            expected_artifacts=payload.get("expected_artifacts"),
+            actual_artifacts=payload.get("actual_artifacts"),
+            execution_log=str(payload.get("execution_log") or ""),
+            warnings=payload.get("warnings"),
+        )
+
+    @router.post("/agent/work-record")
+    def agent_work_record(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.runner.agent_intelligence import WorkRecordReporter
+
+        base = Path(bundle_root) if bundle_root else (Path.home() / ".astron-rpa")
+        rep = WorkRecordReporter(base / "work_records.sqlite3")
+        action = str(payload.get("action") or "summary").strip().lower()
+        if action == "record":
+            return rep.record_task(
+                task_name=str(payload.get("task_name") or "unnamed_task"),
+                status=str(payload.get("status") or "success"),
+                duration_sec=float(payload.get("duration_sec", 0.0) or 0.0),
+                saved_minutes=float(payload.get("saved_minutes", 0.0) or 0.0),
+                tokens_used=int(payload.get("tokens_used", 0) or 0),
+                artifacts=payload.get("artifacts"),
+                review_score=payload.get("review_score"),
+            )
+        return rep.generate_summary(days=int(payload.get("days", 7) or 7))
+
+    @router.post("/governance/scope-check")
+    def governance_scope_check(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.runner.applet_runtime import AppletRuntimeService
+        from astronverse.runner.work_scope import HttpScope, WorkScope
+
+        base = Path(bundle_root) if bundle_root else (Path.home() / ".astron-rpa")
+        kind = str(payload.get("kind") or "path").strip().lower()
+        try:
+            if kind == "http":
+                hs = HttpScope(
+                    allowed_domains=payload.get("allowed_domains"),
+                    allow_private_ips=bool(payload.get("allow_private_ips", False)),
+                )
+                return hs.check_url(str(payload.get("url") or ""))
+            if kind == "applet_snapshot_export":
+                svc = AppletRuntimeService(base / "applets")
+                return svc.export_applet_snapshot(str(payload.get("applet_id") or ""), str(payload.get("output_zip") or ""))
+            if kind == "applet_snapshot_restore":
+                svc = AppletRuntimeService(base / "applets")
+                return svc.restore_applet_snapshot(str(payload.get("snapshot_zip") or ""))
+            roots = payload.get("allowed_roots") or [str(base)]
+            ws = WorkScope(roots)
+            return ws.check_path(str(payload.get("target_path") or ""), mode=str(payload.get("mode") or "read"))
+        except (FileNotFoundError, KeyError) as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
     if mcp_server is not None:
         gateway = LocalRobotAgentGateway(mcp_server=mcp_server, manager=manager, repo=repo, sandbox=sandbox)
         router.include_router(create_robot_agent_router(gateway), prefix="/agent", tags=["robot-agent"])

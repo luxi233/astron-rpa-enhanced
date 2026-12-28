@@ -860,5 +860,11 @@
   },
   "VideoExt.concat_videos": {
     "title": "Concatenate Videos"
+  },
+  "NativeSystemOcrExt.recognize_image_native": {
+    "title": "Native OS Zero-Dep OCR"
+  },
+  "NativeSystemOcrExt.list_native_ocr_languages": {
+    "title": "List Native OS OCR Languages"
   }
 }

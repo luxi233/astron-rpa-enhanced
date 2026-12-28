@@ -50,11 +50,37 @@ def run_cli(argv: list[str] | None = None, workspace_dir: Path | str | None = No
     pdd_parser.add_argument("--steps-json", required=True)
     pdd_parser.add_argument("--output", required=True)
 
+    doc_parser = sub.add_parser("doctor", help="Run read-only runtime & keyring diagnostics")
+    doc_parser.add_argument("--scenario", default="current")
+    doc_parser.add_argument("--since-minutes", type=int, default=30)
+
+    d_parser = sub.add_parser("daemon", help="Manage headless daemon launcher state (init / status / stop)")
+    d_sub = d_parser.add_subparsers(dest="daemon_action", required=True)
+    d_init = d_sub.add_parser("init", help="Initialize daemon launcher state")
+    d_init.add_argument("--port", type=int, default=18080)
+    d_sub.add_parser("status", help="Inspect daemon state & loopback port health")
+    d_stop = d_sub.add_parser("stop", help="Stop daemon state and optionally terminate supervisor PID")
+    d_stop.add_argument("--terminate", action="store_true")
+
     args = parser.parse_args(argv)
     ws = Path(args.workspace).expanduser().resolve()
 
     if args.command == "health":
         return collect_robot_health_telemetry()
+    if args.command == "doctor":
+        from astronverse.runner.doctor_service import AstronDoctorService
+
+        return AstronDoctorService(workspace_dir=ws).run_diagnosis(scenario=args.scenario, since_minutes=args.since_minutes)
+    if args.command == "daemon":
+        from astronverse.runner.work_scope import DaemonLauncherState
+
+        st = DaemonLauncherState(ws)
+        if args.daemon_action == "init":
+            return st.init_state(route_port=args.port)
+        if args.daemon_action == "status":
+            return st.status()
+        if args.daemon_action == "stop":
+            return st.stop(terminate_process=bool(args.terminate))
     if args.command == "queue":
         qs = WorkQueueService(ws / "work_queues.sqlite3")
         if args.queue_action == "list":

@@ -860,5 +860,11 @@
   },
   "VideoExt.concat_videos": {
     "title": "拼接视频"
+  },
+  "NativeSystemOcrExt.recognize_image_native": {
+    "title": "系统原生零依赖 OCR 识别"
+  },
+  "NativeSystemOcrExt.list_native_ocr_languages": {
+    "title": "查询系统原生 OCR 语言"
   }
 }

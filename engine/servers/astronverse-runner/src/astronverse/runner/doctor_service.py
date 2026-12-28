@@ -224,9 +224,28 @@ class AstronDoctorService:
                 }
             )
 
+        # 5. OS Keyring & credential backend diagnostics
+        keyring_diag: dict[str, Any] = {}
+        try:
+            from astronverse.actionlib.credential_store import diagnose_keyring
+
+            keyring_diag = diagnose_keyring(store_dir=self.workspace_dir)
+            if keyring_diag.get("status") in ("warn", "error"):
+                findings.append(
+                    {
+                        "severity": keyring_diag["status"],
+                        "area": "credentials",
+                        "code": "keyring_fallback_active",
+                        "message": f"OS Keyring unavailable ({keyring_diag.get('os_keyring_detail')}); recommended backend: {keyring_diag.get('recommended_backend')}",
+                        "remediation": "; ".join(keyring_diag.get("remediation") or []),
+                    }
+                )
+        except Exception:
+            keyring_diag = {"status": "unknown"}
+
         overall = "error" if any(f["severity"] == "error" for f in findings) else ("warn" if any(f["severity"] == "warn" for f in findings) else "ok")
         report = {
-            "doctor_version": "1.0.0",
+            "doctor_version": "1.1.0",
             "scenario": mode,
             "since_minutes": since_minutes,
             "generated_at": int(time.time()),
@@ -240,6 +259,7 @@ class AstronDoctorService:
             },
             "packages": pkgs,
             "resources": resources_info,
+            "keyring": keyring_diag,
             "ports": port_results,
             "recent_failures": recent_failures,
             "findings": findings,

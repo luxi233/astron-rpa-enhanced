@@ -11,6 +11,7 @@ from astronverse.vision.color import ColorVision
 from astronverse.vision.cv import CV
 from astronverse.vision.cv_anchor_ext import CvAnchorExt
 from astronverse.vision.image_ext import ImageExt
+from astronverse.vision.native_ocr_ext import NativeSystemOcrExt
 from astronverse.vision.offline_ocr import OfflineOCR
 from astronverse.vision.video_ext import VideoExt
 
@@ -22,6 +23,7 @@ if __name__ == "__main__":
     atomicMg.register(CV, version=version)
     atomicMg.register(ColorVision, version=version)
     atomicMg.register(OfflineOCR, version=version)
+    atomicMg.register(NativeSystemOcrExt, version=version)
     atomicMg.register(BarcodeExt, version=version)
     atomicMg.register(ImageExt, version=version)
     atomicMg.register(VideoExt, version=version)

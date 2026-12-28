@@ -2308,5 +2308,26 @@
   },
   "ExcelAuditExt.workbook_profile": {
     "title": "提取工作簿结构画像(只读)"
+  },
+  "ExcelSessionExt.open_workbook_session": {
+    "title": "打开大表格流式会话"
+  },
+  "ExcelSessionExt.read_range_window": {
+    "title": "流式窗口分页读取区域"
+  },
+  "ExcelSessionExt.read_formula_cells": {
+    "title": "提取工作表全部公式单元格"
+  },
+  "ExcelSessionExt.read_row_outline": {
+    "title": "读取行分组大纲与隐藏状态"
+  },
+  "ExcelSessionExt.search_workbook_cells": {
+    "title": "流式会话检索单元格"
+  },
+  "ExcelSessionExt.extract_workbook_media": {
+    "title": "提取工作簿内嵌图片与媒体"
+  },
+  "ExcelSessionExt.close_workbook_session": {
+    "title": "关闭大表格流式会话"
   }
 }

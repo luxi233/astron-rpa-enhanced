@@ -2308,5 +2308,26 @@
   },
   "ExcelAuditExt.workbook_profile": {
     "title": "Profile Workbook Structure (Read-Only)"
+  },
+  "ExcelSessionExt.open_workbook_session": {
+    "title": "Open Streaming Workbook Session"
+  },
+  "ExcelSessionExt.read_range_window": {
+    "title": "Read Range Window (Streaming)"
+  },
+  "ExcelSessionExt.read_formula_cells": {
+    "title": "Read All Formula Cells"
+  },
+  "ExcelSessionExt.read_row_outline": {
+    "title": "Read Row Outline & Hidden Rows"
+  },
+  "ExcelSessionExt.search_workbook_cells": {
+    "title": "Search Workbook Cells (Streaming)"
+  },
+  "ExcelSessionExt.extract_workbook_media": {
+    "title": "Extract Workbook Embedded Media"
+  },
+  "ExcelSessionExt.close_workbook_session": {
+    "title": "Close Streaming Workbook Session"
   }
 }

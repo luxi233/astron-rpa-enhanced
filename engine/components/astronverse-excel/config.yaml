@@ -524,3 +524,45 @@ atomic:
     icon: excel-read
     path:
     - /atomicTree/document/document.Excel
+  ExcelSessionExt.open_workbook_session:
+    title: 打开大表格流式会话
+    comment: 以流式会话模式打开 @{file_path} 并返回工作表元信息与会话句柄
+    icon: excel-read
+    path:
+    - /atomicTree/document/document.Excel
+  ExcelSessionExt.read_range_window:
+    title: 流式窗口分页读取区域
+    comment: 从流式会话 @{session_id} 按行列窗口分页读取单元格数据
+    icon: excel-read
+    path:
+    - /atomicTree/document/document.Excel
+  ExcelSessionExt.read_formula_cells:
+    title: 提取工作表全部公式单元格
+    comment: 从流式会话 @{session_id} 提取公式单元格坐标与表达式列表
+    icon: excel-read
+    path:
+    - /atomicTree/document/document.Excel
+  ExcelSessionExt.read_row_outline:
+    title: 读取行分组大纲与隐藏状态
+    comment: 解析 @{file_path} 中各行的分级大纲层级与折叠隐藏状态
+    icon: excel-read
+    path:
+    - /atomicTree/document/document.Excel
+  ExcelSessionExt.search_workbook_cells:
+    title: 流式会话检索单元格
+    comment: 在流式会话 @{session_id} 中检索关键词 @{query}（支持全单元格匹配与取消令牌）
+    icon: excel-read
+    path:
+    - /atomicTree/document/document.Excel
+  ExcelSessionExt.extract_workbook_media:
+    title: 提取工作簿内嵌图片与媒体
+    comment: 从 @{file_path} 批量导出内嵌图片资源到 @{output_dir}
+    icon: excel-read
+    path:
+    - /atomicTree/document/document.Excel
+  ExcelSessionExt.close_workbook_session:
+    title: 关闭大表格流式会话
+    comment: 关闭工作簿流式会话 @{session_id} 并释放文件句柄
+    icon: excel-read
+    path:
+    - /atomicTree/document/document.Excel

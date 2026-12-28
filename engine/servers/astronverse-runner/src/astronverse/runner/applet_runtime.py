@@ -269,3 +269,84 @@ class AppletRuntimeService:
         if not target.is_file():
             raise FileNotFoundError(f"Bucket object not found: {key}")
         return target.read_bytes()
+
+    # ---- Snapshot Payload Archive Export / Restore ----
+    def export_applet_snapshot(self, applet_id: str, output_zip: str | Path) -> dict[str, Any]:
+        """Export an applet's manifest, KV entries, collection docs, and bucket blobs into a zip snapshot."""
+        import zipfile
+
+        with self._connect() as conn:
+            row = conn.execute("SELECT manifest_json FROM applets WHERE applet_id=?", (applet_id,)).fetchone()
+            if not row:
+                raise KeyError(f"Applet not registered: {applet_id}")
+            kv_rows = conn.execute("SELECT binding, k, v_json, updated_at FROM applet_kv WHERE applet_id=?", (applet_id,)).fetchall()
+            doc_rows = conn.execute("SELECT doc_id, binding, doc_json, created_at FROM applet_docs WHERE applet_id=?", (applet_id,)).fetchall()
+
+        dst = Path(output_zip).expanduser().resolve()
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        bucket_count = 0
+        with zipfile.ZipFile(dst, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("manifest.json", row["manifest_json"])
+            zf.writestr("kv.json", json.dumps([dict(r) for r in kv_rows], ensure_ascii=False, indent=2))
+            zf.writestr("docs.json", json.dumps([dict(r) for r in doc_rows], ensure_ascii=False, indent=2))
+            broot = self.buckets_dir / applet_id
+            if broot.is_dir():
+                for fp in sorted(p for p in broot.rglob("*") if p.is_file()):
+                    rel = fp.relative_to(broot).as_posix()
+                    zf.write(fp, f"buckets/{rel}")
+                    bucket_count += 1
+        return {
+            "appletId": applet_id,
+            "snapshot_path": str(dst),
+            "bytes": dst.stat().st_size,
+            "kv_count": len(kv_rows),
+            "doc_count": len(doc_rows),
+            "bucket_files": bucket_count,
+        }
+
+    def restore_applet_snapshot(self, snapshot_zip: str | Path) -> dict[str, Any]:
+        """Restore an applet manifest, KV, docs, and sandboxed bucket files from a zip snapshot."""
+        import zipfile
+
+        src = Path(snapshot_zip).expanduser().resolve()
+        if not src.is_file():
+            raise FileNotFoundError(f"Snapshot archive not found: {snapshot_zip}")
+        with zipfile.ZipFile(src, "r") as zf:
+            manifest = json.loads(zf.read("manifest.json").decode("utf-8"))
+            kv_list = json.loads(zf.read("kv.json").decode("utf-8")) if "kv.json" in zf.namelist() else []
+            doc_list = json.loads(zf.read("docs.json").decode("utf-8")) if "docs.json" in zf.namelist() else []
+            reg = self.register_applet(manifest)
+            aid = reg["appletId"]
+            with self._connect() as conn:
+                for kv in kv_list:
+                    conn.execute(
+                        """
+                        INSERT INTO applet_kv(applet_id, binding, k, v_json, updated_at)
+                        VALUES (?, ?, ?, ?, ?)
+                        ON CONFLICT(applet_id, binding, k) DO UPDATE SET v_json=excluded.v_json, updated_at=excluded.updated_at
+                        """,
+                        (aid, kv["binding"], kv["k"], kv["v_json"], int(kv.get("updated_at") or time.time())),
+                    )
+                for doc in doc_list:
+                    conn.execute(
+                        "INSERT OR REPLACE INTO applet_docs(doc_id, applet_id, binding, doc_json, created_at) VALUES (?, ?, ?, ?, ?)",
+                        (doc["doc_id"], aid, doc["binding"], doc["doc_json"], int(doc.get("created_at") or time.time())),
+                    )
+            restored_files = 0
+            broot = (self.buckets_dir / aid).resolve()
+            for member in zf.infolist():
+                if member.filename.startswith("buckets/") and not member.is_dir():
+                    rel = member.filename[len("buckets/") :]
+                    target = (broot / rel).resolve()
+                    if not str(target).startswith(str(broot) + os.sep):
+                        raise ValueError(f"Blocked snapshot zip-slip path: {member.filename}")
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(zf.read(member.filename))
+                    restored_files += 1
+        return {
+            "restored": True,
+            "appletId": aid,
+            "kv_restored": len(kv_list),
+            "docs_restored": len(doc_list),
+            "bucket_files_restored": restored_files,
+        }
