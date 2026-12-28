@@ -10,14 +10,18 @@ public IP or reverse proxy.
 from __future__ import annotations
 
 import asyncio
+import base64
 import json
 import logging
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
+import requests
 from astronverse.actionlib.atomic import atomicMg
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 logger = logging.getLogger(__name__)
 
@@ -90,6 +94,41 @@ def build_template_card_body(template_card: dict[str, Any]) -> dict[str, Any]:
     return {"msgtype": "template_card", "template_card": dict(template_card)}
 
 
+def build_update_template_card_body(
+    template_card: dict[str, Any],
+    userids: list[str] | None = None,
+) -> dict[str, Any]:
+    """Build a WeCom ``aibot_respond_update_msg`` payload to update an already-sent interactive card."""
+    body: dict[str, Any] = {
+        "response_type": "update_template_card",
+        "template_card": dict(template_card),
+    }
+    if userids:
+        body["userids"] = [str(u) for u in userids if str(u).strip()]
+    return body
+
+
+def decrypt_wecom_media_bytes(encrypted_bytes: bytes, aes_key: str) -> bytes:
+    """Decrypt WeCom AI Bot AES-256-CBC encrypted image/file media bytes using its base64 ``aeskey``."""
+    raw_key_str = str(aes_key or "").strip()
+    if not raw_key_str:
+        raise ValueError("aes_key is required")
+    pad = "=" * ((4 - len(raw_key_str) % 4) % 4)
+    key = base64.b64decode(raw_key_str + pad)
+    if len(key) != 32:
+        raise ValueError(f"Expected 32-byte AES-256 key after base64 decode, got {len(key)} bytes")
+    iv = key[:16]
+    decryptor = Cipher(algorithms.AES(key), modes.CBC(iv)).decryptor()
+    plain = decryptor.update(encrypted_bytes) + decryptor.finalize()
+    if not plain:
+        return b""
+    # WeCom media uses PKCS#7 padding (1..32 bytes)
+    pad_len = plain[-1]
+    if 1 <= pad_len <= 32 and plain[-pad_len:] == bytes([pad_len]) * pad_len:
+        return plain[:-pad_len]
+    return plain
+
+
 def parse_aibot_frame(frame: dict[str, Any]) -> dict[str, Any]:
     """Normalize an incoming WeCom AI Bot WebSocket callback frame."""
     cmd = str(frame.get("cmd") or "")
@@ -112,6 +151,31 @@ def parse_aibot_frame(frame: dict[str, Any]) -> dict[str, Any]:
 
     from_info = body.get("from") if isinstance(body.get("from"), dict) else {}
     event_obj = body.get("event") if isinstance(body.get("event"), dict) else {}
+    media_attachments: list[dict[str, str]] = []
+    for mkey in ("image", "file", "video"):
+        mobj = body.get(mkey)
+        if isinstance(mobj, dict) and mobj.get("url"):
+            media_attachments.append(
+                {
+                    "type": mkey,
+                    "url": str(mobj.get("url") or ""),
+                    "aeskey": str(mobj.get("aeskey") or ""),
+                    "filename": str(mobj.get("filename") or ""),
+                }
+            )
+    if msg_type == "mixed":
+        for it in (body.get("mixed") or {}).get("msg_item") or []:
+            if isinstance(it, dict) and it.get("msgtype") in {"image", "file"}:
+                sub = it.get(it["msgtype"]) or {}
+                if isinstance(sub, dict) and sub.get("url"):
+                    media_attachments.append(
+                        {
+                            "type": str(it["msgtype"]),
+                            "url": str(sub.get("url") or ""),
+                            "aeskey": str(sub.get("aeskey") or ""),
+                            "filename": str(sub.get("filename") or ""),
+                        }
+                    )
 
     return {
         "cmd": cmd,
@@ -122,6 +186,7 @@ def parse_aibot_frame(frame: dict[str, Any]) -> dict[str, Any]:
         "sender_id": str(from_info.get("userid") or body.get("userid") or ""),
         "msg_type": msg_type,
         "text": text_content,
+        "media": media_attachments,
         "event_type": str(event_obj.get("eventtype") or body.get("eventtype") or ""),
         "raw": frame,
     }
@@ -193,6 +258,37 @@ class WeComBotWsClient:
             "cmd": WeComWsCmd.RESPOND_MSG,
             "headers": {"req_id": req_id},
             "body": build_template_card_body(template_card),
+        }
+        await self.send_frame(frame)
+
+    async def reply_stream_with_card(
+        self,
+        req_id: str,
+        content: str,
+        template_card: dict[str, Any],
+        stream_id: str = "",
+        finish: bool = True,
+    ) -> None:
+        """Send a streaming Markdown reply accompanied by an interactive template card."""
+        await self.reply_stream(
+            req_id=req_id,
+            content=content,
+            stream_id=stream_id,
+            finish=finish,
+            template_card=template_card,
+        )
+
+    async def update_template_card(
+        self,
+        req_id: str,
+        template_card: dict[str, Any],
+        userids: list[str] | None = None,
+    ) -> None:
+        """Update a previously sent interactive template card in place."""
+        frame = {
+            "cmd": WeComWsCmd.RESPOND_UPDATE,
+            "headers": {"req_id": req_id},
+            "body": build_update_template_card_body(template_card, userids=userids),
         }
         await self.send_frame(frame)
 
@@ -342,3 +438,59 @@ class WeComBotStream:
                 if isinstance(b, dict)
             ]
         return card
+
+    @staticmethod
+    @atomicMg.atomic(
+        "WeComBotStream",
+        inputList=[
+            atomicMg.param("media_url", types="Str"),
+            atomicMg.param("aes_key", types="Str"),
+            atomicMg.param("output_path", types="Str"),
+        ],
+        outputList=[atomicMg.param("download_result", types="Dict")],
+    )
+    def download_and_decrypt_media(
+        media_url: str,
+        aes_key: str,
+        output_path: str,
+        _http_get: Callable[[str], bytes] | None = None,
+    ) -> dict[str, Any]:
+        """Download and AES-256-CBC decrypt a WeCom AI Bot encrypted image/file attachment."""
+        if _http_get is not None:
+            encrypted = _http_get(media_url)
+        else:
+            r = requests.get(media_url, timeout=60)
+            r.raise_for_status()
+            encrypted = r.content
+        plain = decrypt_wecom_media_bytes(encrypted, aes_key=aes_key)
+        out = Path(output_path).expanduser().resolve()
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(plain)
+        return {
+            "ok": True,
+            "path": str(out),
+            "encrypted_bytes": len(encrypted),
+            "decrypted_bytes": len(plain),
+        }
+
+    @staticmethod
+    @atomicMg.atomic(
+        "WeComBotStream",
+        inputList=[
+            atomicMg.param("req_id", types="Str"),
+            atomicMg.param("template_card", types="Dict"),
+            atomicMg.param("userids", types="List", required=False),
+        ],
+        outputList=[atomicMg.param("update_frame", types="Dict")],
+    )
+    def build_update_template_card_frame(
+        req_id: str,
+        template_card: dict[str, Any],
+        userids: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Build a WeCom ``aibot_respond_update_msg`` WebSocket frame to refresh an existing card."""
+        return {
+            "cmd": WeComWsCmd.RESPOND_UPDATE,
+            "headers": {"req_id": req_id},
+            "body": build_update_template_card_body(template_card=template_card, userids=userids),
+        }

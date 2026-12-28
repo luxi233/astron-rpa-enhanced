@@ -131,3 +131,46 @@ def test_workspace_settings_ai_sessions_tokens_and_mcp_api(tmp_path):
     assert client.get("/local-api/v1/ai/sessions/list").json()["count"] == 1
     assert client.post("/local-api/v1/ai/sessions/rename", json={"session_id": created_s["session_id"], "title": "Renamed"}).json()["session"]["title"] == "Renamed"
     assert client.post("/local-api/v1/ai/sessions/delete", json={"session_id": created_s["session_id"]}).json()["deleted"] is True
+
+
+def test_wecom_aibot_media_decrypt_and_card_update(tmp_path):
+    import base64
+    import os
+    from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+    from astronverse.wecom.aibot_ws import WeComBotStream, WeComWsCmd, parse_aibot_frame
+
+    raw_key = os.urandom(32)
+    aes_key_b64 = base64.b64encode(raw_key).decode("ascii").rstrip("=")
+    plaintext = b"INV-2026-EXCEL-BINARY-PAYLOAD"
+    pad_len = 16 - (len(plaintext) % 16)
+    padded = plaintext + bytes([pad_len]) * pad_len
+    enc = Cipher(algorithms.AES(raw_key), modes.CBC(raw_key[:16])).encryptor()
+    ciphertext = enc.update(padded) + enc.finalize()
+
+    out_file = tmp_path / "invoice.bin"
+    res = WeComBotStream.download_and_decrypt_media(
+        media_url="https://wecom.example/media/1",
+        aes_key=aes_key_b64,
+        output_path=str(out_file),
+        _http_get=lambda _u: ciphertext,
+    )
+    assert res["ok"] is True
+    assert out_file.read_bytes() == plaintext
+
+    parsed = parse_aibot_frame(
+        {
+            "cmd": WeComWsCmd.MSG_CALLBACK,
+            "headers": {"req_id": "r1"},
+            "body": {"msgtype": "file", "file": {"url": "https://wecom.example/f1", "aeskey": aes_key_b64, "filename": "a.xlsx"}},
+        }
+    )
+    assert len(parsed["media"]) == 1 and parsed["media"][0]["filename"] == "a.xlsx"
+
+    upd = WeComBotStream.build_update_template_card_frame(
+        req_id="r1",
+        template_card={"card_type": "text_notice", "main_title": {"title": "已完成"}},
+        userids=["u1"],
+    )
+    assert upd["cmd"] == WeComWsCmd.RESPOND_UPDATE
+    assert upd["body"]["response_type"] == "update_template_card"
+    assert upd["body"]["userids"] == ["u1"]

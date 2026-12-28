@@ -41,3 +41,15 @@ atomic:
     icon: avatar-operations
     path:
     - /atomicTreeExtend/office_collab/wecom
+  WeComBotStream.download_and_decrypt_media:
+    title: 下载并解密企微机器人媒体附件
+    comment: 下载企业微信智能机器人收到的加密图片或文件附件，并使用 AES-256-CBC 解密保存至本地
+    icon: avatar-operations
+    path:
+    - /atomicTreeExtend/office_collab/wecom
+  WeComBotStream.build_update_template_card_frame:
+    title: 构造企微卡片原地更新指令帧
+    comment: 构造 aibot_respond_update_msg 帧以原地刷新已发送的企业微信交互模板卡片状态
+    icon: avatar-operations
+    path:
+    - /atomicTreeExtend/office_collab/wecom
