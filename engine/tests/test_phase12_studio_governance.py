@@ -204,3 +204,48 @@ def test_phase12_mcp_tools_and_rest_api_end_to_end(tmp_path: Path) -> None:
     assert client.post("/local-api/v1/versions/diff", json={"flow_id": "f1", "from_version": "1.0.0", "to_version": "1.0.1"}).json()["summary"]["removed_steps"] == 1
 
     assert client.post("/local-api/v1/system/cache/clean", json={"keep_days": 7, "dry_run": True}).json()["ok"] is True
+
+    # Verify package.sigstore signing, tamper detection, .astron roundtrip, and 4 built-in SKILL.md sync
+    from astronverse.runner.packager import (
+        export_share_archive,
+        generate_package_sigstore,
+        import_share_archive,
+        verify_package_sigstore,
+    )
+    from astronverse.runner.skills_manager import SkillsManager
+
+    pkg_dir = tmp_path / "sample_flow"
+    pkg_dir.mkdir()
+    (pkg_dir / "main.py").write_text("print('ok')\n", encoding="utf-8")
+    (pkg_dir / "flow.json").write_text('{"steps":[]}', encoding="utf-8")
+
+    sig = generate_package_sigstore(pkg_dir, signing_key="team-secret")
+    assert sig["ok"] is True and sig["file_count"] == 2
+    assert verify_package_sigstore(pkg_dir, signing_key="team-secret")["verified"] is True
+    assert verify_package_sigstore(pkg_dir, signing_key="wrong-key")["reason"] == "hmac_mismatch"
+
+    # REST endpoint check
+    r_sig = client.post("/local-api/v1/flows/share/verify-sigstore", json={"package_dir": str(pkg_dir), "signing_key": "team-secret"})
+    assert r_sig.status_code == 200 and r_sig.json()["verified"] is True
+
+    # Tamper detection
+    (pkg_dir / "main.py").write_text("print('tampered')\n", encoding="utf-8")
+    tampered_res = verify_package_sigstore(pkg_dir, signing_key="team-secret")
+    assert tampered_res["verified"] is False and "main.py" in tampered_res["tampered"]
+
+    # Export .astron archive embeds package.sigstore.json & verifies after import
+    arc = tmp_path / "out.astron"
+    exp_info = export_share_archive(pkg_dir, arc, signing_key="k2")
+    assert "package.sigstore.json" in exp_info["files"]
+    unpacked = tmp_path / "unpacked"
+    import_share_archive(arc, unpacked)
+    assert verify_package_sigstore(unpacked, signing_key="k2")["verified"] is True
+
+    # Built-in SKILL.md sync (4 skills including enterprise-ops & v1.1.8 additions)
+    skills_repo = SkillsManager(tmp_path / "skills")
+    skills_exp = skills_repo.export_builtin_skills(catalog)
+    assert skills_exp["count"] == 4
+    skill_names = {s["name"] for s in skills_exp["skills"]}
+    assert skill_names == {"web-automation", "astron-builtins", "astron-sdk", "enterprise-ops"}
+    ops_md = (tmp_path / "skills" / "enterprise-ops" / "SKILL.md").read_text(encoding="utf-8")
+    assert "astron_error_diagnose" in ops_md and "astron_flow_version_diff" in ops_md

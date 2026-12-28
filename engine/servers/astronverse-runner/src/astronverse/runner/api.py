@@ -65,6 +65,7 @@ from astronverse.runner.packager import (
     build_standalone_exe_bundle,
     export_share_archive,
     preflight_package_check,
+    verify_package_sigstore,
 )
 from astronverse.runner.robot_agent import LocalRobotAgentGateway, create_robot_agent_router
 from astronverse.runner.runtime import (
@@ -2087,6 +2088,16 @@ def create_local_api_router(
             categories=payload.get("categories"),
             keep_days=float(payload.get("keep_days", 7.0)),
             dry_run=bool(payload.get("dry_run", True)),
+        )
+
+    @router.post("/flows/share/verify-sigstore")
+    def flows_share_verify_sigstore(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        pkg_dir = str(payload.get("package_dir") or "").strip()
+        if not pkg_dir:
+            raise HTTPException(status_code=400, detail="package_dir is required")
+        return verify_package_sigstore(
+            package_dir=pkg_dir,
+            signing_key=str(payload.get("signing_key") or ""),
         )
 
     if mcp_server is not None:

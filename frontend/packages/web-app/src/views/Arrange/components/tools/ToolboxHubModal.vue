@@ -1421,6 +1421,23 @@ async function handleDiskCacheClean(dryRun: boolean) {
   }
 }
 
+async function handleVerifyPackageSigstore() {
+  if (!depsProjectDir.value.trim()) {
+    message.warning('请在上方输入工程或打包目录路径')
+    return
+  }
+  try {
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/flows/share/verify-sigstore'), {
+      package_dir: depsProjectDir.value.trim(),
+    })
+    opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+    message.info(res.data?.verified ? '流程包 SHA-256 签章完整性校验通过' : `校验未通过：${res.data?.reason}`)
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '签章校验失败')
+  }
+}
+
 async function handleBrowserUseSnapshot() {
   try {
     const res = await axios.post(apiUrl('/scheduler/local-api/v1/browser/use/snapshot'), { max_elements: 100 })
@@ -2404,6 +2421,9 @@ watch(open, (v) => {
                 </a-button>
                 <a-button size="small" danger @click="handleDiskCacheClean(false)">
                   安全清理
+                </a-button>
+                <a-button size="small" @click="handleVerifyPackageSigstore">
+                  验签包
                 </a-button>
               </div>
             </div>

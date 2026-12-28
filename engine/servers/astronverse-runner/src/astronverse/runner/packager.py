@@ -7,6 +7,8 @@ fast prebuilt host-reuse packaging, and PyInstaller `.spec` / `build_exe.bat` ge
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import importlib.metadata
 import importlib.util
 import json
@@ -16,6 +18,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -667,6 +670,8 @@ def build_standalone_exe_bundle(
             compiled_output = str(out_dir / "dist" / exe_name)
             packaging_mode = "pyinstaller_compiled"
 
+    sigstore_info = generate_package_sigstore(out_dir)
+
     return {
         **info,
         "files": sorted(p.name for p in out_dir.iterdir() if p.is_file()),
@@ -674,6 +679,7 @@ def build_standalone_exe_bundle(
         "packaging_mode": packaging_mode,
         "start_ini": str(out_dir / "start.ini"),
         "manifest_file": str(out_dir / "package_manifest.json"),
+        "sigstore_file": sigstore_info["sigstore_path"],
         "spec_file": str(spec_path),
         "build_script": str(out_dir / "build_exe.bat"),
         "include_browser": bundle_browser,
@@ -685,12 +691,85 @@ def build_standalone_exe_bundle(
     }
 
 
+def generate_package_sigstore(
+    package_dir: Path | str,
+    signing_key: str = "",
+) -> dict[str, Any]:
+    """Generate a tamper-evident ``package.sigstore.json`` SHA-256 manifest + optional HMAC-SHA256 seal."""
+    root = Path(package_dir).expanduser().resolve()
+    if not root.is_dir():
+        raise FileNotFoundError(f"Package directory not found: {root}")
+    entries: dict[str, str] = {}
+    for p in sorted(root.rglob("*")):
+        if not p.is_file():
+            continue
+        rel = p.relative_to(root).as_posix()
+        if rel == "package.sigstore.json" or "__pycache__" in p.parts:
+            continue
+        entries[rel] = hashlib.sha256(p.read_bytes()).hexdigest()
+    canonical = json.dumps(entries, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    manifest_digest = hashlib.sha256(canonical).hexdigest()
+    sig = hmac.new(signing_key.encode("utf-8"), canonical, hashlib.sha256).hexdigest() if signing_key else ""
+    payload = {
+        "schema": "astron.sigstore.v1",
+        "generated_at": time.time(),
+        "file_count": len(entries),
+        "manifest_sha256": manifest_digest,
+        "hmac_sha256": sig,
+        "files": entries,
+    }
+    out_file = root / "package.sigstore.json"
+    out_file.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {"ok": True, "sigstore_path": str(out_file), "file_count": len(entries), "manifest_sha256": manifest_digest}
+
+
+def verify_package_sigstore(
+    package_dir: Path | str,
+    signing_key: str = "",
+) -> dict[str, Any]:
+    """Verify every file hash and optional HMAC signature in ``package.sigstore.json``."""
+    root = Path(package_dir).expanduser().resolve()
+    sig_file = root / "package.sigstore.json"
+    if not sig_file.is_file():
+        return {"ok": False, "verified": False, "reason": "missing_sigstore", "tampered": [], "missing": []}
+    data = json.loads(sig_file.read_text(encoding="utf-8"))
+    expected_files: dict[str, str] = dict(data.get("files") or {})
+    canonical = json.dumps(expected_files, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    if hashlib.sha256(canonical).hexdigest() != str(data.get("manifest_sha256") or ""):
+        return {"ok": False, "verified": False, "reason": "manifest_digest_mismatch", "tampered": [], "missing": []}
+    if signing_key:
+        expected_hmac = hmac.new(signing_key.encode("utf-8"), canonical, hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(expected_hmac, str(data.get("hmac_sha256") or "")):
+            return {"ok": False, "verified": False, "reason": "hmac_mismatch", "tampered": [], "missing": []}
+
+    missing: list[str] = []
+    tampered: list[str] = []
+    for rel, expected_hash in expected_files.items():
+        fp = (root / rel).resolve()
+        if not fp.is_file():
+            missing.append(rel)
+            continue
+        actual_hash = hashlib.sha256(fp.read_bytes()).hexdigest()
+        if actual_hash != expected_hash:
+            tampered.append(rel)
+    verified = not missing and not tampered
+    return {
+        "ok": verified,
+        "verified": verified,
+        "reason": "ok" if verified else ("tampered_files" if tampered else "missing_files"),
+        "checked_files": len(expected_files),
+        "tampered": tampered,
+        "missing": missing,
+    }
+
+
 def export_share_archive(
     flow_dir: Path | str,
     archive_path: Path | str,
     hide_source: bool = False,
+    signing_key: str = "",
 ) -> dict[str, Any]:
-    """Export a flow directory into a single portable ``.astron`` ZIP archive.
+    """Export a flow directory into a single portable ``.astron`` ZIP archive with ``package.sigstore.json``.
 
     When ``hide_source=True``, compiles ``.py`` files to ``.pyc`` bytecode inside the
     archive and omits raw Python source files (matching share-without-source workflows).
@@ -702,6 +781,7 @@ def export_share_archive(
     dst.parent.mkdir(parents=True, exist_ok=True)
 
     archived_files: list[str] = []
+    file_hashes: dict[str, str] = {}
     with zipfile.ZipFile(dst, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         for item in sorted(src_root.rglob("*")):
             if not item.is_file():
@@ -709,23 +789,43 @@ def export_share_archive(
             if any(part in {"__pycache__", ".venv", "venv"} for part in item.parts):
                 continue
             rel = item.relative_to(src_root)
+            if rel.as_posix() == "package.sigstore.json":
+                continue
             if hide_source and item.suffix == ".py":
                 pyc_out = src_root / "__pycache__" / f"{item.stem}.compiled.pyc"
                 pyc_out.parent.mkdir(parents=True, exist_ok=True)
                 py_compile.compile(str(item), cfile=str(pyc_out), doraise=True)
-                arcname = str(rel.with_suffix(".pyc"))
-                zf.write(pyc_out, arcname=arcname)
+                arcname = rel.with_suffix(".pyc").as_posix()
+                raw_bytes = pyc_out.read_bytes()
+                zf.writestr(arcname, raw_bytes)
                 pyc_out.unlink(missing_ok=True)
                 archived_files.append(arcname)
+                file_hashes[arcname] = hashlib.sha256(raw_bytes).hexdigest()
             else:
-                zf.write(item, arcname=str(rel))
-                archived_files.append(str(rel))
+                arcname = rel.as_posix()
+                raw_bytes = item.read_bytes()
+                zf.writestr(arcname, raw_bytes)
+                archived_files.append(arcname)
+                file_hashes[arcname] = hashlib.sha256(raw_bytes).hexdigest()
+
+        canonical = json.dumps(file_hashes, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        sigstore_payload = {
+            "schema": "astron.sigstore.v1",
+            "generated_at": time.time(),
+            "file_count": len(file_hashes),
+            "manifest_sha256": hashlib.sha256(canonical).hexdigest(),
+            "hmac_sha256": hmac.new(signing_key.encode("utf-8"), canonical, hashlib.sha256).hexdigest() if signing_key else "",
+            "files": file_hashes,
+        }
+        zf.writestr("package.sigstore.json", json.dumps(sigstore_payload, ensure_ascii=False, indent=2))
+        archived_files.append("package.sigstore.json")
 
     return {
         "archive_path": str(dst),
         "hide_source": bool(hide_source),
         "file_count": len(archived_files),
         "files": archived_files,
+        "manifest_sha256": sigstore_payload["manifest_sha256"],
     }
 
 

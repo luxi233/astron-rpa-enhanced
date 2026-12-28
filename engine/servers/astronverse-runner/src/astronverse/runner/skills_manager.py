@@ -164,57 +164,78 @@ class SkillsManager:
         catalog: AtomicCatalog,
         target_dir: Path | str | None = None,
     ) -> dict[str, Any]:
-        """Generate AstronRPA's 3 built-in Agent Skills (web-automation, astron-builtins, astron-sdk)."""
+        """Generate AstronRPA's 4 built-in Agent Skills synced to the live catalog and 68 MCP tools."""
         out_root = Path(target_dir).resolve() if target_dir else self.skills_root
         out_root.mkdir(parents=True, exist_ok=True)
 
-        browser_ref = catalog.compact_prompt(components=["astronverse-browser"], max_chars=5000)
-        builtins_ref = catalog.compact_prompt(max_chars=9000)
+        browser_ref = catalog.compact_prompt(components=["astronverse-browser"], max_chars=5500)
+        builtins_ref = catalog.compact_prompt(max_chars=10000)
 
         packages: dict[str, str] = {
             "web-automation": (
                 "---\n"
                 "name: web-automation\n"
-                "description: Author and troubleshoot AstronRPA CDP browser automation workflows without extensions.\n"
+                "description: Author and troubleshoot AstronRPA Chromium CDP, Browser-Use [e1], CEF/Electron, SmartDatePicker, and self-healing web workflows.\n"
                 "---\n\n"
                 "# AstronRPA Web Automation Skill\n\n"
                 "## Workflow Rules\n"
-                "- Prefer `ControlledBrowser` CDP atomics for extension-free browser control.\n"
+                "- Prefer `ControlledBrowser` CDP atomics & `BrowserUseBridge.capture_accessibility_snapshot` (`[e1]`..`[eN]`) to save 90%+ LLM tokens.\n"
+                "- For desktop embedded browsers (Qianniu/WeChat/WeCom/DingTalk/Electron), use `CefBridgeExt.discover_cef_targets` & `attach_cef_page`.\n"
+                "- For dynamic-ID forms, use `AiJudgmentAssocExt.get_associated_elements` (relative anchor XPath) and `ElementHealer.heal_element_selector`.\n"
+                "- For AntD/ElementUI/Layui/Flatpickr date controls, use `SmartDatePickerExt.select_smart_date`.\n"
                 "- Always use keyword arguments (`key=value`) when invoking `@atomicMg.atomic` methods.\n"
-                "- Set `on_error: retry` and `retries: 2` on navigation, click, and network steps.\n"
-                "- Use `astron_browser_inspect` to verify selectors and iframe counts before execution.\n\n"
+                "- Set `on_error: retry` and `retries: 2` on navigation, click, and network steps.\n\n"
                 f"{browser_ref}\n"
             ),
             "astron-builtins": (
                 "---\n"
                 "name: astron-builtins\n"
-                "description: Reference guide for AstronRPA built-in atomic components and Workflow DSL authoring.\n"
+                "description: Complete reference guide for AstronRPA's 41 components (1,575+ atomics) including DataBook, Global Assets, SOAP/WSDL, EWS, COM/Serial, CV Anchor, HumanMotion, and DataTrim.\n"
                 "---\n\n"
                 "# AstronRPA Built-in Atomics & Workflow DSL\n\n"
                 "## Authoring Loop\n"
-                "1. Call `astron_wiki_search` or `astron_dsl_guide` for exact component signatures.\n"
+                "1. Call `astron_copilot_spec` (`/spec`) to break down business requirements, then `astron_wiki_search` for exact signatures.\n"
                 "2. Write compact YAML Workflow DSL (`use:`, `with:`, `out:`, `on_error:`).\n"
-                "3. Compile via `astron_dsl_compile` and audit via `astron_copilot_appreview`.\n"
-                "4. Never hardcode tokens/passwords; declare `secret: true` variables.\n\n"
+                "3. Store secrets in `AssetCenter.set_asset(..., value_type='secret')` (AES-256-GCM) and tabular state in `DataBookExt` (zero-Office multi-sheet SQLite).\n"
+                "4. Compile via `astron_dsl_compile`, audit via `astron_copilot_appreview`, and document via `astron_copilot_explain` (`/explain`).\n\n"
+                "## Highlights Added in v1.1.8\n"
+                "- **Data & Office**: `DataBookExt.*`, `DataTrimExt.safe_truncate` / `batch_normalize_records`, `BigDataTable.*`, `WpsOnline.*`\n"
+                "- **Enterprise Protocols**: `EmailEnterpriseExt.discover_email_settings` / `ews_list_messages` / `ews_send_email`, `SoapWebServiceExt.*`, `ComSerialExt.*`\n"
+                "- **AI & Anti-Bot**: `AiJudgmentAssocExt.intelligent_judgment` / `get_associated_elements`, `HumanMotionExt.*`, `CvAnchorExt.*`\n\n"
                 f"{builtins_ref}\n"
             ),
             "astron-sdk": (
                 "---\n"
                 "name: astron-sdk\n"
-                "description: Drive AstronRPA via astron-cli, Local OpenAPI, MCP, and pending_form HITL protocol.\n"
+                "description: Drive AstronRPA via astron-cli, Local OpenAPI (150+ routes), 68 MCP tools, astronrpa:// signed deep links, and HITL pending_form protocol.\n"
                 "---\n\n"
                 "# AstronRPA Agent SDK & CLI Skill\n\n"
                 "## CLI Commands\n"
-                "- `astron-cli agent list [--search <text>]`\n"
-                "- `astron-cli agent schema --id <flow_id>`\n"
+                "- `astron-cli health` / `astron-cli doctor`\n"
+                "- `astron-cli agent list [--search <text>]` / `astron-cli agent schema --id <flow_id>`\n"
                 "- `astron-cli agent run --id <flow_id> --input-json '{...}'`\n"
-                "- `astron-cli agent status --execution-id <id>`\n"
+                "- `astron-cli agent status --execution-id <id>` / `astron-cli agent logs --execution-id <id>`\n"
                 "- `astron-cli agent form submit --execution-id <id> --input-json '{...}'`\n"
-                "- `astron-cli agent logs --execution-id <id>`\n"
-                "- `astron-cli agent stop --execution-id <id>`\n\n"
-                "## HITL Form Protocol\n"
-                "When `status` reports `state: pending_form`, inspect `pending_form.json_schema` and submit "
-                "validated fields via `astron-cli agent form submit` to resume the paused flow.\n"
+                "- `astron-cli queue list|enqueue|dequeue|reenqueue`\n\n"
+                "## HITL & Security Gates\n"
+                "- When `status` reports `state: pending_form`, submit validated JSON via `form submit` to resume.\n"
+                "- External deep links use HMAC-SHA256 signed `astronrpa://run?...` URLs via `astron_url_link_sign`.\n"
+                "- Shared `.astron` packages and standalone bundles include `package.sigstore.json` SHA-256/HMAC integrity verification.\n"
+            ),
+            "enterprise-ops": (
+                "---\n"
+                "name: enterprise-ops\n"
+                "description: Operate 7x24 unattended AstronRPA robots with StuckWatchdog, Failure GIF Replay, AI Error Diagnostics, Local Version Diff/Rollback, and Disk Cache Governance.\n"
+                "---\n\n"
+                "# AstronRPA 7x24 Enterprise Ops & Studio Governance Skill\n\n"
+                "## Reliability & Diagnostics MCP Tools\n"
+                "- `astron_robot_health`: CPU, process RSS MB, RAM, threads, and disk telemetry.\n"
+                "- `astron_watchdog_stack_dump`: Capture live all-thread Python stacks when a flow hangs.\n"
+                "- `astron_error_diagnose`: Capture DataTrim-redacted variable snapshots, classify root causes, and emit fix diffs.\n"
+                "- `astron_flow_search_refs`: Cross-flow block search, symbol reference tracing, and orphan variable/selector cleanup.\n"
+                "- `astron_flow_version_diff`: Semantic local snapshots, node-level structural diff, and one-click rollback.\n"
+                "- `astron_cache_clean`: Retention-based cleanup of aged logs, GIF replays, stuck dumps, crash bundles, and uploads.\n"
+                "- `astron_asset_manage` & `astron_databook_manage`: Multi-env encrypted global assets and built-in multi-sheet DataBook.\n"
             ),
         }
 
