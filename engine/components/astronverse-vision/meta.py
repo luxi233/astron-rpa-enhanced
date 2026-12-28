@@ -9,6 +9,7 @@ from astronverse.baseline.config.config import load_config
 from astronverse.vision.barcode_ext import BarcodeExt
 from astronverse.vision.color import ColorVision
 from astronverse.vision.cv import CV
+from astronverse.vision.cv_anchor_ext import CvAnchorExt
 from astronverse.vision.image_ext import ImageExt
 from astronverse.vision.offline_ocr import OfflineOCR
 from astronverse.vision.video_ext import VideoExt
@@ -24,6 +25,7 @@ if __name__ == "__main__":
     atomicMg.register(BarcodeExt, version=version)
     atomicMg.register(ImageExt, version=version)
     atomicMg.register(VideoExt, version=version)
+    atomicMg.register(CvAnchorExt, version=version)
     atomicMg.meta()
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

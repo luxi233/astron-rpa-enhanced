@@ -7,6 +7,7 @@ from astronverse.actionlib.config import config
 from astronverse.actionlib.locale import apply_locale, load_locale
 from astronverse.actionlib.tree import treeMg
 from astronverse.baseline.config.config import load_config
+from astronverse.window.msaa_drop_ext import WinLegacyExt
 from astronverse.window.window import Window
 from astronverse.window.window_ops import WindowOps
 
@@ -19,6 +20,7 @@ if __name__ == "__main__":
     config.set_config_file(str(MODULE_DIR / "config.yaml"))
     atomicMg.register(Window, version=version)
     atomicMg.register(WindowOps, version=version)
+    atomicMg.register(WinLegacyExt, version=version)
     atomicMg.meta()
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

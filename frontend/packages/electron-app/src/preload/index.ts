@@ -1,16 +1,86 @@
 import { contextBridge, ipcRenderer } from 'electron'
 
-ipcRenderer.on('electron-info', (ev, data) => {
+const ALLOWED_IPC_CHANNELS = new Set<string>([
+  'check-for-updates',
+  'clipboard-read-text',
+  'clipboard-write-text',
+  'electron-info',
+  'exit_scheduling_mode',
+  'get-app-config',
+  'get-plugin-list',
+  'get-workarea',
+  'global-shortcut-register',
+  'global-shortcut-unregister',
+  'global-shortcut-unregister-all',
+  'ipcCreateWindow',
+  'main_window_onload',
+  'open-dialog',
+  'open-in-browser',
+  'open-path',
+  'path-join',
+  'quit-and-install-updates',
+  'read-file',
+  'save-file',
+  'scheduler-event',
+  'stop_task',
+  'tray_change',
+  'update-downloaded',
+  'w2w',
+  'window-center',
+  'window-close',
+  'window-close-confirm',
+  'window-destroy',
+  'window-focus',
+  'window-hide',
+  'window-is-focused',
+  'window-is-maximized',
+  'window-is-minimized',
+  'window-maximize',
+  'window-minimize',
+  'window-restore',
+  'window-set-always-on-top',
+  'window-set-menubar',
+  'window-set-position',
+  'window-set-resizable',
+  'window-set-size',
+  'window-set-title',
+  'window-set-titlebar',
+  'window-show',
+  'window-unmaximize',
+])
+
+function assertAllowedChannel(channel: string): void {
+  if (!ALLOWED_IPC_CHANNELS.has(channel)) {
+    throw new Error(`Blocked unauthorized IPC channel: ${channel}`)
+  }
+}
+
+ipcRenderer.on('electron-info', (_ev, data) => {
   localStorage.setItem('electron', data)
 })
 
 contextBridge.exposeInMainWorld('electron', {
   ipcRenderer: {
-    invoke: ipcRenderer.invoke.bind(ipcRenderer),
-    send: ipcRenderer.send.bind(ipcRenderer),
-    sendTo: ipcRenderer.sendTo.bind(ipcRenderer),
-    on: ipcRenderer.on.bind(ipcRenderer),
-    off: ipcRenderer.off.bind(ipcRenderer),
+    invoke: (channel: string, ...args: unknown[]) => {
+      assertAllowedChannel(channel)
+      return ipcRenderer.invoke(channel, ...args)
+    },
+    send: (channel: string, ...args: unknown[]) => {
+      assertAllowedChannel(channel)
+      return ipcRenderer.send(channel, ...args)
+    },
+    sendTo: (webContentsId: number, channel: string, ...args: unknown[]) => {
+      assertAllowedChannel(channel)
+      return ipcRenderer.sendTo(webContentsId, channel, ...args)
+    },
+    on: (channel: string, listener: Parameters<typeof ipcRenderer.on>[1]) => {
+      assertAllowedChannel(channel)
+      return ipcRenderer.on(channel, listener)
+    },
+    off: (channel: string, listener: Parameters<typeof ipcRenderer.off>[1]) => {
+      assertAllowedChannel(channel)
+      return ipcRenderer.off(channel, listener)
+    },
   },
   globalShortcut: {
     register: (shortcut: string, callback: () => void) => {

@@ -12,16 +12,20 @@ if (!fs.existsSync(srcDir)) {
   process.exit(1);
 }
 
-// Ensure destination directory exists
-if (!fs.existsSync(destDir)) {
-  fs.mkdirSync(destDir, { recursive: true });
+// Clean stale renderer assets so removed bundles or source maps never persist
+if (fs.existsSync(destDir)) {
+  fs.rmSync(destDir, { recursive: true, force: true });
 }
+fs.mkdirSync(destDir, { recursive: true });
 
-// Copy files
-// fs.cpSync is available in Node.js >= 16.7.0
+// Copy production renderer bundle while excluding source maps (*.map)
 try {
-  fs.cpSync(srcDir, destDir, { recursive: true, force: true });
-  console.log('Copy complete.');
+  fs.cpSync(srcDir, destDir, {
+    recursive: true,
+    force: true,
+    filter: (src) => !src.endsWith('.map'),
+  });
+  console.log('Copy complete (source maps excluded).');
 } catch (err) {
   console.error('Failed to copy files:', err);
   process.exit(1);

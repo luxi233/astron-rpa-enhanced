@@ -267,15 +267,15 @@ if errorlevel 1 (
 )
 echo Batch installation successful
 
-echo Pre-bundling lightweight commercial ecosystem packages (IM streams, PDF, cloud storage, offline captcha)...
-uv pip install --link-mode=copy --python "%PYTHON_CORE_DIR%\python.exe" websockets dingtalk-stream lark-oapi pymupdf qiniu -i https://pypi.tuna.tsinghua.edu.cn/simple
+echo Pre-bundling lightweight commercial ecosystem packages (IM streams, PDF, cloud storage, Playwright, offline OCR/NLP, archive)...
+uv pip install --link-mode=copy --python "%PYTHON_CORE_DIR%\python.exe" websockets dingtalk-stream lark-oapi pymupdf qiniu playwright jieba rarfile -i https://pypi.tuna.tsinghua.edu.cn/simple
 if errorlevel 1 (
     echo Warning: Some core ecosystem packages failed from mirror, retrying default PyPI...
-    uv pip install --link-mode=copy --python "%PYTHON_CORE_DIR%\python.exe" websockets dingtalk-stream lark-oapi pymupdf qiniu
+    uv pip install --link-mode=copy --python "%PYTHON_CORE_DIR%\python.exe" websockets dingtalk-stream lark-oapi pymupdf qiniu playwright jieba rarfile
 )
-uv pip install --link-mode=copy --python "%PYTHON_CORE_DIR%\python.exe" ddddocr photoshop-python-api -i https://pypi.tuna.tsinghua.edu.cn/simple 2>nul
+uv pip install --link-mode=copy --python "%PYTHON_CORE_DIR%\python.exe" rapidocr-onnxruntime ddddocr photoshop-python-api -i https://pypi.tuna.tsinghua.edu.cn/simple 2>nul
 if errorlevel 1 (
-    echo Warning: Optional ecosystem packages (ddddocr/photoshop-python-api) skipped for this Python ABI
+    echo Warning: Optional ecosystem packages (rapidocr-onnxruntime/ddddocr/photoshop-python-api) skipped for this Python ABI
 )
 
 @REM ===========================================
@@ -285,6 +285,14 @@ echo Running build_meta.py to generate meta and tree...
 %PYTHON_CORE_DIR%\python.exe %ENGINE_DIR%\scripts\build_meta.py
 if errorlevel 1 (
     echo build_meta.py execution failed
+    exit /b 1
+)
+if not exist "%SCRIPT_DIR%\%ARCHIVE_DIST_DIR%\meta\zh_CN\meta.json" (
+    echo ERROR: resources\meta\zh_CN\meta.json was not generated
+    exit /b 1
+)
+if not exist "%SCRIPT_DIR%\%ARCHIVE_DIST_DIR%\meta\en_US\meta.json" (
+    echo ERROR: resources\meta\en_US\meta.json was not generated
     exit /b 1
 )
 echo build_meta.py executed successfully
@@ -341,8 +349,15 @@ if exist "%PIP_SRC%" (
 )
 
 REM ============================================
-REM 4.4. Package and Release
+REM 4.4. Prune Bloat, Package and Release
 REM ============================================
+
+echo Pruning non-runtime bloat from python_core (Doc, tests, __pycache__, installers, dev symbols)...
+"%PYTHON_CORE_DIR%\python.exe" "%SCRIPT_DIR%\%ENGINE_DIR%\scripts\prune_python_core.py" "%SCRIPT_DIR%\%PYTHON_CORE_DIR%"
+if errorlevel 1 (
+    echo python_core pruning failed
+    exit /b 1
+)
 
 echo Compressing python_core directory...
 if exist "%SCRIPT_DIR%\%ARCHIVE_DIST_DIR%\python_core.7z" del /f /q "%SCRIPT_DIR%\%ARCHIVE_DIST_DIR%\python_core.7z"

@@ -19,9 +19,15 @@
 !macroend
 
 !macro customUnInstall
-    ; 卸载前强制关闭客户端进程
+    ; 卸载前强制关闭客户端主进程及星辰RPA后台宿主/引擎进程（不影响用户其他 Python 进程）
     nsExec::Exec 'taskkill /F /IM "${APP_EXECUTABLE_FILENAME}"'
-    Pop $R0 ; Pop the exit code to keep the stack clean
+    Pop $R0
+    nsExec::Exec 'taskkill /F /IM "astron_flow_host.exe"'
+    Pop $R0
+    nsExec::Exec 'taskkill /F /IM "astron_pip_host.exe"'
+    Pop $R0
+    nsExec::Exec 'powershell.exe -NoProfile -NonInteractive -Command "Get-CimInstance Win32_Process | Where-Object { $_.Name -ieq \"python.exe\" -and $_.CommandLine -like \"*astronverse.scheduler*\" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"'
+    Pop $R0
 
     ; 尝试从 HKCR 删除
     ClearErrors

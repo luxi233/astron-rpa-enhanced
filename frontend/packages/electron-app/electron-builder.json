@@ -6,9 +6,16 @@
     "zh-CN",
     "en-US"
   ],
-  "asar": false,
+  "asar": true,
+  "asarUnpack": [
+    "**/*.node",
+    "**/*.ico",
+    "**/*.png"
+  ],
+  "afterPack": "./scripts/after-pack-fuses.js",
   "files": [
     "out/**",
+    "!out/**/*.map",
     "extensions/**",
     "package.json"
   ],

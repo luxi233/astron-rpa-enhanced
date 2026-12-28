@@ -44,6 +44,20 @@ function createWindow(options: Electron.BrowserWindowConstructorOptions, label?:
   return win
 }
 
+const ALLOWED_WINDOW_PROTOCOLS = new Set(['rpa:', 'http:', 'https:'])
+
+function isAllowedWindowUrl(rawUrl: unknown): rawUrl is string {
+  if (typeof rawUrl !== 'string' || !rawUrl.trim())
+    return false
+  try {
+    const parsed = new URL(rawUrl.trim())
+    return ALLOWED_WINDOW_PROTOCOLS.has(parsed.protocol)
+  }
+  catch {
+    return false
+  }
+}
+
 export function createMainWindow() {
   const mainWindowOptions: Electron.BrowserWindowConstructorOptions = {
     title: 'iflyrpa',
@@ -59,6 +73,8 @@ export function createMainWindow() {
     webPreferences: {
       preload: path.join(__dirname, '../preload/index.js'),
       contextIsolation: true,
+      nodeIntegration: false,
+      webSecurity: true,
     },
   }
 
@@ -125,13 +141,20 @@ export function createSubWindow(options: CreateWindowOptions) {
     webPreferences: {
       preload: path.join(__dirname, '../preload/index.js'),
       contextIsolation: true,
+      nodeIntegration: false,
+      webSecurity: true,
     },
     icon: APP_ICON_PATH,
     frame: false,
   }
 
   const window = createWindow(subWindowOptions, options.label)
-  window.loadURL(url).then(() => electronInfo(window)).catch(() => logger.error('Failed to load URL'))
+  if (!isAllowedWindowUrl(url)) {
+    logger.warn('Blocked disallowed subwindow URL protocol:', String(url))
+  }
+  else {
+    window.loadURL(url).then(() => electronInfo(window)).catch(() => logger.error('Failed to load URL'))
+  }
   window.on('ready-to-show', () => {
     if (options?.show !== false) {
       window.show()

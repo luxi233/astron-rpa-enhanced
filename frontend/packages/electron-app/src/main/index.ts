@@ -3,7 +3,7 @@ import path from 'node:path'
 
 import type { W2WType } from '../types'
 
-import { isEngineStartSkipped } from './config'
+import { config, isEngineStartSkipped } from './config'
 import logger from './log'
 import { envJson } from './env'
 import { listenRender } from './event'
@@ -16,7 +16,6 @@ import { getExtensionResourcePath } from './extension'
 const startTime = Date.now()
 globalThis.MainWindowLoaded = false
 
-app.commandLine.appendSwitch('disable-web-security')
 app.disableHardwareAcceleration()
 /**
  * 把 rpa 协议注册为“特权协议”，赋予 standard 和 secure 等权限
@@ -66,30 +65,61 @@ function createMainWindow() {
   createTray(mainWindow)
 }
 
+function buildCorsWhiteUrls(): string[] {
+  const urls = new Set<string>([
+    ...envJson.REQUEST_WHITE_URL,
+    'http://127.0.0.1:*/*',
+    'http://localhost:*/*',
+  ])
+  if (config?.remote_addr) {
+    try {
+      const parsed = new URL(config.remote_addr)
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        urls.add(`${parsed.origin}/*`)
+      }
+    }
+    catch {
+      // Ignore malformed remote_addr
+    }
+  }
+  return Array.from(urls)
+}
+
 function sessionHanlder() {
   let setCookieKey = ''
   let jsessionIdValue = ''
   const pattern = /jwt=(.*?);/i
+  const whiteUrls = buildCorsWhiteUrls()
   session.defaultSession.webRequest.onHeadersReceived(
     {
-      urls: envJson.REQUEST_WHITE_URL,
+      urls: whiteUrls,
     },
     (details, callback) => {
-      if (details.responseHeaders && details.responseHeaders['Set-Cookie']) {
+      const responseHeaders = details.responseHeaders || {}
+      if (responseHeaders['Set-Cookie']) {
         setCookieKey = 'Set-Cookie'
       }
       else {
         setCookieKey = 'set-cookie'
       }
-      if (details.responseHeaders && details.responseHeaders[setCookieKey] && details.responseHeaders[setCookieKey].length) {
-        for (let i = 0; i < details.responseHeaders[setCookieKey].length; i++) {
-          details.responseHeaders[setCookieKey][i] += '; SameSite=None; Secure'
-          const match = details.responseHeaders[setCookieKey][i].match(pattern)
+      if (responseHeaders[setCookieKey] && responseHeaders[setCookieKey].length) {
+        for (let i = 0; i < responseHeaders[setCookieKey].length; i++) {
+          responseHeaders[setCookieKey][i] += '; SameSite=None; Secure'
+          const match = responseHeaders[setCookieKey][i].match(pattern)
           const val = match && match[1]
           jsessionIdValue = val || ''
         }
       }
-      callback({ responseHeaders: details.responseHeaders })
+
+      // Apply scoped CORS headers for trusted local/configured backend origins instead of disabling webSecurity globally
+      const hasAcao = Object.keys(responseHeaders).some(k => k.toLowerCase() === 'access-control-allow-origin')
+      if (!hasAcao) {
+        responseHeaders['Access-Control-Allow-Origin'] = [app.isPackaged ? 'rpa://localhost' : 'http://localhost:1420']
+        responseHeaders['Access-Control-Allow-Credentials'] = ['true']
+        responseHeaders['Access-Control-Allow-Headers'] = ['*']
+        responseHeaders['Access-Control-Allow-Methods'] = ['GET,POST,PUT,DELETE,PATCH,OPTIONS']
+      }
+      callback({ responseHeaders })
     },
   )
   session.defaultSession.webRequest.onBeforeSendHeaders(
@@ -104,24 +134,60 @@ function sessionHanlder() {
   )
 }
 
+function resolveContainedPath(baseDir: string, relativeParts: string[]): string | null {
+  if (!baseDir)
+    return null
+  const normalizedBase = path.resolve(baseDir)
+  const decodedParts = relativeParts.map((part) => {
+    const decoded = decodeURIComponent(part)
+    if (decoded.includes('\0')) {
+      throw new Error('Null byte in rpa:// path')
+    }
+    return decoded
+  })
+  const resolved = path.resolve(normalizedBase, ...decodedParts)
+  const rel = path.relative(normalizedBase, resolved)
+  if (rel.startsWith('..') || path.isAbsolute(rel)) {
+    return null
+  }
+  return resolved
+}
+
 function registerRpaProtocol() {
   // 注册自定义协议 rpa://localhost/boot.html 映射到本地 rendererPath/boot.html
   protocol.registerFileProtocol('rpa', (request, callback) => {
-    const u = new URL(request.url)
     try {
+      const u = new URL(request.url)
       if (u.hostname === extensionHost) {
-        const paths = u.pathname.split('/')
-        const extensionName = paths[1]
-        const resourcePath = getExtensionResourcePath(extensionName)
-        const filePath = path.join(resourcePath, ...paths.slice(2))
+        const paths = u.pathname.split('/').filter(Boolean)
+        const extensionName = paths[0]
+        if (!extensionName) {
+          callback({ error: -10 })
+          return
+        }
+        const extResourcePath = getExtensionResourcePath(extensionName)
+        const filePath = resolveContainedPath(extResourcePath, paths.slice(1))
+        if (!filePath) {
+          logger.warn('Blocked path traversal in rpa:// extension request:', request.url)
+          callback({ error: -10 })
+          return
+        }
         callback({ path: filePath })
-      } else {
-        const filePath = path.join(rendererPath, u.pathname)
+      }
+      else {
+        const relPath = u.pathname.replace(/^\/+/, '')
+        const filePath = resolveContainedPath(rendererPath, [relPath])
+        if (!filePath) {
+          logger.warn('Blocked path traversal in rpa:// renderer request:', request.url)
+          callback({ error: -10 })
+          return
+        }
         callback({ path: filePath })
       }
     }
     catch (err) {
       logger.error('rpa protocol file resolve error:', err)
+      callback({ error: -10 })
     }
   })
 }

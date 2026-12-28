@@ -6,16 +6,19 @@ from astronverse.actionlib.config import config
 from astronverse.actionlib.locale import apply_locale, load_locale
 from astronverse.actionlib.tree import treeMg
 from astronverse.baseline.config.config import load_config
+from astronverse.dataprocess.bloom_extract_ext import BloomExtractExt
 from astronverse.dataprocess.data import DataProcess
 from astronverse.dataprocess.dataconvert import DataConvertProcess
 from astronverse.dataprocess.dataframe_ext import DataFrameExt
 from astronverse.dataprocess.datetime_ext import DateTimeExt
 from astronverse.dataprocess.dict import DictProcess
 from astronverse.dataprocess.dict_ext import DictExt
+from astronverse.dataprocess.html_clean_ext import HtmlCleanExt
 from astronverse.dataprocess.list import ListProcess
 from astronverse.dataprocess.list_ext import ListExt
 from astronverse.dataprocess.math import MathProcess
 from astronverse.dataprocess.math_ext import MathExt
+from astronverse.dataprocess.query_ini_cron_ext import DataToolsExt
 from astronverse.dataprocess.string import StringProcess
 from astronverse.dataprocess.text_ext import TextExt
 from astronverse.dataprocess.time import TimeProcess
@@ -40,6 +43,9 @@ if __name__ == "__main__":
     atomicMg.register(ListExt, version=version)
     atomicMg.register(TextExt, version=version)
     atomicMg.register(TranslateExt, version=version)
+    atomicMg.register(BloomExtractExt, version=version)
+    atomicMg.register(HtmlCleanExt, version=version)
+    atomicMg.register(DataToolsExt, version=version)
     atomicMg.meta()
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

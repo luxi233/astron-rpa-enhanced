@@ -1,4 +1,4 @@
-import { exec, spawn } from 'node:child_process'
+import { exec, execFile, spawn } from 'node:child_process'
 import fsSync from 'node:fs'
 import fs from 'node:fs/promises'
 import { join } from 'node:path'
@@ -36,26 +36,34 @@ function sendReady(routePort: number) {
  * 检查 python envJson.SCHEDULER_NAME 是否正在运行
  */
 export function checkPythonRpaProcess() {
-  return new Promise((resolve) => {
-    // linux 上检测 python 进程中 命令行中包含 envJson.SCHEDULER_NAME 的进程
+  return new Promise<boolean>((resolve) => {
     if (process.platform !== 'win32') {
-      exec(`ps aux | grep "${envJson.SCHEDULER_NAME}"`, (error, stdout) => {
+      execFile('ps', ['-eo', 'args'], (error, stdout) => {
         if (error) {
           return resolve(false)
         }
-        const isRunning = stdout.trim() !== ''
+        const isRunning = stdout
+          .split(/\r?\n/)
+          .some(line => line.includes(envJson.SCHEDULER_NAME) && !line.includes('ps -eo args'))
         resolve(isRunning)
       })
     }
     else {
-      exec('tasklist /v /fi "imagename eq python.exe"', (error, stdout) => {
-        if (error) {
-          logger.error(`tasklist error: ${error}`)
-          return resolve(false)
-        }
-        const isRunning = stdout.includes(envJson.SCHEDULER_NAME)
-        resolve(isRunning)
-      })
+      // Query actual Win32_Process CommandLine instead of `tasklist /v` (which only outputs window titles)
+      const psScript = `Get-CimInstance Win32_Process -Filter "Name='python.exe'" | ForEach-Object { $_.CommandLine }`
+      execFile(
+        'powershell.exe',
+        ['-NoProfile', '-NonInteractive', '-Command', psScript],
+        { windowsHide: true, timeout: 8000 },
+        (error, stdout) => {
+          if (error) {
+            logger.warn(`Win32_Process check failed: ${error.message}`)
+            return resolve(false)
+          }
+          const isRunning = stdout.includes(envJson.SCHEDULER_NAME)
+          resolve(isRunning)
+        },
+      )
     }
   })
 }
@@ -377,33 +385,69 @@ export async function startBackend() {
 }
 
 /**
- * 解压单个文件并清理压缩文件
- * @param file - 需要解压的文件名
+ * 原子解压单个文件：先解压并校验临时目录，再安全替换目标目录，避免解压中断毁掉旧环境
+ * @param fileName - 需要解压的文件名
  */
 async function extractAndCleanFile(fileName: string, percentCallback: (percent: number) => void): Promise<void> {
   const archivePath = join(resourcePath, fileName)
   const outputDir = join(appWorkPath, fileName.replace('.7z', ''))
   const tempOutputDir = `${outputDir}.temp`
+  const backupOutputDir = `${outputDir}.bak`
 
-  // 1. 确保临时目录/目标目录不存在
-  const [error] = await to(Promise.all([
+  // 1. 仅清理残留的临时/备份目录，保留现有正常环境直到新解压完成
+  const [cleanErr] = await to(Promise.all([
     fs.rm(tempOutputDir, { recursive: true, force: true }),
-    fs.rm(outputDir, { recursive: true, force: true })
+    fs.rm(backupOutputDir, { recursive: true, force: true }),
   ]))
-  if (error) {
-    logger.error(`文件被占用: ${error}`)
+  if (cleanErr) {
+    logger.error(`清理临时目录失败: ${cleanErr}`)
     return
   }
-  logger.info("删除已解压目录")
 
-  // 2. 解压到临时目录
-  logger.info(`开始解压到临时目录: ${tempOutputDir}`)
-  await extract7z(archivePath, tempOutputDir, percentCallback)
+  // 2. 先完整解压到临时目录
+  logger.info(`开始原子解压到临时目录: ${tempOutputDir}`)
+  const [extractErr] = await to(extract7z(archivePath, tempOutputDir, percentCallback))
+  if (extractErr) {
+    logger.error(`解压 ${fileName} 失败，保留原有环境: ${extractErr}`)
+    await to(fs.rm(tempOutputDir, { recursive: true, force: true }))
+    return
+  }
 
-  // 3. 将临时目录重命名为目标目录
-  logger.info(`重命名为目标目录: ${outputDir}`)
-  await fs.rename(tempOutputDir, outputDir)
+  // 3. 校验关键入口文件完整性（python_core 必须包含 python.exe）
+  if (fileName === 'python_core.7z' && process.platform === 'win32') {
+    const extractedPythonExe = join(tempOutputDir, 'python.exe')
+    const hasPythonExe = await fs.access(extractedPythonExe).then(() => true).catch(() => false)
+    if (!hasPythonExe) {
+      logger.error(`解压产物校验失败，未找到 ${extractedPythonExe}，回滚本次解压`)
+      await to(fs.rm(tempOutputDir, { recursive: true, force: true }))
+      return
+    }
+  }
 
-  // 4. 复制 hash 文件
+  // 4. 原子切换：旧目录 -> .bak，新目录 -> 目标目录；失败自动回滚
+  const hasExisting = await fs.access(outputDir).then(() => true).catch(() => false)
+  if (hasExisting) {
+    const [bakErr] = await to(fs.rename(outputDir, backupOutputDir))
+    if (bakErr) {
+      logger.error(`现有目录被占用，无法切换 ${outputDir}: ${bakErr}`)
+      await to(fs.rm(tempOutputDir, { recursive: true, force: true }))
+      return
+    }
+  }
+
+  const [swapErr] = await to(fs.rename(tempOutputDir, outputDir))
+  if (swapErr) {
+    logger.error(`切换到新目录失败，正在恢复备份 ${outputDir}: ${swapErr}`)
+    if (hasExisting) {
+      await to(fs.rename(backupOutputDir, outputDir))
+    }
+    await to(fs.rm(tempOutputDir, { recursive: true, force: true }))
+    return
+  }
+
+  // 5. 复制 hash 文件并清理备份目录
   await copySingleFile(`${fileName}.sha256.txt`)
+  if (hasExisting) {
+    await to(fs.rm(backupOutputDir, { recursive: true, force: true }))
+  }
 }

@@ -6,6 +6,7 @@ from astronverse.actionlib.config import config
 from astronverse.actionlib.locale import apply_locale, load_locale
 from astronverse.actionlib.tree import treeMg
 from astronverse.ai.agent import Agent
+from astronverse.ai.agent_brain_ext import AgentBrainExt
 from astronverse.ai.ai_ops import AIOps
 from astronverse.ai.chat import ChatAI
 from astronverse.ai.contract import ContractAI
@@ -34,6 +35,7 @@ if __name__ == "__main__":
     atomicMg.register(VoiceAssistant, version=version)
     atomicMg.register(OfflineNLP, version=version)
     atomicMg.register(SpeechExt, version=version)
+    atomicMg.register(AgentBrainExt, version=version)
     atomicMg.meta("meta.json")
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

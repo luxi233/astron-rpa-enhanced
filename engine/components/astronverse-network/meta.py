@@ -9,7 +9,9 @@ from astronverse.baseline.config.config import load_config
 from astronverse.network.curl_storage_ext import CurlStorageExt
 from astronverse.network.ftp import FTP
 from astronverse.network.network import Network
+from astronverse.network.proxy_policy_ext import ProxyPolicyExt
 from astronverse.network.push_ext import PushExt
+from astronverse.network.soap_ext import SoapWebServiceExt
 from astronverse.network.ssh_tunnel import SshTunnel
 
 LANGS = ("zh_CN", "en_US")
@@ -23,6 +25,8 @@ if __name__ == "__main__":
     atomicMg.register(PushExt, version=version)
     atomicMg.register(SshTunnel, version=version)
     atomicMg.register(CurlStorageExt, version=version)
+    atomicMg.register(ProxyPolicyExt, version=version)
+    atomicMg.register(SoapWebServiceExt, version=version)
     atomicMg.meta()
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

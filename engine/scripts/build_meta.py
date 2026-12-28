@@ -424,7 +424,7 @@ class Translator:
     def translate_json(file_path, target_language="en"):
         """Translate text in a JSON file using an external translation API"""
         with open(file_path, encoding="utf-8") as f:
-            data = json.load(f)
+            json.load(f)
         # todo
         pass
 
@@ -439,6 +439,15 @@ class MetaBuilder:
     def _build(self):
         color_log("Step 1: Run Meta Scripts", "35")
         self.local_manager.run_meta_scripts()
+
+        if self.local_manager.failed_folders:
+            failed_list = ", ".join(sorted(self.local_manager.failed_folders))
+            color_log(
+                f"ERROR: meta.py failed in {len(self.local_manager.failed_folders)} component(s): {failed_list}",
+                "31",
+            )
+            if "--allow-partial" not in sys.argv:
+                sys.exit(1)
 
         color_log("Step 2: Build Merged Meta and Tree for each locale", "35")
         for locale in SUPPORTED_LOCALES:

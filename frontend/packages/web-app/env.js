@@ -129,10 +129,15 @@ function main() {
 
   const confFromEnv = envLinesToObj(tplLines);
   const existingConf = readYamlOrEmpty(CONF_YAML);
+  // 清理历史版本遗留的未映射 VITE_* 脏键，避免与映射后的键冲突
+  for (const legacyKey of Object.keys(KEY_MAP)) {
+    delete existingConf[legacyKey];
+  }
   const remoteAddr = getRemoteAddrOverride();
   const mergedConf = {
     ...existingConf,
     ...confFromEnv,
+    ...(mode === 'standalone' ? { offline_standalone_mode: true } : {}),
     ...(remoteAddr ? { remote_addr: remoteAddr } : {}),
   };
   writeYaml(CONF_YAML, mergedConf);

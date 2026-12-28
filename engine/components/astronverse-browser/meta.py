@@ -7,13 +7,17 @@ from astronverse.actionlib.locale import apply_locale, apply_types_locale, load_
 from astronverse.actionlib.tree import treeMg
 from astronverse.actionlib.types import typesMg
 from astronverse.baseline.config.config import load_config
+from astronverse.browser.ai_judgment_assoc_ext import AiJudgmentAssocExt
 from astronverse.browser.browser import Browser
 from astronverse.browser.browser_dialog import BrowserDialog
 from astronverse.browser.browser_element import BrowserElement
 from astronverse.browser.browser_script import BrowserScript
 from astronverse.browser.browser_software import BrowserSoftware
+from astronverse.browser.browser_tactical_ext import BrowserTacticalExt
+from astronverse.browser.browser_use_snapshot import BrowserUseBridge
 from astronverse.browser.browser_window_ext import BrowserWindowExt
 from astronverse.browser.canvas_table_ext import CanvasTableExt
+from astronverse.browser.cef_attach_ext import CefBridgeExt
 from astronverse.browser.core.cdp_backend import ControlledBrowser
 from astronverse.browser.core.chart_extractor import ChartDataExtractor
 from astronverse.browser.core.cookie_auth import CookieAuth
@@ -26,7 +30,9 @@ from astronverse.browser.core.wait_any_web import WaitAnyWeb
 from astronverse.browser.core.web_ext import WebExt
 from astronverse.browser.core.web_scraper import WebScraper
 from astronverse.browser.date_picker_ext import DatePickerExt
+from astronverse.browser.element_healer import ElementHealer
 from astronverse.browser.fingerprint_browser import FingerprintBrowser
+from astronverse.browser.smart_datepicker_ext import SmartDatePickerExt
 
 LANGS = ("zh_CN", "en_US")
 
@@ -54,6 +60,12 @@ if __name__ == "__main__":
     atomicMg.register(CanvasTableExt, version=version)
     atomicMg.register(DatePickerExt, version=version)
     atomicMg.register(FingerprintBrowser, version=version)
+    atomicMg.register(AiJudgmentAssocExt, version=version)
+    atomicMg.register(BrowserTacticalExt, version=version)
+    atomicMg.register(BrowserUseBridge, version=version)
+    atomicMg.register(CefBridgeExt, version=version)
+    atomicMg.register(ElementHealer, version=version)
+    atomicMg.register(SmartDatePickerExt, version=version)
     atomicMg.meta("meta.json")
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))
 

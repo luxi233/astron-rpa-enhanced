@@ -12,6 +12,7 @@ from astronverse.database.mysql_ext import MySQL
 from astronverse.database.oracle import Oracle
 from astronverse.database.postgresql import PostgreSQL
 from astronverse.database.redis_ext import Redis
+from astronverse.database.sql_builder_ext import SqlBuilderExt
 from astronverse.database.sqlite3_ext import SQLite3
 from astronverse.database.sqlserver_ext import SQLServer
 
@@ -28,6 +29,7 @@ if __name__ == "__main__":
     atomicMg.register(Redis, version=version)
     atomicMg.register(SQLite3, version=version)
     atomicMg.register(SQLServer, version=version)
+    atomicMg.register(SqlBuilderExt, version=version)
     atomicMg.meta()
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

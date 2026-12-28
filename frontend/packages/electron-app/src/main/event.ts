@@ -1,6 +1,6 @@
 import { Buffer } from 'node:buffer'
 import fs from 'node:fs/promises'
-import { join } from 'node:path'
+import path, { join } from 'node:path'
 
 import { BrowserWindow } from 'electron'
 import { clipboard, dialog, globalShortcut, ipcMain, screen, shell } from 'electron'
@@ -14,6 +14,40 @@ import { getMainWindow, getWindowFromLabel } from './window'
 import { checkForUpdates, quitAndInstallUpdates } from './updater'
 import { config } from './config'
 import { loadExtensions } from './extension'
+
+const ALLOWED_EXTERNAL_PROTOCOLS = new Set(['http:', 'https:', 'mailto:'])
+const BLOCKED_SENSITIVE_PATH_PATTERNS = [
+  /^\\\\[.?]\\/i,
+  /[\\/]windows[\\/]system32[\\/]config[\\/]/i,
+  /^\/etc\/(shadow|passwd|sudoers)/i,
+  /[\\/]\.ssh[\\/]/i,
+  /[\\/]\.aws[\\/]credentials$/i,
+]
+
+function isAllowedExternalUrl(rawUrl: unknown): rawUrl is string {
+  if (typeof rawUrl !== 'string' || !rawUrl.trim())
+    return false
+  try {
+    const parsed = new URL(rawUrl.trim())
+    return ALLOWED_EXTERNAL_PROTOCOLS.has(parsed.protocol)
+  }
+  catch {
+    return false
+  }
+}
+
+function validateReadableFilePath(filePath: unknown): string {
+  if (typeof filePath !== 'string' || !filePath.trim() || filePath.includes('\0')) {
+    throw new Error('Invalid file path')
+  }
+  const resolved = path.resolve(filePath)
+  for (const pattern of BLOCKED_SENSITIVE_PATH_PATTERNS) {
+    if (pattern.test(filePath) || pattern.test(resolved)) {
+      throw new Error('Access to sensitive system path is blocked')
+    }
+  }
+  return resolved
+}
 
 type MainToRender = (channel: string, msg: string, _win?: BrowserWindow, encode?: boolean) => void
 
@@ -159,7 +193,11 @@ export function listenRender() {
   })
 
   ipcMain.on('open-in-browser', (_event, url) => {
-    shell.openExternal(url).catch((err: Error) => {
+    if (!isAllowedExternalUrl(url)) {
+      logger.warn('Blocked disallowed external URL protocol in open-in-browser:', String(url))
+      return
+    }
+    shell.openExternal(url.trim()).catch((err: Error) => {
       logger.error('Failed to open URL in browser:', err)
     })
   })
@@ -194,7 +232,8 @@ export function listenRender() {
 
   ipcMain.handle('read-file', async (_event, filePath, encoding = 'utf-8') => {
     try {
-      return await fs.readFile(filePath, encoding)
+      const safePath = validateReadableFilePath(filePath)
+      return await fs.readFile(safePath, encoding)
     }
     catch (err) {
       logger.error('Failed to read file:', filePath, err)

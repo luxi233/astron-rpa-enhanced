@@ -3,8 +3,9 @@ import type { IPluginConfig } from './plugin'
 export interface IAppConfig {
   remote_addr: string
   skip_engine_start?: boolean
+  offline_standalone_mode?: boolean
   app_auth_type: 'uap' | 'casdoor'
-  app_edition: 'saas' | 'enterprise'
+  app_edition: 'saas' | 'enterprise' | 'standalone'
 }
 
 // 窗口管理相关类型

@@ -15,12 +15,19 @@ autoUpdater.forceDevUpdateConfig = false
 // 退出后不自动安装
 autoUpdater.autoInstallOnAppQuit = false
 
-const url = urlJoin(
-  config.remote_addr,
-  '/api/robot/client-version-update/update-check',
-  `${process.platform}/${process.arch}/${app.getVersion()}`
-)
-autoUpdater.setFeedURL(url)
+const isOfflineStandalone = Boolean(config?.offline_standalone_mode) || !config?.remote_addr?.trim()
+
+if (!isOfflineStandalone) {
+  const url = urlJoin(
+    config.remote_addr,
+    '/api/robot/client-version-update/update-check',
+    `${process.platform}/${process.arch}/${app.getVersion()}`
+  )
+  autoUpdater.setFeedURL(url)
+}
+else {
+  logger.info('Auto-updater disabled in offline standalone mode')
+}
 
 //监听'error'事件
 // autoUpdater.on("error", (err) => {
@@ -54,6 +61,9 @@ autoUpdater.on("update-downloaded", (event) => {
 
 //检测更新
 export const checkForUpdates = async (): Promise<UpdateInfo> => {
+  if (isOfflineStandalone) {
+    return { couldUpdate: false }
+  }
   const [error, result] = await to(autoUpdater.checkForUpdates());
   if (error) {
     return { couldUpdate: false }
