@@ -866,5 +866,11 @@
   },
   "NativeSystemOcrExt.list_native_ocr_languages": {
     "title": "List Native OS OCR Languages"
+  },
+  "ScreenConditionExt.check_screen_condition": {
+    "title": "IF Screen Matches Visual Condition"
+  },
+  "ScreenConditionExt.assert_region_color": {
+    "title": "Assert Screen Region Color"
   }
 }

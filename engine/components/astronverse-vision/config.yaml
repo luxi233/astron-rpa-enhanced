@@ -350,3 +350,15 @@ atomic:
     icon: click-image
     path:
     - /atomicTree/cv
+  ScreenConditionExt.check_screen_condition:
+    comment: "判断截图 @{image_path} 是否满足指定视觉条件（非黑屏/亮度/包含文字/模板匹配）"
+    title: IF 屏幕满足视觉条件
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  ScreenConditionExt.assert_region_color:
+    comment: "校验截图 @{image_path} 指定区域的平均 RGB 颜色是否命中目标色值"
+    title: 校验屏幕区域颜色断言
+    icon: click-image
+    path:
+    - /atomicTree/cv

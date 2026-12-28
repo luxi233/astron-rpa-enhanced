@@ -1524,6 +1524,70 @@ def _tool_defs() -> list[dict[str, Any]]:
                 },
             },
         },
+        {
+            "name": "astron_knowledge_search",
+            "description": "Index local documents/text into the offline SQLite FTS5 knowledge base and search with structured source citations.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["index_file", "index_text", "search", "list", "delete"], "default": "search"},
+                    "file_path": {"type": "string", "default": ""},
+                    "title": {"type": "string", "default": ""},
+                    "text": {"type": "string", "default": ""},
+                    "query": {"type": "string", "default": ""},
+                    "top_k": {"type": "integer", "default": 5},
+                    "tag": {"type": "string", "default": ""},
+                    "tags": {"type": "array", "items": {"type": "string"}},
+                    "doc_id": {"type": "string", "default": ""},
+                },
+            },
+        },
+        {
+            "name": "astron_turn_ledger",
+            "description": "Record and query immutable Agent/Flow Canonical Turns, reasoning timelines, explicit turn cancellations, and ErrorEnvelopes.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["start", "event", "cancel", "finish", "get", "list"], "default": "list"},
+                    "session_id": {"type": "string", "default": "default"},
+                    "turn_id": {"type": "string", "default": ""},
+                    "prompt": {"type": "string", "default": ""},
+                    "event_type": {"type": "string", "default": "reasoning"},
+                    "title": {"type": "string", "default": ""},
+                    "reason": {"type": "string", "default": "user_cancelled"},
+                    "status": {"type": "string", "default": "completed"},
+                },
+            },
+        },
+        {
+            "name": "astron_screen_condition",
+            "description": "Evaluate visual IF screen conditions (non_black / brightness_above / contains_text / template_present) or assert average RGB color on a region.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["check", "color"], "default": "check"},
+                    "image_path": {"type": "string"},
+                    "condition_type": {"type": "string", "default": "non_black"},
+                    "expected_text": {"type": "string", "default": ""},
+                    "template_path": {"type": "string", "default": ""},
+                    "threshold": {"type": "number", "default": 0.85},
+                    "target_rgb": {"type": "array", "items": {"type": "integer"}},
+                    "tolerance": {"type": "integer", "default": 20},
+                },
+                "required": ["image_path"],
+            },
+        },
+        {
+            "name": "astron_screen_keepalive",
+            "description": "Enable/disable compliant runtime OS screen keep-alive (prevent sleep/display-off during RPA) or detect desktop lock state.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["enable", "disable", "lock_state"], "default": "lock_state"},
+                    "keep_display": {"type": "boolean", "default": True},
+                },
+            },
+        },
     ]
 
 
@@ -3012,6 +3076,67 @@ class LocalMCPServer:
                 return hs.check_url(str(args.get("url") or ""))
             ws = WorkScope(args.get("allowed_roots") or [str(Path.home())])
             return ws.check_path(str(args.get("target_path") or ""))
+        if name == "astron_knowledge_search":
+            from astronverse.runner.knowledge_base import LocalKnowledgeBase
+
+            base_dir = Path(self.experience_db).parent if getattr(self, "experience_db", None) else (Path.home() / ".astron-rpa")
+            kb = LocalKnowledgeBase(base_dir / "knowledge_base.sqlite3")
+            act = str(args.get("action") or "search").lower()
+            if act == "index_file":
+                return kb.index_file(str(args.get("file_path") or ""), tags=args.get("tags"))
+            if act == "index_text":
+                return kb.index_text(title=str(args.get("title") or "Untitled"), text=str(args.get("text") or ""), tags=args.get("tags"))
+            if act == "delete":
+                return kb.delete_document(str(args.get("doc_id") or ""))
+            if act == "list":
+                return kb.list_documents()
+            return kb.search(str(args.get("query") or ""), top_k=int(args.get("top_k", 5) or 5), tag=str(args.get("tag") or ""))
+        if name == "astron_turn_ledger":
+            from astronverse.runner.turn_ledger import CanonicalTurnLedger
+
+            base_dir = Path(self.experience_db).parent if getattr(self, "experience_db", None) else (Path.home() / ".astron-rpa")
+            ledger = CanonicalTurnLedger(base_dir / "turn_ledger.sqlite3")
+            act = str(args.get("action") or "list").lower()
+            if act == "start":
+                return ledger.start_turn(session_id=str(args.get("session_id") or "default"), prompt=str(args.get("prompt") or ""))
+            if act == "event":
+                return ledger.append_event(
+                    str(args.get("turn_id") or ""),
+                    event_type=str(args.get("event_type") or "reasoning"),
+                    title=str(args.get("title") or ""),
+                )
+            if act == "cancel":
+                return ledger.cancel_turn(str(args.get("turn_id") or ""), reason=str(args.get("reason") or "user_cancelled"))
+            if act == "finish":
+                return ledger.finish_turn(str(args.get("turn_id") or ""), status=str(args.get("status") or "completed"))
+            if act == "get":
+                return ledger.get_turn(str(args.get("turn_id") or ""))
+            return ledger.list_turns(session_id=str(args.get("session_id") or ""))
+        if name == "astron_screen_condition":
+            from astronverse.vision.screen_condition_ext import ScreenConditionExt
+
+            if str(args.get("action") or "check").lower() == "color":
+                return ScreenConditionExt.assert_region_color(
+                    image_path=str(args.get("image_path") or ""),
+                    target_rgb=args.get("target_rgb") or [255, 255, 255],
+                    tolerance=int(args.get("tolerance", 20) or 20),
+                )
+            return ScreenConditionExt.check_screen_condition(
+                image_path=str(args.get("image_path") or ""),
+                condition_type=str(args.get("condition_type") or "non_black"),
+                expected_text=str(args.get("expected_text") or ""),
+                template_path=str(args.get("template_path") or ""),
+                threshold=float(args.get("threshold", 0.85) or 0.85),
+            )
+        if name == "astron_screen_keepalive":
+            from astronverse.system.screen_keepalive_ext import ScreenKeepAliveExt
+
+            act = str(args.get("action") or "lock_state").lower()
+            if act == "enable":
+                return ScreenKeepAliveExt.enable_screen_keep_alive(keep_display=bool(args.get("keep_display", True)))
+            if act == "disable":
+                return ScreenKeepAliveExt.disable_screen_keep_alive()
+            return ScreenKeepAliveExt.detect_screen_lock_state()
         raise ValueError(f"Unknown tool: {name}")
 
     def handle_jsonrpc(self, message: dict[str, Any]) -> dict[str, Any] | None:

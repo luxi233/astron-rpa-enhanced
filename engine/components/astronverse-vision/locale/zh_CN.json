@@ -866,5 +866,11 @@
   },
   "NativeSystemOcrExt.list_native_ocr_languages": {
     "title": "查询系统原生 OCR 语言"
+  },
+  "ScreenConditionExt.check_screen_condition": {
+    "title": "IF 屏幕满足视觉条件"
+  },
+  "ScreenConditionExt.assert_region_color": {
+    "title": "校验屏幕区域颜色断言"
   }
 }

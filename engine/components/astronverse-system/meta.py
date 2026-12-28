@@ -23,6 +23,7 @@ from astronverse.system.office_sys_ext import OfficeSystemExt
 from astronverse.system.printer_ext import PrinterExt
 from astronverse.system.process import Process
 from astronverse.system.process_manager import ProcessManager
+from astronverse.system.screen_keepalive_ext import ScreenKeepAliveExt
 from astronverse.system.system import System
 from astronverse.system.system_ops import SystemOps
 from astronverse.system.usbhub_roi_ext import BusinessMetricsExt, UsbHubExt
@@ -55,6 +56,7 @@ if __name__ == "__main__":
     atomicMg.register(OfficeConvertExt, version=version)
     atomicMg.register(UsbHubExt, version=version)
     atomicMg.register(BusinessMetricsExt, version=version)
+    atomicMg.register(ScreenKeepAliveExt, version=version)
     atomicMg.meta()
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

@@ -2202,6 +2202,52 @@ async function handlePhase23Action(
   }
 }
 
+// --- Phase 24: Local Knowledge Base Citations, Turn Ledger, File Watch Trigger, Screen Condition & Keep-Alive ---
+const phase24KbQuery = ref('')
+const phase24WatchDir = ref('')
+const phase24ScreenImg = ref('')
+
+async function handlePhase24Action(action: 'kb_search' | 'kb_list' | 'turns_list' | 'file_poll' | 'screen_cond' | 'keepalive_on' | 'keepalive_off' | 'lock_state') {
+  try {
+    if (action === 'kb_search') {
+      const q = phase24KbQuery.value.trim()
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/knowledge/ops'), q ? { action: 'search', query: q } : { action: 'list' })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'kb_list') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/knowledge/ops'), { action: 'list' })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'turns_list') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/agent/turns'), { action: 'list' })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'file_poll') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/triggers/files/poll'), {
+        watch_dir: phase24WatchDir.value.trim() || '.',
+        emit_initial: true,
+      })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'screen_cond') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/vision/screen-condition'), {
+        action: 'check',
+        image_path: phase24ScreenImg.value.trim(),
+        condition_type: 'non_black',
+      })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else {
+      const kaAct = action === 'keepalive_on' ? 'enable' : action === 'keepalive_off' ? 'disable' : 'lock_state'
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/system/keepalive'), { action: kaAct })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '知识库 / 轮次账本 / 视觉与防息屏调用失败')
+  }
+}
+
 async function handleBrowserUseSnapshot() {
   try {
     const res = await axios.post(apiUrl('/scheduler/local-api/v1/browser/use/snapshot'), { max_elements: 100 })
@@ -3707,6 +3753,40 @@ watch(open, (v) => {
               <a-input v-model:value="phase23ScopeInput" size="small" placeholder="校验路径或 URL（防越权/SSRF）" />
               <a-button size="small" @click="handlePhase23Action('scope_check')">
                 作用域校验
+              </a-button>
+            </div>
+          </div>
+
+          <div class="p-3 border rounded flex flex-col gap-2">
+            <div class="font-medium">
+              本地知识库引用溯源 · 轮次账本 · 哈希去重文件监控 · 视觉条件与防息屏保活
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <a-input v-model:value="phase24KbQuery" size="small" placeholder="知识库检索关键词（留空列文档）" style="max-width: 220px" />
+              <a-button size="small" @click="handlePhase24Action('kb_search')">
+                知识库检索
+              </a-button>
+              <a-button size="small" @click="handlePhase24Action('turns_list')">
+                轮次时间线账本
+              </a-button>
+              <a-button size="small" @click="handlePhase24Action('keepalive_on')">
+                开启防息屏保活
+              </a-button>
+              <a-button size="small" @click="handlePhase24Action('keepalive_off')">
+                恢复电源策略
+              </a-button>
+              <a-button size="small" @click="handlePhase24Action('lock_state')">
+                锁屏状态检测
+              </a-button>
+            </div>
+            <div class="flex gap-2">
+              <a-input v-model:value="phase24WatchDir" size="small" placeholder="监控目录路径（哈希去重防重复触发）" />
+              <a-button size="small" @click="handlePhase24Action('file_poll')">
+                轮询文件变更
+              </a-button>
+              <a-input v-model:value="phase24ScreenImg" size="small" placeholder="截图路径（IF 屏幕视觉条件）" />
+              <a-button size="small" @click="handlePhase24Action('screen_cond')">
+                视觉条件断言
               </a-button>
             </div>
           </div>

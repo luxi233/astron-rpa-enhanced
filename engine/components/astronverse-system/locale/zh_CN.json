@@ -2114,5 +2114,14 @@
   },
   "AppInfoExt.get_current_app_uuid": {
     "title": "获取当前应用 UUID"
+  },
+  "ScreenKeepAliveExt.enable_screen_keep_alive": {
+    "title": "开启运行期防息屏保活"
+  },
+  "ScreenKeepAliveExt.disable_screen_keep_alive": {
+    "title": "关闭运行期防息屏保活"
+  },
+  "ScreenKeepAliveExt.detect_screen_lock_state": {
+    "title": "检测当前桌面是否锁屏"
   }
 }

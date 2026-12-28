@@ -2114,5 +2114,14 @@
   },
   "AppInfoExt.get_current_app_uuid": {
     "title": "Get Current App UUID"
+  },
+  "ScreenKeepAliveExt.enable_screen_keep_alive": {
+    "title": "Enable Runtime Screen Keep-Alive"
+  },
+  "ScreenKeepAliveExt.disable_screen_keep_alive": {
+    "title": "Disable Runtime Screen Keep-Alive"
+  },
+  "ScreenKeepAliveExt.detect_screen_lock_state": {
+    "title": "Detect Desktop Screen Lock State"
   }
 }

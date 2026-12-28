@@ -577,3 +577,18 @@ atomic:
     comment: 自动路由 LibreOffice 或 Windows Office COM，将 docx/xlsx/pptx 等文档静默转换为 PDF
     icon: file-info
     path: *id001
+  ScreenKeepAliveExt.enable_screen_keep_alive:
+    title: 开启运行期防息屏保活
+    comment: 合规阻止系统休眠与屏幕自动关闭，保障长流程 UI 自动化稳定运行
+    icon: cmd-command
+    path: *id001
+  ScreenKeepAliveExt.disable_screen_keep_alive:
+    title: 关闭运行期防息屏保活
+    comment: 恢复操作系统正常的休眠与息屏电源管理策略
+    icon: cmd-command
+    path: *id001
+  ScreenKeepAliveExt.detect_screen_lock_state:
+    title: 检测当前桌面是否锁屏
+    comment: 只读探测当前工作站桌面会话是否处于锁屏状态，便于流程提前预警
+    icon: cmd-command
+    path: *id001

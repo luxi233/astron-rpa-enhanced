@@ -3182,6 +3182,152 @@ def create_local_api_router(
         except Exception as exc:
             raise HTTPException(status_code=400, detail=str(exc))
 
+    # ── Phase 24: Local Knowledge Base Citations, Turn Ledger, File Watch Trigger, Screen Condition & Keep-Alive ──
+    _file_watch_trackers: dict[str, Any] = {}
+
+    @router.post("/knowledge/ops")
+    def knowledge_base_ops(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.runner.knowledge_base import LocalKnowledgeBase
+
+        base = Path(bundle_root) if bundle_root else (Path.home() / ".astron-rpa")
+        kb = LocalKnowledgeBase(base / "knowledge_base.sqlite3")
+        action = str(payload.get("action") or "list").strip().lower()
+        try:
+            if action == "index_file":
+                return kb.index_file(
+                    str(payload.get("file_path") or ""),
+                    tags=payload.get("tags"),
+                    chunk_size=int(payload.get("chunk_size", 450) or 450),
+                )
+            if action == "index_text":
+                return kb.index_text(
+                    title=str(payload.get("title") or "Untitled"),
+                    text=str(payload.get("text") or ""),
+                    source_path=str(payload.get("source_path") or ""),
+                    tags=payload.get("tags"),
+                    chunk_size=int(payload.get("chunk_size", 450) or 450),
+                )
+            if action == "search":
+                return kb.search(
+                    str(payload.get("query") or ""),
+                    top_k=int(payload.get("top_k", 5) or 5),
+                    tag=str(payload.get("tag") or ""),
+                )
+            if action == "delete":
+                return kb.delete_document(str(payload.get("doc_id") or ""))
+            return kb.list_documents()
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/agent/turns")
+    def agent_turn_ledger_ops(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.runner.turn_ledger import CanonicalTurnLedger, ErrorEnvelope
+
+        base = Path(bundle_root) if bundle_root else (Path.home() / ".astron-rpa")
+        ledger = CanonicalTurnLedger(base / "turn_ledger.sqlite3")
+        action = str(payload.get("action") or "list").strip().lower()
+        try:
+            if action == "start":
+                return ledger.start_turn(
+                    session_id=str(payload.get("session_id") or "default"),
+                    prompt=str(payload.get("prompt") or ""),
+                    turn_id=str(payload.get("turn_id") or ""),
+                )
+            if action == "event":
+                return ledger.append_event(
+                    str(payload.get("turn_id") or ""),
+                    event_type=str(payload.get("event_type") or "reasoning"),
+                    title=str(payload.get("title") or ""),
+                    payload=payload.get("event_payload") or {},
+                    duration_ms=float(payload.get("duration_ms", 0.0) or 0.0),
+                )
+            if action == "cancel":
+                return ledger.cancel_turn(str(payload.get("turn_id") or ""), reason=str(payload.get("reason") or "user_cancelled"))
+            if action == "finish":
+                return ledger.finish_turn(
+                    str(payload.get("turn_id") or ""),
+                    status=str(payload.get("status") or "completed"),
+                    error_envelope=payload.get("error_envelope"),
+                )
+            if action == "get":
+                return ledger.get_turn(str(payload.get("turn_id") or ""))
+            if action == "classify_error":
+                return ErrorEnvelope.build(
+                    error_code=str(payload.get("error_code") or "E_RUNTIME"),
+                    category=str(payload.get("category") or "runtime"),
+                    message=str(payload.get("message") or ""),
+                    retryable=bool(payload.get("retryable", False)),
+                    remediation=str(payload.get("remediation") or ""),
+                )
+            return ledger.list_turns(
+                session_id=str(payload.get("session_id") or ""),
+                limit=int(payload.get("limit", 30) or 30),
+            )
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/triggers/files/poll")
+    def triggers_files_poll(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.runner.file_watch_trigger import ModifiedFilesTracker
+
+        watch_dir = str(payload.get("watch_dir") or "").strip()
+        if not watch_dir:
+            raise HTTPException(status_code=400, detail="watch_dir is required")
+        pattern = str(payload.get("pattern") or "*")
+        recursive = bool(payload.get("recursive", False))
+        key = f"{Path(watch_dir).expanduser().resolve()}|{pattern}|{recursive}"
+        tracker = _file_watch_trackers.get(key)
+        if tracker is None:
+            tracker = ModifiedFilesTracker(
+                watch_dir,
+                pattern=pattern,
+                recursive=recursive,
+                debounce_ms=int(payload.get("debounce_ms", 0) or 0),
+            )
+            _file_watch_trackers[key] = tracker
+        return tracker.poll_changes(emit_initial=bool(payload.get("emit_initial", False)))
+
+    @router.post("/vision/screen-condition")
+    def vision_screen_condition(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.vision.screen_condition_ext import ScreenConditionExt
+
+        action = str(payload.get("action") or "check").strip().lower()
+        try:
+            if action == "color":
+                return ScreenConditionExt.assert_region_color(
+                    image_path=str(payload.get("image_path") or ""),
+                    target_rgb=payload.get("target_rgb") or [255, 255, 255],
+                    region=payload.get("region"),
+                    tolerance=int(payload.get("tolerance", 20) or 20),
+                )
+            return ScreenConditionExt.check_screen_condition(
+                image_path=str(payload.get("image_path") or ""),
+                condition_type=str(payload.get("condition_type") or "non_black"),
+                expected_text=str(payload.get("expected_text") or ""),
+                template_path=str(payload.get("template_path") or ""),
+                threshold=float(payload.get("threshold", 0.85) or 0.85),
+                region=payload.get("region"),
+            )
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/system/keepalive")
+    def system_screen_keepalive(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.system.screen_keepalive_ext import ScreenKeepAliveExt
+
+        action = str(payload.get("action") or "lock_state").strip().lower()
+        if action == "enable":
+            return ScreenKeepAliveExt.enable_screen_keep_alive(keep_display=bool(payload.get("keep_display", True)))
+        if action == "disable":
+            return ScreenKeepAliveExt.disable_screen_keep_alive()
+        return ScreenKeepAliveExt.detect_screen_lock_state()
+
     if mcp_server is not None:
         gateway = LocalRobotAgentGateway(mcp_server=mcp_server, manager=manager, repo=repo, sandbox=sandbox)
         router.include_router(create_robot_agent_router(gateway), prefix="/agent", tags=["robot-agent"])
