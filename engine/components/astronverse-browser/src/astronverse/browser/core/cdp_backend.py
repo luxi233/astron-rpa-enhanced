@@ -8,7 +8,9 @@ human-like jittered mouse clicks, iframe counting, and locator validation.
 from __future__ import annotations
 
 import logging
+import os
 import secrets
+import sys
 import threading
 import time
 import uuid
@@ -20,6 +22,149 @@ from astronverse.actionlib import AtomicFormType, AtomicFormTypeMeta, AtomicLeve
 from astronverse.actionlib.atomic import atomicMg
 
 logger = logging.getLogger(__name__)
+
+
+def find_builtin_chromium_exe() -> str | None:
+    """Locate the bundled AstronRPA built-in Chromium binary (Lanyin-style offline browser)."""
+    exe_names = ("chrome.exe", "chromium.exe") if sys.platform == "win32" else ("chrome", "chromium", "Chromium")
+    candidates: list[Path] = []
+
+    env_exe = os.environ.get("ASTRON_BUILTIN_BROWSER_EXE", "").strip()
+    if env_exe:
+        candidates.append(Path(env_exe).expanduser())
+
+    env_res = os.environ.get("ASTRON_RESOURCE_DIR", "").strip()
+    if env_res:
+        for name in exe_names:
+            candidates.append(Path(env_res).expanduser() / "builtin_browser" / name)
+
+    env_bundle = os.environ.get("ASTRON_FLOW_BUNDLE_DIR", "").strip()
+    if env_bundle:
+        for name in exe_names:
+            candidates.append(Path(env_bundle).expanduser() / "builtin_browser" / name)
+
+    py_dir = Path(sys.executable).resolve().parent
+    for base in (py_dir / "builtin_browser", py_dir.parent / "builtin_browser", py_dir.parent / "resources" / "builtin_browser"):
+        for name in exe_names:
+            candidates.append(base / name)
+
+    here = Path(__file__).resolve()
+    for anc in here.parents:
+        for name in exe_names:
+            candidates.append(anc / "resources" / "builtin_browser" / name)
+        if (anc / "engine").is_dir() and (anc / "frontend").is_dir():
+            break
+
+    for path in candidates:
+        try:
+            if path.is_file() and path.stat().st_size > 0:
+                return str(path.resolve())
+        except OSError:
+            continue
+
+    # Check Playwright browser cache directories if present
+    pw_roots: list[Path] = []
+    if os.environ.get("PLAYWRIGHT_BROWSERS_PATH"):
+        pw_roots.append(Path(os.environ["PLAYWRIGHT_BROWSERS_PATH"]).expanduser())
+    if sys.platform == "win32" and os.environ.get("LOCALAPPDATA"):
+        pw_roots.append(Path(os.environ["LOCALAPPDATA"]) / "ms-playwright")
+    for root in pw_roots:
+        if not root.is_dir():
+            continue
+        for rev_dir in sorted(root.glob("chromium-*"), reverse=True):
+            for sub in ("chrome-win64", "chrome-win", "chrome-linux"):
+                for name in exe_names:
+                    cand = rev_dir / sub / name
+                    if cand.is_file():
+                        return str(cand.resolve())
+    return None
+
+
+def find_chromium_extension_dir() -> str | None:
+    """Locate the unpacked AstronRPA ``chromium-extension`` directory (Manifest V3)."""
+    candidates: list[Path] = []
+    try:
+        import astronverse.browser_plugin as bp
+
+        bp_root = Path(bp.__file__).resolve().parent
+        candidates.append(bp_root / "plugins" / "chromium-extension")
+    except Exception:
+        pass
+
+    py_dir = Path(sys.executable).resolve().parent
+    candidates.append(py_dir / "Lib" / "site-packages" / "astronverse" / "browser_plugin" / "plugins" / "chromium-extension")
+    candidates.append(Path.cwd() / "python_core" / "Lib" / "site-packages" / "astronverse" / "browser_plugin" / "plugins" / "chromium-extension")
+
+    here = Path(__file__).resolve()
+    for anc in here.parents:
+        cand = (
+            anc
+            / "engine"
+            / "shared"
+            / "astronverse-browser-plugin"
+            / "src"
+            / "astronverse"
+            / "browser_plugin"
+            / "plugins"
+            / "chromium-extension"
+        )
+        candidates.append(cand)
+        if (anc / "engine").is_dir() and (anc / "frontend").is_dir():
+            break
+
+    for path in candidates:
+        try:
+            if path.is_dir() and (path / "manifest.json").is_file():
+                return str(path.resolve())
+        except OSError:
+            continue
+    return None
+
+
+def get_builtin_browser_profile_dir() -> str:
+    """Return an isolated persistent User Data Dir for the built-in Chromium browser."""
+    env_profile = os.environ.get("ASTRON_BUILTIN_BROWSER_PROFILE", "").strip()
+    if env_profile:
+        p = Path(env_profile).expanduser().resolve()
+        p.mkdir(parents=True, exist_ok=True)
+        return str(p)
+
+    work = os.environ.get("ASTRON_APP_WORK_PATH", "").strip()
+    if work:
+        base = Path(work).expanduser().resolve()
+    elif sys.platform == "win32" and os.environ.get("APPDATA"):
+        base = Path(os.environ["APPDATA"]) / "astron-rpa"
+    else:
+        base = Path.home() / ".astron-rpa"
+    profile_dir = base / "builtin_browser_profile"
+    profile_dir.mkdir(parents=True, exist_ok=True)
+    return str(profile_dir)
+
+
+def build_builtin_chromium_args(open_args: str = "", load_extension: bool = True) -> str:
+    """Build Windows-safe double-quoted CLI arguments for the built-in Chromium browser."""
+    parts: list[str] = [open_args.strip()] if open_args and open_args.strip() else []
+    low = open_args.lower() if open_args else ""
+
+    if load_extension and "--load-extension" not in low:
+        ext_dir = find_chromium_extension_dir()
+        if ext_dir:
+            parts.append(f'--disable-extensions-except="{ext_dir}"')
+            parts.append(f'--load-extension="{ext_dir}"')
+
+    if "--user-data-dir" not in low:
+        profile_dir = get_builtin_browser_profile_dir()
+        parts.append(f'--user-data-dir="{profile_dir}"')
+
+    for flag in (
+        "--no-first-run",
+        "--no-default-browser-check",
+        "--disable-blink-features=AutomationControlled",
+    ):
+        if flag.lower() not in low:
+            parts.append(flag)
+
+    return " ".join(p for p in parts if p)
 
 
 @dataclass
@@ -69,23 +214,36 @@ class ControlledBrowserManager:
         has_touch: bool = False,
         geolocation: dict[str, float] | None = None,
         init_script: str | None = None,
+        load_extension: bool = False,
         _playwright_factory: Any = None,
     ) -> str:
         factory = _playwright_factory if _playwright_factory is not None else self._import_sync_playwright()
         pw = factory().start()
 
-        launch_args: list[str] = ["--no-first-run", "--no-default-browser-check"]
+        launch_args: list[str] = [
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--disable-blink-features=AutomationControlled",
+        ]
+        if load_extension and not headless:
+            ext_dir = find_chromium_extension_dir()
+            if ext_dir:
+                launch_args.append(f"--disable-extensions-except={ext_dir}")
+                launch_args.append(f"--load-extension={ext_dir}")
+                if not user_data_dir:
+                    user_data_dir = get_builtin_browser_profile_dir()
         if mute_audio:
             launch_args.append("--mute-audio")
         if remote_debugging_port:
             launch_args.append(f"--remote-debugging-port={int(remote_debugging_port)}")
 
+        resolved_exe = executable_path or find_builtin_chromium_exe()
         kwargs: dict[str, Any] = {
             "headless": headless,
             "args": launch_args,
         }
-        if executable_path:
-            kwargs["executable_path"] = executable_path
+        if resolved_exe:
+            kwargs["executable_path"] = resolved_exe
         if proxy:
             kwargs["proxy"] = {"server": proxy}
 
@@ -266,6 +424,7 @@ class ControlledBrowser:
             atomicMg.param("remote_debugging_port", types="Int", required=False),
             atomicMg.param("user_agent", types="Str", required=False),
             atomicMg.param("init_script", types="Str", required=False),
+            atomicMg.param("load_extension", types="Bool", required=False, level=AtomicLevel.ADVANCED.value),
         ],
         outputList=[atomicMg.param("session_id", types="Str")],
     )
@@ -279,6 +438,7 @@ class ControlledBrowser:
         remote_debugging_port: int | None = None,
         user_agent: str | None = None,
         init_script: str | None = None,
+        load_extension: bool = False,
     ) -> str:
         """Launch an isolated controlled Chromium instance without requiring a browser extension."""
         return _DEFAULT_MANAGER.launch(
@@ -291,7 +451,27 @@ class ControlledBrowser:
             remote_debugging_port=remote_debugging_port,
             user_agent=user_agent,
             init_script=init_script,
+            load_extension=load_extension,
         )
+
+    @staticmethod
+    @atomicMg.atomic(
+        "ControlledBrowser",
+        inputList=[],
+        outputList=[atomicMg.param("browser_info", types="Dict")],
+    )
+    def get_builtin_browser_info() -> dict[str, Any]:
+        """Inspect readiness and resolved paths of the bundled AstronRPA built-in Chromium browser."""
+        chrome_exe = find_builtin_chromium_exe() or ""
+        ext_dir = find_chromium_extension_dir() or ""
+        profile_dir = get_builtin_browser_profile_dir()
+        return {
+            "ready": bool(chrome_exe),
+            "executable_path": chrome_exe,
+            "extension_dir": ext_dir,
+            "extension_ready": bool(ext_dir),
+            "profile_dir": profile_dir,
+        }
 
     @staticmethod
     @atomicMg.atomic(

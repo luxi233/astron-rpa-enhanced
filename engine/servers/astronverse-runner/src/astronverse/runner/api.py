@@ -174,6 +174,7 @@ class PackageFlowRequest(BaseModel):
     finish_exit: bool = False
     update_url: str = ""
     include_browser: bool | None = None
+    bundle_runtime: bool = False
     token: str | None = None
 
 
@@ -675,6 +676,7 @@ def create_local_api_router(
                 finish_exit=req.finish_exit,
                 update_url=req.update_url,
                 include_browser=req.include_browser,
+                bundle_runtime=req.bundle_runtime,
             )
             return {"ok": True, "package": result}
         except RuntimeError as exc:

@@ -157,6 +157,81 @@ def validate_magic_code_ast(code: str) -> dict[str, Any]:
     return {"safe": len(errors) == 0, "errors": errors}
 
 
+def _capture_live_screenshot_b64() -> str:
+    """Capture a fresh PNG screenshot of the live desktop encoded as base64."""
+    import io
+
+    try:
+        import pyautogui  # type: ignore[import-not-found]
+
+        img = pyautogui.screenshot()
+        buf = io.BytesIO()
+        img.save(buf, format="PNG")
+        return base64.b64encode(buf.getvalue()).decode("ascii")
+    except Exception:
+        return ""
+
+
+def _execute_live_screen_action(action: str, decision: dict[str, Any]) -> bool:
+    """Execute a concrete GUI action on the active desktop using pyautogui/pyperclip."""
+    import time
+
+    if action == "wait":
+        time.sleep(max(0.1, float(decision.get("seconds", 1.0))))
+        return True
+
+    try:
+        import pyautogui  # type: ignore[import-not-found]
+    except ImportError as exc:
+        raise RuntimeError("实时屏幕操作需要安装 pyautogui 依赖，请先安装或开启 dry_run 预览模式。") from exc
+
+    x = decision.get("x")
+    y = decision.get("y")
+    if action == "click":
+        if x is None or y is None:
+            raise ValueError("click action requires x and y coordinates")
+        pyautogui.click(int(x), int(y))
+        return True
+    if action == "double_click":
+        if x is None or y is None:
+            raise ValueError("double_click action requires x and y coordinates")
+        pyautogui.doubleClick(int(x), int(y))
+        return True
+    if action == "right_click":
+        if x is None or y is None:
+            raise ValueError("right_click action requires x and y coordinates")
+        pyautogui.rightClick(int(x), int(y))
+        return True
+    if action == "type_text":
+        text = str(decision.get("text") or "")
+        if x is not None and y is not None:
+            pyautogui.click(int(x), int(y))
+        if any(ord(ch) > 127 for ch in text):
+            try:
+                import pyperclip  # type: ignore[import-not-found]
+
+                pyperclip.copy(text)
+                pyautogui.hotkey("ctrl", "v")
+                return True
+            except Exception:
+                pass
+        pyautogui.write(text, interval=0.02)
+        return True
+    if action == "hotkey":
+        keys = [str(k).strip().lower() for k in (decision.get("keys") or []) if str(k).strip()]
+        if not keys:
+            raise ValueError("hotkey action requires non-empty keys list")
+        pyautogui.hotkey(*keys)
+        return True
+    if action == "scroll":
+        delta_y = int(decision.get("delta_y", -300))
+        if x is not None and y is not None:
+            pyautogui.moveTo(int(x), int(y))
+        pyautogui.scroll(delta_y)
+        return True
+    return False
+
+
 class ScreenAgent:
     """AI screen operation agent, external AI workflow connectors, and magic step generator."""
 
@@ -225,6 +300,12 @@ class ScreenAgent:
         status = "max_steps_reached"
 
         for idx in range(1, step_cap + 1):
+            step_b64 = screenshot_b64
+            if not dry_run and vlm_base_url and vlm_api_key and (idx > 1 or not step_b64):
+                live_b64 = _capture_live_screenshot_b64()
+                if live_b64:
+                    step_b64 = live_b64
+
             if planned_actions is not None:
                 if idx - 1 < len(planned_actions):
                     decision = dict(planned_actions[idx - 1])
@@ -238,19 +319,35 @@ class ScreenAgent:
                     instruction=instruction,
                     step_index=idx,
                     history=trace,
-                    screenshot_b64=screenshot_b64,
+                    screenshot_b64=step_b64,
                     timeout_sec=timeout_sec,
                 )
             else:
-                decision = {
-                    "action": "done",
-                    "reason": "No VLM endpoint configured; dry-run planning stub completed.",
-                }
+                if not dry_run:
+                    decision = {
+                        "action": "abort",
+                        "reason": "未配置视觉大模型端点 (vlm_base_url / vlm_api_key)，无法执行实时屏幕操作。",
+                    }
+                else:
+                    decision = {
+                        "action": "done",
+                        "reason": "No VLM endpoint configured; dry-run planning completed.",
+                    }
 
             action = str(decision.get("action") or "abort").strip().lower()
             if action not in _ALLOWED_SCREEN_ACTIONS:
                 action = "abort"
                 decision["reason"] = f"Disallowed action: {decision.get('action')}"
+
+            executed_ok = False
+            exec_error = ""
+            if not bool(dry_run) and action not in {"done", "abort"}:
+                try:
+                    executed_ok = _execute_live_screen_action(action, decision)
+                except Exception as exc:
+                    exec_error = str(exc)
+                    action = "abort"
+                    decision["reason"] = f"GUI action execution failed: {exec_error}"
 
             entry = {
                 "step": idx,
@@ -260,8 +357,10 @@ class ScreenAgent:
                 "text": decision.get("text", ""),
                 "keys": decision.get("keys", []),
                 "reason": str(decision.get("reason") or ""),
-                "executed": not bool(dry_run) and action not in {"done", "abort"},
+                "executed": executed_ok,
             }
+            if exec_error:
+                entry["error"] = exec_error
             trace.append(entry)
 
             if action == "done":
@@ -820,6 +919,28 @@ class ScreenAgent:
             screenshot_b64 = ""
             if screenshot_path and Path(screenshot_path).is_file():
                 screenshot_b64 = base64.b64encode(Path(screenshot_path).read_bytes()).decode("ascii")
+            elif not screen_text.strip():
+                screenshot_b64 = _capture_live_screenshot_b64()
+            user_content: list[dict[str, Any]] = [
+                {
+                    "type": "text",
+                    "text": json.dumps(
+                        {
+                            "instruction": inst,
+                            "fields": list(fields or []),
+                            "screen_text": screen_text,
+                        },
+                        ensure_ascii=False,
+                    ),
+                }
+            ]
+            if screenshot_b64:
+                user_content.append(
+                    {
+                        "type": "image_url",
+                        "image_url": {"url": f"data:image/png;base64,{screenshot_b64}"},
+                    }
+                )
             resp = _post_json(
                 url=f"{vlm_base_url.rstrip('/')}/chat/completions",
                 payload={
@@ -827,18 +948,7 @@ class ScreenAgent:
                     "temperature": 0.0,
                     "messages": [
                         {"role": "system", "content": "Extract the requested fields as a JSON object."},
-                        {
-                            "role": "user",
-                            "content": json.dumps(
-                                {
-                                    "instruction": inst,
-                                    "fields": list(fields or []),
-                                    "screen_text": screen_text,
-                                    "has_screenshot": bool(screenshot_b64),
-                                },
-                                ensure_ascii=False,
-                            ),
-                        },
+                        {"role": "user", "content": user_content},
                     ],
                 },
                 headers={"Authorization": f"Bearer {vlm_api_key}"},
@@ -920,6 +1030,46 @@ class ScreenAgent:
         """Fill a multi-field form with AI assistance matching Yingdao's '填写表单(AI)'."""
         if not isinstance(form_data, dict) or not form_data:
             raise ValueError("form_data must be a non-empty dict")
+
+        if not dry_run and not callable(_field_filler):
+            if vlm_base_url and vlm_api_key:
+                fields_desc = ", ".join(f"{k}={v}" for k, v in form_data.items())
+                inst = f"Fill the form fields: {fields_desc}"
+                if submit_label.strip():
+                    inst += f", then click '{submit_label.strip()}'"
+                plan = ScreenAgent.ai_operate_screen(
+                    instruction=inst,
+                    max_steps=max(4, len(form_data) * 2 + 2),
+                    vlm_base_url=vlm_base_url,
+                    vlm_api_key=vlm_api_key,
+                    vlm_model=vlm_model,
+                    screenshot_path=screenshot_path,
+                    dry_run=False,
+                )
+                return {
+                    "ok": bool(plan.get("ok")),
+                    "filled_count": len(form_data) if plan.get("ok") else 0,
+                    "fields": [{"field": str(k), "value": v, "executed": bool(plan.get("ok"))} for k, v in form_data.items()],
+                    "submit_label": submit_label.strip(),
+                    "submitted": bool(submit_label.strip() and plan.get("ok")),
+                    "dry_run": False,
+                    "vlm_configured": True,
+                    "vlm_model": vlm_model,
+                    "has_screenshot": bool(screenshot_path and Path(screenshot_path).is_file()),
+                    "trace": plan.get("trace", []),
+                }
+            return {
+                "ok": False,
+                "error": "未配置视觉大模型端点 (vlm_base_url / vlm_api_key)，无法执行实时表单填写。",
+                "filled_count": 0,
+                "fields": [{"field": str(k), "value": v, "executed": False} for k, v in form_data.items()],
+                "submit_label": submit_label.strip(),
+                "submitted": False,
+                "dry_run": False,
+                "vlm_configured": False,
+                "vlm_model": vlm_model,
+                "has_screenshot": bool(screenshot_path and Path(screenshot_path).is_file()),
+            }
 
         filled_fields: list[dict[str, Any]] = []
         for field_name, field_value in form_data.items():

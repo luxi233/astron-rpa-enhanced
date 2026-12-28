@@ -215,9 +215,40 @@ class DesktopProbe:
         """Traverse a Qt desktop application's widget tree and build resilient selectors."""
         if _provider is not None:
             raw_tree = _provider(window_title)
+        elif os.name == "nt":
+            try:
+                import uiautomation as auto  # type: ignore[import-not-found]
+            except ImportError as exc:
+                raise RuntimeError("Windows 实时 Qt 树采集需要安装 uiautomation 依赖。") from exc
+            win = (
+                auto.WindowControl(searchDepth=2, SubName=window_title.strip())
+                if window_title.strip()
+                else auto.GetForegroundControl()
+            )
+            if win is None or (hasattr(win, "Exists") and not win.Exists(1.0)):
+                raise LookupError(f"未找到目标 Qt 窗口: {window_title!r}")
+
+            def _to_node(ctrl: Any, depth: int) -> dict[str, Any]:
+                br = getattr(ctrl, "BoundingRectangle", None)
+                bbox = [br.left, br.top, max(0, br.right - br.left), max(0, br.bottom - br.top)] if br else None
+                children = []
+                if depth < max(1, int(max_depth)):
+                    for ch in ctrl.GetChildren() or []:
+                        children.append(_to_node(ch, depth + 1))
+                return {
+                    "role": str(getattr(ctrl, "ControlTypeName", "control") or "control").replace("Control", "").lower(),
+                    "name": str(getattr(ctrl, "Name", "") or ""),
+                    "object_name": str(getattr(ctrl, "AutomationId", "") or ""),
+                    "class_name": str(getattr(ctrl, "ClassName", "") or ""),
+                    "states": ["enabled"] if getattr(ctrl, "IsEnabled", True) else ["disabled"],
+                    "bbox": bbox,
+                    "children": children,
+                }
+
+            raw_tree = _to_node(win, 0)
         else:
             raise RuntimeError(
-                "Live Qt accessibility tree inspection requires an active UIA/MSAA/AT-SPI session on the target host."
+                "Live Qt accessibility tree inspection requires Windows UIA/MSAA (or an injected _provider)."
             )
         nodes = _flatten_ui_tree(raw_tree, max_depth=max(1, int(max_depth)))
         return {

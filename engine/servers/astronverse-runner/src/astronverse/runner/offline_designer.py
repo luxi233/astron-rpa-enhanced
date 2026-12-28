@@ -102,6 +102,7 @@ class OfflinePackageExeRequest(BaseModel):
     delaySeconds: int = Field(default=0, ge=0, le=3600)
     finishExit: bool = False
     includeBrowser: bool | None = None
+    bundleRuntime: bool = False
 
 
 class OfflineDesignerStore:
@@ -2684,6 +2685,7 @@ def create_offline_designer_router(
                 delay_seconds=req.delaySeconds,
                 finish_exit=req.finishExit,
                 include_browser=req.includeBrowser,
+                bundle_runtime=req.bundleRuntime,
             )
             return {"code": "0000", "ok": True, "data": result, "package": result}
         except (RuntimeError, ValueError, FileNotFoundError, PermissionError, OSError) as exc:

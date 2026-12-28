@@ -13,7 +13,7 @@ from astronverse.actionlib import AtomicFormType, AtomicFormTypeMeta, AtomicLeve
 from astronverse.actionlib.atomic import atomicMg
 
 _VALID_LEVELS = {"info", "warning", "error", "success"}
-_VALID_POSITIONS = {"top_right", "bottom_right", "top_left", "bottom_left"}
+_VALID_POSITIONS = {"top_right", "bottom_right", "top_left", "bottom_left", "center"}
 
 
 def _normalize_table_data(

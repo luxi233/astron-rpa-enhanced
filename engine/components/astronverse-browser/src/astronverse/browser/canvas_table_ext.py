@@ -13,11 +13,21 @@ from astronverse.actionlib.atomic import atomicMg
 
 
 def _run_js(web_page: Any, script: str, *args: Any) -> Any:
+    if hasattr(web_page, "send_browser_extension") and hasattr(web_page, "browser_type"):
+        btype = getattr(web_page.browser_type, "value", str(web_page.browser_type))
+        wrapped = f"return (function() {{ {script} }})();"
+        return web_page.send_browser_extension(
+            browser_type=btype,
+            key="runJS",
+            data={"code": wrapped},
+        )
     if hasattr(web_page, "execute_script"):
         return web_page.execute_script(script, *args)
     if hasattr(web_page, "eval_js"):
         return web_page.eval_js(script)
-    raise TypeError("web_page must expose execute_script() or eval_js().")
+    if hasattr(web_page, "evaluate"):
+        return web_page.evaluate(f"() => {{ {script} }}")
+    raise TypeError("web_page must expose send_browser_extension(), execute_script(), eval_js(), or evaluate().")
 
 
 class CanvasTableExt:

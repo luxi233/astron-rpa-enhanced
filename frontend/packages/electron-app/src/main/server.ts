@@ -1,4 +1,5 @@
 import { exec, spawn } from 'node:child_process'
+import fsSync from 'node:fs'
 import fs from 'node:fs/promises'
 import { join } from 'node:path'
 import { to } from 'await-to-js'
@@ -87,10 +88,24 @@ export async function startServer() {
   logger.info('正在启动服务')
   sendToRender('正在启动服务', 90)
 
+  const childEnv: NodeJS.ProcessEnv = {
+    ...process.env,
+    ASTRON_RESOURCE_DIR: resourcePath,
+    ASTRON_APP_WORK_PATH: appWorkPath,
+  }
+  const hostExePath = join(resourcePath, 'astron_flow_host.exe')
+  if (fsSync.existsSync(hostExePath)) {
+    childEnv.ASTRON_FLOW_HOST_EXE = hostExePath
+  }
+  const builtinBrowserExe = join(resourcePath, 'builtin_browser', process.platform === 'win32' ? 'chrome.exe' : 'chrome')
+  if (fsSync.existsSync(builtinBrowserExe)) {
+    childEnv.ASTRON_BUILTIN_BROWSER_EXE = builtinBrowserExe
+  }
+
   const rpaSetup = spawn(
     pythonExe,
     ['-m', envJson.SCHEDULER_NAME, `--conf=${confPath}`],
-    { cwd: appWorkPath }
+    { cwd: appWorkPath, env: childEnv }
   )
 
   rpaSetup.stdout?.on('data', (data) => msgFilter(data.toString()))

@@ -178,7 +178,15 @@ jobs:
             Write-Error "resources/python_core.7z was not generated"
             exit 1
           }
-          Get-Item resources/python_core.7z | Format-Table Name, Length
+          if (-not (Test-Path resources/astron_flow_host.exe)) {
+            Write-Error "resources/astron_flow_host.exe was not generated"
+            exit 1
+          }
+          if (-not (Test-Path resources/builtin_browser/chrome.exe)) {
+            Write-Error "resources/builtin_browser/chrome.exe was not bundled"
+            exit 1
+          }
+          Get-Item resources/python_core.7z, resources/astron_flow_host.exe, resources/builtin_browser/chrome.exe | Format-Table Name, Length
 
       # ------------------------------------------------------------------
       # Run frontend build steps explicitly so electron-builder receives --publish never.

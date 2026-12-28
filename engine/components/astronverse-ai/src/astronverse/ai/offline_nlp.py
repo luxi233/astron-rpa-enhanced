@@ -21,14 +21,14 @@ _NEG_WORDS = {
     "模糊", "难用", "敷衍", "坑", "后悔", "不好", "故障", "漏发", "异味", "次品",
     "bad", "poor", "terrible", "slow", "broken", "expensive", "hate", "disappointed", "awful",
 }
-_NEGATIONS = ("不", "没", "无", "非", "未", "别", "not ", "no ", "never ")
+_NEGATIONS = ("不", "没", "无", "并非", "绝非", "未", "别", "not ", "no ", "never ")
 _INTENSIFIERS = ("非常", "很", "特别", "极其", "太", "超级", "十分", "very ", "extremely ", "super ")
 
 _DEFAULT_PATTERNS: dict[str, str] = {
     "phone": r"(?<!\d)1[3-9]\d{9}(?!\d)",
     "email": r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}",
     "date": r"\d{4}[-/年]\d{1,2}[-/月]\d{1,2}日?",
-    "amount": r"(?:¥|￥|\$|RMB\s*)?\d+(?:,\d{3})*(?:\.\d+)?(?:元|块|万元|美元)?",
+    "amount": r"(?:(?:¥|￥|\$|RMB\s*)\d+(?:,\d{3})*(?:\.\d+)?(?:元|块|万元|美元)?|\d+(?:,\d{3})*(?:\.\d+)?(?:元|块|万元|美元))",
     "order_id": r"(?:订单号|单号|Order\s*#?)[:：\s]*([A-Za-z0-9_-]{6,32})",
 }
 

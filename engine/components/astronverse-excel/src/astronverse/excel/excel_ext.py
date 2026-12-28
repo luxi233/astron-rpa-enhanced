@@ -1028,6 +1028,7 @@ class ExcelExt:
         wb_v, ws_v, _ = _load_wb_ws(excel, sheet_name, data_only=True)
         c1, r1, c2, r2 = _parse_range_bounds(ws_f, cell_range)
         converted = 0
+        skipped_uncached = 0
         for r in range(r1, r2 + 1):
             for c in range(c1, c2 + 1):
                 f_cell = ws_f.cell(row=r, column=c)
@@ -1035,24 +1036,44 @@ class ExcelExt:
                     cached = ws_v.cell(row=r, column=c).value
                     if cached is not None:
                         f_cell.value = cached
+                        converted += 1
                     else:
-                        # Lightweight fallback evaluator for simple =SUM(A1:A3) or =A1+B1
+                        # Lightweight fallback evaluator for common aggregate formulas without Excel cache
                         expr = f_cell.value[1:].strip()
-                        m_sum = re.fullmatch(r"SUM\(([A-Z]+\d+:[A-Z]+\d+)\)", expr, re.IGNORECASE)
-                        if m_sum:
-                            sc1, sr1, sc2, sr2 = range_boundaries(m_sum.group(1).upper())
-                            total = 0.0
+                        m_agg = re.fullmatch(
+                            r"(SUM|AVERAGE|AVG|MIN|MAX|COUNT)\(([A-Z]+\d+:[A-Z]+\d+)\)",
+                            expr,
+                            re.IGNORECASE,
+                        )
+                        if m_agg:
+                            fn_name = m_agg.group(1).upper()
+                            sc1, sr1, sc2, sr2 = range_boundaries(m_agg.group(2).upper())
+                            nums: list[float] = []
                             for sr in range(sr1, sr2 + 1):
                                 for sc in range(sc1, sc2 + 1):
                                     vv = ws_v.cell(row=sr, column=sc).value
                                     if isinstance(vv, (int, float)):
-                                        total += float(vv)
-                            f_cell.value = total
+                                        nums.append(float(vv))
+                            if fn_name == "SUM":
+                                f_cell.value = sum(nums)
+                            elif fn_name in ("AVERAGE", "AVG"):
+                                f_cell.value = (sum(nums) / len(nums)) if nums else 0.0
+                            elif fn_name == "MIN":
+                                f_cell.value = min(nums) if nums else 0.0
+                            elif fn_name == "MAX":
+                                f_cell.value = max(nums) if nums else 0.0
+                            elif fn_name == "COUNT":
+                                f_cell.value = len(nums)
+                            converted += 1
                         else:
-                            f_cell.value = cached
-                    converted += 1
+                            # Preserve original formula rather than wiping the cell to None
+                            skipped_uncached += 1
         out = _save_wb(wb_f, src_path, output_path)
-        return {"converted_formulas": converted, "output_path": out}
+        return {
+            "converted_formulas": converted,
+            "skipped_uncached": skipped_uncached,
+            "output_path": out,
+        }
 
     # 38. 获取背景色
     @staticmethod
@@ -1120,6 +1141,24 @@ class ExcelExt:
         src_path = _resolve_excel_path(excel)
         if _slicer_driver is not None:
             return _slicer_driver(src_path, slicer_name, list(selected_items))
+
+        # Live Windows Excel COM SlicerCache support when excel is a COM workbook or pywin32 is available
+        if hasattr(excel, "SlicerCaches") or (hasattr(excel, "obj") and hasattr(excel.obj, "SlicerCaches")):
+            wb_com = excel.obj if hasattr(excel, "obj") else excel
+            target_set = {str(x) for x in selected_items}
+            cache = wb_com.SlicerCaches(slicer_name)
+            applied = 0
+            for item in cache.SlicerItems:
+                item.Selected = str(item.Name) in target_set
+                if item.Selected:
+                    applied += 1
+            return {
+                "slicer_name": slicer_name,
+                "selected_items": list(selected_items),
+                "matched_items": applied,
+                "engine": "excel_com_slicer",
+                "output_path": src_path,
+            }
 
         # Cross-platform openpyxl fallback: filter matching column when provided
         if column:

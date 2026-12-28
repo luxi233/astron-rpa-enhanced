@@ -22,6 +22,16 @@ from typing import Any
 from astronverse.actionlib import AtomicFormType, AtomicFormTypeMeta, AtomicLevel, AtomicOption
 from astronverse.actionlib.atomic import atomicMg
 
+_DEFAULT_PROVIDER_BASE_URLS: dict[str, str] = {
+    "openai": "https://api.openai.com/v1",
+    "deepseek": "https://api.deepseek.com/v1",
+    "qwen": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+    "zhipu": "https://open.bigmodel.cn/api/paas/v4",
+    "spark": "https://spark-api-open.xf-yun.com/v1",
+    "ollama": "http://127.0.0.1:11434/v1",
+}
+
+
 _ENGINE_REGISTRY: dict[str, dict[str, Any]] = {}
 
 _STOPWORDS = frozenset(
@@ -333,7 +343,7 @@ class AIOps:
     ) -> dict[str, Any]:
         """Create and register a reusable AI engine configuration handle for downstream AI/OCR/NLP atomics."""
         prov = (provider or "openai").strip().lower()
-        resolved_url = base_url.strip()
+        resolved_url = base_url.strip() or _DEFAULT_PROVIDER_BASE_URLS.get(prov, "")
         engine_id = f"ai_engine_{uuid.uuid4().hex[:12]}"
         full_cfg = {
             "engine_id": engine_id,

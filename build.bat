@@ -278,6 +278,42 @@ if errorlevel 1 (
 )
 echo build_meta.py executed successfully
 
+@REM ===========================================
+@REM Bundle pruned built-in Chromium browser (Lanyin-style extension-free browser)
+@REM ===========================================
+echo Installing and pruning built-in Chromium browser...
+set "PLAYWRIGHT_BROWSERS_PATH=%SCRIPT_DIR%\%BUILD_DIR%\pw_browsers"
+%PYTHON_CORE_DIR%\python.exe -m playwright install chromium
+if errorlevel 1 (
+    echo Failed to install Playwright Chromium
+    exit /b 1
+)
+powershell -NoProfile -Command "$srcRoot = '%SCRIPT_DIR%\%BUILD_DIR%\pw_browsers'; $dst = '%SCRIPT_DIR%\%ARCHIVE_DIST_DIR%\builtin_browser'; $chromeExe = Get-ChildItem -LiteralPath $srcRoot -Filter 'chrome.exe' -File -Recurse | Where-Object { $_.FullName -notmatch 'headless_shell' } | Select-Object -First 1; if ($null -eq $chromeExe) { Write-Error 'chrome.exe not found in Playwright cache'; exit 1 }; if (Test-Path -LiteralPath $dst) { Remove-Item -LiteralPath $dst -Recurse -Force }; Copy-Item -LiteralPath $chromeExe.DirectoryName -Destination $dst -Recurse -Force; $locales = Join-Path $dst 'locales'; if (Test-Path -LiteralPath $locales) { Get-ChildItem -LiteralPath $locales -Filter '*.pak' | Where-Object { $_.Name -notin @('zh-CN.pak', 'en-US.pak') } | Remove-Item -Force }; Write-Host ('Bundled pruned Chromium to ' + $dst)"
+if errorlevel 1 (
+    echo Failed to bundle built-in Chromium browser
+    exit /b 1
+)
+
+@REM ===========================================
+@REM Build native prebuilt flow host EXE (astron_flow_host.exe)
+@REM ===========================================
+set "HOST_SRC=%ENGINE_DIR%\servers\astronverse-runner\host\astron_flow_host.cpp"
+if exist "%HOST_SRC%" (
+    where cl >nul 2>&1
+    if not errorlevel 1 (
+        echo Compiling native prebuilt flow host astron_flow_host.exe...
+        cl /nologo /O2 /MT /EHsc /utf-8 /DUNICODE /D_UNICODE "%HOST_SRC%" /Fo"%BUILD_DIR%\astron_flow_host.obj" /Fe:"%ARCHIVE_DIST_DIR%\astron_flow_host.exe" /link user32.lib shell32.lib advapi32.lib
+        if errorlevel 1 (
+            echo Failed to compile astron_flow_host.exe
+            exit /b 1
+        )
+        copy /Y "%ARCHIVE_DIST_DIR%\astron_flow_host.exe" "%PYTHON_CORE_DIR%\astron_flow_host.exe" >nul
+        echo Prebuilt flow host compiled successfully
+    ) else (
+        echo Warning: MSVC cl.exe not found in PATH, skipping astron_flow_host.exe compilation
+    )
+)
+
 REM ============================================
 REM 4.4. Package and Release
 REM ============================================

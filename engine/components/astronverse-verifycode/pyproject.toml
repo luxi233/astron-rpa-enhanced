@@ -8,6 +8,7 @@ dependencies = [
     "astronverse-browser",
     "astronverse-actionlib",
     "astronverse-locator",
+    "Pillow",
     "pyautogui",
     "pytweening",
     "requests"

@@ -65,7 +65,7 @@ class BrowserSoftware:
     )
     def browser_open(
         url: URL,
-        browser_type: CommonForBrowserType = CommonForBrowserType.BTChrome,
+        browser_type: CommonForBrowserType = CommonForBrowserType.BTChromium,
         browser_abs_path: PATH = "",
         open_args: str = "",
         open_with_incognito: bool = False,
@@ -79,7 +79,10 @@ class BrowserSoftware:
         if browser_abs_path and sys.platform == "win32":
             app_exe = os.path.basename(browser_abs_path)
             software_tag = BROWSER_SOFTWARE_TAG.get(browser_type.value, None)
-            if not (software_tag and software_tag.lower() in app_exe.lower()):
+            valid_match = bool(software_tag and software_tag.lower() in app_exe.lower())
+            if not valid_match and browser_type == CommonForBrowserType.BTChromium and "chrome" in app_exe.lower():
+                valid_match = True
+            if not valid_match:
                 raise BaseException(SELECT_MATCHING_APP_PATH.format(app_exe.lower()), "请选择跟浏览器匹配的应用路径")
 
         # 检查browser_abs_path的路径
@@ -88,13 +91,11 @@ class BrowserSoftware:
             if not browser_abs_path:
                 raise BaseException(BROWSER_PATH_EMPTY, "注册表中未找到浏览器路径{}".format(browser_type))
 
-        # 内置浏览器加载插件
+        # 内置浏览器自动静默加载星辰扩展 + 独立隔离 Profile（免手动装插件、兼容红框拾取）
         if browser_type == CommonForBrowserType.BTChromium:
-            extension_path = (
-                f"{os.getcwd()}/python_core/Lib/site-packages/astronverse/browser_plugin/plugins/chromium-extension"
-            )
-            extension_path = extension_path.replace("/", os.sep)
-            open_args += f" --load-extension='{extension_path}'"
+            from astronverse.browser.core.cdp_backend import build_builtin_chromium_args
+
+            open_args = build_builtin_chromium_args(open_args=open_args, load_extension=True)
 
         # 默认新窗口
         if "--new-window" not in open_args:
@@ -134,9 +135,13 @@ class BrowserSoftware:
         res.browser_abs_path = browser_abs_path
         res.browser_control = control
 
-        # 插件通信连接，打开Tab
-        retry_count = 3
-        retry_time = timeout / 2 / retry_count
+        # 插件通信连接，打开Tab（内置浏览器冷启动时 MV3 Service Worker 握手适当放宽重试次数）
+        if browser_type == CommonForBrowserType.BTChromium and not is_open:
+            retry_count = 8
+            retry_time = max(0.8, min(1.5, timeout / 2 / retry_count))
+        else:
+            retry_count = 3
+            retry_time = timeout / 2 / retry_count
         web_open_err = None
         while retry_count > 0:
             try:

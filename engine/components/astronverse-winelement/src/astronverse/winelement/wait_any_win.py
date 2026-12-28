@@ -48,9 +48,8 @@ def _check_win_target(
             name=str(spec.get("name") or ""),
             automation_id=str(spec.get("automation_id") or ""),
             control_type=str(spec.get("control_type") or ""),
-            timeout=0.1,
         )
-        return bool(res and (res.get("found") if isinstance(res, dict) else True))
+        return bool(res and (res.get("found", True) if isinstance(res, dict) else True))
     except Exception:
         return False
 

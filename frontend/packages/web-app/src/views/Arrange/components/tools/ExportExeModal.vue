@@ -17,10 +17,12 @@ const processStore = useProcessStore()
 const loading = ref(false)
 const resultPath = ref('')
 const resultWarning = ref('')
+const resultMode = ref('')
 const form = reactive({
   appName: '',
   outputDir: '',
   compileExe: true,
+  bundleRuntime: false,
   autoRun: true,
   finishExit: false,
   runAsAdmin: false,
@@ -31,6 +33,7 @@ watch(() => props.open, (v) => {
   if (v) {
     resultPath.value = ''
     resultWarning.value = ''
+    resultMode.value = ''
     form.appName = String((processStore as any)?.project?.name || route.query?.projectName || 'AstronFlow')
   }
 })
@@ -68,20 +71,22 @@ async function handleExport() {
         outputDir: form.outputDir.trim() || undefined,
         port: form.port,
         compileExe: form.compileExe,
+        bundleRuntime: form.bundleRuntime,
         runAsAdmin: form.runAsAdmin,
         autoRun: form.autoRun,
         finishExit: form.finishExit,
       },
-      { timeout: 120000 },
+      { timeout: 300000 },
     )
     const pkg = res.data?.package || res.data?.data || {}
     resultPath.value = pkg.compiled_output || pkg.exe_path || pkg.bundle_dir || pkg.output_dir || JSON.stringify(pkg)
     resultWarning.value = pkg.warning || ''
+    resultMode.value = pkg.packaging_mode || ''
     if (pkg.warning) {
-      message.warning('已生成独立打包工程（未检测到 PyInstaller）')
+      message.warning('已生成独立打包工程')
     }
     else {
-      message.success('独立 EXE 导出成功！')
+      message.success(pkg.packaging_mode === 'prebuilt_host_reuse' ? '独立 EXE 极速导出成功！' : '独立 EXE 导出成功！')
     }
   }
   catch (err: any) {
@@ -122,7 +127,10 @@ async function handleExport() {
       </a-form-item>
       <div class="grid grid-cols-2 gap-3">
         <a-checkbox v-model:checked="form.compileExe">
-          编译为独立 .exe 文件
+          生成可直接双击运行的 .exe
+        </a-checkbox>
+        <a-checkbox v-model:checked="form.bundleRuntime">
+          携带独立运行环境（跨电脑离线运行）
         </a-checkbox>
         <a-checkbox v-model:checked="form.autoRun">
           双击启动后自动执行
@@ -139,7 +147,7 @@ async function handleExport() {
         :type="resultWarning ? 'warning' : 'success'"
         show-icon
         class="mt-4"
-        :message="resultWarning ? '已生成独立打包工程' : '导出完成'"
+        :message="resultWarning ? '已生成独立打包工程' : (resultMode === 'prebuilt_host_reuse' ? '导出完成（预编译宿主极速封装）' : '导出完成')"
         :description="resultWarning ? `${resultWarning} 输出路径：${resultPath}` : `输出路径：${resultPath}`"
       />
     </a-form>

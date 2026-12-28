@@ -139,6 +139,142 @@ def _collect_tree_texts(node: Any, max_depth: int, depth: int, out: list[str]) -
             pass
 
 
+def _win32_enumerate_windows() -> list[dict[str, Any]]:
+    """Enumerate live desktop top-level windows on Windows via ctypes user32."""
+    import sys
+
+    if sys.platform != "win32":
+        return []
+    import ctypes
+    from ctypes import wintypes
+
+    user32 = ctypes.windll.user32
+    kernel32 = ctypes.windll.kernel32
+    windows: list[dict[str, Any]] = []
+    enum_proc = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+
+    def _cb(hwnd: int, _lp: int) -> bool:
+        length = user32.GetWindowTextLengthW(hwnd)
+        title = ""
+        if length > 0:
+            buf = ctypes.create_unicode_buffer(length + 1)
+            user32.GetWindowTextW(hwnd, buf, length + 1)
+            title = buf.value
+        cls_buf = ctypes.create_unicode_buffer(256)
+        user32.GetClassNameW(hwnd, cls_buf, 256)
+        visible = bool(user32.IsWindowVisible(hwnd))
+        rect = wintypes.RECT()
+        user32.GetWindowRect(hwnd, ctypes.byref(rect))
+        pid = wintypes.DWORD(0)
+        user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+        proc_name = ""
+        if pid.value:
+            hproc = kernel32.OpenProcess(0x1000, False, pid.value)
+            if hproc:
+                try:
+                    pbuf = ctypes.create_unicode_buffer(512)
+                    psize = wintypes.DWORD(512)
+                    if kernel32.QueryFullProcessImageNameW(hproc, 0, pbuf, ctypes.byref(psize)):
+                        proc_name = pbuf.value.rsplit("\\", 1)[-1]
+                finally:
+                    kernel32.CloseHandle(hproc)
+        state = "minimized" if user32.IsIconic(hwnd) else ("maximized" if user32.IsZoomed(hwnd) else "normal")
+        windows.append(
+            {
+                "hwnd": int(hwnd),
+                "title": title,
+                "class_name": cls_buf.value,
+                "process_name": proc_name,
+                "pid": int(pid.value),
+                "visible": visible,
+                "state": state,
+                "rect": {"left": rect.left, "top": rect.top, "right": rect.right, "bottom": rect.bottom},
+            }
+        )
+        return True
+
+    user32.EnumWindows(enum_proc(_cb), 0)
+    return windows
+
+
+def _win32_extract_hwnd(window_handle: Any) -> int | None:
+    if isinstance(window_handle, int) and window_handle > 0:
+        return window_handle
+    if isinstance(window_handle, dict) and window_handle.get("hwnd"):
+        return int(window_handle["hwnd"])
+    hwnd = getattr(window_handle, "hwnd", None) or getattr(window_handle, "NativeWindowHandle", None)
+    return int(hwnd) if hwnd else None
+
+
+def _win32_enumerate_children(window_title: str) -> list[dict[str, Any]]:
+    """Enumerate child UIA controls inside a Windows desktop window."""
+    import sys
+
+    if sys.platform != "win32":
+        return []
+    try:
+        import uiautomation as auto  # type: ignore[import-not-found]
+    except ImportError:
+        return []
+    win = auto.WindowControl(searchDepth=2, SubName=window_title.strip()) if window_title.strip() else auto.GetForegroundControl()
+    if win is None or (hasattr(win, "Exists") and not win.Exists(0.3)):
+        return []
+    out: list[dict[str, Any]] = []
+
+    def _walk(node: Any, depth: int) -> None:
+        if depth > 6 or len(out) >= 300:
+            return
+        for child in node.GetChildren() or []:
+            out.append(
+                {
+                    "name": str(getattr(child, "Name", "") or ""),
+                    "text": str(getattr(child, "Name", "") or ""),
+                    "role": str(getattr(child, "ControlTypeName", "") or "").replace("Control", "").lower(),
+                    "control_type": str(getattr(child, "ControlTypeName", "") or ""),
+                    "automation_id": str(getattr(child, "AutomationId", "") or ""),
+                    "class_name": str(getattr(child, "ClassName", "") or ""),
+                }
+            )
+            _walk(child, depth + 1)
+
+    _walk(win, 0)
+    return out
+
+
+def _win32_handle_file_dialog(mode: str, formatted_input: str, dialog_title: str) -> bool:
+    """Fill and confirm an active native Windows Open/Save file dialog (#32770)."""
+    import sys
+
+    if sys.platform != "win32":
+        return False
+    try:
+        import uiautomation as auto  # type: ignore[import-not-found]
+    except ImportError:
+        return False
+    dlg = (
+        auto.WindowControl(searchDepth=2, SubName=dialog_title)
+        if dialog_title
+        else auto.WindowControl(searchDepth=2, ClassName="#32770")
+    )
+    if not dlg.Exists(3.0):
+        dlg = auto.WindowControl(searchDepth=2, ClassName="#32770")
+        if not dlg.Exists(2.0):
+            return False
+    edit = dlg.EditControl(searchDepth=6, AutomationId="1148")
+    if not edit.Exists(1.0):
+        edit = dlg.EditControl(searchDepth=6)
+    if not edit.Exists(1.0):
+        return False
+    vp = edit.GetValuePattern() if hasattr(edit, "GetValuePattern") else None
+    if vp is not None:
+        vp.SetValue(formatted_input)
+    else:
+        edit.SetFocus()
+        edit.SendKeys("{Ctrl}a" + formatted_input)
+    edit.SendKeys("{Enter}")
+    return True
+
+
 def _matches_node(node: dict[str, Any], text_contains: str = "", role: str = "", name: str = "") -> bool:
     if text_contains and text_contains.lower() not in str(node.get("text") or node.get("name") or "").lower():
         return False
@@ -169,7 +305,7 @@ class WindowOps:
         _child_provider: Callable[[str], list[dict[str, Any]]] | None = None,
     ) -> dict[str, Any]:
         """Check whether a desktop window contains a child control matching text/role/name."""
-        children = _child_provider(window_title) if _child_provider is not None else []
+        children = _child_provider(window_title) if _child_provider is not None else _win32_enumerate_children(window_title)
         matched = [c for c in children if _matches_node(c, text_contains=text_contains, role=role, name=name)]
         return {
             "found": len(matched) > 0,
@@ -203,7 +339,10 @@ class WindowOps:
         attempts = 0
         while True:
             attempts += 1
-            exists = bool(_window_checker(window_title)) if _window_checker is not None else False
+            if _window_checker is not None:
+                exists = bool(_window_checker(window_title))
+            else:
+                exists = any(window_title.lower() in str(w.get("title") or "").lower() for w in _win32_enumerate_windows())
             if exists == bool(expect_exists):
                 return {
                     "ok": True,
@@ -294,7 +433,7 @@ class WindowOps:
         _item_handler: Callable[[int, dict[str, Any]], Any] | None = None,
     ) -> dict[str, Any]:
         """Find similar desktop child controls and iterate through them in order."""
-        children = _child_provider(window_title) if _child_provider is not None else []
+        children = _child_provider(window_title) if _child_provider is not None else _win32_enumerate_children(window_title)
         matched = [c for c in children if _matches_node(c, text_contains=text_contains, role=role)]
         matched = matched[: max(1, int(max_items))]
         outputs: list[Any] = []
@@ -351,13 +490,18 @@ class WindowOps:
             raise ValueError("file_paths must contain at least one path")
 
         formatted_input = " ".join(f'"{p}"' for p in cleaned) if len(cleaned) > 1 else cleaned[0]
+        resolved_title = dialog_title or ("打开" if norm_mode in {"open", "upload"} else "另存为")
+        executed = False
+        if not dry_run:
+            executed = _win32_handle_file_dialog(norm_mode, formatted_input, resolved_title)
         return {
-            "ok": True,
+            "ok": True if dry_run else executed,
             "mode": "open" if norm_mode in {"open", "upload"} else "save",
-            "dialog_title": dialog_title or ("打开" if norm_mode in {"open", "upload"} else "另存为"),
+            "dialog_title": resolved_title,
             "file_paths": cleaned,
             "formatted_input": formatted_input,
             "dry_run": bool(dry_run),
+            "executed": executed,
         }
 
     @staticmethod
@@ -385,7 +529,7 @@ class WindowOps:
         _window_enumerator: Callable[[], list[dict[str, Any]]] | None = None,
     ) -> list[dict[str, Any]]:
         """Enumerate desktop windows matching title/class/process filters."""
-        all_windows = _window_enumerator() if _window_enumerator is not None else []
+        all_windows = _window_enumerator() if _window_enumerator is not None else _win32_enumerate_windows()
         title_q = title_contains.strip().lower()
         class_q = class_name.strip().lower()
         proc_q = process_name.strip().lower()
@@ -466,7 +610,25 @@ class WindowOps:
         allowed = {"maximize", "minimize", "restore", "topmost", "untopmost"}
         if norm not in allowed:
             raise ValueError(f"Unsupported window state: {state}. Expected one of {sorted(allowed)}.")
-        applied = bool(_state_applier(window_handle, norm)) if _state_applier is not None else True
+        if _state_applier is not None:
+            applied = bool(_state_applier(window_handle, norm))
+        else:
+            hwnd = _win32_extract_hwnd(window_handle)
+            applied = True
+            if hwnd and __import__("sys").platform == "win32":
+                import ctypes
+
+                user32 = ctypes.windll.user32
+                if norm == "maximize":
+                    applied = bool(user32.ShowWindow(hwnd, 3))
+                elif norm == "minimize":
+                    applied = bool(user32.ShowWindow(hwnd, 6))
+                elif norm == "restore":
+                    applied = bool(user32.ShowWindow(hwnd, 9))
+                elif norm == "topmost":
+                    applied = bool(user32.SetWindowPos(hwnd, -1, 0, 0, 0, 0, 0x0001 | 0x0002))
+                elif norm == "untopmost":
+                    applied = bool(user32.SetWindowPos(hwnd, -2, 0, 0, 0, 0, 0x0001 | 0x0002))
         return {"ok": applied, "window_handle": window_handle, "state": norm}
 
     @staticmethod
@@ -485,7 +647,15 @@ class WindowOps:
     ) -> dict[str, Any]:
         """Show or hide a desktop window (``SW_SHOW`` / ``SW_HIDE``)."""
         flag = bool(visible)
-        applied = bool(_visibility_applier(window_handle, flag)) if _visibility_applier is not None else True
+        if _visibility_applier is not None:
+            applied = bool(_visibility_applier(window_handle, flag))
+        else:
+            hwnd = _win32_extract_hwnd(window_handle)
+            applied = True
+            if hwnd and __import__("sys").platform == "win32":
+                import ctypes
+
+                applied = bool(ctypes.windll.user32.ShowWindow(hwnd, 5 if flag else 0))
         return {"ok": applied, "window_handle": window_handle, "visible": flag}
 
     @staticmethod
@@ -512,7 +682,22 @@ class WindowOps:
         ix, iy = int(x), int(y)
         iw = int(width) if width is not None else None
         ih = int(height) if height is not None else None
-        applied = bool(_mover(window_handle, ix, iy, iw, ih)) if _mover is not None else True
+        if _mover is not None:
+            applied = bool(_mover(window_handle, ix, iy, iw, ih))
+        else:
+            hwnd = _win32_extract_hwnd(window_handle)
+            applied = True
+            if hwnd and __import__("sys").platform == "win32":
+                import ctypes
+                from ctypes import wintypes
+
+                user32 = ctypes.windll.user32
+                if iw is None or ih is None:
+                    r = wintypes.RECT()
+                    user32.GetWindowRect(hwnd, ctypes.byref(r))
+                    iw = iw if iw is not None else max(1, r.right - r.left)
+                    ih = ih if ih is not None else max(1, r.bottom - r.top)
+                applied = bool(user32.MoveWindow(hwnd, ix, iy, iw, ih, True))
         return {
             "ok": applied,
             "window_handle": window_handle,
@@ -540,7 +725,9 @@ class WindowOps:
         elif isinstance(window_handle, dict):
             raw = dict(window_handle)
         else:
-            raw = {"hwnd": window_handle}
+            hwnd = _win32_extract_hwnd(window_handle)
+            live = next((w for w in _win32_enumerate_windows() if w.get("hwnd") == hwnd), None) if hwnd else None
+            raw = live if live is not None else {"hwnd": window_handle}
         rect = raw.get("rect") or {"left": 0, "top": 0, "right": 0, "bottom": 0}
         left = int(rect.get("left", 0))
         top = int(rect.get("top", 0))

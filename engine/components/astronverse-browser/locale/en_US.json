@@ -1938,6 +1938,17 @@
       }
     }
   },
+  "ControlledBrowser.get_builtin_browser_info": {
+    "title": "Get Built-in Browser Status",
+    "comment": "Inspect readiness and resolved paths of the bundled AstronRPA built-in Chromium browser.",
+    "inputList": {},
+    "outputList": {
+      "browser_info": {
+        "title": "Built-in Browser Info",
+        "tip": "Dictionary containing ready, executable_path, extension_dir, and profile_dir"
+      }
+    }
+  },
   "ControlledBrowser.select_browser_profile": {
     "title": "Select Browser Profile",
     "comment": "Inspect Chromium/Edge ``Local State`` and resolve a profile directory by display or folder name.",

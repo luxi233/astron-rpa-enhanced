@@ -72,6 +72,15 @@ def _run_js(
         return _js_runner(script, arg)
     if web_page is None:
         raise ValueError("web_page cannot be None when _js_runner is not provided")
+    if hasattr(web_page, "send_browser_extension") and hasattr(web_page, "browser_type"):
+        arg_json = json.dumps(arg, ensure_ascii=False)
+        wrapped = f"return ({script})({arg_json});"
+        btype = getattr(web_page.browser_type, "value", str(web_page.browser_type))
+        return web_page.send_browser_extension(
+            browser_type=btype,
+            key="runJS",
+            data={"code": wrapped},
+        )
     if hasattr(web_page, "evaluate"):
         return web_page.evaluate(script, arg) if arg is not None else web_page.evaluate(script)
     if hasattr(web_page, "execute_script"):

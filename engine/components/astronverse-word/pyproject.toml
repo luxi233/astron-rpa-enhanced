@@ -9,6 +9,7 @@ dependencies = [
     "python-docx",
     "psutil",
     "pillow",
+    "requests",
     "pywin32; sys_platform == 'win32'",
     "pywpsrpc; sys_platform == 'linux'"
 ]

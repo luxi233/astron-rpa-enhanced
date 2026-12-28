@@ -57,7 +57,11 @@ BROWSER_UIA_WINDOW_CLASS = {
     CommonForBrowserType.BT360SE.value: ("360se6_Frame", ["- 360安全浏览器"], "in"),
     CommonForBrowserType.BT360X.value: ("Chrome_WidgetWin_1", ["- 360极速浏览器X"], "in"),
     CommonForBrowserType.BTFirefox.value: ("MozillaWindowClass", ["Firefox"], "in"),
-    CommonForBrowserType.BTChromium.value: ("Chrome_WidgetWin_1", ["- Chromium"], "in"),
+    CommonForBrowserType.BTChromium.value: (
+        "Chrome_WidgetWin_1",
+        ["- Chromium", "- Chrome for Testing", "- Google Chrome"],
+        "in",
+    ),
 }
 
 # window:uia网页渲染句柄的class_name

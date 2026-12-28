@@ -107,6 +107,13 @@ class SapAutomation:
                 tree.selectItem(node_key, item_name)
             else:
                 tree.selectNode(node_key)
+        elif norm == "context_menu":
+            if item_name and hasattr(tree, "itemContextMenu"):
+                tree.itemContextMenu(node_key, item_name)
+            elif hasattr(tree, "nodeContextMenu"):
+                tree.nodeContextMenu(node_key)
+            else:
+                tree.selectNode(node_key)
         else:
             raise ValueError(f"Unsupported tree action: {action}")
         return {"ok": True, "tree_id": tree_id, "node_key": node_key, "action": norm, "item_name": item_name}

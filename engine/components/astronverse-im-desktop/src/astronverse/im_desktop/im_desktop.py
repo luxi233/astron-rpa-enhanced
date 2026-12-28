@@ -165,10 +165,19 @@ class DesktopIM:
         """Locate a desktop IM client window by app key (wechat/wecom/dingtalk/feishu/qq)."""
         key = app_name.strip().lower()
         hints = _IM_TITLE_HINTS.get(key, (key,))
-        windows = _window_enumerator() if _window_enumerator is not None else []
+        if _window_enumerator is not None:
+            windows = _window_enumerator()
+        else:
+            try:
+                from astronverse.window.window_ops import WindowOps
+
+                windows = WindowOps.list_window_objects(only_visible=True)
+            except Exception:
+                windows = []
         for win in windows:
             title = str(win.get("title", "")).lower()
-            if any(h in title for h in hints):
+            proc = str(win.get("process_name", "")).lower()
+            if any(h in title or h in proc for h in hints):
                 return {"found": True, "app_name": key, "window": dict(win)}
         return {"found": False, "app_name": key, "window": None}
 
@@ -219,9 +228,43 @@ class DesktopIM:
                 "message_preview": message[:120],
             }
         if _uia_sender is None:
-            raise RuntimeError(
-                "Live UIA desktop IM sending requires a platform UIA driver binding (pass dry_run=True for preview)."
-            )
+            import sys
+            import time
+
+            if sys.platform != "win32":
+                raise RuntimeError(
+                    "Live UIA desktop IM sending requires Windows (pass dry_run=True for cross-platform preview)."
+                )
+            win_res = DesktopIM.detect_im_window(app_name=app_name)
+            if not win_res.get("found") or not win_res.get("window"):
+                raise RuntimeError(f"未检测到正在运行的桌面 IM 窗口: {app_name}")
+            hwnd = int(win_res["window"].get("hwnd") or 0)
+            import ctypes
+            import pyautogui  # type: ignore[import-not-found]
+            import pyperclip  # type: ignore[import-not-found]
+
+            if hwnd:
+                ctypes.windll.user32.ShowWindow(hwnd, 9)
+                ctypes.windll.user32.SetForegroundWindow(hwnd)
+                time.sleep(0.25)
+            pyperclip.copy(recipient)
+            pyautogui.hotkey("ctrl", "f")
+            time.sleep(0.2)
+            pyautogui.hotkey("ctrl", "v")
+            time.sleep(0.4)
+            pyautogui.press("enter")
+            time.sleep(0.3)
+            pyperclip.copy(message)
+            pyautogui.hotkey("ctrl", "v")
+            time.sleep(0.15)
+            pyautogui.press("enter")
+            return {
+                "ok": True,
+                "dry_run": False,
+                "app_name": app_name,
+                "recipient": recipient,
+                "driver": {"mode": "win32_uia_hotkey", "hwnd": hwnd},
+            }
         driver_res = _uia_sender(app_name, recipient, message)
         return {"ok": True, "dry_run": False, "app_name": app_name, "recipient": recipient, "driver": driver_res}
 

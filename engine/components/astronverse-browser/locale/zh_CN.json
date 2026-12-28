@@ -1957,6 +1957,17 @@
       }
     }
   },
+  "ControlledBrowser.get_builtin_browser_info": {
+    "title": "获取内置浏览器状态",
+    "comment": "检查星辰内置 Chromium 内核、扩展目录与隔离配置目录是否就绪",
+    "inputList": {},
+    "outputList": {
+      "browser_info": {
+        "title": "内置浏览器信息",
+        "tip": "包含 ready、executable_path、extension_dir、profile_dir 的字典"
+      }
+    }
+  },
   "ControlledBrowser.select_browser_profile": {
     "title": "选择浏览器配置目录",
     "comment": "解析 Chromium/Edge 的 Local State 并定位 Profile 目录",

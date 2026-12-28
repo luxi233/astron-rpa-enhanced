@@ -394,13 +394,48 @@ class SystemOps:
         target_mode = str(mode or "").strip().lower()
         if not target_ime and not target_mode:
             raise ValueError("Either 'input_method' or 'mode' must be provided.")
-        if target_mode and target_mode not in {"en", "zh", "english", "chinese"}:
-            raise ValueError(f"Unsupported IME mode '{mode}'. Use 'en' or 'zh'.")
+        if target_mode and target_mode not in {"en", "zh", "english", "chinese", "toggle"}:
+            raise ValueError(f"Unsupported IME mode '{mode}'. Use 'en', 'zh', or 'toggle'.")
 
-        norm_mode = "zh" if target_mode in {"zh", "chinese"} else ("en" if target_mode in {"en", "english"} else "")
+        if target_mode == "toggle":
+            cur = _query_os_input_method()
+            norm_mode = "en" if cur.get("mode") == "zh" else "zh"
+        else:
+            norm_mode = "zh" if target_mode in {"zh", "chinese"} else ("en" if target_mode in {"en", "english"} else "")
+
         switched = False
         if _switcher is not None:
             switched = bool(_switcher(target_ime, norm_mode))
+        elif sys.platform == "win32":
+            try:
+                import ctypes
+
+                user32 = ctypes.windll.user32
+                hwnd = user32.GetForegroundWindow()
+                # Load standard EN-US (00000409) or ZH-CN (00000804) keyboard layout
+                layout_hex = target_ime if (len(target_ime) == 8 and all(c in "0123456789abcdefABCDEF" for c in target_ime)) else (
+                    "00000804" if norm_mode == "zh" else "00000409"
+                )
+                hkl = user32.LoadKeyboardLayoutW(layout_hex, 0x00000001)
+                if hwnd and hkl:
+                    user32.PostMessageW(hwnd, 0x0050, 0, hkl)  # WM_INPUTLANGCHANGEREQUEST
+                    switched = True
+                else:
+                    switched = bool(hkl)
+            except Exception:
+                switched = False
+        elif sys.platform.startswith("linux"):
+            try:
+                if norm_mode == "zh":
+                    res = subprocess.run(["fcitx5-remote", "-o"], check=False, capture_output=True)
+                    switched = res.returncode == 0
+                elif norm_mode == "en":
+                    res = subprocess.run(["fcitx5-remote", "-c"], check=False, capture_output=True)
+                    switched = res.returncode == 0
+                else:
+                    switched = True
+            except Exception:
+                switched = False
         else:
             switched = True
 

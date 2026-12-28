@@ -10,6 +10,7 @@ from __future__ import annotations
 import importlib.metadata
 import importlib.util
 import json
+import os
 import py_compile
 import re
 import shutil
@@ -24,6 +25,95 @@ from astronverse.runner.runtime import pack_standalone_bundle
 
 _BROWSER_HINTS = ("playwright", "ControlledBrowser", "BrowserSoftware", "BrowserElement", "astronverse.browser")
 _PINNED_REQ_RE = re.compile(r"^\s*([A-Za-z0-9_.-]+)\s*==\s*([A-Za-z0-9_.*+-]+)")
+_HOST_EXE_NAME = "astron_flow_host.exe"
+_ASTRON_IMPORT_RE = re.compile(r"\b(?:from|import)\s+(astronverse\.[A-Za-z0-9_.]+)")
+
+
+def find_prebuilt_host_exe() -> Path | None:
+    """Locate the precompiled native Windows flow host launcher (`astron_flow_host.exe`)."""
+    candidates: list[Path] = []
+
+    env_host = os.environ.get("ASTRON_FLOW_HOST_EXE", "").strip()
+    if env_host:
+        candidates.append(Path(env_host).expanduser())
+
+    env_res = os.environ.get("ASTRON_RESOURCE_DIR", "").strip()
+    if env_res:
+        candidates.append(Path(env_res).expanduser() / _HOST_EXE_NAME)
+
+    py_dir = Path(sys.executable).resolve().parent
+    candidates.append(py_dir / _HOST_EXE_NAME)
+    candidates.append(py_dir.parent / "resources" / _HOST_EXE_NAME)
+    candidates.append(py_dir.parent / _HOST_EXE_NAME)
+
+    here = Path(__file__).resolve()
+    candidates.append(here.parent / "host" / _HOST_EXE_NAME)
+    for anc in here.parents:
+        cand = anc / "resources" / _HOST_EXE_NAME
+        if cand not in candidates:
+            candidates.append(cand)
+        if (anc / "engine").is_dir() and (anc / "frontend").is_dir():
+            break
+
+    for path in candidates:
+        try:
+            if path.is_file() and path.stat().st_size > 0:
+                return path.resolve()
+        except OSError:
+            continue
+    return None
+
+
+def _copy_portable_runtime(dst_dir: Path) -> Path:
+    """Copy the current Python runtime into `<dst_dir>/runtime`, pruning caches and tests."""
+    src_root = Path(sys.executable).resolve().parent
+    runtime_dst = dst_dir / "runtime"
+    if runtime_dst.exists():
+        shutil.rmtree(runtime_dst)
+
+    def _ignore(_directory: str, names: list[str]) -> set[str]:
+        skip = {"__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", "pip"}
+        ignored: set[str] = set()
+        for name in names:
+            if name in skip or name.endswith((".pyc", ".pyo", ".pdb")):
+                ignored.add(name)
+        return ignored
+
+    shutil.copytree(src_root, runtime_dst, ignore=_ignore, dirs_exist_ok=True)
+    return runtime_dst
+
+
+def _detect_hidden_imports(out_dir: Path) -> list[str]:
+    """Collect uvicorn + astronverse dynamic imports needed by PyInstaller specs."""
+    hidden = {
+        "uvicorn",
+        "uvicorn.logging",
+        "uvicorn.loops",
+        "uvicorn.loops.auto",
+        "uvicorn.protocols",
+        "uvicorn.protocols.http",
+        "uvicorn.protocols.http.auto",
+        "uvicorn.protocols.websockets",
+        "uvicorn.protocols.websockets.auto",
+        "uvicorn.lifespan",
+        "uvicorn.lifespan.on",
+        "fastapi",
+        "pydantic",
+        "astronverse.runner",
+        "astronverse.runner.api",
+        "astronverse.runner.runtime",
+    }
+    for py_file in out_dir.rglob("*.py"):
+        try:
+            text = py_file.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        for match in _ASTRON_IMPORT_RE.findall(text):
+            parts = match.split(".")
+            if len(parts) >= 2:
+                hidden.add(".".join(parts[:2]))
+            hidden.add(match)
+    return sorted(hidden)
 
 
 def preflight_package_check(flow_dir: Path | str) -> dict[str, Any]:
@@ -85,31 +175,99 @@ def build_standalone_exe_bundle(
     update_url: str = "",
     include_browser: bool | None = None,
     prebuilt_host_exe: Path | str | None = None,
+    bundle_runtime: bool = False,
     catalog: AtomicCatalog | None = None,
 ) -> dict[str, Any]:
-    """Generate a self-contained runnable bundle + start.ini + PyInstaller spec or fast host-reuse EXE."""
+    """Generate a self-contained runnable bundle + start.ini + prebuilt host EXE (or PyInstaller spec)."""
     preflight = preflight_package_check(flow_dir)
     info = pack_standalone_bundle(flow_dir=flow_dir, output_dir=output_dir, catalog=catalog)
     out_dir = Path(info["bundle_dir"])
     exe_name = app_name or info["flow_id"]
     bundle_browser = preflight["uses_browser"] if include_browser is None else bool(include_browser)
 
-    # Standalone HTTP entrypoint bound to loopback with built-in /console and /local-api/v1
+    # Standalone entrypoint supporting both prebuilt-host execution and PyInstaller frozen mode,
+    # honoring start.ini (auto_run, delay_seconds, finish_exit, port).
     entry_script = (
         '"""Standalone executable entrypoint for AstronRPA bundled flow."""\n\n'
         "from __future__ import annotations\n\n"
         "import argparse\n"
-        "from pathlib import Path\n\n"
-        "import uvicorn\n"
-        "from astronverse.runner.api import create_standalone_app\n\n\n"
+        "import configparser\n"
+        "import json\n"
+        "import os\n"
+        "import runpy\n"
+        "import sys\n"
+        "import threading\n"
+        "import time\n"
+        "from pathlib import Path\n\n\n"
+        "def _resolve_bundle_root() -> Path:\n"
+        '    env_dir = os.environ.get("ASTRON_FLOW_BUNDLE_DIR", "").strip()\n'
+        "    if env_dir:\n"
+        "        p = Path(env_dir).resolve()\n"
+        "        if p.is_dir():\n"
+        "            return p\n"
+        '    meipass = getattr(sys, "_MEIPASS", None)\n'
+        "    if meipass:\n"
+        "        return Path(meipass).resolve()\n"
+        "    return Path(__file__).resolve().parent\n\n\n"
+        "def _load_start_ini(bundle_root: Path) -> dict[str, str]:\n"
+        '    ini_path = bundle_root / "start.ini"\n'
+        "    if not ini_path.is_file():\n"
+        "        return {}\n"
+        "    parser = configparser.ConfigParser()\n"
+        '    parser.read(ini_path, encoding="utf-8")\n'
+        '    if parser.has_section("app"):\n'
+        '        return dict(parser.items("app"))\n'
+        "    return {}\n\n\n"
+        "def _as_bool(val: str | None, default: bool = False) -> bool:\n"
+        "    if val is None:\n"
+        "        return default\n"
+        '    return str(val).strip().lower() in {"1", "true", "yes", "on"}\n\n\n'
+        "def _execute_bundled_main(bundle_root: Path) -> int:\n"
+        '    main_py = bundle_root / "main.py"\n'
+        "    if not main_py.is_file():\n"
+        '        print(f"[AstronRPA] 未找到流程入口文件: {main_py}", file=sys.stderr)\n'
+        "        return 1\n"
+        "    if str(bundle_root) not in sys.path:\n"
+        "        sys.path.insert(0, str(bundle_root))\n"
+        '    mod_dir = bundle_root / "modules"\n'
+        "    if mod_dir.is_dir() and str(mod_dir) not in sys.path:\n"
+        "        sys.path.insert(0, str(mod_dir))\n"
+        "    try:\n"
+        '        ns = runpy.run_path(str(main_py), run_name="__astron_bundle__")\n'
+        '        fn = ns.get("main") or ns.get("run_flow")\n'
+        "        if callable(fn):\n"
+        "            res = fn()\n"
+        "            if res is not None:\n"
+        "                print(json.dumps(res, ensure_ascii=False, default=str))\n"
+        "        return 0\n"
+        "    except Exception as exc:\n"
+        '        print(f"[AstronRPA] 流程执行失败: {exc}", file=sys.stderr)\n'
+        "        return 1\n\n\n"
         "def main() -> None:\n"
+        "    bundle_root = _resolve_bundle_root()\n"
+        "    ini = _load_start_ini(bundle_root)\n"
+        f'    default_port = int(ini.get("port", {int(port)}))\n'
+        f'    default_auto_run = _as_bool(ini.get("auto_run"), {bool(auto_run)!r})\n'
+        f'    default_delay = int(ini.get("delay_seconds", {max(0, int(delay_seconds))}))\n'
+        f'    default_finish_exit = _as_bool(ini.get("finish_exit"), {bool(finish_exit)!r})\n\n'
         '    parser = argparse.ArgumentParser(description="AstronRPA Standalone Flow Executable")\n'
         '    parser.add_argument("--host", default="127.0.0.1")\n'
-        f'    parser.add_argument("--port", type=int, default={int(port)})\n'
+        '    parser.add_argument("--port", type=int, default=default_port)\n'
         '    parser.add_argument("--token", default="")\n'
-        "    args = parser.parse_args()\n"
-        "    bundle_root = Path(__file__).resolve().parent\n"
-        "    app = create_standalone_app(workspace_dir=bundle_root.parent, api_token=args.token)\n"
+        '    parser.add_argument("--no-auto-run", action="store_true")\n'
+        "    args = parser.parse_args()\n\n"
+        "    should_auto_run = default_auto_run and not args.no_auto_run\n"
+        "    if default_delay > 0 and should_auto_run:\n"
+        '        print(f"[AstronRPA] 延迟 {default_delay} 秒后自动执行...")\n'
+        "        time.sleep(default_delay)\n\n"
+        "    if should_auto_run and default_finish_exit:\n"
+        "        sys.exit(_execute_bundled_main(bundle_root))\n\n"
+        "    if should_auto_run:\n"
+        "        threading.Thread(target=_execute_bundled_main, args=(bundle_root,), daemon=True).start()\n\n"
+        "    import uvicorn\n"
+        "    from astronverse.runner.api import create_standalone_app\n\n"
+        "    workspace_dir = bundle_root.parent\n"
+        "    app = create_standalone_app(workspace_dir=workspace_dir, api_token=args.token)\n"
         "    uvicorn.run(app, host=args.host, port=args.port, workers=1)\n\n\n"
         'if __name__ == "__main__":\n'
         "    main()\n"
@@ -117,18 +275,22 @@ def build_standalone_exe_bundle(
     (out_dir / "serve.py").write_text(entry_script, encoding="utf-8")
 
     # Write launcher start.ini and package_manifest.json (aligned with standalone EXE startup config)
-    start_ini = (
-        "[app]\n"
-        f"name={exe_name}\n"
-        f"flow_id={info['flow_id']}\n"
-        f"port={int(port)}\n"
-        f"run_as_admin={str(bool(run_as_admin)).lower()}\n"
-        f"auto_run={str(bool(auto_run)).lower()}\n"
-        f"delay_seconds={max(0, int(delay_seconds))}\n"
-        f"finish_exit={str(bool(finish_exit)).lower()}\n"
-        f"include_browser={str(bundle_browser).lower()}\n"
-        f"update_url={update_url.strip()}\n"
-    )
+    runtime_dir_val = "runtime" if bundle_runtime else ""
+    start_ini_lines = [
+        "[app]",
+        f"name={exe_name}",
+        f"flow_id={info['flow_id']}",
+        f"port={int(port)}",
+        f"run_as_admin={str(bool(run_as_admin)).lower()}",
+        f"auto_run={str(bool(auto_run)).lower()}",
+        f"delay_seconds={max(0, int(delay_seconds))}",
+        f"finish_exit={str(bool(finish_exit)).lower()}",
+        f"include_browser={str(bundle_browser).lower()}",
+        f"update_url={update_url.strip()}",
+        f"runtime_dir={runtime_dir_val}",
+        f"python_exe={'' if bundle_runtime else sys.executable}",
+    ]
+    start_ini = "\n".join(start_ini_lines) + "\n"
     (out_dir / "start.ini").write_text(start_ini, encoding="utf-8")
 
     manifest = {
@@ -140,6 +302,7 @@ def build_standalone_exe_bundle(
         "delay_seconds": max(0, int(delay_seconds)),
         "finish_exit": bool(finish_exit),
         "include_browser": bundle_browser,
+        "bundle_runtime": bool(bundle_runtime),
         "update_url": update_url.strip(),
         "preflight": preflight,
     }
@@ -158,6 +321,7 @@ def build_standalone_exe_bundle(
             data_entries.append((opt_name, "."))
     if (out_dir / "modules").is_dir():
         data_entries.append(("modules", "modules"))
+    hidden_imports = _detect_hidden_imports(out_dir)
     spec_text = (
         "# -*- mode: python ; coding: utf-8 -*-\n"
         "block_cipher = None\n\n"
@@ -166,7 +330,7 @@ def build_standalone_exe_bundle(
         "    pathex=['.'],\n"
         "    binaries=[],\n"
         f"    datas={data_entries!r},\n"
-        "    hiddenimports=['uvicorn', 'fastapi', 'pydantic'],\n"
+        f"    hiddenimports={hidden_imports!r},\n"
         "    hookspath=[],\n"
         "    runtime_hooks=[],\n"
         "    excludes=[],\n"
@@ -211,14 +375,36 @@ def build_standalone_exe_bundle(
     compiled_output: str | None = None
     packaging_mode = "pyinstaller_project"
     warning_msg: str | None = None
+    runtime_bundled_dir: str | None = None
 
-    # Fast host-reuse mode: copy precompiled standalone runner host directly without PyInstaller
+    # Resolve prebuilt native host EXE: explicit parameter takes precedence; otherwise auto-discover
+    # when compile_exe=True (Lanyin-style instant host reuse, zero PyInstaller required on user PC).
+    resolved_host: Path | None = None
     if prebuilt_host_exe is not None:
-        host_src = Path(prebuilt_host_exe).resolve()
-        if not host_src.is_file():
-            raise FileNotFoundError(f"Prebuilt host executable not found: {host_src}")
+        resolved_host = Path(prebuilt_host_exe).resolve()
+        if not resolved_host.is_file():
+            raise FileNotFoundError(f"Prebuilt host executable not found: {resolved_host}")
+    elif compile_exe:
+        resolved_host = find_prebuilt_host_exe()
+
+    if resolved_host is not None:
         host_dst = out_dir / f"{exe_name}.exe"
-        shutil.copy2(host_src, host_dst)
+        shutil.copy2(resolved_host, host_dst)
+        if bundle_runtime:
+            runtime_bundled_dir = str(_copy_portable_runtime(out_dir))
+            if bundle_browser:
+                try:
+                    from astronverse.browser.core.cdp_backend import find_builtin_chromium_exe
+
+                    builtin_chrome = find_builtin_chromium_exe()
+                    if builtin_chrome:
+                        browser_src = Path(builtin_chrome).resolve().parent
+                        browser_dst = out_dir / "builtin_browser"
+                        if browser_dst.exists():
+                            shutil.rmtree(browser_dst)
+                        shutil.copytree(browser_src, browser_dst, dirs_exist_ok=True)
+                except Exception:
+                    pass
         compiled = True
         compiled_output = str(host_dst)
         packaging_mode = "prebuilt_host_reuse"
@@ -227,8 +413,8 @@ def build_standalone_exe_bundle(
         pyinstaller_bin = shutil.which("pyinstaller")
         if not has_mod and pyinstaller_bin is None:
             warning_msg = (
-                "当前运行环境未安装 PyInstaller，已生成完整独立打包工程与 build_exe.bat；"
-                "安装 pyinstaller 后运行 build_exe.bat 即可编译为独立 .exe。"
+                "未检测到预编译宿主程序 astron_flow_host.exe 或 PyInstaller，已生成完整独立打包工程与 build_exe.bat；"
+                "在正式 Windows 安装包内会自动启用极速宿主封装，无需安装 PyInstaller。"
             )
         else:
             cmd = (
@@ -254,7 +440,8 @@ def build_standalone_exe_bundle(
         "spec_file": str(spec_path),
         "build_script": str(out_dir / "build_exe.bat"),
         "include_browser": bundle_browser,
-        "preflight": preflight,
+        "bundle_runtime": bool(bundle_runtime),
+        "runtime_dir": runtime_bundled_dir,
         "compiled": compiled,
         "compiled_output": compiled_output,
         "warning": warning_msg,

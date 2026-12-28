@@ -329,6 +329,12 @@ atomic:
     icon: click-element-web
     path:
     - /atomicTree/web/web.page
+  ControlledBrowser.get_builtin_browser_info:
+    title: 获取内置浏览器状态
+    comment: 检查星辰内置 Chromium 内核、扩展目录与隔离配置目录是否就绪
+    icon: open-browser
+    path:
+    - /atomicTree/web/web.page
   SmartLocator.capture_dual_selector:
     title: 捕获双保险选择器
     comment: 同时采集元素的结构化选择器与智能语义/边界框锚点

@@ -8,7 +8,13 @@ from astronverse.browser.error import DOWNLOAD_WINDOW_NO_FIND, UPLOAD_WINDOW_NO_
 class BrowserCore:
     @staticmethod
     def get_browser_path(browser_type: str) -> str:
-        """获取浏览器绝对地址"""
+        """获取浏览器绝对地址（内置 Chromium 优先定位随包分发的 builtin_browser）"""
+        if str(browser_type or "").lower() == "chromium":
+            from astronverse.browser.core.cdp_backend import find_builtin_chromium_exe
+
+            builtin_path = find_builtin_chromium_exe()
+            if builtin_path:
+                return builtin_path
         app_name = BROWSER_REGISTER_NAME.get(browser_type, "")
         if not app_name:
             return ""
@@ -71,18 +77,51 @@ class BrowserCore:
         class_name, patterns, match_type = cfg
         root_control = UITreeCore.GetRootControl()
         control = None
+
+        # For built-in Chromium, first prefer matching the exact bundled chrome.exe process
+        # so we never hijack the user's personal Google Chrome window.
+        builtin_exe_norm = ""
+        if str(browser_type or "").lower() == "chromium":
+            try:
+                from astronverse.browser.core.cdp_backend import find_builtin_chromium_exe
+
+                bpath = find_builtin_chromium_exe()
+                if bpath:
+                    builtin_exe_norm = os.path.normcase(os.path.abspath(bpath))
+            except Exception:
+                builtin_exe_norm = ""
+
+        fallback_control = None
         for info in UITreeCore.WalkControl(root_control, True, 1):
             assert isinstance(info, WalkControlInfo)
             if info.classname != class_name:
                 continue
+            if builtin_exe_norm:
+                try:
+                    import psutil
+
+                    pid = getattr(info.control, "ProcessId", 0)
+                    if pid:
+                        proc_exe = os.path.normcase(os.path.abspath(psutil.Process(pid).exe()))
+                        if proc_exe == builtin_exe_norm:
+                            control = info.control
+                            break
+                except Exception:
+                    pass
             if not patterns:
-                control = info.control
-                break
+                fallback_control = fallback_control or info.control
+                if not builtin_exe_norm:
+                    control = info.control
+                    break
+                continue
             text = info.name.split("-")[-1].strip() if match_type == "last_in" else info.name
             if any(p.lower() in text.lower() for p in patterns):
-                control = info.control
-                break
-        return control
+                if not builtin_exe_norm:
+                    control = info.control
+                    break
+                if "- chromium" in text.lower() or "- chrome for testing" in text.lower():
+                    fallback_control = fallback_control or info.control
+        return control or fallback_control
 
     @staticmethod
     def download_window_operate(**kwargs) -> Any:
