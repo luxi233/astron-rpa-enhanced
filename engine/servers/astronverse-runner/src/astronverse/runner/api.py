@@ -27,6 +27,7 @@ from astronverse.runner.enterprise_ops import (
     dispatch_mobile_touch,
     search_execution_logs,
 )
+from astronverse.runner.shadow_finale_ops import ExecutionVideoRecorder, UrlProtocolSecurityGate
 from astronverse.runner.event_triggers import EventTriggerManager
 from astronverse.runner.form_designer import compile_form_to_atomic_and_html, validate_form_submission
 from astronverse.runner.im_bot_triggers import IMBotTriggerManager
@@ -1788,6 +1789,121 @@ def create_local_api_router(
                 except Exception:
                     pass
             return {"ok": True, "serial": serial, "screenshot_b64": shot_b64, "nodes": nodes[:150]}
+
+    asset_store_db = sys_root / "global_assets.sqlite3"
+    url_gate = UrlProtocolSecurityGate(secret_key="astron-local-url-gate")
+    video_recorder = ExecutionVideoRecorder(max_frames=30)
+
+    @router.get("/assets/list")
+    def assets_list(env: str = "") -> dict[str, Any]:
+        from astronverse.system.asset_store import EnterpriseAssetStore
+
+        store = EnterpriseAssetStore(db_path=asset_store_db)
+        items = store.list_assets(env=env, mask_secrets=True)
+        return {"ok": True, "count": len(items), "assets": items}
+
+    @router.post("/assets/set")
+    def assets_set(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.system.asset_store import EnterpriseAssetStore
+
+        store = EnterpriseAssetStore(db_path=asset_store_db)
+        try:
+            rec = store.set_asset(
+                name=str(payload.get("name") or ""),
+                value=payload.get("value"),
+                value_type=str(payload.get("value_type") or "str"),
+                env=str(payload.get("env") or "prod"),
+                description=str(payload.get("description") or ""),
+            )
+            return {"ok": True, "asset": rec}
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/assets/get")
+    def assets_get(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.system.asset_store import EnterpriseAssetStore
+
+        store = EnterpriseAssetStore(db_path=asset_store_db)
+        rec = store.get_asset(
+            name=str(payload.get("name") or ""),
+            env=str(payload.get("env") or "prod"),
+            fallback_default=payload.get("default_value"),
+            mask_secret=bool(payload.get("mask_secret", True)),
+        )
+        return {"ok": True, "asset": rec}
+
+    @router.post("/assets/delete")
+    def assets_delete(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.system.asset_store import EnterpriseAssetStore
+
+        store = EnterpriseAssetStore(db_path=asset_store_db)
+        deleted = store.delete_asset(
+            name=str(payload.get("name") or ""),
+            env=str(payload.get("env") or "prod"),
+        )
+        return {"ok": True, "deleted": deleted}
+
+    @router.post("/url-protocol/sign")
+    def url_protocol_sign(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            gate = (
+                UrlProtocolSecurityGate(secret_key=str(payload["secret_key"]))
+                if payload.get("secret_key")
+                else url_gate
+            )
+            link = gate.build_signed_link(
+                flow_id=str(payload.get("flow_id") or ""),
+                params=dict(payload.get("params") or {}),
+                action=str(payload.get("action") or "run"),
+            )
+            reg_script = gate.render_windows_reg_script(
+                str(payload.get("executable_path") or r"C:\Program Files\AstronRPA\AstronRPA.exe")
+            )
+            return {"ok": True, "url": link, "reg_script": reg_script}
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/url-protocol/verify")
+    def url_protocol_verify(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        gate = (
+            UrlProtocolSecurityGate(
+                secret_key=str(payload["secret_key"]),
+                allowed_flows=payload.get("allowed_flows"),
+            )
+            if payload.get("secret_key") or payload.get("allowed_flows")
+            else url_gate
+        )
+        return gate.verify_and_parse(
+            url=str(payload.get("url") or ""),
+            require_signature=bool(payload.get("require_signature", True)),
+            max_age_seconds=int(payload.get("max_age_seconds", 300) or 300),
+        )
+
+    @router.post("/executions/video/push-frame")
+    def executions_video_push_frame(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        import base64
+
+        eid = str(payload.get("execution_id") or "default").strip()
+        if payload.get("image_b64"):
+            raw = base64.b64decode(str(payload["image_b64"]))
+            return video_recorder.push_frame_bytes(execution_id=eid, image_bytes=raw)
+        if payload.get("image_path"):
+            try:
+                return video_recorder.push_frame_file(execution_id=eid, image_path=str(payload["image_path"]))
+            except FileNotFoundError as exc:
+                raise HTTPException(status_code=404, detail=str(exc))
+        raise HTTPException(status_code=400, detail="image_b64 or image_path is required")
+
+    @router.post("/executions/video/export-gif")
+    def executions_video_export_gif(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        eid = str(payload.get("execution_id") or "default").strip()
+        out_path = str(payload.get("output_path") or (sys_root / "video_replays" / f"{eid}.gif"))
+        return video_recorder.export_replay_gif(
+            execution_id=eid,
+            output_path=out_path,
+            frame_duration_ms=int(payload.get("frame_duration_ms", 400) or 400),
+            max_width=int(payload.get("max_width", 960) or 960),
+        )
 
     if mcp_server is not None:
         gateway = LocalRobotAgentGateway(mcp_server=mcp_server, manager=manager, repo=repo, sandbox=sandbox)

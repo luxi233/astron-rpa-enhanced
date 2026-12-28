@@ -101,6 +101,13 @@ const newQueuePayload = ref('{"invoice_no":"INV-2026-001"}')
 const logSearchQuery = ref('')
 const healthTelemetry = ref<any>(null)
 const browserSnapshotOutput = ref('')
+const globalAssets = ref<any[]>([])
+const newAssetEnv = ref('prod')
+const newAssetName = ref('')
+const newAssetType = ref('str')
+const newAssetValue = ref('')
+const deepLinkUrl = ref('')
+const videoExecId = ref('demo_exec')
 
 // Tab 5: Built-in Browser & Mobile Visual Element Picker
 const browserInfo = ref<any>(null)
@@ -601,17 +608,63 @@ async function runInPip() {
 // --- Tab 3: Vault & Skills ---
 async function loadVaultAndSkills() {
   try {
-    const [cRes, sRes] = await Promise.allSettled([
+    const [cRes, sRes, aRes] = await Promise.allSettled([
       axios.get(apiUrl('/scheduler/local-api/v1/ipaas/connectors/list')),
       axios.get(apiUrl('/scheduler/local-api/v1/skills/list')),
+      axios.get(apiUrl('/scheduler/local-api/v1/assets/list')),
     ])
     if (cRes.status === 'fulfilled')
       connectors.value = cRes.value.data?.connectors || []
     if (sRes.status === 'fulfilled')
       skills.value = sRes.value.data?.skills || []
+    if (aRes.status === 'fulfilled')
+      globalAssets.value = aRes.value.data?.assets || []
   }
   catch {
     // ignore
+  }
+}
+
+async function saveGlobalAsset() {
+  if (!newAssetName.value.trim()) {
+    message.warning('请填写全局资产名称')
+    return
+  }
+  try {
+    await axios.post(apiUrl('/scheduler/local-api/v1/assets/set'), {
+      name: newAssetName.value.trim(),
+      value: newAssetValue.value,
+      value_type: newAssetType.value,
+      env: newAssetEnv.value,
+    })
+    newAssetName.value = ''
+    newAssetValue.value = ''
+    message.success('全局资产已保存')
+    await loadVaultAndSkills()
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '保存全局资产失败')
+  }
+}
+
+async function inspectGlobalAsset(name: string, env: string) {
+  try {
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/assets/get'), { name, env, mask_secret: true })
+    message.info(`${env}/${name} = ${JSON.stringify(res.data?.asset?.value)}`)
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '读取资产失败')
+  }
+}
+
+async function deleteGlobalAsset(name: string, env: string) {
+  try {
+    await axios.post(apiUrl('/scheduler/local-api/v1/assets/delete'), { name, env })
+    message.success('已删除全局资产')
+    await loadVaultAndSkills()
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '删除资产失败')
   }
 }
 
@@ -1096,6 +1149,61 @@ async function handleExportCrashBundle() {
   }
 }
 
+async function handleSignDeepLink() {
+  try {
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/url-protocol/sign'), {
+      flow_id: currentPid() || 'demo_flow',
+      params: { source: 'toolbox' },
+    })
+    deepLinkUrl.value = res.data?.url || ''
+    opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+    message.success('已签发 astronrpa:// 深度链接')
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '签发深度链接失败')
+  }
+}
+
+async function handleVerifyDeepLink() {
+  if (!deepLinkUrl.value.trim())
+    return
+  try {
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/url-protocol/verify'), {
+      url: deepLinkUrl.value.trim(),
+    })
+    opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+    message.info(res.data?.allowed ? '深度链接验签通过' : `验签拒绝：${res.data?.reason}`)
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '深度链接验签失败')
+  }
+}
+
+async function handleVideoReplayAction(exportGif: boolean) {
+  try {
+    const eid = videoExecId.value.trim() || 'demo_exec'
+    if (!exportGif) {
+      const tinyPngB64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/executions/video/push-frame'), {
+        execution_id: eid,
+        image_b64: tinyPngB64,
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+      message.success(`已写入回放帧（共 ${res.data?.buffered_frames || 0} 帧）`)
+    }
+    else {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/executions/video/export-gif'), {
+        execution_id: eid,
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+      message.success(res.data?.ok ? `故障回放 GIF 已导出：${res.data.output_path}` : '当前尚无缓存帧')
+    }
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '故障录像回放操作失败')
+  }
+}
+
 async function handleBrowserUseSnapshot() {
   try {
     const res = await axios.post(apiUrl('/scheduler/local-api/v1/browser/use/snapshot'), { max_elements: 100 })
@@ -1575,6 +1683,69 @@ watch(open, (v) => {
           </div>
 
           <div class="p-2 border rounded flex flex-col gap-2">
+            <div class="font-medium">
+              企业多环境全局资产中心（dev / staging / prod · 支持 AES-256-GCM 密文）
+            </div>
+            <div class="grid grid-cols-5 gap-1.5">
+              <a-select v-model:value="newAssetEnv" size="small">
+                <a-select-option value="prod">
+                  prod
+                </a-select-option>
+                <a-select-option value="staging">
+                  staging
+                </a-select-option>
+                <a-select-option value="dev">
+                  dev
+                </a-select-option>
+                <a-select-option value="default">
+                  default
+                </a-select-option>
+              </a-select>
+              <a-input v-model:value="newAssetName" size="small" placeholder="资产键名" />
+              <a-select v-model:value="newAssetType" size="small">
+                <a-select-option value="str">
+                  str
+                </a-select-option>
+                <a-select-option value="int">
+                  int
+                </a-select-option>
+                <a-select-option value="float">
+                  float
+                </a-select-option>
+                <a-select-option value="bool">
+                  bool
+                </a-select-option>
+                <a-select-option value="json">
+                  json
+                </a-select-option>
+                <a-select-option value="secret">
+                  secret
+                </a-select-option>
+              </a-select>
+              <a-input v-model:value="newAssetValue" size="small" placeholder="资产值" />
+              <a-button size="small" type="primary" @click="saveGlobalAsset">
+                保存资产
+              </a-button>
+            </div>
+            <div class="border-t pt-1" style="max-height: 110px; overflow: auto">
+              <div v-if="!globalAssets.length" class="text-gray-400">
+                暂无全局资产
+              </div>
+              <div v-for="a in globalAssets" :key="`${a.env}_${a.name}`" class="flex items-center justify-between py-0.5 border-b">
+                <span>[{{ a.env }}/{{ a.value_type }}] <b>{{ a.name }}</b> = {{ a.value }}</span>
+                <div class="flex gap-1">
+                  <a-button size="small" type="link" @click="inspectGlobalAsset(a.name, a.env)">
+                    读取
+                  </a-button>
+                  <a-button size="small" type="link" danger @click="deleteGlobalAsset(a.name, a.env)">
+                    删除
+                  </a-button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-2 border rounded flex flex-col gap-2">
             <div class="flex items-center justify-between">
               <span class="font-medium">Agent 技能包管理（SKILL.md 标准，已安装 {{ skills.length }} 个）</span>
               <a-button size="small" @click="exportBuiltinSkills">
@@ -1875,6 +2046,37 @@ watch(open, (v) => {
                 </a-button>
                 <a-button size="small" @click="handleExportCrashBundle">
                   生成崩溃诊断包
+                </a-button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="p-2 border rounded flex flex-col gap-1.5">
+              <div class="font-medium">
+                自定义 URL 协议深链（astronrpa:// HMAC 验签）
+              </div>
+              <a-input v-model:value="deepLinkUrl" size="small" placeholder="astronrpa://run?flow_id=..." />
+              <div class="flex gap-1">
+                <a-button size="small" type="primary" @click="handleSignDeepLink">
+                  生成签名深链
+                </a-button>
+                <a-button size="small" @click="handleVerifyDeepLink">
+                  安全门验签
+                </a-button>
+              </div>
+            </div>
+            <div class="p-2 border rounded flex flex-col gap-1.5">
+              <div class="font-medium">
+                报错前环形缓冲录像回放（导出动画 GIF）
+              </div>
+              <div class="flex gap-1">
+                <a-input v-model:value="videoExecId" size="small" placeholder="Execution ID" />
+                <a-button size="small" @click="handleVideoReplayAction(false)">
+                  记一帧
+                </a-button>
+                <a-button size="small" type="primary" @click="handleVideoReplayAction(true)">
+                  导出回放 GIF
                 </a-button>
               </div>
             </div>

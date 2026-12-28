@@ -46,3 +46,21 @@ atomic:
     icon: mouse-drag
     path:
     - /atomicTree/keyboard
+  HumanMotionExt.generate_bezier_trajectory:
+    title: 生成二维拟人贝塞尔鼠标轨迹
+    comment: 生成带加减速曲线、微抖动与过冲回拉效果的二维三次贝塞尔鼠标路径点列
+    icon: mouse-move
+    path:
+    - /atomicTree/keyboard
+  HumanMotionExt.human_bezier_move_click:
+    title: 拟人贝塞尔轨迹移动并点击
+    comment: 沿自然二维三次贝塞尔弧线平滑移动鼠标并可执行点击，显著降低反爬风控特征
+    icon: mouse-click
+    path:
+    - /atomicTree/keyboard
+  HumanMotionExt.human_type_cadence:
+    title: 拟人节律键盘输入
+    comment: 按随机击键间隔与标点自然停顿模拟真人键盘输入节律
+    icon: keyboard-input
+    path:
+    - /atomicTree/keyboard

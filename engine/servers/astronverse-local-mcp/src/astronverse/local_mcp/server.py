@@ -778,6 +778,39 @@ def _tool_defs() -> list[dict[str, Any]]:
                 },
             },
         },
+        {
+            "name": "astron_asset_manage",
+            "description": "Manage enterprise multi-environment typed Global Assets (get/set/list/delete; supports str/int/float/bool/json/secret with AES-256-GCM encryption).",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["get", "set", "list", "delete"], "default": "list"},
+                    "name": {"type": "string", "default": ""},
+                    "value": {},
+                    "value_type": {"type": "string", "enum": ["str", "int", "float", "bool", "json", "secret"], "default": "str"},
+                    "env": {"type": "string", "default": "prod"},
+                    "description": {"type": "string", "default": ""},
+                    "db_path": {"type": "string", "default": ""},
+                },
+                "required": ["action"],
+            },
+        },
+        {
+            "name": "astron_url_link_sign",
+            "description": "Generate or verify HMAC-SHA256 signed astronrpa:// custom URL scheme deep links and optional Windows .reg protocol scripts.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["sign", "verify", "reg_script"], "default": "sign"},
+                    "flow_id": {"type": "string", "default": ""},
+                    "params": {"type": "object", "default": {}},
+                    "url": {"type": "string", "default": ""},
+                    "secret_key": {"type": "string", "default": ""},
+                    "executable_path": {"type": "string", "default": ""},
+                },
+                "required": ["action"],
+            },
+        },
     ]
 
 
@@ -1463,6 +1496,49 @@ class LocalMCPServer:
             from astronverse.runner.enterprise_ops import collect_robot_health_telemetry
 
             return collect_robot_health_telemetry(warn_mem_mb=float(args.get("warn_mem_mb", 1500.0)))
+        if name == "astron_asset_manage":
+            from astronverse.system.asset_store import EnterpriseAssetStore
+
+            store = EnterpriseAssetStore(db_path=str(args.get("db_path") or "") or None)
+            act = str(args.get("action") or "list").strip().lower()
+            env = str(args.get("env") or "prod").strip().lower()
+            if act == "list":
+                items = store.list_assets(env=str(args.get("env") or ""), mask_secrets=True)
+                return {"ok": True, "count": len(items), "assets": items}
+            if act == "set":
+                rec = store.set_asset(
+                    name=str(args.get("name") or ""),
+                    value=args.get("value"),
+                    value_type=str(args.get("value_type") or "str"),
+                    env=env,
+                    description=str(args.get("description") or ""),
+                )
+                return {"ok": True, "asset": rec}
+            if act == "get":
+                return {
+                    "ok": True,
+                    "asset": store.get_asset(name=str(args.get("name") or ""), env=env, mask_secret=True),
+                }
+            if act == "delete":
+                return {"ok": True, "deleted": store.delete_asset(name=str(args.get("name") or ""), env=env)}
+            raise ValueError(f"Unsupported asset action: {act}")
+        if name == "astron_url_link_sign":
+            from astronverse.runner.shadow_finale_ops import UrlProtocolSecurityGate
+
+            gate = UrlProtocolSecurityGate(secret_key=str(args.get("secret_key") or "astron-local-url-gate"))
+            act = str(args.get("action") or "sign").strip().lower()
+            if act == "sign":
+                link = gate.build_signed_link(
+                    flow_id=str(args.get("flow_id") or ""),
+                    params=dict(args.get("params") or {}),
+                )
+                return {"ok": True, "url": link}
+            if act == "verify":
+                return gate.verify_and_parse(url=str(args.get("url") or ""))
+            if act == "reg_script":
+                exe = str(args.get("executable_path") or r"C:\Program Files\AstronRPA\AstronRPA.exe")
+                return {"ok": True, "reg_script": gate.render_windows_reg_script(exe)}
+            raise ValueError(f"Unsupported url link action: {act}")
         raise ValueError(f"Unknown tool: {name}")
 
     def handle_jsonrpc(self, message: dict[str, Any]) -> dict[str, Any] | None:

@@ -101,3 +101,21 @@ atomic:
     icon: upload-folder
     path:
     - /atomicTree/network/http
+  SoapWebServiceExt.build_soap_envelope:
+    title: 构造 SOAP XML 请求信封
+    comment: 按 SOAP 1.1 / 1.2 标准将参数字典构造为企业 WebService XML 请求信封
+    icon: http-request
+    path:
+    - /atomicTree/network/http
+  SoapWebServiceExt.call_soap_service:
+    title: 调用企业 SOAP WebService
+    comment: 发送 SOAP 1.1 / 1.2 请求并自动解析响应 XML 正文与 Fault 异常信息（适配 ERP/HIS/税务）
+    icon: http-request
+    path:
+    - /atomicTree/network/http
+  SoapWebServiceExt.parse_wsdl_operations:
+    title: 解析 WSDL 服务定义
+    comment: 从 WSDL XML 文档提取 targetNamespace、服务端点地址与全部可调用接口列表
+    icon: http-request
+    path:
+    - /atomicTree/network/http

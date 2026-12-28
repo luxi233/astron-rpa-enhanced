@@ -537,3 +537,13 @@ atomic:
     comment: 向串口设备（扫码枪、电子秤、PLC、传感器）发送文本或十六进制指令并读取响应数据
     icon: cmd-command
     path: *id001
+  AssetCenter.get_asset:
+    title: 读取企业全局资产
+    comment: 按环境（dev/staging/prod/default）读取强类型全局资产并自动解密密文资产
+    icon: cmd-command
+    path: *id001
+  AssetCenter.set_asset:
+    title: 写入企业全局资产
+    comment: 写入或更新多环境强类型全局资产（str/int/float/bool/json/secret），密文自动 AES-256-GCM 落盘加密
+    icon: cmd-command
+    path: *id001
