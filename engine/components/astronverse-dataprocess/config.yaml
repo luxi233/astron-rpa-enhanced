@@ -826,3 +826,23 @@ atomic:
     icon: math-calculation
     path:
     - /atomicTree/data/data.Math
+  BloomExtractExt.bloom_filter_manage:
+    title: 百万级布隆过滤器去重
+    comment: 使用 O(1) 低内存可持久化布隆过滤器批量去重百万级 URL、订单号或采集记录
+    icon: create-new-list
+    path: *id001
+  BloomExtractExt.field_clean_pipeline:
+    title: 声明式字段清洗管线
+    comment: 按顺序对采集字段批量执行去空白、正则提取替换、日期标准化、数值解析与敏感脱敏
+    icon: create-new-list
+    path: *id001
+  BloomExtractExt.extract_smart_entities:
+    title: 智能实体批量抽取(手机/邮箱/金额/身份证)
+    comment: 从非结构化文本中一次性提取手机号、座机、邮箱、URL、金额与校验合法的身份证号并自动消歧去重
+    icon: create-new-dict
+    path: *id002
+  BloomExtractExt.markdown_convert:
+    title: Markdown 格式转换与表格链接提取
+    comment: 将 Markdown 转换为安全 HTML 或纯文本，或直接抽取其中的 GFM 表格与超链接列表
+    icon: create-new-dict
+    path: *id002

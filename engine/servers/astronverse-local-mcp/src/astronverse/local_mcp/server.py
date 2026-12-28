@@ -967,6 +967,173 @@ def _tool_defs() -> list[dict[str, Any]]:
                 "required": ["cron_expr"],
             },
         },
+        {
+            "name": "astron_alarm_manage",
+            "description": "Manage multi-channel ops alarm rules (threshold, cooldown, Feishu/DingTalk/WeCom/Webhook routing) and evaluate runtime alarm events.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "enum": ["upsert_rule", "list_rules", "delete_rule", "evaluate_event", "history"],
+                    },
+                    "store_path": {"type": "string", "default": ""},
+                    "rule_id": {"type": "string", "default": ""},
+                    "name": {"type": "string", "default": ""},
+                    "event_types": {"type": "array", "items": {"type": "string"}},
+                    "channels": {"type": "array", "items": {"type": "object"}},
+                    "threshold": {"type": "integer", "default": 1},
+                    "cooldown_seconds": {"type": "integer", "default": 300},
+                    "flow_id": {"type": "string", "default": ""},
+                    "event_type": {"type": "string", "default": "flow_failed"},
+                    "message": {"type": "string", "default": ""},
+                    "template": {"type": "string", "default": ""},
+                    "dispatch": {"type": "boolean", "default": False},
+                    "limit": {"type": "integer", "default": 50},
+                },
+                "required": ["action"],
+            },
+        },
+        {
+            "name": "astron_proxy_policy",
+            "description": "Evaluate NO_PROXY/CIDR bypass rules, export Chromium/env/HTTP proxy adapters, or manage a health-aware proxy pool.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["bypass_match", "export_adapters", "pool_manage"]},
+                    "target_url": {"type": "string", "default": ""},
+                    "proxy_url": {"type": "string", "default": ""},
+                    "bypass_rules": {"type": "string", "default": "localhost,127.0.0.1,::1,10.0.0.0/8,*.local"},
+                    "pool_config_path": {"type": "string", "default": ""},
+                    "pool_action": {"type": "string", "default": "next"},
+                    "proxy_entries": {"type": "array", "items": {"type": "string"}},
+                    "strategy": {"type": "string", "default": "round_robin"},
+                    "mark_failed": {"type": "boolean", "default": False},
+                },
+                "required": ["action"],
+            },
+        },
+        {
+            "name": "astron_flow_migrate",
+            "description": "Analyze, migrate, or rollback legacy AstronRPA flow.json schemas to the latest canonical schema version.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["analyze", "migrate", "rollback"]},
+                    "flow_payload": {"type": "object"},
+                    "custom_mappings": {"type": "object"},
+                    "flow_id": {"type": "string", "default": ""},
+                    "backup_dir": {"type": "string", "default": ""},
+                    "backup_path": {"type": "string", "default": ""},
+                },
+                "required": ["action"],
+            },
+        },
+        {
+            "name": "astron_bloom_dedup",
+            "description": "High-throughput O(1) low-memory persistent BloomFilter for massive-scale URL/order/row deduplication.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "store_path": {"type": "string"},
+                    "action": {
+                        "type": "string",
+                        "enum": ["init", "add", "check", "add_and_check", "stats", "clear"],
+                        "default": "add_and_check",
+                    },
+                    "items": {"type": "array", "items": {"type": "string"}},
+                    "capacity": {"type": "integer", "default": 100000},
+                    "error_rate": {"type": "number", "default": 0.001},
+                },
+                "required": ["store_path"],
+            },
+        },
+        {
+            "name": "astron_agent_guard",
+            "description": "Evaluate Shell/File hard-deny safety guardrails (allow/ask/hard_deny) and manage crash-resilient event-sourced agent session journals.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "enum": ["evaluate_command", "evaluate_file", "journal_append", "journal_project", "journal_repair"],
+                    },
+                    "command": {"type": "string", "default": ""},
+                    "policy_mode": {"type": "string", "default": "balanced"},
+                    "target_path": {"type": "string", "default": ""},
+                    "operation": {"type": "string", "default": "write"},
+                    "workspace_root": {"type": "string", "default": ""},
+                    "journal_dir": {"type": "string", "default": ""},
+                    "session_id": {"type": "string", "default": "default"},
+                    "event_type": {"type": "string", "default": "message_appended"},
+                    "payload": {"type": "object"},
+                },
+                "required": ["action"],
+            },
+        },
+        {
+            "name": "astron_integration_hub",
+            "description": "Issue/verify/revoke local API keys (with cURL/Python/JS examples) and dynamically register local RPA flows as callable MCP tools.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "enum": [
+                            "create_api_key",
+                            "list_api_keys",
+                            "revoke_api_key",
+                            "verify_api_key",
+                            "call_examples",
+                            "register_flow_tool",
+                            "list_flow_tools",
+                            "unregister_flow_tool",
+                        ],
+                    },
+                    "store_dir": {"type": "string", "default": ""},
+                    "name": {"type": "string", "default": ""},
+                    "scopes": {"type": "array", "items": {"type": "string"}},
+                    "expires_in_days": {"type": "integer", "default": 90},
+                    "key_id": {"type": "string", "default": ""},
+                    "raw_token": {"type": "string", "default": ""},
+                    "required_scope": {"type": "string", "default": ""},
+                    "endpoint": {"type": "string", "default": "/local-api/v1/flows/run"},
+                    "method": {"type": "string", "default": "POST"},
+                    "flow_id": {"type": "string", "default": ""},
+                    "tool_name": {"type": "string", "default": ""},
+                    "description": {"type": "string", "default": ""},
+                    "input_params": {"type": "array", "items": {"type": "object"}},
+                },
+                "required": ["action"],
+            },
+        },
+        {
+            "name": "astron_devkit_tools",
+            "description": "Studio developer utilities: interactive Regex tester/replacer, multi-format Cookie converter/redactor, Markdown converter, smart entity extractor, and field cleaning pipeline.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "enum": ["test_regex", "convert_cookies", "markdown_convert", "extract_entities", "field_pipeline"],
+                    },
+                    "pattern": {"type": "string", "default": ""},
+                    "text": {"type": "string", "default": ""},
+                    "flags": {"type": "string", "default": ""},
+                    "replacement": {"type": "string"},
+                    "raw_cookies": {"type": "string", "default": ""},
+                    "input_format": {"type": "string", "default": "auto"},
+                    "output_format": {"type": "string", "default": "json"},
+                    "redact_values": {"type": "boolean", "default": False},
+                    "content": {"type": "string", "default": ""},
+                    "mode": {"type": "string", "default": "to_html"},
+                    "entity_types": {"type": "string", "default": "phone,email,url,amount,id_card"},
+                    "values": {"type": "array", "items": {"type": "string"}},
+                    "rules": {"type": "array", "items": {"type": "object"}},
+                },
+                "required": ["action"],
+            },
+        },
     ]
 
 
@@ -1854,6 +2021,194 @@ class LocalMCPServer:
                 count=int(args.get("count", 5)),
                 start_iso=str(args.get("start_iso") or ""),
             )
+        if name == "astron_alarm_manage":
+            from astronverse.runner.alarm_engine import OpsAlarmEngine
+
+            sp = str(args.get("store_path") or (Path.home() / ".astronverse" / "ops_alarms.json"))
+            eng = OpsAlarmEngine(sp)
+            act = str(args.get("action") or "").strip().lower()
+            if act == "upsert_rule":
+                return eng.upsert_rule(
+                    name=str(args.get("name") or "default_alarm"),
+                    event_types=args.get("event_types") or ["flow_failed"],
+                    channels=args.get("channels"),
+                    threshold=int(args.get("threshold", 1)),
+                    cooldown_seconds=int(args.get("cooldown_seconds", 300)),
+                    flow_id=str(args.get("flow_id") or ""),
+                    template=str(args.get("template") or ""),
+                    rule_id=str(args.get("rule_id") or ""),
+                )
+            if act == "list_rules":
+                rules = eng.list_rules()
+                return {"ok": True, "count": len(rules), "rules": rules}
+            if act == "delete_rule":
+                return eng.delete_rule(str(args.get("rule_id") or ""))
+            if act == "evaluate_event":
+                return eng.evaluate_event(
+                    event_type=str(args.get("event_type") or "flow_failed"),
+                    flow_id=str(args.get("flow_id") or "default_flow"),
+                    message=str(args.get("message") or ""),
+                    dispatch=bool(args.get("dispatch", False)),
+                )
+            if act == "history":
+                hist = eng.list_history(limit=int(args.get("limit", 50)))
+                return {"ok": True, "count": len(hist), "history": hist}
+            raise ValueError(f"Unsupported alarm action: {act}")
+        if name == "astron_proxy_policy":
+            from astronverse.network.proxy_policy_ext import ProxyPolicyExt
+
+            act = str(args.get("action") or "").strip().lower()
+            if act == "bypass_match":
+                return ProxyPolicyExt.proxy_bypass_match(
+                    target_url=str(args.get("target_url") or ""),
+                    bypass_rules=str(args.get("bypass_rules") or ""),
+                )
+            if act == "export_adapters":
+                return ProxyPolicyExt.proxy_export_adapters(
+                    proxy_url=str(args.get("proxy_url") or ""),
+                    bypass_rules=str(args.get("bypass_rules") or ""),
+                    target_url=str(args.get("target_url") or ""),
+                )
+            if act == "pool_manage":
+                pp = str(args.get("pool_config_path") or (Path.home() / ".astronverse" / "proxy_pool.json"))
+                return ProxyPolicyExt.proxy_pool_select(
+                    pool_config_path=pp,
+                    action=str(args.get("pool_action") or "next"),
+                    proxy_entries=args.get("proxy_entries") or "",
+                    strategy=str(args.get("strategy") or "round_robin"),
+                    proxy_url=str(args.get("proxy_url") or ""),
+                    mark_failed=bool(args.get("mark_failed", False)),
+                )
+            raise ValueError(f"Unsupported proxy policy action: {act}")
+        if name == "astron_flow_migrate":
+            from astronverse.runner.flow_migrator import FlowSchemaMigrator
+
+            bdir = str(args.get("backup_dir") or (Path.home() / ".astronverse" / "migration_backups"))
+            migrator = FlowSchemaMigrator(backup_dir=bdir)
+            act = str(args.get("action") or "").strip().lower()
+            if act == "analyze":
+                return migrator.analyze_flow(
+                    flow_payload=args.get("flow_payload") or {},
+                    custom_mappings=args.get("custom_mappings"),
+                )
+            if act == "migrate":
+                return migrator.migrate_flow(
+                    flow_payload=args.get("flow_payload") or {},
+                    custom_mappings=args.get("custom_mappings"),
+                    flow_id=str(args.get("flow_id") or ""),
+                )
+            if act == "rollback":
+                return migrator.rollback_migration(str(args.get("backup_path") or ""))
+            raise ValueError(f"Unsupported migrate action: {act}")
+        if name == "astron_bloom_dedup":
+            from astronverse.dataprocess.bloom_extract_ext import BloomExtractExt
+
+            return BloomExtractExt.bloom_filter_manage(
+                store_path=str(args["store_path"]),
+                action=str(args.get("action") or "add_and_check"),
+                items=args.get("items") or [],
+                capacity=int(args.get("capacity", 100000)),
+                error_rate=float(args.get("error_rate", 0.001)),
+            )
+        if name == "astron_agent_guard":
+            from astronverse.runner.agent_guard_journal import AgentHardDenyGuard, AgentSessionJournal
+
+            act = str(args.get("action") or "").strip().lower()
+            guard = AgentHardDenyGuard()
+            if act == "evaluate_command":
+                return guard.evaluate_command(
+                    command=str(args.get("command") or ""),
+                    policy_mode=str(args.get("policy_mode") or "balanced"),
+                )
+            if act == "evaluate_file":
+                return guard.evaluate_file_mutation(
+                    target_path=str(args.get("target_path") or ""),
+                    operation=str(args.get("operation") or "write"),
+                    workspace_root=str(args.get("workspace_root") or ""),
+                )
+            jdir = str(args.get("journal_dir") or (Path.home() / ".astronverse" / "agent_journals"))
+            journal = AgentSessionJournal(jdir)
+            sid = str(args.get("session_id") or "default")
+            if act == "journal_append":
+                return journal.append_event(sid, str(args.get("event_type") or "message_appended"), args.get("payload"))
+            if act == "journal_project":
+                return journal.project_state(sid)
+            if act == "journal_repair":
+                return journal.repair_journal(sid)
+            raise ValueError(f"Unsupported agent guard action: {act}")
+        if name == "astron_integration_hub":
+            from astronverse.runner.integration_hub import DynamicMcpFlowRegistry, LocalApiKeyManager
+
+            sdir = Path(str(args.get("store_dir") or (Path.home() / ".astronverse" / "integrations")))
+            km = LocalApiKeyManager(sdir / "api_keys.json")
+            reg = DynamicMcpFlowRegistry(sdir / "mcp_flows.json")
+            act = str(args.get("action") or "").strip().lower()
+            if act == "create_api_key":
+                return km.create_key(
+                    name=str(args.get("name") or "default_key"),
+                    scopes=args.get("scopes"),
+                    expires_in_days=int(args.get("expires_in_days", 90)),
+                )
+            if act == "list_api_keys":
+                items = km.list_keys()
+                return {"ok": True, "count": len(items), "keys": items}
+            if act == "revoke_api_key":
+                return km.revoke_key(str(args.get("key_id") or ""))
+            if act == "verify_api_key":
+                return km.verify_key(str(args.get("raw_token") or ""), str(args.get("required_scope") or ""))
+            if act == "call_examples":
+                return km.generate_call_examples(
+                    endpoint=str(args.get("endpoint") or "/local-api/v1/flows/run"),
+                    method=str(args.get("method") or "POST"),
+                )
+            if act == "register_flow_tool":
+                return reg.register_flow_tool(
+                    flow_id=str(args.get("flow_id") or ""),
+                    tool_name=str(args.get("tool_name") or ""),
+                    description=str(args.get("description") or ""),
+                    input_params=args.get("input_params"),
+                )
+            if act == "list_flow_tools":
+                items = reg.list_tools()
+                return {"ok": True, "count": len(items), "tools": items}
+            if act == "unregister_flow_tool":
+                return reg.unregister_tool(str(args.get("tool_name") or ""))
+            raise ValueError(f"Unsupported integration hub action: {act}")
+        if name == "astron_devkit_tools":
+            from astronverse.dataprocess.bloom_extract_ext import BloomExtractExt
+            from astronverse.runner.integration_hub import StudioDevKit
+
+            act = str(args.get("action") or "").strip().lower()
+            if act == "test_regex":
+                return StudioDevKit.test_regex(
+                    pattern=str(args.get("pattern") or ""),
+                    text=str(args.get("text") or ""),
+                    flags=str(args.get("flags") or ""),
+                    replacement=args.get("replacement"),
+                )
+            if act == "convert_cookies":
+                return StudioDevKit.convert_cookies(
+                    raw_cookies=args.get("raw_cookies") or "",
+                    input_format=str(args.get("input_format") or "auto"),
+                    output_format=str(args.get("output_format") or "json"),
+                    redact_values=bool(args.get("redact_values", False)),
+                )
+            if act == "markdown_convert":
+                return BloomExtractExt.markdown_convert(
+                    content=str(args.get("content") or ""),
+                    mode=str(args.get("mode") or "to_html"),
+                )
+            if act == "extract_entities":
+                return BloomExtractExt.extract_smart_entities(
+                    text=str(args.get("text") or ""),
+                    entity_types=str(args.get("entity_types") or "phone,email,url,amount,id_card"),
+                )
+            if act == "field_pipeline":
+                return BloomExtractExt.field_clean_pipeline(
+                    values=args.get("values") or [],
+                    rules=args.get("rules") or [],
+                )
+            raise ValueError(f"Unsupported devkit action: {act}")
         raise ValueError(f"Unknown tool: {name}")
 
     def handle_jsonrpc(self, message: dict[str, Any]) -> dict[str, Any] | None:

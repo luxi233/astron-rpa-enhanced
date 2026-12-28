@@ -126,6 +126,19 @@ const roiSummary = ref<any>(null)
 const pauseStates = ref<any[]>([])
 const winTriggers = ref<any[]>([])
 const newWinTitle = ref('')
+const alarmRules = ref<any[]>([])
+const alarmHistory = ref<any[]>([])
+const newAlarmName = ref('流程失败告警')
+const proxyTargetUrl = ref('https://api.example.com')
+const proxyServerUrl = ref('http://127.0.0.1:7890')
+const guardCmdInput = ref('rm -rf /')
+const apiKeysList = ref<any[]>([])
+const mcpFlowTools = ref<any[]>([])
+const newApiKeyName = ref('外部集成令牌')
+const devRegexPattern = ref('1[3-9]\\d{9}')
+const devRegexSample = ref('联系电话 13800138000，备用 13912345678')
+const devCookieInput = ref('session_id=abc123xyz; theme=dark')
+const lastMigrationBackup = ref('')
 
 // Tab 5: Built-in Browser & Mobile Visual Element Picker
 const browserInfo = ref<any>(null)
@@ -783,7 +796,7 @@ async function exportBuiltinSkills() {
 // --- Tab 4: History, HITL, UV/MCP, Ops ---
 async function loadHistoryAndOps() {
   try {
-    const [hRes, uvRes, arRes, lkRes, wsRes, qRes, htRes, dbRes, wdRes, dgRes, vrRes, roiRes, psRes, wtRes] = await Promise.allSettled([
+    const [hRes, uvRes, arRes, lkRes, wsRes, qRes, htRes, dbRes, wdRes, dgRes, vrRes, roiRes, psRes, wtRes, alRes, ahRes, akRes, mfRes, jrRes] = await Promise.allSettled([
       axios.post(apiUrl('/scheduler/local-api/v1/executions/history'), { limit: 30 }),
       axios.get(apiUrl('/scheduler/local-api/v1/runtime/uv/status')),
       axios.get(apiUrl('/scheduler/local-api/v1/system/autorun/status')),
@@ -798,6 +811,11 @@ async function loadHistoryAndOps() {
       axios.get(apiUrl('/scheduler/local-api/v1/roi/summary')),
       axios.get(apiUrl('/scheduler/local-api/v1/executions/pause-states')),
       axios.get(apiUrl('/scheduler/local-api/v1/triggers/window/list')),
+      axios.get(apiUrl('/scheduler/local-api/v1/alarms/rules/list')),
+      axios.get(apiUrl('/scheduler/local-api/v1/alarms/history')),
+      axios.get(apiUrl('/scheduler/local-api/v1/integrations/api-keys/list')),
+      axios.get(apiUrl('/scheduler/local-api/v1/integrations/mcp-flows/list')),
+      axios.get(apiUrl('/scheduler/local-api/v1/agent/journal/project'), { params: { session_id: 'default' } }),
     ])
     if (hRes.status === 'fulfilled')
       execHistory.value = hRes.value.data?.executions || []
@@ -829,6 +847,16 @@ async function loadHistoryAndOps() {
       pauseStates.value = psRes.value.data?.states || []
     if (wtRes.status === 'fulfilled')
       winTriggers.value = wtRes.value.data?.triggers || []
+    if (alRes.status === 'fulfilled')
+      alarmRules.value = alRes.value.data?.rules || []
+    if (ahRes.status === 'fulfilled')
+      alarmHistory.value = ahRes.value.data?.history || []
+    if (akRes.status === 'fulfilled')
+      apiKeysList.value = akRes.value.data?.keys || []
+    if (mfRes.status === 'fulfilled')
+      mcpFlowTools.value = mfRes.value.data?.tools || []
+    if (jrRes.status === 'fulfilled' && jrRes.value.data?.corrupt_line_count > 0)
+      opsDiagnosticOutput.value = JSON.stringify(jrRes.value.data, null, 2)
   }
   catch {
     // ignore
@@ -1537,6 +1565,184 @@ async function handleWindowTrigger(evaluate: boolean) {
   }
   catch (e: any) {
     message.error(e?.response?.data?.detail || '窗口触发器操作失败')
+  }
+}
+
+async function handleOpsAlarmAction(mode: 'create' | 'eval' | 'delete') {
+  try {
+    if (mode === 'create') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/alarms/rules/upsert'), {
+        name: newAlarmName.value.trim() || '流程失败告警',
+        event_types: ['flow_failed', 'execution_timeout'],
+        threshold: 1,
+        cooldown_seconds: 60,
+        channels: [{ type: 'log', target: 'local_ledger' }],
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+      message.success('已保存多渠道运维告警规则')
+    }
+    else if (mode === 'eval') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/alarms/evaluate'), {
+        event_type: 'flow_failed',
+        flow_id: currentPid() || 'demo_flow',
+        message: '演练触发：页面加载超时',
+        dispatch: false,
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+      message.info(`告警评估完成：命中 ${res.data?.fired_count || 0} 条，抑制 ${res.data?.suppressed_count || 0} 条`)
+    }
+    else {
+      const rid = alarmRules.value[0]?.rule_id || ''
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/alarms/rules/delete'), { rule_id: rid })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+      message.success('已删除首条告警规则')
+    }
+    await loadHistoryAndOps()
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '运维告警操作失败')
+  }
+}
+
+async function handleProxyAndMigrate(mode: 'proxy' | 'pool' | 'analyze' | 'apply' | 'rollback') {
+  try {
+    const sampleLegacy = {
+      schema_version: '1.0',
+      nodes: [{ key: 'Browser.open_url', inputs: { url: 'https://example.com', timeout_ms: 5000 } }],
+    }
+    if (mode === 'proxy') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/proxy/policy/evaluate'), {
+        proxy_url: proxyServerUrl.value.trim(),
+        target_url: proxyTargetUrl.value.trim(),
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (mode === 'pool') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/proxy/pool/manage'), {
+        action: 'add',
+        proxy_entries: [proxyServerUrl.value.trim() || 'http://127.0.0.1:7890'],
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (mode === 'analyze') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/flows/migrate/analyze'), { flow_payload: sampleLegacy })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (mode === 'apply') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/flows/migrate/apply'), {
+        flow_id: currentPid() || 'legacy_demo',
+        flow_payload: sampleLegacy,
+      })
+      lastMigrationBackup.value = res.data?.backup_path || ''
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+      message.success(`流程已迁移至 v${res.data?.target_version || '1.2'}`)
+    }
+    else {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/flows/migrate/rollback'), {
+        backup_path: lastMigrationBackup.value,
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+      message.success('已从备份回滚流程 Schema')
+    }
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '代理/迁移操作失败')
+  }
+}
+
+async function handleGuardAndJournal(mode: 'guard' | 'append' | 'repair') {
+  try {
+    if (mode === 'guard') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/agent/guard/evaluate'), {
+        kind: 'command',
+        command: guardCmdInput.value.trim(),
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+      message.info(`护栏判定：${res.data?.decision || 'unknown'} (${res.data?.category || ''})`)
+    }
+    else if (mode === 'append') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/agent/journal/append'), {
+        session_id: 'default',
+        event_type: 'message_appended',
+        payload: { role: 'user', content: guardCmdInput.value.trim() || 'checkpoint' },
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+      message.success('已追加事件溯源会话日志')
+    }
+    else {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/agent/journal/repair'), { session_id: 'default' })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+      message.success(`日志自愈扫描完成（有效 ${res.data?.valid_lines || 0} 行）`)
+    }
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '安全护栏/会话日志操作失败')
+  }
+}
+
+async function handleIntegrationAndDevkit(mode: 'create_key' | 'verify_key' | 'revoke_key' | 'reg_mcp' | 'unreg_mcp' | 'regex' | 'cookie' | 'bloom') {
+  try {
+    if (mode === 'create_key') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/integrations/api-keys/create'), {
+        name: newApiKeyName.value.trim() || '外部集成令牌',
+        scopes: ['flows:run', 'flows:read'],
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+      message.success('已签发本地 API Key（明文仅展示一次）')
+      await loadHistoryAndOps()
+    }
+    else if (mode === 'verify_key') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/integrations/api-keys/verify'), {
+        raw_token: newApiKeyName.value.trim(),
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (mode === 'revoke_key') {
+      const kid = apiKeysList.value[0]?.key_id || ''
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/integrations/api-keys/revoke'), { key_id: kid })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+      await loadHistoryAndOps()
+    }
+    else if (mode === 'reg_mcp') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/integrations/mcp-flows/register'), {
+        flow_id: currentPid() || 'demo_flow',
+        description: '将当前本地流程发布为外部可调用 MCP Tool',
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+      message.success('已将流程注册为动态 MCP Tool')
+      await loadHistoryAndOps()
+    }
+    else if (mode === 'unreg_mcp') {
+      const tn = mcpFlowTools.value[0]?.tool_name || ''
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/integrations/mcp-flows/unregister'), { tool_name: tn })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+      await loadHistoryAndOps()
+    }
+    else if (mode === 'regex') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/devkit/regex/test'), {
+        pattern: devRegexPattern.value,
+        text: devRegexSample.value,
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (mode === 'cookie') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/devkit/cookies/convert'), {
+        raw_cookies: devCookieInput.value,
+        output_format: 'netscape',
+        redact_values: true,
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/devkit/bloom/manage'), {
+        action: 'add_and_check',
+        items: ['https://example.com/1', 'https://example.com/2', 'https://example.com/1'],
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+    }
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '集成治理/开发工具操作失败')
   }
 }
 
@@ -2569,6 +2775,102 @@ watch(open, (v) => {
                 </a-button>
                 <a-button size="small" @click="handleWindowTrigger(true)">
                   模拟命中
+                </a-button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="p-2 border rounded flex flex-col gap-1.5">
+              <div class="font-medium">
+                多渠道运维告警引擎（规则 {{ alarmRules.length }} · 历史 {{ alarmHistory.length }}）
+              </div>
+              <div class="flex gap-1">
+                <a-input v-model:value="newAlarmName" size="small" placeholder="告警规则名称" />
+                <a-button size="small" type="primary" @click="handleOpsAlarmAction('create')">
+                  保存
+                </a-button>
+                <a-button size="small" @click="handleOpsAlarmAction('eval')">
+                  演练触发
+                </a-button>
+                <a-button size="small" @click="handleOpsAlarmAction('delete')">
+                  删首条
+                </a-button>
+              </div>
+            </div>
+            <div class="p-2 border rounded flex flex-col gap-1.5">
+              <div class="font-medium">
+                网络代理策略 & 流程 Schema 自动迁移器
+              </div>
+              <div class="flex gap-1 flex-wrap">
+                <a-input v-model:value="proxyServerUrl" size="small" style="width: 140px" placeholder="代理地址" />
+                <a-input v-model:value="proxyTargetUrl" size="small" style="width: 140px" placeholder="目标 URL" />
+                <a-button size="small" @click="handleProxyAndMigrate('proxy')">
+                  导出代理
+                </a-button>
+                <a-button size="small" @click="handleProxyAndMigrate('pool')">
+                  入代理池
+                </a-button>
+                <a-button size="small" @click="handleProxyAndMigrate('analyze')">
+                  迁移预检
+                </a-button>
+                <a-button size="small" type="primary" @click="handleProxyAndMigrate('apply')">
+                  执行迁移
+                </a-button>
+                <a-button size="small" @click="handleProxyAndMigrate('rollback')">
+                  回滚
+                </a-button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="p-2 border rounded flex flex-col gap-1.5">
+              <div class="font-medium">
+                Agent 硬拒绝安全护栏 & 事件溯源日志
+              </div>
+              <div class="flex gap-1">
+                <a-input v-model:value="guardCmdInput" size="small" placeholder="待检测命令（如 rm -rf /）" />
+                <a-button size="small" type="primary" @click="handleGuardAndJournal('guard')">
+                  安全检测
+                </a-button>
+                <a-button size="small" @click="handleGuardAndJournal('append')">
+                  写日志
+                </a-button>
+                <a-button size="small" @click="handleGuardAndJournal('repair')">
+                  自愈修复
+                </a-button>
+              </div>
+            </div>
+            <div class="p-2 border rounded flex flex-col gap-1.5">
+              <div class="font-medium">
+                API Key 令牌 ({{ apiKeysList.length }}) · MCP 流程工具 ({{ mcpFlowTools.length }}) · 开发箱
+              </div>
+              <div class="flex gap-1 flex-wrap">
+                <a-input v-model:value="newApiKeyName" size="small" style="width: 120px" placeholder="Key 名称/令牌" />
+                <a-button size="small" type="primary" @click="handleIntegrationAndDevkit('create_key')">
+                  签发 Key
+                </a-button>
+                <a-button size="small" @click="handleIntegrationAndDevkit('verify_key')">
+                  验签
+                </a-button>
+                <a-button size="small" @click="handleIntegrationAndDevkit('revoke_key')">
+                  吊销
+                </a-button>
+                <a-button size="small" @click="handleIntegrationAndDevkit('reg_mcp')">
+                  发布 MCP
+                </a-button>
+                <a-button size="small" @click="handleIntegrationAndDevkit('unreg_mcp')">
+                  卸载
+                </a-button>
+                <a-button size="small" @click="handleIntegrationAndDevkit('regex')">
+                  测正则
+                </a-button>
+                <a-button size="small" @click="handleIntegrationAndDevkit('cookie')">
+                  转 Cookie
+                </a-button>
+                <a-button size="small" @click="handleIntegrationAndDevkit('bloom')">
+                  布隆去重
                 </a-button>
               </div>
             </div>

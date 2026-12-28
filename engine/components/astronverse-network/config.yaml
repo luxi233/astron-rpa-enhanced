@@ -119,3 +119,21 @@ atomic:
     icon: http-request
     path:
     - /atomicTree/network/http
+  ProxyPolicyExt.proxy_bypass_match:
+    title: 代理旁路规则匹配(NO_PROXY/CIDR)
+    comment: 按 CIDR 网段、通配符域名与主机端口规则判断目标 URL 是否应直连绕过企业代理
+    icon: network-http
+    path:
+    - /atomicTree/network/http
+  ProxyPolicyExt.proxy_export_adapters:
+    title: 代理多端配置适配器导出
+    comment: 根据统一代理与旁路策略一键生成环境变量、Chromium 启动参数与 HTTP 客户端代理配置
+    icon: network-http
+    path:
+    - /atomicTree/network/http
+  ProxyPolicyExt.proxy_pool_select:
+    title: 多代理健康轮询池管理
+    comment: 管理本地持久化代理池，支持轮询/最健康策略分配及连续失败自动熔断降级
+    icon: network-http
+    path:
+    - /atomicTree/network/http

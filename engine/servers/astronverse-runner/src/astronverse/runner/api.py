@@ -31,6 +31,10 @@ from astronverse.runner.execution_control_ops import (
     ExecutionPauseController,
     WindowEventTriggerRegistry,
 )
+from astronverse.runner.agent_guard_journal import AgentHardDenyGuard, AgentSessionJournal
+from astronverse.runner.alarm_engine import OpsAlarmEngine
+from astronverse.runner.flow_migrator import FlowSchemaMigrator
+from astronverse.runner.integration_hub import DynamicMcpFlowRegistry, LocalApiKeyManager, StudioDevKit
 from astronverse.runner.shadow_finale_ops import ExecutionVideoRecorder, UrlProtocolSecurityGate
 from astronverse.runner.stuck_watchdog import ExecutionStuckWatchdog
 from astronverse.runner.studio_governance import (
@@ -2195,6 +2199,234 @@ def create_local_api_router(
             window_title=str(payload.get("window_title") or ""),
             process_name=str(payload.get("process_name") or ""),
         )
+
+    alarm_engine = OpsAlarmEngine(sys_root / "ops_alarms.json")
+    flow_migrator = FlowSchemaMigrator(backup_dir=sys_root / "migration_backups")
+    agent_guard = AgentHardDenyGuard()
+    session_journal = AgentSessionJournal(sys_root / "agent_journals")
+    api_key_mgr = LocalApiKeyManager(sys_root / "api_keys.json")
+    mcp_flow_reg = DynamicMcpFlowRegistry(sys_root / "mcp_flow_tools.json")
+    proxy_pool_file = sys_root / "proxy_pool.json"
+    bloom_store_file = sys_root / "default_bloom.json"
+
+    @router.post("/alarms/rules/upsert")
+    def alarms_rules_upsert(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return alarm_engine.upsert_rule(
+                name=str(payload.get("name") or ""),
+                event_types=payload.get("event_types") or ["flow_failed"],
+                channels=payload.get("channels"),
+                threshold=int(payload.get("threshold", 1) or 1),
+                cooldown_seconds=int(payload.get("cooldown_seconds", 300) or 0),
+                flow_id=str(payload.get("flow_id") or ""),
+                template=str(payload.get("template") or ""),
+                enabled=bool(payload.get("enabled", True)),
+                rule_id=str(payload.get("rule_id") or ""),
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.get("/alarms/rules/list")
+    def alarms_rules_list() -> dict[str, Any]:
+        rules = alarm_engine.list_rules()
+        return {"ok": True, "count": len(rules), "rules": rules}
+
+    @router.post("/alarms/rules/delete")
+    def alarms_rules_delete(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        return alarm_engine.delete_rule(str(payload.get("rule_id") or ""))
+
+    @router.post("/alarms/evaluate")
+    def alarms_evaluate(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        return alarm_engine.evaluate_event(
+            event_type=str(payload.get("event_type") or "flow_failed"),
+            flow_id=str(payload.get("flow_id") or "default_flow"),
+            message=str(payload.get("message") or ""),
+            details=payload.get("details") if isinstance(payload.get("details"), dict) else None,
+            dispatch=bool(payload.get("dispatch", False)),
+        )
+
+    @router.get("/alarms/history")
+    def alarms_history(limit: int = 50) -> dict[str, Any]:
+        hist = alarm_engine.list_history(limit=limit)
+        return {"ok": True, "count": len(hist), "history": hist}
+
+    @router.post("/proxy/policy/evaluate")
+    def proxy_policy_evaluate(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.network.proxy_policy_ext import ProxyPolicyExt
+
+        return ProxyPolicyExt.proxy_export_adapters(
+            proxy_url=str(payload.get("proxy_url") or ""),
+            bypass_rules=str(payload.get("bypass_rules") or "localhost,127.0.0.1,::1,10.0.0.0/8,*.local"),
+            target_url=str(payload.get("target_url") or ""),
+        )
+
+    @router.post("/proxy/pool/manage")
+    def proxy_pool_manage(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.network.proxy_policy_ext import ProxyPolicyExt
+
+        try:
+            return ProxyPolicyExt.proxy_pool_select(
+                pool_config_path=str(payload.get("pool_config_path") or proxy_pool_file),
+                action=str(payload.get("action") or "list"),
+                proxy_entries=payload.get("proxy_entries") or "",
+                strategy=str(payload.get("strategy") or "round_robin"),
+                proxy_url=str(payload.get("proxy_url") or ""),
+                mark_failed=bool(payload.get("mark_failed", False)),
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/flows/migrate/analyze")
+    def flows_migrate_analyze(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return flow_migrator.analyze_flow(
+                flow_payload=payload.get("flow_payload") or {},
+                custom_mappings=payload.get("custom_mappings"),
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/flows/migrate/apply")
+    def flows_migrate_apply(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return flow_migrator.migrate_flow(
+                flow_payload=payload.get("flow_payload") or {},
+                custom_mappings=payload.get("custom_mappings"),
+                flow_id=str(payload.get("flow_id") or ""),
+                dry_run=bool(payload.get("dry_run", False)),
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/flows/migrate/rollback")
+    def flows_migrate_rollback(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return flow_migrator.rollback_migration(str(payload.get("backup_path") or ""))
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/agent/guard/evaluate")
+    def agent_guard_evaluate(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        kind = str(payload.get("kind") or "command").strip().lower()
+        if kind == "file":
+            return agent_guard.evaluate_file_mutation(
+                target_path=str(payload.get("target_path") or ""),
+                operation=str(payload.get("operation") or "write"),
+                workspace_root=str(payload.get("workspace_root") or ""),
+            )
+        return agent_guard.evaluate_command(
+            command=str(payload.get("command") or ""),
+            policy_mode=str(payload.get("policy_mode") or "balanced"),
+        )
+
+    @router.post("/agent/journal/append")
+    def agent_journal_append(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return session_journal.append_event(
+                session_id=str(payload.get("session_id") or "default"),
+                event_type=str(payload.get("event_type") or "message_appended"),
+                payload=payload.get("payload") if isinstance(payload.get("payload"), dict) else {},
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.get("/agent/journal/project")
+    def agent_journal_project(session_id: str = "default") -> dict[str, Any]:
+        return session_journal.project_state(session_id=session_id)
+
+    @router.post("/agent/journal/repair")
+    def agent_journal_repair(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        return session_journal.repair_journal(session_id=str(payload.get("session_id") or "default"))
+
+    @router.post("/integrations/api-keys/create")
+    def integrations_api_keys_create(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            res = api_key_mgr.create_key(
+                name=str(payload.get("name") or ""),
+                scopes=payload.get("scopes"),
+                expires_in_days=int(payload.get("expires_in_days", 90) or 90),
+            )
+            res["examples"] = api_key_mgr.generate_call_examples(token_placeholder=res["prefix"])
+            return res
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.get("/integrations/api-keys/list")
+    def integrations_api_keys_list() -> dict[str, Any]:
+        keys = api_key_mgr.list_keys()
+        return {"ok": True, "count": len(keys), "keys": keys}
+
+    @router.post("/integrations/api-keys/revoke")
+    def integrations_api_keys_revoke(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return api_key_mgr.revoke_key(str(payload.get("key_id") or ""))
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/integrations/api-keys/verify")
+    def integrations_api_keys_verify(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        return api_key_mgr.verify_key(
+            raw_token=str(payload.get("raw_token") or ""),
+            required_scope=str(payload.get("required_scope") or ""),
+        )
+
+    @router.post("/integrations/mcp-flows/register")
+    def integrations_mcp_flows_register(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return mcp_flow_reg.register_flow_tool(
+                flow_id=str(payload.get("flow_id") or ""),
+                tool_name=str(payload.get("tool_name") or ""),
+                description=str(payload.get("description") or ""),
+                input_params=payload.get("input_params"),
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.get("/integrations/mcp-flows/list")
+    def integrations_mcp_flows_list() -> dict[str, Any]:
+        tools = mcp_flow_reg.list_tools()
+        return {"ok": True, "count": len(tools), "tools": tools}
+
+    @router.post("/integrations/mcp-flows/unregister")
+    def integrations_mcp_flows_unregister(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        return mcp_flow_reg.unregister_tool(str(payload.get("tool_name") or ""))
+
+    @router.post("/devkit/regex/test")
+    def devkit_regex_test(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        return StudioDevKit.test_regex(
+            pattern=str(payload.get("pattern") or ""),
+            text=str(payload.get("text") or ""),
+            flags=str(payload.get("flags") or ""),
+            replacement=payload.get("replacement"),
+        )
+
+    @router.post("/devkit/cookies/convert")
+    def devkit_cookies_convert(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return StudioDevKit.convert_cookies(
+                raw_cookies=payload.get("raw_cookies") or "",
+                input_format=str(payload.get("input_format") or "auto"),
+                output_format=str(payload.get("output_format") or "json"),
+                redact_values=bool(payload.get("redact_values", False)),
+                default_domain=str(payload.get("default_domain") or "example.com"),
+            )
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/devkit/bloom/manage")
+    def devkit_bloom_manage(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.dataprocess.bloom_extract_ext import BloomExtractExt
+
+        try:
+            return BloomExtractExt.bloom_filter_manage(
+                store_path=str(payload.get("store_path") or bloom_store_file),
+                action=str(payload.get("action") or "add_and_check"),
+                items=payload.get("items") or [],
+                capacity=int(payload.get("capacity", 100000) or 100000),
+                error_rate=float(payload.get("error_rate", 0.001) or 0.001),
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
 
     if mcp_server is not None:
         gateway = LocalRobotAgentGateway(mcp_server=mcp_server, manager=manager, repo=repo, sandbox=sandbox)
