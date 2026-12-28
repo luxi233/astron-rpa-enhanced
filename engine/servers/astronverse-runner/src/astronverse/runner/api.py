@@ -54,7 +54,12 @@ from astronverse.runner.form_designer import compile_form_to_atomic_and_html, va
 from astronverse.runner.im_bot_triggers import IMBotTriggerManager
 from astronverse.runner.lan_cluster import LanClusterHub
 from astronverse.runner.scenario_templates import instantiate_scenario_template, list_scenario_templates
-from astronverse.runner.scrape_wizard import generate_pagination_scrape_flow, infer_similar_selector
+from astronverse.runner.scrape_wizard import (
+    generate_pagination_scrape_flow,
+    infer_similar_selector,
+    scrape_paginated_live_cdp,
+    start_live_cdp_scrape_picker,
+)
 from astronverse.runner.ipaas_vault import IPaaSCredentialVault
 from astronverse.runner.llm_hub import create_llm_hub_router
 from astronverse.runner.offline_designer import OfflineDesignerStore, create_offline_designer_router
@@ -138,6 +143,7 @@ class BackgroundRunnerDaemon:
 
     def tick_once(self) -> dict[str, Any]:
         file_fired = self.event_triggers.poll_file_triggers()
+        email_fired = self.event_triggers.poll_email_triggers()
         missed = self.catchup_engine.evaluate_missed_runs(mark_dispatched=True)
         dispatched_missed: list[str] = []
         for item in missed.get("due_schedules", []):
@@ -156,12 +162,24 @@ class BackgroundRunnerDaemon:
             except Exception as exc:
                 logger.warning("Missed schedule catchup failed for flow %s: %s", fid, exc)
         stuck = self.stuck_watchdog.scan_stuck(save_dump=True)
+        for inc in stuck.get("stuck", []):
+            try:
+                self.execution_manager.alarm_engine.evaluate_event(
+                    event_type="flow_stuck",
+                    flow_id=str(inc.get("execution_id") or "unknown"),
+                    message=f"Execution stuck on step {inc.get('step_name')} for {inc.get('idle_sec')}s",
+                    details=inc,
+                    dispatch=True,
+                )
+            except Exception:
+                pass
         self._ticks += 1
         self._last_tick_at = time.time()
         self._last_summary = {
             "ticks": self._ticks,
             "last_tick_at": self._last_tick_at,
             "file_triggers_fired": len(file_fired),
+            "email_triggers_fired": len(email_fired),
             "missed_schedules_dispatched": len(dispatched_missed),
             "stuck_detected": int(stuck.get("stuck_count", 0)),
         }
@@ -1155,6 +1173,9 @@ def create_local_api_router(
     @router.post("/scraper-wizard/infer")
     def scraper_wizard_infer(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         try:
+            bsid = str(payload.get("browser_session_id") or "").strip()
+            if bsid and not payload.get("sample_selectors"):
+                return start_live_cdp_scrape_picker(bsid)
             return {"ok": True, **infer_similar_selector(list(payload.get("sample_selectors") or []))}
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc))
@@ -1162,6 +1183,15 @@ def create_local_api_router(
     @router.post("/scraper-wizard/generate")
     def scraper_wizard_generate(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         try:
+            bsid = str(payload.get("browser_session_id") or "").strip()
+            if bool(payload.get("execute_live")) and bsid:
+                return scrape_paginated_live_cdp(
+                    browser_session_id=bsid,
+                    fields=list(payload.get("fields") or []),
+                    container_selector=str(payload.get("container_selector") or ""),
+                    next_page_selector=str(payload.get("next_page_selector") or ""),
+                    max_pages=int(payload.get("max_pages", 5) or 5),
+                )
             return {
                 "ok": True,
                 **generate_pagination_scrape_flow(
@@ -1915,7 +1945,7 @@ def create_local_api_router(
 
     asset_store_db = sys_root / "global_assets.sqlite3"
     url_gate = UrlProtocolSecurityGate(secret_key="astron-local-url-gate")
-    video_recorder = ExecutionVideoRecorder(max_frames=30)
+    video_recorder = getattr(manager, "video_recorder", None) or ExecutionVideoRecorder(max_frames=30)
 
     @router.get("/assets/list")
     def assets_list(env: str = "") -> dict[str, Any]:
@@ -2315,7 +2345,7 @@ def create_local_api_router(
             process_name=str(payload.get("process_name") or ""),
         )
 
-    alarm_engine = OpsAlarmEngine(sys_root / "ops_alarms.json")
+    alarm_engine = getattr(manager, "alarm_engine", None) or OpsAlarmEngine(sys_root / "ops_alarms.json")
     flow_migrator = FlowSchemaMigrator(backup_dir=sys_root / "migration_backups")
     agent_guard = AgentHardDenyGuard()
     session_journal = AgentSessionJournal(sys_root / "agent_journals")
@@ -3226,8 +3256,10 @@ def create_local_api_router(
     def agent_memory_ops(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         from astronverse.runner.agent_intelligence import AgentMemoryStore
 
-        base = Path(bundle_root) if bundle_root else (Path.home() / ".astron-rpa")
-        store = AgentMemoryStore(base / "agent_memory.sqlite3")
+        store = getattr(manager, "memory_store", None)
+        if store is None:
+            base = Path(bundle_root) if bundle_root else (Path.home() / ".astron-rpa")
+            store = AgentMemoryStore(base / "agent_memory.sqlite3")
         action = str(payload.get("action") or "recall").strip().lower()
         try:
             if action == "remember":

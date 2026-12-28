@@ -140,9 +140,13 @@ def test_ie_browser_batch_document_ai_image_ai_and_ooxml_atomics(tmp_path: Path)
     assert DocumentWriteExt.polish_document(text="你好，，   世界！！") == "你好， 世界！"
     notes = DocumentWriteExt.organize_notes(notes="TODO 完成上线\n需求边界待确认？\n核心架构稳定")
     assert len(notes["action_items"]) == 1 and len(notes["open_questions"]) == 1
-    assert len(DocumentWriteExt.sentence_expand(text="推进自动化")) > 20
+    with pytest.raises(RuntimeError, match="LLM API key"):
+        DocumentWriteExt.sentence_expand(text="推进自动化")
+    assert len(DocumentWriteExt.sentence_expand(text="推进自动化", allow_offline_template=True)) > 20
     assert len(DocumentWriteExt.sentence_reduce(text="这是一段非常长的测试文本。" * 20, max_chars=40)) <= 40
-    assert "# 星辰RPA规划" in DocumentWriteExt.theme_expand(theme="星辰RPA规划", sections=3)
+    with pytest.raises(RuntimeError, match="LLM API key"):
+        DocumentWriteExt.theme_expand(theme="星辰RPA规划", sections=3)
+    assert "# 星辰RPA规划" in DocumentWriteExt.theme_expand(theme="星辰RPA规划", sections=3, allow_offline_template=True)
 
     # 4. ImageAiExt requires API key by default; explicit opt-in offline placeholder works cleanly
     img_path = tmp_path / "card.png"

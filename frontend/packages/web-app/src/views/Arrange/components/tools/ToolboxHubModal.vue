@@ -2022,6 +2022,81 @@ const phase21ExcelPath = ref('')
 const phase21AppletId = ref('approval-board')
 const phase21SkillWorkDir = ref('')
 
+const visualFormTitle = ref('审批确认对话框')
+const visualFormFields = ref<Array<{ name: string, label: string, type: string, required: boolean, placeholder: string, optionsText: string }>>([
+  { name: 'order_no', label: '订单编号', type: 'text', required: true, placeholder: '请输入订单号', optionsText: '' },
+  { name: 'action', label: '审批结果', type: 'select', required: true, placeholder: '', optionsText: '同意,驳回,转交' },
+])
+const visualFormPreviewHtml = ref('')
+
+function addVisualFormField() {
+  visualFormFields.value.push({
+    name: `field_${visualFormFields.value.length + 1}`,
+    label: `字段 ${visualFormFields.value.length + 1}`,
+    type: 'text',
+    required: false,
+    placeholder: '',
+    optionsText: '',
+  })
+}
+
+function removeVisualFormField(idx: number) {
+  visualFormFields.value.splice(idx, 1)
+}
+
+function moveVisualFormField(idx: number, delta: number) {
+  const next = idx + delta
+  if (next < 0 || next >= visualFormFields.value.length)
+    return
+  const [item] = visualFormFields.value.splice(idx, 1)
+  visualFormFields.value.splice(next, 0, item)
+}
+
+async function compileVisualForm() {
+  try {
+    const schema = {
+      title: visualFormTitle.value.trim() || '自定义表单',
+      fields: visualFormFields.value.map(f => ({
+        name: f.name.trim() || 'field',
+        label: f.label.trim() || f.name,
+        type: f.type,
+        required: f.required,
+        placeholder: f.placeholder,
+        options: f.optionsText ? f.optionsText.split(/[,，]/).map(s => s.trim()).filter(Boolean) : undefined,
+      })),
+    }
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/form-designer/compile'), { schema, output_var: 'form_data' })
+    visualFormPreviewHtml.value = String(res.data?.html_preview || '')
+    coworkOutput.value = JSON.stringify(res.data, null, 2)
+    message.success('表单已编译为 RPA 对话框节点并生成实时预览')
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '表单编译失败')
+  }
+}
+
+async function openAppletSandboxWindow() {
+  const aid = phase21AppletId.value.trim() || 'approval-board'
+  const entry = phase21SkillWorkDir.value.trim() || ''
+  const elec = (window as any).electron?.ipcRenderer
+  if (!elec) {
+    message.warning('请在 Electron 桌面端内打开独立沙箱微应用窗口')
+    return
+  }
+  try {
+    const res = await elec.invoke('applet-window-open', {
+      appletId: aid,
+      title: `Astron Applet · ${aid}`,
+      entryPath: entry || `${aid}/index.html`,
+    })
+    coworkOutput.value = JSON.stringify(res, null, 2)
+    message.success(`已在沙箱窗口启动微应用: ${aid}`)
+  }
+  catch (e: any) {
+    message.error(e?.message || '打开沙箱微应用失败（请填写有效的 HTML 入口路径）')
+  }
+}
+
 async function handlePhase21Action(action: 'excel_audit' | 'email_draft' | 'humanize' | 'analytics' | 'applet_list' | 'applet_register' | 'applet_kv' | 'applet_db' | 'applet_delete' | 'skill_promote') {
   try {
     if (action === 'excel_audit') {
@@ -3754,9 +3829,44 @@ watch(open, (v) => {
               <a-button size="small" @click="handlePhase21Action('applet_db')">
                 DB 读写
               </a-button>
+              <a-button size="small" type="primary" @click="openAppletSandboxWindow()">
+                沙箱窗打开
+              </a-button>
               <a-button size="small" danger @click="handlePhase21Action('applet_delete')">
                 删除应用
               </a-button>
+            </div>
+            <div class="p-2 border rounded flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="font-medium text-xs">可视化交互表单设计器（实时预览 &amp; 一键编译对话节点）</span>
+                <div class="flex gap-1">
+                  <a-button size="small" @click="addVisualFormField">
+                    + 新增字段
+                  </a-button>
+                  <a-button size="small" type="primary" @click="compileVisualForm">
+                    编译并预览
+                  </a-button>
+                </div>
+              </div>
+              <a-input v-model:value="visualFormTitle" size="small" placeholder="对话框标题" />
+              <div v-for="(fld, idx) in visualFormFields" :key="idx" class="flex flex-wrap gap-1 items-center">
+                <a-input v-model:value="fld.name" size="small" placeholder="字段名" style="width: 90px" />
+                <a-input v-model:value="fld.label" size="small" placeholder="显示标签" style="width: 100px" />
+                <a-select v-model:value="fld.type" size="small" style="width: 92px">
+                  <a-select-option value="text">文本</a-select-option>
+                  <a-select-option value="number">数字</a-select-option>
+                  <a-select-option value="select">下拉</a-select-option>
+                  <a-select-option value="date">日期</a-select-option>
+                  <a-select-option value="checkbox">勾选</a-select-option>
+                  <a-select-option value="textarea">多行</a-select-option>
+                </a-select>
+                <a-input v-if="fld.type === 'select'" v-model:value="fld.optionsText" size="small" placeholder="选项(逗号分隔)" style="width: 120px" />
+                <a-checkbox v-model:checked="fld.required">必填</a-checkbox>
+                <a-button size="small" @click="moveVisualFormField(idx, -1)">↑</a-button>
+                <a-button size="small" @click="moveVisualFormField(idx, 1)">↓</a-button>
+                <a-button size="small" danger @click="removeVisualFormField(idx)">删</a-button>
+              </div>
+              <iframe v-if="visualFormPreviewHtml" :srcdoc="visualFormPreviewHtml" sandbox="" class="w-full h-36 border rounded bg-white" />
             </div>
             <div class="flex gap-2">
               <a-input v-model:value="phase21SkillWorkDir" size="small" placeholder="Skill 工作副本目录路径" />

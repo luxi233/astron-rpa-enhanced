@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import email
+import email.header
 import fnmatch
+import imaplib
 import pathlib
 import uuid
 from collections.abc import Callable
@@ -41,6 +44,13 @@ class EmailArrivalTrigger:
     sender_contains: str = ""
     subject_contains: str = ""
     require_attachment: bool = False
+    imap_host: str = ""
+    imap_port: int = 993
+    username: str = ""
+    password: str = ""
+    folder: str = "INBOX"
+    use_ssl: bool = True
+    seen_uids: set[str] = field(default_factory=set)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -51,6 +61,10 @@ class EmailArrivalTrigger:
             "sender_contains": self.sender_contains,
             "subject_contains": self.subject_contains,
             "require_attachment": self.require_attachment,
+            "imap_configured": bool(self.imap_host and self.username),
+            "imap_host": self.imap_host,
+            "folder": self.folder,
+            "seen_count": len(self.seen_uids),
         }
 
 
@@ -139,6 +153,12 @@ class EventTriggerManager:
         sender_contains: str = "",
         subject_contains: str = "",
         require_attachment: bool = False,
+        imap_host: str = "",
+        imap_port: int = 993,
+        username: str = "",
+        password: str = "",
+        folder: str = "INBOX",
+        use_ssl: bool = True,
     ) -> dict[str, Any]:
         tid = f"et_{uuid.uuid4().hex[:10]}"
         trig = EmailArrivalTrigger(
@@ -148,9 +168,110 @@ class EventTriggerManager:
             sender_contains=sender_contains,
             subject_contains=subject_contains,
             require_attachment=require_attachment,
+            imap_host=str(imap_host or "").strip(),
+            imap_port=int(imap_port or 993),
+            username=str(username or "").strip(),
+            password=str(password or ""),
+            folder=str(folder or "INBOX").strip() or "INBOX",
+            use_ssl=bool(use_ssl),
         )
         self._email_triggers[tid] = trig
         return trig.to_dict()
+
+    @staticmethod
+    def _decode_mime(raw: str) -> str:
+        parts = email.header.decode_header(raw or "")
+        out: list[str] = []
+        for chunk, enc in parts:
+            if isinstance(chunk, bytes):
+                out.append(chunk.decode(enc or "utf-8", errors="replace"))
+            else:
+                out.append(str(chunk))
+        return "".join(out)
+
+    @classmethod
+    def _fetch_unseen_imap_messages(cls, trig: EmailArrivalTrigger) -> list[dict[str, Any]]:
+        conn: imaplib.IMAP4 | None = None
+        try:
+            conn = (
+                imaplib.IMAP4_SSL(trig.imap_host, trig.imap_port, timeout=10)
+                if trig.use_ssl
+                else imaplib.IMAP4(trig.imap_host, trig.imap_port, timeout=10)
+            )
+            conn.login(trig.username, trig.password)
+            conn.select(trig.folder, readonly=True)
+            typ, data = conn.uid("search", None, "UNSEEN")
+            if typ != "OK" or not data or not data[0]:
+                return []
+            uids = [u.decode("ascii", errors="ignore") for u in data[0].split() if u]
+            messages: list[dict[str, Any]] = []
+            for uid in uids[-20:]:
+                if uid in trig.seen_uids:
+                    continue
+                ftyp, fdata = conn.uid("fetch", uid, "(RFC822)")
+                if ftyp != "OK" or not fdata or not isinstance(fdata[0], tuple):
+                    continue
+                msg = email.message_from_bytes(fdata[0][1])
+                has_att = any(
+                    part.get_content_disposition() == "attachment"
+                    for part in msg.walk()
+                    if not part.is_multipart()
+                )
+                messages.append(
+                    {
+                        "uid": uid,
+                        "sender": cls._decode_mime(msg.get("From", "")),
+                        "subject": cls._decode_mime(msg.get("Subject", "")),
+                        "has_attachment": has_att,
+                    }
+                )
+            return messages
+        except Exception:
+            return []
+        finally:
+            if conn is not None:
+                try:
+                    conn.logout()
+                except Exception:
+                    pass
+
+    def poll_email_triggers(
+        self,
+        trigger_id: str | None = None,
+        _imap_fetcher: Callable[[EmailArrivalTrigger], list[dict[str, Any]]] | None = None,
+    ) -> list[dict[str, Any]]:
+        """Poll all IMAP-configured email triggers for unseen messages and dispatch matching flows."""
+        targets = (
+            [self._email_triggers[trigger_id]]
+            if trigger_id and trigger_id in self._email_triggers
+            else list(self._email_triggers.values())
+        )
+        fetcher = _imap_fetcher if _imap_fetcher is not None else self._fetch_unseen_imap_messages
+        fired: list[dict[str, Any]] = []
+        for trig in targets:
+            if not trig.imap_host or not trig.username:
+                continue
+            for msg in fetcher(trig):
+                uid = str(msg.get("uid") or "")
+                if uid and uid in trig.seen_uids:
+                    continue
+                if uid:
+                    trig.seen_uids.add(uid)
+                sender = str(msg.get("sender", "")).lower()
+                subject = str(msg.get("subject", "")).lower()
+                has_att = bool(msg.get("has_attachment", False))
+                if trig.sender_contains and trig.sender_contains.lower() not in sender:
+                    continue
+                if trig.subject_contains and trig.subject_contains.lower() not in subject:
+                    continue
+                if trig.require_attachment and not has_att:
+                    continue
+                payload = {"trigger_id": trig.trigger_id, "trigger_name": trig.name, "email": dict(msg)}
+                dispatch_res = None
+                if self._dispatch_fn is not None:
+                    dispatch_res = self._dispatch_fn(trig.flow_id, payload, "email_arrival")
+                fired.append({"trigger_id": trig.trigger_id, "flow_id": trig.flow_id, "email": msg, "result": dispatch_res})
+        return fired
 
     def evaluate_email_message(self, message: dict[str, Any]) -> list[dict[str, Any]]:
         sender = str(message.get("sender", "")).lower()

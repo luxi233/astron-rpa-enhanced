@@ -148,11 +148,18 @@ class DocumentWriteExt:
             atomicMg.param("target_ratio", types="Float", required=False),
             atomicMg.param("api_base", types="Str", required=False, level=AtomicLevel.ADVANCED),
             atomicMg.param("api_key", types="Str", required=False, level=AtomicLevel.ADVANCED),
+            atomicMg.param("allow_offline_template", types="Bool", required=False, level=AtomicLevel.ADVANCED),
         ],
         outputList=[atomicMg.param("expanded_text", types="Str")],
     )
-    def sentence_expand(text: str, target_ratio: float = 1.8, api_base: str = "", api_key: str = "") -> str:
-        """Expand a short sentence or paragraph with richer detail and context."""
+    def sentence_expand(
+        text: str,
+        target_ratio: float = 1.8,
+        api_base: str = "",
+        api_key: str = "",
+        allow_offline_template: bool = False,
+    ) -> str:
+        """Expand a short sentence or paragraph via LLM API (raises unless allow_offline_template=True when offline)."""
         llm = _call_openai_chat(
             f"请将以下内容扩写至约 {target_ratio:.1f} 倍长度，补充背景与执行细节：\n\n{text}",
             api_base=api_base,
@@ -160,6 +167,11 @@ class DocumentWriteExt:
         )
         if llm:
             return llm.strip()
+        if not allow_offline_template:
+            raise RuntimeError(
+                "DocumentWriteExt.sentence_expand requires an OpenAI-compatible LLM API key "
+                "(set ASTRON_LLM_BASE_URL + ASTRON_LLM_API_KEY). Pass allow_offline_template=True only for local template scaffolding."
+            )
         base = (text or "").strip()
         if not base:
             return ""
@@ -205,11 +217,18 @@ class DocumentWriteExt:
             atomicMg.param("sections", types="Int", required=False),
             atomicMg.param("api_base", types="Str", required=False, level=AtomicLevel.ADVANCED),
             atomicMg.param("api_key", types="Str", required=False, level=AtomicLevel.ADVANCED),
+            atomicMg.param("allow_offline_template", types="Bool", required=False, level=AtomicLevel.ADVANCED),
         ],
         outputList=[atomicMg.param("outline_markdown", types="Str")],
     )
-    def theme_expand(theme: str, sections: int = 4, api_base: str = "", api_key: str = "") -> str:
-        """Expand a single topic/theme into a structured multi-section outline."""
+    def theme_expand(
+        theme: str,
+        sections: int = 4,
+        api_base: str = "",
+        api_key: str = "",
+        allow_offline_template: bool = False,
+    ) -> str:
+        """Expand a single topic/theme into a multi-section outline via LLM API (raises unless allow_offline_template=True when offline)."""
         n = max(2, min(int(sections), 10))
         llm = _call_openai_chat(
             f"请围绕主题「{theme}」扩写一份包含 {n} 个章节的结构化 Markdown 大纲与要点。",
@@ -218,6 +237,11 @@ class DocumentWriteExt:
         )
         if llm:
             return llm.strip()
+        if not allow_offline_template:
+            raise RuntimeError(
+                "DocumentWriteExt.theme_expand requires an OpenAI-compatible LLM API key "
+                "(set ASTRON_LLM_BASE_URL + ASTRON_LLM_API_KEY). Pass allow_offline_template=True only for local outline scaffolding."
+            )
         default_titles = ["背景与目标", "核心方案设计", "实施步骤与里程碑", "风险控制与验收标准", "成本与收益评估", "后续演进规划"]
         chosen = default_titles[:n]
         lines = [f"# {theme}", ""]

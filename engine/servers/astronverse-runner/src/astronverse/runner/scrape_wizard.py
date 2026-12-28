@@ -142,3 +142,130 @@ def generate_pagination_scrape_flow(
         "pagination_mode": "scroll" if scroll_load else ("next_button" if next_page_selector.strip() else "single_page"),
         "nodes": nodes,
     }
+
+
+LIVE_SCRAPE_PICKER_JS = r"""
+(() => {
+  if (window.__astronScrapePickerInstalled) return { installed: true };
+  window.__astronScrapePickerInstalled = true;
+  const box = document.createElement('div');
+  box.id = 'astron-scrape-highlight';
+  box.style.cssText = 'position:fixed;pointer-events:none;z-index:2147483646;border:2px solid #10b981;background:rgba(16,185,129,0.12);transition:all 60ms;';
+  document.documentElement.appendChild(box);
+  const cssPath = (el) => {
+    const parts = [];
+    let cur = el;
+    while (cur && cur.nodeType === 1 && parts.length < 6) {
+      let seg = cur.tagName.toLowerCase();
+      let idx = 1, sib = cur.previousElementSibling;
+      while (sib) { if (sib.tagName === cur.tagName) idx++; sib = sib.previousElementSibling; }
+      seg += ':nth-of-type(' + idx + ')';
+      parts.unshift(seg);
+      cur = cur.parentElement;
+    }
+    return parts.join(' > ');
+  };
+  document.addEventListener('mousemove', (e) => {
+    const r = e.target && e.target.getBoundingClientRect ? e.target.getBoundingClientRect() : null;
+    if (!r) return;
+    box.style.left = r.left + 'px'; box.style.top = r.top + 'px';
+    box.style.width = r.width + 'px'; box.style.height = r.height + 'px';
+  }, true);
+  document.addEventListener('click', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const sel = cssPath(e.target);
+    const txt = (e.target.innerText || e.target.textContent || '').trim().slice(0, 120);
+    if (typeof window.__astronScrapePick === 'function') {
+      window.__astronScrapePick({ selector: sel, text: txt, tag: e.target.tagName.toLowerCase() });
+    }
+  }, true);
+  return { installed: true };
+})()
+"""
+
+
+def start_live_cdp_scrape_picker(browser_session_id: str) -> dict[str, Any]:
+    """Inject an interactive green highlight-and-click element picker into a live ControlledBrowser CDP page."""
+    from astronverse.browser.core.cdp_backend import _DEFAULT_MANAGER
+
+    sess = _DEFAULT_MANAGER.get(browser_session_id)
+    page = sess.page
+    picks: list[dict[str, Any]] = []
+
+    def _on_pick(item: dict[str, Any]) -> dict[str, Any]:
+        picks.append(dict(item or {}))
+        inferred = infer_similar_selector([p["selector"] for p in picks if p.get("selector")])
+        return {"pick_count": len(picks), "inferred": inferred}
+
+    if hasattr(page, "expose_function"):
+        try:
+            page.expose_function("__astronScrapePick", _on_pick)
+        except Exception:
+            pass
+    page.evaluate(LIVE_SCRAPE_PICKER_JS)
+    return {"ok": True, "live": True, "browser_session_id": browser_session_id, "picks": picks}
+
+
+def scrape_paginated_live_cdp(
+    browser_session_id: str,
+    fields: list[dict[str, Any]],
+    container_selector: str = "",
+    next_page_selector: str = "",
+    max_pages: int = 5,
+) -> dict[str, Any]:
+    """Execute live multi-page structured data scraping directly on a ControlledBrowser CDP session."""
+    import json as _json
+    from astronverse.browser.core.cdp_backend import _DEFAULT_MANAGER
+
+    sess = _DEFAULT_MANAGER.get(browser_session_id)
+    page = sess.page
+    all_rows: list[dict[str, Any]] = []
+    pages_scraped = 0
+    cap = max(1, min(int(max_pages), 50))
+
+    extract_js = (
+        "(() => {\n"
+        f"  const containerSel = {_json.dumps(container_selector)};\n"
+        f"  const fields = {_json.dumps(fields, ensure_ascii=False)};\n"
+        "  const roots = containerSel ? Array.from(document.querySelectorAll(containerSel)) : [document];\n"
+        "  if (containerSel) {\n"
+        "    return roots.map(root => {\n"
+        "      const row = {};\n"
+        "      for (const f of fields) {\n"
+        "        const el = f.selector ? root.querySelector(f.selector) : root;\n"
+        "        row[f.name] = el ? (f.attr && f.attr !== 'text' ? (el.getAttribute(f.attr) || '') : (el.innerText || el.textContent || '').trim()) : '';\n"
+        "      }\n"
+        "      return row;\n"
+        "    });\n"
+        "  }\n"
+        "  const cols = fields.map(f => Array.from(document.querySelectorAll(f.selector)).map(el => (f.attr && f.attr !== 'text' ? (el.getAttribute(f.attr) || '') : (el.innerText || el.textContent || '').trim())));\n"
+        "  const maxLen = Math.max(0, ...cols.map(c => c.length));\n"
+        "  const rows = [];\n"
+        "  for (let i = 0; i < maxLen; i++) {\n"
+        "    const row = {};\n"
+        "    fields.forEach((f, idx) => { row[f.name] = cols[idx][i] || ''; });\n"
+        "    rows.push(row);\n"
+        "  }\n"
+        "  return rows;\n"
+        "})()"
+    )
+
+    for _ in range(cap):
+        batch = page.evaluate(extract_js) or []
+        if isinstance(batch, list):
+            all_rows.extend(batch)
+        pages_scraped += 1
+        if not next_page_selector.strip() or pages_scraped >= cap:
+            break
+        nxt = page.locator(next_page_selector.strip())
+        if nxt.count() == 0:
+            break
+        nxt.first.click()
+
+    return {
+        "ok": True,
+        "live": True,
+        "pages_scraped": pages_scraped,
+        "row_count": len(all_rows),
+        "rows": all_rows,
+    }

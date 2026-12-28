@@ -18,6 +18,8 @@ from typing import Any
 
 from astronverse.local_mcp.catalog import AtomicCatalog, AtomicCatalogBuilder
 from astronverse.local_mcp.flow_schema import FlowBuilder, FlowSpec
+from astronverse.runner.agent_intelligence import AgentMemoryStore, AutoReviewEngine
+from astronverse.runner.alarm_engine import OpsAlarmEngine
 from astronverse.runner.error_translator import ErrorTranslator, StatusBannerState
 from astronverse.runner.execution_control_ops import ExecutionPauseController
 from astronverse.runner.hitl_form import (
@@ -26,6 +28,7 @@ from astronverse.runner.hitl_form import (
     PendingFormSpec,
     set_current_hitl_channel,
 )
+from astronverse.runner.shadow_finale_ops import ExecutionVideoRecorder
 from astronverse.runner.stuck_watchdog import ExecutionStuckWatchdog
 from astronverse.runner.studio_governance import RuntimeDiagnosticsEngine
 from astronverse.runner.turn_ledger import CanonicalTurnLedger, ErrorEnvelope
@@ -118,6 +121,8 @@ class ExecutionRecord:
     pending_form: dict[str, Any] | None = None
     turn_id: str = ""
     friendly_error: dict[str, Any] | None = None
+    review_report: dict[str, Any] | None = None
+    replay_gif_path: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
@@ -338,6 +343,9 @@ class LocalExecutionManager:
         stuck_watchdog: ExecutionStuckWatchdog | None = None,
         turn_ledger: CanonicalTurnLedger | None = None,
         diagnostics_engine: RuntimeDiagnosticsEngine | None = None,
+        alarm_engine: OpsAlarmEngine | None = None,
+        video_recorder: ExecutionVideoRecorder | None = None,
+        memory_store: AgentMemoryStore | None = None,
     ):
         self.repo = repo
         self.catalog = catalog if catalog is not None else AtomicCatalogBuilder().build()
@@ -361,6 +369,21 @@ class LocalExecutionManager:
             diagnostics_engine
             if diagnostics_engine is not None
             else RuntimeDiagnosticsEngine(self.log_dir / "diagnostics.sqlite3")
+        )
+        self.alarm_engine = (
+            alarm_engine
+            if alarm_engine is not None
+            else OpsAlarmEngine(self.log_dir / "ops_alarms.json")
+        )
+        self.video_recorder = (
+            video_recorder
+            if video_recorder is not None
+            else ExecutionVideoRecorder(max_frames=30)
+        )
+        self.memory_store = (
+            memory_store
+            if memory_store is not None
+            else AgentMemoryStore(self.log_dir / "agent_memory.sqlite3")
         )
         self._lock = threading.Lock()
         self._flow_locks: dict[str, threading.Lock] = {}
@@ -420,6 +443,7 @@ class LocalExecutionManager:
         use_virtual_desktop: bool = False,
         trigger_type: str = "api",
         trigger_name: str = "",
+        record_video: bool = False,
     ) -> ExecutionRecord:
         flow_dir = self.repo.get_flow_dir(flow_id)
         entry_script = self._prepare_entry_script(flow_dir)
@@ -536,6 +560,8 @@ class LocalExecutionManager:
                         level="running",
                         visible=True,
                     )
+                    if record_video:
+                        self._try_capture_frame(exec_id)
 
                 mod_name = f"_astron_local_flow_{exec_id}"
                 spec = importlib.util.spec_from_file_location(mod_name, str(entry_script))
@@ -557,6 +583,26 @@ class LocalExecutionManager:
                     record.state = ExecutionState.SUCCEEDED
                     record.finished_at = time.time()
                     done_steps = record.steps_completed
+                try:
+                    review = AutoReviewEngine.review_delivery(
+                        task_goal=f"flow:{flow_id}",
+                        execution_log=f"completed {done_steps} steps",
+                    )
+                    with self._lock:
+                        record.review_report = review
+                except Exception:
+                    pass
+                try:
+                    self.memory_store.remember(
+                        f"flow_last_run:{flow_id}",
+                        f"succeeded in {done_steps} steps",
+                        category="execution",
+                        tags=["flow", "succeeded", flow_id],
+                    )
+                except Exception:
+                    pass
+                if record_video:
+                    self._try_export_replay_gif(exec_id, record)
                 if turn_id:
                     try:
                         self.turn_ledger.finish_turn(turn_id, status="completed")
@@ -605,6 +651,28 @@ class LocalExecutionManager:
                     )
                 except Exception:
                     pass
+                try:
+                    self.alarm_engine.evaluate_event(
+                        event_type="flow_failed",
+                        flow_id=flow_id,
+                        message=str(translated.get("friendly_message") or exc),
+                        details={"execution_id": exec_id, "step_id": cur_step},
+                        dispatch=True,
+                    )
+                except Exception:
+                    pass
+                try:
+                    self.memory_store.remember(
+                        f"flow_last_error:{flow_id}",
+                        f"step={cur_step} error={exc.__class__.__name__}: {str(exc)[:180]}",
+                        category="failure",
+                        tags=["flow", "failed", flow_id],
+                    )
+                except Exception:
+                    pass
+                if record_video:
+                    self._try_capture_frame(exec_id)
+                    self._try_export_replay_gif(exec_id, record)
                 if turn_id:
                     try:
                         self.turn_ledger.finish_turn(turn_id, status="failed", error_envelope=envelope)
@@ -645,6 +713,34 @@ class LocalExecutionManager:
                 gate.stop()
                 thread.join(timeout=2.0)
         return record
+
+    def _try_capture_frame(self, execution_id: str) -> bool:
+        """Capture a screenshot frame from an active ControlledBrowser CDP session for execution replay."""
+        try:
+            from astronverse.browser.core.cdp_backend import _DEFAULT_MANAGER
+
+            with _DEFAULT_MANAGER._lock:
+                sessions = list(_DEFAULT_MANAGER._sessions.values())
+            if sessions:
+                sess = sessions[-1]
+                raw = sess.page.screenshot()
+                if isinstance(raw, (bytes, bytearray)) and raw:
+                    self.video_recorder.push_frame_bytes(execution_id, bytes(raw))
+                    return True
+        except Exception:
+            pass
+        return False
+
+    def _try_export_replay_gif(self, execution_id: str, record: ExecutionRecord) -> None:
+        try:
+            gif_out = self.log_dir / "replays" / f"{execution_id}.gif"
+            gif_out.parent.mkdir(parents=True, exist_ok=True)
+            res = self.video_recorder.export_replay_gif(execution_id=execution_id, output_path=gif_out)
+            if res.get("ok") and res.get("output_path"):
+                with self._lock:
+                    record.replay_gif_path = str(res["output_path"])
+        except Exception:
+            pass
 
     def _persist_record(self, record: ExecutionRecord) -> None:
         try:

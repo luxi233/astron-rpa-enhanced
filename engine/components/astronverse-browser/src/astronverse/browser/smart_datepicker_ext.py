@@ -189,3 +189,81 @@ class SmartDatePickerExt:
             "js_fast_path": js_fast_path,
             "calendar_steps": start_plan["steps"] + (end_plan["steps"] if end_plan else []),
         }
+
+    @staticmethod
+    @atomicMg.atomic(
+        "SmartDatePickerExt",
+        inputList=[
+            atomicMg.param("session_id", types="Str"),
+            atomicMg.param("target_date", types="Str"),
+            atomicMg.param("framework", types="Str", required=False),
+            atomicMg.param("current_ym", types="Str", required=False),
+            atomicMg.param("range_end_date", types="Str", required=False),
+            atomicMg.param("input_selector", types="Str", required=False),
+            atomicMg.param("prefer_fast_path", types="Bool", required=False),
+        ],
+        outputList=[atomicMg.param("exec_result", types="Dict")],
+    )
+    def execute_smart_date_picker(
+        session_id: str,
+        target_date: str,
+        framework: str = "antd",
+        current_ym: str = "",
+        range_end_date: str = "",
+        input_selector: str = "",
+        prefer_fast_path: bool = True,
+    ) -> dict[str, Any]:
+        """Execute multi-framework web date selection live on a ControlledBrowser CDP session."""
+        from astronverse.browser.core.cdp_backend import _DEFAULT_MANAGER
+
+        plan = SmartDatePickerExt.select_smart_date(
+            target_date=target_date,
+            framework=framework,
+            current_ym=current_ym,
+            range_end_date=range_end_date,
+            input_selector=input_selector,
+        )
+        sess = _DEFAULT_MANAGER.get(session_id)
+        page = sess.page
+
+        if prefer_fast_path:
+            applied = bool(page.evaluate(plan["js_fast_path"]))
+            if applied:
+                return {
+                    "ok": True,
+                    "live": True,
+                    "method": "js_fast_path",
+                    "framework": plan["framework"],
+                    "start_iso": plan["start_iso"],
+                    "end_iso": plan["end_iso"],
+                }
+
+        # Live UI click execution of calendar navigation steps
+        executed_clicks = 0
+        for step in plan["calendar_steps"]:
+            sel = str(step.get("selector") or "")
+            if not sel:
+                continue
+            times = max(1, int(step.get("count", 1)))
+            day_text = step.get("text")
+            for _ in range(times):
+                if day_text:
+                    loc = page.locator(sel).filter(has_text=str(day_text))
+                    if loc.count() > 0:
+                        loc.first.click()
+                        executed_clicks += 1
+                else:
+                    loc = page.locator(sel)
+                    if loc.count() > 0:
+                        loc.first.click()
+                        executed_clicks += 1
+
+        return {
+            "ok": executed_clicks > 0,
+            "live": True,
+            "method": "calendar_ui_clicks",
+            "executed_clicks": executed_clicks,
+            "framework": plan["framework"],
+            "start_iso": plan["start_iso"],
+            "end_iso": plan["end_iso"],
+        }

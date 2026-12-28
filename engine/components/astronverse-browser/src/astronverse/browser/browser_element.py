@@ -86,12 +86,36 @@ def _try_silent_self_heal(browser_obj: Browser, element_data: WebPick) -> bool:
                 best_score = sc
                 best_cand = cand
 
-        if best_cand is not None and best_score >= 0.72:
+        if best_cand is None or best_score < 0.72:
+            # Secondary multi-attribute fingerprint fallback via ElementHealer
+            from astronverse.browser.element_healer import ElementHealer
+
+            fp = ElementHealer.make_element_fingerprint(
+                element_info={
+                    "tag": anchor_tag,
+                    "text": anchor_text,
+                    "id": anchor_attrs.get("id", ""),
+                    "name": anchor_attrs.get("name", ""),
+                    "aria_label": anchor_attrs.get("aria-label", ""),
+                    "placeholder": anchor_attrs.get("placeholder", ""),
+                }
+            )
+            norm_cands = [
+                {**c, "css_selector": c.get("suggested_selector") or c.get("css_selector") or ""}
+                for c in candidates
+                if isinstance(c, dict)
+            ]
+            eh = ElementHealer.heal_element_selector(fingerprint=fp, candidates=norm_cands, min_score=0.65)
+            if eh.get("healed") and eh.get("healed_selector"):
+                best_cand = {"suggested_selector": eh["healed_selector"]}
+                best_score = float(eh.get("best_score", 0.65))
+
+        if best_cand is not None and best_score >= 0.65:
             repaired_css = str(best_cand["suggested_selector"])
             path_cfg["cssSelector"] = repaired_css
             path_cfg["checkType"] = "css"
             logger.info(
-                f"[SmartLocator] 网页元素静默自愈成功 (score={best_score:.2f}): {anchor_text!r} -> {repaired_css}"
+                f"[SmartLocator/ElementHealer] 网页元素静默自愈成功 (score={best_score:.2f}): {anchor_text!r} -> {repaired_css}"
             )
             return bool(
                 BrowserElement.wait_element(
