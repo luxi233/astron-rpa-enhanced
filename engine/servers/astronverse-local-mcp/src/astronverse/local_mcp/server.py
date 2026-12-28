@@ -837,6 +837,74 @@ def _tool_defs() -> list[dict[str, Any]]:
                 },
             },
         },
+        {
+            "name": "astron_error_diagnose",
+            "description": "Capture an error-time redacted variable snapshot, classify root cause, and generate structured fix suggestions/diff.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["capture", "list", "resolve"], "default": "capture"},
+                    "execution_id": {"type": "string", "default": ""},
+                    "flow_id": {"type": "string", "default": ""},
+                    "step_id": {"type": "string", "default": ""},
+                    "error_message": {"type": "string", "default": ""},
+                    "variables": {"type": "object", "default": {}},
+                    "record_id": {"type": "string", "default": ""},
+                    "resolution_note": {"type": "string", "default": ""},
+                    "db_path": {"type": "string", "default": ""},
+                },
+                "required": ["action"],
+            },
+        },
+        {
+            "name": "astron_flow_search_refs",
+            "description": "Search blocks/variables across flows, trace all symbol references, or detect and clean orphan variables/selectors.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["search", "references", "orphans"], "default": "search"},
+                    "query": {"type": "string", "default": ""},
+                    "scope": {"type": "string", "default": "all"},
+                    "symbol_name": {"type": "string", "default": ""},
+                    "flow_spec": {"type": "object", "default": {}},
+                    "flows": {"type": "object", "default": {}},
+                    "clean": {"type": "boolean", "default": False},
+                },
+                "required": ["action"],
+            },
+        },
+        {
+            "name": "astron_flow_version_diff",
+            "description": "Publish semantic local flow snapshots, list version history, compute node-level structural diff, or roll back to a version.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["publish", "list", "diff", "rollback"], "default": "list"},
+                    "flow_id": {"type": "string", "default": ""},
+                    "flow_spec": {"type": "object", "default": {}},
+                    "version": {"type": "string", "default": ""},
+                    "from_version": {"type": "string", "default": ""},
+                    "to_version": {"type": "string", "default": ""},
+                    "changelog": {"type": "string", "default": ""},
+                    "db_path": {"type": "string", "default": ""},
+                },
+                "required": ["action"],
+            },
+        },
+        {
+            "name": "astron_cache_clean",
+            "description": "Audit and safely reclaim disk space from aged execution logs, GIF replays, stuck dumps, crash bundles, and uploads.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "workspace_root": {"type": "string"},
+                    "keep_days": {"type": "number", "default": 7.0},
+                    "dry_run": {"type": "boolean", "default": True},
+                    "categories": {"type": "array", "items": {"type": "string"}},
+                },
+                "required": ["workspace_root"],
+            },
+        },
     ]
 
 
@@ -1588,6 +1656,75 @@ class LocalMCPServer:
 
             stacks = capture_all_thread_stacks(max_frames=int(args.get("max_frames", 40)))
             return {"ok": True, "thread_count": len(stacks), "threads": stacks}
+        if name == "astron_error_diagnose":
+            from astronverse.runner.studio_governance import RuntimeDiagnosticsEngine
+
+            db = Path(str(args.get("db_path") or (Path.home() / ".astron-rpa" / "diagnostics.sqlite3")))
+            eng = RuntimeDiagnosticsEngine(db)
+            act = str(args.get("action") or "capture").strip().lower()
+            if act == "capture":
+                return eng.capture_error_snapshot(
+                    execution_id=str(args.get("execution_id") or ""),
+                    flow_id=str(args.get("flow_id") or ""),
+                    step_id=str(args.get("step_id") or ""),
+                    error_message=str(args.get("error_message") or ""),
+                    variables=dict(args.get("variables") or {}),
+                )
+            if act == "list":
+                recs = eng.list_records(limit=30)
+                return {"ok": True, "count": len(recs), "records": recs}
+            if act == "resolve":
+                return eng.mark_resolved(str(args.get("record_id") or ""), str(args.get("resolution_note") or ""))
+            raise ValueError(f"Unsupported diagnose action: {act}")
+        if name == "astron_flow_search_refs":
+            from astronverse.local_mcp.flow_inspector import (
+                find_orphan_resources,
+                find_references,
+                search_flow_blocks,
+            )
+
+            act = str(args.get("action") or "search").strip().lower()
+            if act == "search":
+                flows = dict(args.get("flows") or {})
+                if not flows and args.get("flow_spec"):
+                    flows = {"flow": dict(args["flow_spec"])}
+                return search_flow_blocks(flows, str(args.get("query") or ""), scope=str(args.get("scope") or "all"))
+            if act == "references":
+                return find_references(dict(args.get("flow_spec") or {}), str(args.get("symbol_name") or ""))
+            if act == "orphans":
+                return find_orphan_resources(dict(args.get("flow_spec") or {}), clean=bool(args.get("clean", False)))
+            raise ValueError(f"Unsupported flow_search_refs action: {act}")
+        if name == "astron_flow_version_diff":
+            from astronverse.runner.studio_governance import FlowVersionStore
+
+            db = Path(str(args.get("db_path") or (Path.home() / ".astron-rpa" / "flow_versions.sqlite3")))
+            vs = FlowVersionStore(db)
+            act = str(args.get("action") or "list").strip().lower()
+            fid = str(args.get("flow_id") or "")
+            if act == "publish":
+                return vs.publish_snapshot(
+                    flow_id=fid,
+                    flow_spec=dict(args.get("flow_spec") or {}),
+                    version=str(args.get("version") or ""),
+                    changelog=str(args.get("changelog") or ""),
+                )
+            if act == "list":
+                items = vs.list_versions(flow_id=fid)
+                return {"ok": True, "count": len(items), "versions": items}
+            if act == "diff":
+                return vs.diff_versions(fid, str(args.get("from_version") or ""), str(args.get("to_version") or ""))
+            if act == "rollback":
+                return vs.rollback_version(fid, str(args.get("version") or ""))
+            raise ValueError(f"Unsupported version action: {act}")
+        if name == "astron_cache_clean":
+            from astronverse.runner.studio_governance import DiskCacheGovernance
+
+            return DiskCacheGovernance.scan_and_clean(
+                workspace_root=str(args["workspace_root"]),
+                categories=args.get("categories"),
+                keep_days=float(args.get("keep_days", 7.0)),
+                dry_run=bool(args.get("dry_run", True)),
+            )
         raise ValueError(f"Unknown tool: {name}")
 
     def handle_jsonrpc(self, message: dict[str, Any]) -> dict[str, Any] | None:

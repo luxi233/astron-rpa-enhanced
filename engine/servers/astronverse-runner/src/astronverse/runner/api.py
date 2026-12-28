@@ -29,6 +29,11 @@ from astronverse.runner.enterprise_ops import (
 )
 from astronverse.runner.shadow_finale_ops import ExecutionVideoRecorder, UrlProtocolSecurityGate
 from astronverse.runner.stuck_watchdog import ExecutionStuckWatchdog
+from astronverse.runner.studio_governance import (
+    DiskCacheGovernance,
+    FlowVersionStore,
+    RuntimeDiagnosticsEngine,
+)
 from astronverse.runner.event_triggers import EventTriggerManager
 from astronverse.runner.form_designer import compile_form_to_atomic_and_html, validate_form_submission
 from astronverse.runner.im_bot_triggers import IMBotTriggerManager
@@ -1993,6 +1998,96 @@ def create_local_api_router(
         from astronverse.local_mcp.copilot_workflows import explain_flow_spec
 
         return explain_flow_spec(dict(payload.get("flow_spec") or {}), catalog=catalog)
+
+    diag_engine = RuntimeDiagnosticsEngine(sys_root / "diagnostics.sqlite3")
+    version_store = FlowVersionStore(sys_root / "flow_versions.sqlite3")
+
+    @router.post("/diagnostics/capture")
+    def diagnostics_capture(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        return diag_engine.capture_error_snapshot(
+            execution_id=str(payload.get("execution_id") or ""),
+            flow_id=str(payload.get("flow_id") or ""),
+            step_id=str(payload.get("step_id") or ""),
+            error_message=str(payload.get("error_message") or ""),
+            variables=dict(payload.get("variables") or {}),
+            dom_context=str(payload.get("dom_context") or ""),
+        )
+
+    @router.get("/diagnostics/list")
+    def diagnostics_list(limit: int = 30) -> dict[str, Any]:
+        items = diag_engine.list_records(limit=limit)
+        return {"ok": True, "count": len(items), "records": items}
+
+    @router.post("/diagnostics/resolve")
+    def diagnostics_resolve(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        return diag_engine.mark_resolved(
+            record_id=str(payload.get("record_id") or ""),
+            resolution_note=str(payload.get("resolution_note") or ""),
+        )
+
+    @router.post("/flow-tools/search")
+    def flow_tools_search(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.local_mcp.flow_inspector import search_flow_blocks
+
+        flows = dict(payload.get("flows") or {})
+        if not flows and payload.get("flow_spec"):
+            flows = {"current": dict(payload["flow_spec"])}
+        try:
+            return search_flow_blocks(flows, str(payload.get("query") or ""), scope=str(payload.get("scope") or "all"))
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/flow-tools/references")
+    def flow_tools_references(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.local_mcp.flow_inspector import find_references
+
+        try:
+            return find_references(dict(payload.get("flow_spec") or {}), str(payload.get("symbol_name") or ""))
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/flow-tools/orphans")
+    def flow_tools_orphans(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.local_mcp.flow_inspector import find_orphan_resources
+
+        return find_orphan_resources(dict(payload.get("flow_spec") or {}), clean=bool(payload.get("clean", False)))
+
+    @router.post("/versions/publish")
+    def versions_publish(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return version_store.publish_snapshot(
+                flow_id=str(payload.get("flow_id") or ""),
+                flow_spec=dict(payload.get("flow_spec") or {}),
+                version=str(payload.get("version") or ""),
+                changelog=str(payload.get("changelog") or ""),
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.get("/versions/list")
+    def versions_list(flow_id: str = "") -> dict[str, Any]:
+        items = version_store.list_versions(flow_id=flow_id)
+        return {"ok": True, "count": len(items), "versions": items}
+
+    @router.post("/versions/diff")
+    def versions_diff(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return version_store.diff_versions(
+                flow_id=str(payload.get("flow_id") or ""),
+                from_version=str(payload.get("from_version") or ""),
+                to_version=str(payload.get("to_version") or ""),
+            )
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+
+    @router.post("/system/cache/clean")
+    def system_cache_clean(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        return DiskCacheGovernance.scan_and_clean(
+            workspace_root=sys_root,
+            categories=payload.get("categories"),
+            keep_days=float(payload.get("keep_days", 7.0)),
+            dry_run=bool(payload.get("dry_run", True)),
+        )
 
     if mcp_server is not None:
         gateway = LocalRobotAgentGateway(mcp_server=mcp_server, manager=manager, repo=repo, sandbox=sandbox)

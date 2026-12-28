@@ -884,3 +884,13 @@ atomic:
     comment: 生成适配多前端框架的单日期或日期区间 React/Vue 响应式注入脚本与日历点击执行计划
     icon: click-element-web
     path: *id001
+  AiJudgmentAssocExt.intelligent_judgment:
+    title: AI 智能业务条件判断
+    comment: 根据自然语言条件、页面文本或结构化上下文输出布尔决策、置信度与命中依据，直接驱动流程分支
+    icon: chrome
+    path: *id001
+  AiJudgmentAssocExt.get_associated_elements:
+    title: 相对锚点关联元素定位
+    comment: 通过稳定标签文本向左/右/上/下/父级/同级推算关联控件 XPath，彻底解决动态 ID 表单定位难题
+    icon: click-element-web
+    path: *id001

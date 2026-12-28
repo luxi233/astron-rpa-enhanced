@@ -114,6 +114,12 @@ const databookSheets = ref<any[]>([])
 const newSheetName = ref('Orders')
 const newSheetRowJson = ref('["ORD-001", 199.0]')
 const watchdogInfo = ref<any>(null)
+const diagRecords = ref<any[]>([])
+const flowVersions = ref<any[]>([])
+const flowSearchQuery = ref('')
+const flowRefSymbol = ref('')
+const versionChangelog = ref('日常稳定版本快照')
+const cacheKeepDays = ref(7)
 
 // Tab 5: Built-in Browser & Mobile Visual Element Picker
 const browserInfo = ref<any>(null)
@@ -771,7 +777,7 @@ async function exportBuiltinSkills() {
 // --- Tab 4: History, HITL, UV/MCP, Ops ---
 async function loadHistoryAndOps() {
   try {
-    const [hRes, uvRes, arRes, lkRes, wsRes, qRes, htRes, dbRes, wdRes] = await Promise.allSettled([
+    const [hRes, uvRes, arRes, lkRes, wsRes, qRes, htRes, dbRes, wdRes, dgRes, vrRes] = await Promise.allSettled([
       axios.post(apiUrl('/scheduler/local-api/v1/executions/history'), { limit: 30 }),
       axios.get(apiUrl('/scheduler/local-api/v1/runtime/uv/status')),
       axios.get(apiUrl('/scheduler/local-api/v1/system/autorun/status')),
@@ -781,6 +787,8 @@ async function loadHistoryAndOps() {
       axios.get(apiUrl('/scheduler/local-api/v1/system/health/telemetry')),
       axios.get(apiUrl('/scheduler/local-api/v1/databook/sheets')),
       axios.get(apiUrl('/scheduler/local-api/v1/watchdog/status')),
+      axios.get(apiUrl('/scheduler/local-api/v1/diagnostics/list')),
+      axios.get(apiUrl('/scheduler/local-api/v1/versions/list')),
     ])
     if (hRes.status === 'fulfilled')
       execHistory.value = hRes.value.data?.executions || []
@@ -802,6 +810,10 @@ async function loadHistoryAndOps() {
       databookSheets.value = dbRes.value.data?.sheets || []
     if (wdRes.status === 'fulfilled')
       watchdogInfo.value = wdRes.value.data || null
+    if (dgRes.status === 'fulfilled')
+      diagRecords.value = dgRes.value.data?.records || []
+    if (vrRes.status === 'fulfilled')
+      flowVersions.value = vrRes.value.data?.versions || []
   }
   catch {
     // ignore
@@ -1299,6 +1311,116 @@ async function handleWatchdogAction(scan: boolean) {
   }
 }
 
+async function handleDiagnosticsAction(action: 'capture' | 'resolve', recordId = '') {
+  try {
+    if (action === 'capture') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/diagnostics/capture'), {
+        execution_id: videoExecId.value.trim() || 'demo_exec',
+        flow_id: currentPid() || 'demo_flow',
+        step_id: 'step_1',
+        error_message: 'ElementNotFound: button#submit',
+        variables: { order_no: 'ORD-2026', api_token: 'secret-token' },
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+      message.success(`已捕获错误快照并归因：${res.data?.category || 'unknown'}`)
+    }
+    else {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/diagnostics/resolve'), {
+        record_id: recordId || diagRecords.value[0]?.record_id || '',
+        resolution_note: '已在工具箱确认修复',
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+      message.success('已标记诊断记录为已解决')
+    }
+    await loadHistoryAndOps()
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || 'AI 报错诊断操作失败')
+  }
+}
+
+async function handleFlowGovernance(action: 'search' | 'references' | 'orphans') {
+  const sampleFlow = {
+    variables: { order_no: 'ORD-1', unused_var: 0 },
+    steps: [{ id: 's1', atomic: 'DataBookExt.append_row', inputs: { val: '{{order_no}}' } }],
+  }
+  try {
+    let res: any
+    if (action === 'search') {
+      res = await axios.post(apiUrl('/scheduler/local-api/v1/flow-tools/search'), {
+        flow_spec: sampleFlow,
+        query: flowSearchQuery.value.trim() || 'order_no',
+      })
+    }
+    else if (action === 'references') {
+      res = await axios.post(apiUrl('/scheduler/local-api/v1/flow-tools/references'), {
+        flow_spec: sampleFlow,
+        symbol_name: flowRefSymbol.value.trim() || 'order_no',
+      })
+    }
+    else {
+      res = await axios.post(apiUrl('/scheduler/local-api/v1/flow-tools/orphans'), {
+        flow_spec: sampleFlow,
+        clean: false,
+      })
+    }
+    copilotSpecOutput.value = JSON.stringify(res.data, null, 2)
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '工程检索/引用分析失败')
+  }
+}
+
+async function handleFlowVersionAction(action: 'publish' | 'diff') {
+  const fid = currentPid() || 'demo_flow'
+  try {
+    if (action === 'publish') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/versions/publish'), {
+        flow_id: fid,
+        flow_spec: { steps: [{ id: 's1', atomic: 'DataBookExt.create_sheet' }] },
+        changelog: versionChangelog.value.trim() || 'snapshot',
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+      message.success(`已发布本地版本快照 v${res.data?.version}`)
+      await loadHistoryAndOps()
+    }
+    else {
+      const vList = flowVersions.value.filter(v => v.flow_id === fid)
+      if (vList.length < 2) {
+        message.warning('当前流程至少需要 2 个版本快照才能执行 Diff')
+        return
+      }
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/versions/diff'), {
+        flow_id: fid,
+        from_version: vList[1].version,
+        to_version: vList[0].version,
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+    }
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '版本快照/对比失败')
+  }
+}
+
+async function handleDiskCacheClean(dryRun: boolean) {
+  try {
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/system/cache/clean'), {
+      keep_days: cacheKeepDays.value,
+      dry_run: dryRun,
+    })
+    opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+    message.success(
+      dryRun
+        ? `扫描完成：总计 ${res.data?.total_size_mb} MB，可释放 ${res.data?.reclaimable_mb} MB`
+        : `已安全清理 ${res.data?.deleted_files} 个过期缓存文件`,
+    )
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '磁盘缓存治理失败')
+  }
+}
+
 async function handleBrowserUseSnapshot() {
   try {
     const res = await axios.post(apiUrl('/scheduler/local-api/v1/browser/use/snapshot'), { max_elements: 100 })
@@ -1536,6 +1658,24 @@ watch(open, (v) => {
             </a-button>
           </div>
           <a-textarea v-if="copilotSpecOutput" :value="copilotSpecOutput" :rows="5" readonly class="font-mono text-xs" />
+          <div class="p-2 border rounded flex flex-col gap-1.5 text-xs">
+            <div class="font-medium">
+              全局指令检索 · 引用追踪 · 孤儿资源体检
+            </div>
+            <div class="flex gap-1.5">
+              <a-input v-model:value="flowSearchQuery" size="small" placeholder="全局检索指令/参数关键词" />
+              <a-button size="small" @click="handleFlowGovernance('search')">
+                全局搜索
+              </a-button>
+              <a-input v-model:value="flowRefSymbol" size="small" placeholder="变量/元素名" />
+              <a-button size="small" @click="handleFlowGovernance('references')">
+                查引用
+              </a-button>
+              <a-button size="small" @click="handleFlowGovernance('orphans')">
+                查孤儿资源
+              </a-button>
+            </div>
+          </div>
           <a-textarea v-if="reviewReport" :value="reviewReport" :rows="6" readonly class="font-mono text-xs" />
           <a-textarea v-if="flowSchemaJson" :value="flowSchemaJson" :rows="3" readonly class="font-mono text-xs" />
 
@@ -2223,6 +2363,47 @@ watch(open, (v) => {
                 </a-button>
                 <a-button size="small" type="primary" @click="handleWatchdogAction(true)">
                   执行卡死巡检 & 抓栈
+                </a-button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="p-2 border rounded flex flex-col gap-1.5">
+              <div class="font-medium">
+                AI 报错快照 & 根因诊断（{{ diagRecords.length }} 条记录）
+              </div>
+              <div class="flex gap-1">
+                <a-button size="small" type="primary" @click="handleDiagnosticsAction('capture')">
+                  捕获并归因演练
+                </a-button>
+                <a-button size="small" :disabled="!diagRecords.length" @click="handleDiagnosticsAction('resolve')">
+                  标记最新已解决
+                </a-button>
+              </div>
+            </div>
+            <div class="p-2 border rounded flex flex-col gap-1.5">
+              <div class="font-medium">
+                本地流程版本快照（{{ flowVersions.length }} 个）& 磁盘缓存清理
+              </div>
+              <div class="flex gap-1">
+                <a-input v-model:value="versionChangelog" size="small" placeholder="版本变更说明" />
+                <a-button size="small" @click="handleFlowVersionAction('publish')">
+                  打快照
+                </a-button>
+                <a-button size="small" @click="handleFlowVersionAction('diff')">
+                  版本 Diff
+                </a-button>
+              </div>
+              <div class="flex gap-1 items-center">
+                <span>保留</span>
+                <a-input-number v-model:value="cacheKeepDays" size="small" :min="0" :max="365" style="width: 60px" />
+                <span>天</span>
+                <a-button size="small" @click="handleDiskCacheClean(true)">
+                  扫描占用
+                </a-button>
+                <a-button size="small" danger @click="handleDiskCacheClean(false)">
+                  安全清理
                 </a-button>
               </div>
             </div>
