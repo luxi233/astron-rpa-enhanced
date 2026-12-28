@@ -428,5 +428,11 @@
   },
   "PdfExt.save_pages_as_images": {
     "title": "Save PDF Pages As Images (Xinchuang)"
+  },
+  "PdfRedactionExt.redact_pdf_patterns": {
+    "title": "Physical PDF Redaction (Irreversible)"
+  },
+  "PdfRedactionExt.audit_pdf_sensitive_text": {
+    "title": "Audit PDF Sensitive Text (Pre-Flight)"
   }
 }

@@ -8,6 +8,7 @@ from astronverse.actionlib.tree import treeMg
 from astronverse.baseline.config.config import load_config
 from astronverse.pdf.pdf import PDF
 from astronverse.pdf.pdf_ext import PdfExt
+from astronverse.pdf.pdf_redaction_ext import PdfRedactionExt
 
 LANGS = ("zh_CN", "en_US")
 
@@ -17,6 +18,7 @@ if __name__ == "__main__":
     config.set_config_file("config.yaml")
     atomicMg.register(PDF, version=version)
     atomicMg.register(PdfExt, version=version)
+    atomicMg.register(PdfRedactionExt, version=version)
     atomicMg.meta()
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

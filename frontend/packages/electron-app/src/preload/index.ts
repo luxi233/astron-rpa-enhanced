@@ -18,6 +18,7 @@ const ALLOWED_IPC_CHANNELS = new Set<string>([
   'open-in-browser',
   'open-path',
   'path-join',
+  'power-resume',
   'quit-and-install-updates',
   'read-file',
   'save-file',

@@ -428,5 +428,11 @@
   },
   "PdfExt.save_pages_as_images": {
     "title": "将PDF指定页另存为图片(支持信创)"
+  },
+  "PdfRedactionExt.redact_pdf_patterns": {
+    "title": "PDF 物理不可逆涂黑脱敏"
+  },
+  "PdfRedactionExt.audit_pdf_sensitive_text": {
+    "title": "PDF 敏感信息预检扫描"
   }
 }

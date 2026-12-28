@@ -1,4 +1,4 @@
-import { app, ipcMain, protocol, session } from 'electron'
+import { app, BrowserWindow, ipcMain, powerMonitor, protocol, session } from 'electron'
 import path from 'node:path'
 
 import type { W2WType } from '../types'
@@ -233,7 +233,19 @@ else {
     }
   });
   // 在Electron完成初始化时被触发
-  app.whenReady().then(ready).catch((err) => {
+  app.whenReady().then(async () => {
+    await ready()
+    const notifyPowerResume = (eventName: string) => {
+      logger.info(`Power monitor event received: ${eventName}; notifying open windows to recover connections`)
+      for (const win of BrowserWindow.getAllWindows()) {
+        if (!win.isDestroyed()) {
+          win.webContents.send('power-resume', { event: eventName, timestamp: Date.now() })
+        }
+      }
+    }
+    powerMonitor.on('resume', () => notifyPowerResume('resume'))
+    powerMonitor.on('unlock-screen', () => notifyPowerResume('unlock-screen'))
+  }).catch((err) => {
     logger.error('app ready error', err.toString())
   })
 }

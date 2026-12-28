@@ -2206,10 +2206,18 @@ async function handlePhase23Action(
 const phase24KbQuery = ref('')
 const phase24WatchDir = ref('')
 const phase24ScreenImg = ref('')
+const phase25PdfPath = ref('')
 
-async function handlePhase24Action(action: 'kb_search' | 'kb_list' | 'turns_list' | 'file_poll' | 'screen_cond' | 'keepalive_on' | 'keepalive_off' | 'lock_state') {
+async function handlePhase24Action(action: 'kb_search' | 'kb_list' | 'turns_list' | 'file_poll' | 'screen_cond' | 'keepalive_on' | 'keepalive_off' | 'lock_state' | 'pdf_audit') {
   try {
-    if (action === 'kb_search') {
+    if (action === 'pdf_audit') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/pdf/redact'), {
+        action: 'audit',
+        pdf_path: phase25PdfPath.value.trim(),
+      })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'kb_search') {
       const q = phase24KbQuery.value.trim()
       const res = await axios.post(apiUrl('/scheduler/local-api/v1/knowledge/ops'), q ? { action: 'search', query: q } : { action: 'list' })
       coworkOutput.value = JSON.stringify(res.data, null, 2)
@@ -3787,6 +3795,12 @@ watch(open, (v) => {
               <a-input v-model:value="phase24ScreenImg" size="small" placeholder="截图路径（IF 屏幕视觉条件）" />
               <a-button size="small" @click="handlePhase24Action('screen_cond')">
                 视觉条件断言
+              </a-button>
+            </div>
+            <div class="flex gap-2">
+              <a-input v-model:value="phase25PdfPath" size="small" placeholder="PDF 文件路径（物理脱敏预检）" />
+              <a-button size="small" @click="handlePhase24Action('pdf_audit')">
+                PDF 敏感信息预检
               </a-button>
             </div>
           </div>

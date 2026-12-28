@@ -131,3 +131,15 @@ atomic:
     icon: pdf-page-to-image
     path:
     - /atomicTree/document/document.PDF
+  PdfRedactionExt.redact_pdf_patterns:
+    comment: "按身份证/手机号/邮箱/银行卡或自定义关键词物理擦除 @{pdf_path} 底层文字并涂黑输出至 @{output_path}"
+    title: PDF 物理不可逆涂黑脱敏
+    icon: pdf-extract-page
+    path:
+    - /atomicTree/document/document.PDF
+  PdfRedactionExt.audit_pdf_sensitive_text:
+    comment: "只读预扫描 @{pdf_path} 中的敏感信息命中页码与掩码摘要（不外泄原文）"
+    title: PDF 敏感信息预检扫描
+    icon: pdf-extract-page
+    path:
+    - /atomicTree/document/document.PDF

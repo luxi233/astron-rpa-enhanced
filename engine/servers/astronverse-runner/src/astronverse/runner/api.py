@@ -3328,6 +3328,32 @@ def create_local_api_router(
             return ScreenKeepAliveExt.disable_screen_keep_alive()
         return ScreenKeepAliveExt.detect_screen_lock_state()
 
+    # ── Phase 25: Physical PDF Redaction & Sensitive Text Audit ──
+    @router.post("/pdf/redact")
+    def pdf_redaction_ops(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.pdf.pdf_redaction_ext import PdfRedactionExt
+
+        action = str(payload.get("action") or "audit").strip().lower()
+        try:
+            if action == "redact":
+                return PdfRedactionExt.redact_pdf_patterns(
+                    pdf_path=str(payload.get("pdf_path") or ""),
+                    output_path=str(payload.get("output_path") or ""),
+                    keywords=payload.get("keywords") or "",
+                    preset_rules=payload.get("preset_rules") or "cn_id,cn_phone,email,bank_card",
+                    regex_patterns=payload.get("regex_patterns") or "",
+                    fill_color=str(payload.get("fill_color") or "black"),
+                )
+            return PdfRedactionExt.audit_pdf_sensitive_text(
+                pdf_path=str(payload.get("pdf_path") or ""),
+                preset_rules=payload.get("preset_rules") or "cn_id,cn_phone,email,bank_card",
+                keywords=payload.get("keywords") or "",
+            )
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
     if mcp_server is not None:
         gateway = LocalRobotAgentGateway(mcp_server=mcp_server, manager=manager, repo=repo, sandbox=sandbox)
         router.include_router(create_robot_agent_router(gateway), prefix="/agent", tags=["robot-agent"])

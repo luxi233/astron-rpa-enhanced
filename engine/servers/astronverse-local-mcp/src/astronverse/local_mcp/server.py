@@ -1588,6 +1588,22 @@ def _tool_defs() -> list[dict[str, Any]]:
                 },
             },
         },
+        {
+            "name": "astron_pdf_redact",
+            "description": "Pre-flight audit sensitive PII in a PDF or permanently scrub matched strings/regexes from the PDF content stream using PyMuPDF physical redaction.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["audit", "redact"], "default": "audit"},
+                    "pdf_path": {"type": "string"},
+                    "output_path": {"type": "string", "default": ""},
+                    "keywords": {"type": "string", "default": ""},
+                    "preset_rules": {"type": "string", "default": "cn_id,cn_phone,email,bank_card"},
+                    "fill_color": {"type": "string", "default": "black"},
+                },
+                "required": ["pdf_path"],
+            },
+        },
     ]
 
 
@@ -3137,6 +3153,22 @@ class LocalMCPServer:
             if act == "disable":
                 return ScreenKeepAliveExt.disable_screen_keep_alive()
             return ScreenKeepAliveExt.detect_screen_lock_state()
+        if name == "astron_pdf_redact":
+            from astronverse.pdf.pdf_redaction_ext import PdfRedactionExt
+
+            if str(args.get("action") or "audit").lower() == "redact":
+                return PdfRedactionExt.redact_pdf_patterns(
+                    pdf_path=str(args.get("pdf_path") or ""),
+                    output_path=str(args.get("output_path") or ""),
+                    keywords=args.get("keywords") or "",
+                    preset_rules=args.get("preset_rules") or "cn_id,cn_phone,email,bank_card",
+                    fill_color=str(args.get("fill_color") or "black"),
+                )
+            return PdfRedactionExt.audit_pdf_sensitive_text(
+                pdf_path=str(args.get("pdf_path") or ""),
+                preset_rules=args.get("preset_rules") or "cn_id,cn_phone,email,bank_card",
+                keywords=args.get("keywords") or "",
+            )
         raise ValueError(f"Unknown tool: {name}")
 
     def handle_jsonrpc(self, message: dict[str, Any]) -> dict[str, Any] | None:
