@@ -222,7 +222,7 @@ class PhotoshopExt:
                 f'var d=new ActionDescriptor();d.putPath(charIDToTypeID("null"),new File({escaped}));'
                 'executeAction(stringIDToTypeID("placedLayerReplaceContents"),d,DialogModes.NO);',
             )
-            setattr(layer, "image_path", str(img))
+            layer.image_path = str(img)
         return True
 
     @staticmethod
@@ -369,7 +369,7 @@ class PhotoshopExt:
                 'd.putObject(charIDToTypeID("T   "),stringIDToTypeID("solidColorLayer"),s);'
                 'executeAction(charIDToTypeID("setd"),d,DialogModes.NO);',
             )
-            setattr(layer, "fill_color", _rgb_to_hex((r, g, b)))
+            layer.fill_color = _rgb_to_hex((r, g, b))
         return True
 
     @staticmethod
@@ -404,11 +404,7 @@ class PhotoshopExt:
                 doc,
                 f'// set shape stroke width={float(stroke_width)} rgb={rgb} enabled={bool(enabled)}',
             )
-            setattr(
-                layer,
-                "stroke",
-                {"width": float(stroke_width), "color": _rgb_to_hex(rgb), "enabled": bool(enabled)},
-            )
+            layer.stroke = {"width": float(stroke_width), "color": _rgb_to_hex(rgb), "enabled": bool(enabled)}
         return True
 
     @staticmethod
@@ -513,7 +509,7 @@ class PhotoshopExt:
             layer = doc.place_image(str(img))
         else:
             layer = doc.artLayers.add()
-            setattr(layer, "image_path", str(img))
+            layer.image_path = str(img)
             escaped = json.dumps(str(img))
             _exec_js(
                 doc,
@@ -814,3 +810,118 @@ class PhotoshopExt:
             "scale_x_pct": round(scale_x, 2),
             "scale_y_pct": round(scale_y, 2),
         }
+
+    @staticmethod
+    @atomicMg.atomic(
+        "PhotoshopExt",
+        inputList=[
+            atomicMg.param("doc_or_app", types="Any"),
+            atomicMg.param("action_name", types="Str"),
+            atomicMg.param("action_set", types="Str"),
+        ],
+        outputList=[atomicMg.param("played", types="Bool")],
+    )
+    def play_action(doc_or_app: Any, action_name: str, action_set: str) -> bool:
+        """Execute a recorded Photoshop Action (``DoAction``) from an Action Set."""
+        app = getattr(doc_or_app, "application", None) or doc_or_app
+        if hasattr(app, "doAction"):
+            app.doAction(str(action_name), str(action_set))
+            return True
+        if hasattr(app, "DoAction"):
+            app.DoAction(str(action_name), str(action_set))
+            return True
+        escaped_name = json.dumps(str(action_name))
+        escaped_set = json.dumps(str(action_set))
+        _exec_js(doc_or_app, f"app.doAction({escaped_name}, {escaped_set});")
+        return True
+
+    @staticmethod
+    @atomicMg.atomic(
+        "PhotoshopExt",
+        inputList=[
+            atomicMg.param("doc", types="Any"),
+            atomicMg.param("layer_name", types="Str"),
+            atomicMg.param("replacement_image_path", types="Str"),
+        ],
+        outputList=[atomicMg.param("replaced", types="Bool")],
+    )
+    def replace_smart_object_contents(
+        doc: Any,
+        layer_name: str,
+        replacement_image_path: str,
+    ) -> bool:
+        """Replace a Smart Object layer's embedded contents via ``placedLayerReplaceContents``."""
+        img = Path(replacement_image_path).expanduser().resolve()
+        if not img.is_file():
+            raise FileNotFoundError(f"Replacement image not found: {img}")
+        layer, _ = _require_node(doc, layer_name, include_groups=False)
+        doc.activeLayer = layer
+        if hasattr(layer, "replace_contents"):
+            layer.replace_contents(str(img))
+            return True
+        escaped = json.dumps(str(img))
+        _exec_js(
+            doc,
+            f'var id = stringIDToTypeID("placedLayerReplaceContents");'
+            f'var desc = new ActionDescriptor();'
+            f'desc.putPath(charIDToTypeID("null"), new File({escaped}));'
+            f'executeAction(id, desc, DialogModes.NO);',
+        )
+        return True
+
+    @staticmethod
+    @atomicMg.atomic(
+        "PhotoshopExt",
+        inputList=[
+            atomicMg.param("doc", types="Any"),
+            atomicMg.param("output_dir", types="Str"),
+            atomicMg.param("image_format", types="Str", required=False),
+            atomicMg.param("quality", types="Int", required=False),
+            atomicMg.param("layer_names", types="List", required=False),
+        ],
+        outputList=[atomicMg.param("exported_files", types="List")],
+    )
+    def batch_export_web_images(
+        doc: Any,
+        output_dir: str,
+        image_format: str = "webp",
+        quality: int = 85,
+        layer_names: list[str] | None = None,
+    ) -> list[str]:
+        """Batch export layers or the active document to web-ready WebP / JPG / PNG files."""
+        fmt = str(image_format or "webp").strip().lower()
+        if fmt not in {"webp", "jpg", "jpeg", "png"}:
+            raise ValueError(f"Unsupported image_format '{image_format}'; use 'webp', 'jpg', or 'png'.")
+        ext = "jpg" if fmt in {"jpg", "jpeg"} else fmt
+        out_root = Path(output_dir).expanduser().resolve()
+        out_root.mkdir(parents=True, exist_ok=True)
+
+        targets = layer_names or [str(getattr(doc, "name", "document")).rsplit(".", 1)[0]]
+        exported: list[str] = []
+        for idx, name in enumerate(targets):
+            safe = "".join(c if c.isalnum() or c in "-_" else "_" for c in str(name)) or f"item_{idx}"
+            out_file = out_root / f"{safe}.{ext}"
+            if layer_names:
+                layer, _ = _require_node(doc, str(name), include_groups=True)
+                prev_vis = getattr(layer, "visible", True)
+                layer.visible = True
+                try:
+                    if ext == "webp":
+                        tmp_png = out_root / f"._tmp_{safe}.png"
+                        doc.saveAs(str(tmp_png), {"format": "png"}, True)
+                        if tmp_png.is_file():
+                            from PIL import Image
+
+                            with Image.open(tmp_png) as im:
+                                im.save(out_file, format="WEBP", quality=max(1, min(100, int(quality))))
+                            tmp_png.unlink(missing_ok=True)
+                        else:
+                            doc.saveAs(str(out_file), {"format": ext, "quality": int(quality)}, True)
+                    else:
+                        doc.saveAs(str(out_file), {"format": ext, "quality": int(quality)}, True)
+                finally:
+                    layer.visible = prev_vis
+            else:
+                doc.saveAs(str(out_file), {"format": ext, "quality": int(quality)}, True)
+            exported.append(str(out_file))
+        return exported

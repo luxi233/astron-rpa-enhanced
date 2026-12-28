@@ -59,3 +59,15 @@ atomic:
     icon: captcha-text
     path:
     - /atomicTreeExtend/ai/verify
+  CaptchaExt.recognize_offline_ddddocr:
+    comment: "无需联网或打码平台，使用本地 ddddocr 模型离线识别英数图文验证码"
+    title: 本地离线验证码识别(ddddocr)
+    icon: captcha-text
+    path:
+    - /atomicTreeExtend/ai/verify
+  CaptchaExt.detect_click_targets_ddddocr:
+    comment: "使用本地 ddddocr 目标检测模型离线定位点选验证码中的所有字符/图标坐标"
+    title: 本地离线点选目标检测(ddddocr)
+    icon: captcha-click
+    path:
+    - /atomicTreeExtend/ai/verify

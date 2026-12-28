@@ -43,6 +43,18 @@ atomic:
     icon: application
     path:
     - /atomicTreeExtend/office_collab/feishu
+  FeishuStream.parse_im_message_event:
+    title: 解析飞书长连接消息事件
+    comment: 解析飞书长连接收到的群聊/单聊消息内容、发送人与 @ 提及信息
+    icon: application
+    path:
+    - /atomicTreeExtend/office_collab/feishu
+  FeishuStream.parse_card_action_event:
+    title: 解析飞书卡片回调事件
+    comment: 解析飞书长连接收到的交互式卡片按钮点击事件与操作人
+    icon: application
+    path:
+    - /atomicTreeExtend/office_collab/feishu
   Feishu.bitable_list_tables:
     title: 列出飞书多维表格数据表
     comment: 列出飞书多维表格应用中的所有数据表

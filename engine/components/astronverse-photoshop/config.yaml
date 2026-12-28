@@ -173,3 +173,21 @@ atomic:
     icon: application
     path:
     - /atomicTreeExtend/industry/photoshop
+  PhotoshopExt.play_action:
+    comment: "执行 Photoshop 动作面板中已录制的指定动作（Action）"
+    title: 执行动作(Action)
+    icon: application
+    path:
+    - /atomicTreeExtend/industry/photoshop
+  PhotoshopExt.replace_smart_object_contents:
+    comment: "一键替换智能对象图层的嵌入图片内容，无需手动打开 PSB 文档"
+    title: 替换智能对象内容
+    icon: application
+    path:
+    - /atomicTreeExtend/industry/photoshop
+  PhotoshopExt.batch_export_web_images:
+    comment: "将文档或指定图层批量导出为电商 WebP/JPG/PNG 优化图片"
+    title: 批量套版导出网页图
+    icon: application
+    path:
+    - /atomicTreeExtend/industry/photoshop

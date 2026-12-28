@@ -23,3 +23,21 @@ atomic:
     icon: avatar-operations
     path:
     - /atomicTreeExtend/office_collab/wecom
+  WeComBotStream.parse_aibot_event:
+    title: 解析企微智能机器人事件
+    comment: 解析企业微信智能机器人 WebSocket 长连接收到的消息或卡片事件帧
+    icon: avatar-operations
+    path:
+    - /atomicTreeExtend/office_collab/wecom
+  WeComBotStream.build_stream_reply:
+    title: 构造企微流式回复消息
+    comment: 构造企业微信智能机器人流式 Markdown 回复（可选附带模板卡片）
+    icon: avatar-operations
+    path:
+    - /atomicTreeExtend/office_collab/wecom
+  WeComBotStream.build_template_card:
+    title: 构造企微交互模板卡片
+    comment: 构造企业微信智能机器人文本通知或按钮交互模板卡片
+    icon: avatar-operations
+    path:
+    - /atomicTreeExtend/office_collab/wecom

@@ -157,25 +157,41 @@ class AtomicCatalog:
         ]
         used = sum(len(line) + 1 for line in lines)
 
+        non_empty_comps: list[tuple[str, list[AtomicSpec]]] = []
         for comp in target_comps:
             comp_items = self._by_component.get(comp, [])
             if q:
                 comp_items = [it for it in comp_items if q in f"{it.atomic_id} {it.title} {it.docstring}".lower()]
-            if not comp_items:
-                continue
+            if comp_items:
+                non_empty_comps.append((comp, comp_items))
+
+        for comp_idx, (comp, comp_items) in enumerate(non_empty_comps):
+            remaining_comps = len(non_empty_comps) - comp_idx
+            remaining_budget = max_chars - used
+            comp_cap = (
+                max(600, remaining_budget // remaining_comps)
+                if components and remaining_comps > 1
+                else remaining_budget
+            )
             header = f"## {comp} ({len(comp_items)})"
             if used + len(header) + 2 > max_chars:
                 lines.append("... [truncated by max_chars budget]")
                 break
             lines.append(header)
             used += len(header) + 1
+            comp_used = len(header) + 1
             for item in comp_items:
                 row = item.compact_line()
                 if used + len(row) + 1 > max_chars:
                     lines.append("... [truncated by max_chars budget]")
                     return "\n".join(lines)
+                if components and remaining_comps > 1 and comp_used + len(row) + 1 > comp_cap:
+                    lines.append(f"... [{comp} truncated for multi-component budget]")
+                    used += len(lines[-1]) + 1
+                    break
                 lines.append(row)
                 used += len(row) + 1
+                comp_used += len(row) + 1
             lines.append("")
             used += 1
         return "\n".join(lines)

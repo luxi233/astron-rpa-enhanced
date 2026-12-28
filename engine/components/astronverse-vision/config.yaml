@@ -52,6 +52,13 @@ atomic:
     icon: business-license-recognition
     path:
     - /atomicTree/cv
+  OfflineOCR.recognize_image_multi_engine:
+    title: 多引擎离线文字识别(自动降级)
+    comment: 支持在 RapidOCR、微信本地 OCR、ddddocr 间切换或自动降级识别图片文本
+    icon: business-license-recognition
+    path:
+    - /atomicTreeExtend/ai/ocr
+    - /atomicTree/cv
   OfflineOCR.screen_contains_text:
     title: 判断屏幕包含文本
     comment: 通过离线 OCR 判断当前屏幕或截图是否包含指定文本

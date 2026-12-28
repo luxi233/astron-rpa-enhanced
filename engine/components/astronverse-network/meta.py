@@ -6,6 +6,7 @@ from astronverse.actionlib.config import config
 from astronverse.actionlib.locale import apply_locale, load_locale
 from astronverse.actionlib.tree import treeMg
 from astronverse.baseline.config.config import load_config
+from astronverse.network.curl_storage_ext import CurlStorageExt
 from astronverse.network.ftp import FTP
 from astronverse.network.network import Network
 from astronverse.network.push_ext import PushExt
@@ -21,6 +22,7 @@ if __name__ == "__main__":
     atomicMg.register(Network, group_key="Network", version=version)
     atomicMg.register(PushExt, version=version)
     atomicMg.register(SshTunnel, version=version)
+    atomicMg.register(CurlStorageExt, version=version)
     atomicMg.meta()
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

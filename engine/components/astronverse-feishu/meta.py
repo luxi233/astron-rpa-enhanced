@@ -8,6 +8,7 @@ from astronverse.actionlib.tree import treeMg
 from astronverse.baseline.config.config import load_config
 from astronverse.feishu.feishu import Feishu
 from astronverse.feishu.feishu_online_sheet import FeishuOnlineSheet
+from astronverse.feishu.ws_trigger import FeishuStream
 
 LANGS = ("zh_CN", "en_US")
 
@@ -16,6 +17,7 @@ if __name__ == "__main__":
     config.set_config_file("config.yaml")
     atomicMg.register(Feishu, version=version)
     atomicMg.register(FeishuOnlineSheet, version=version)
+    atomicMg.register(FeishuStream, version=version)
     atomicMg.meta()
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

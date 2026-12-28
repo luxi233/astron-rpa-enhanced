@@ -267,6 +267,17 @@ if errorlevel 1 (
 )
 echo Batch installation successful
 
+echo Pre-bundling lightweight commercial ecosystem packages (IM streams, PDF, cloud storage, offline captcha)...
+uv pip install --link-mode=copy --python "%PYTHON_CORE_DIR%\python.exe" websockets dingtalk-stream lark-oapi pymupdf qiniu -i https://pypi.tuna.tsinghua.edu.cn/simple
+if errorlevel 1 (
+    echo Warning: Some core ecosystem packages failed from mirror, retrying default PyPI...
+    uv pip install --link-mode=copy --python "%PYTHON_CORE_DIR%\python.exe" websockets dingtalk-stream lark-oapi pymupdf qiniu
+)
+uv pip install --link-mode=copy --python "%PYTHON_CORE_DIR%\python.exe" ddddocr photoshop-python-api -i https://pypi.tuna.tsinghua.edu.cn/simple 2>nul
+if errorlevel 1 (
+    echo Warning: Optional ecosystem packages (ddddocr/photoshop-python-api) skipped for this Python ABI
+)
+
 @REM ===========================================
 @REM Run build_meta.py to generate meta and tree
 @REM ===========================================

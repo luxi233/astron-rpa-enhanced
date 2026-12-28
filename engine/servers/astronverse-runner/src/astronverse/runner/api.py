@@ -13,6 +13,7 @@ from astronverse.local_mcp.flow_schema import FlowSpec
 from astronverse.local_mcp.server import LocalMCPServer, create_mcp_router
 from astronverse.runner.console_html import CONSOLE_HTML
 from astronverse.runner.event_triggers import EventTriggerManager
+from astronverse.runner.im_bot_triggers import IMBotTriggerManager
 from astronverse.runner.ipaas_vault import IPaaSCredentialVault
 from astronverse.runner.llm_hub import create_llm_hub_router
 from astronverse.runner.offline_designer import OfflineDesignerStore, create_offline_designer_router
@@ -829,6 +830,72 @@ def create_local_api_router(
         if not event_triggers.delete_trigger(req.trigger_id):
             raise HTTPException(status_code=404, detail=f"Event trigger '{req.trigger_id}' not found.")
         return {"ok": True, "trigger_id": req.trigger_id}
+
+    im_bots = IMBotTriggerManager(dispatch_fn=_dispatch_event_trigger)
+
+    @router.get("/triggers/im-bots/list", dependencies=[Depends(_guard_header)])
+    def list_im_bot_triggers() -> dict[str, Any]:
+        items = im_bots.list_bots()
+        return {"ok": True, "count": len(items), "bots": items}
+
+    @router.post("/triggers/im-bots/create")
+    def create_im_bot_trigger(payload: dict[str, Any] = Body(default_factory=dict), request: Request = None) -> dict[str, Any]:
+        if request is not None:
+            _verify_token(request, token_provider, payload.get("token"))
+        try:
+            bot = im_bots.create_bot(
+                platform=str(payload.get("platform") or ""),
+                name=str(payload.get("name") or ""),
+                flow_id=str(payload.get("flow_id") or ""),
+                app_id=str(payload.get("app_id") or ""),
+                app_secret=str(payload.get("app_secret") or ""),
+                keyword_prefix=str(payload.get("keyword_prefix") or ""),
+                reply_mode=str(payload.get("reply_mode") or "stream"),
+            )
+            return {"ok": True, "bot": bot}
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/triggers/im-bots/start")
+    def start_im_bot_trigger(payload: dict[str, Any] = Body(default_factory=dict), request: Request = None) -> dict[str, Any]:
+        if request is not None:
+            _verify_token(request, token_provider, payload.get("token"))
+        bid = str(payload.get("bot_trigger_id") or "")
+        try:
+            return {"ok": True, "bot": im_bots.start_bot(bid)}
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+
+    @router.post("/triggers/im-bots/stop")
+    def stop_im_bot_trigger(payload: dict[str, Any] = Body(default_factory=dict), request: Request = None) -> dict[str, Any]:
+        if request is not None:
+            _verify_token(request, token_provider, payload.get("token"))
+        bid = str(payload.get("bot_trigger_id") or "")
+        bot = im_bots.stop_bot(bid)
+        if bot is None:
+            raise HTTPException(status_code=404, detail=f"IM bot trigger '{bid}' not found.")
+        return {"ok": True, "bot": bot}
+
+    @router.post("/triggers/im-bots/delete")
+    def delete_im_bot_trigger(payload: dict[str, Any] = Body(default_factory=dict), request: Request = None) -> dict[str, Any]:
+        if request is not None:
+            _verify_token(request, token_provider, payload.get("token"))
+        bid = str(payload.get("bot_trigger_id") or "")
+        if not im_bots.delete_bot(bid):
+            raise HTTPException(status_code=404, detail=f"IM bot trigger '{bid}' not found.")
+        return {"ok": True, "bot_trigger_id": bid}
+
+    @router.post("/triggers/im-bots/test")
+    def test_im_bot_trigger(payload: dict[str, Any] = Body(default_factory=dict), request: Request = None) -> dict[str, Any]:
+        if request is not None:
+            _verify_token(request, token_provider, payload.get("token"))
+        bid = str(payload.get("bot_trigger_id") or "")
+        raw_event = payload.get("event") if isinstance(payload.get("event"), dict) else {"text": str(payload.get("text") or "")}
+        try:
+            res = im_bots.handle_incoming_event(bid, raw_event)
+            return {"ok": True, "dispatch": res}
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
 
     @router.post("/copilot/magic-step")
     def copilot_magic_step(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:

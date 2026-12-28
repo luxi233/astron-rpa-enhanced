@@ -456,6 +456,44 @@ def _tool_defs() -> list[dict[str, Any]]:
                 "required": ["skill_dir"],
             },
         },
+        {
+            "name": "astron_flow_patterns",
+            "description": "Search curated end-to-end RPA flow example patterns (browser, Excel, PDF, IM bots, OCR, Photoshop, database) for AI few-shot grounding.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string"},
+                    "category": {"type": "string"},
+                    "limit": {"type": "integer", "default": 5},
+                },
+            },
+        },
+        {
+            "name": "astron_excel_inspect",
+            "description": "Inspect a local Excel (.xlsx/.xlsm) or CSV file live to discover sheet names, headers, inferred column types, and sample rows before authoring a flow.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "file_path": {"type": "string"},
+                    "sheet_name": {"type": "string"},
+                    "max_rows": {"type": "integer", "default": 5},
+                    "max_cols": {"type": "integer", "default": 30},
+                },
+                "required": ["file_path"],
+            },
+        },
+        {
+            "name": "astron_datatable_inspect",
+            "description": "Inspect a local JSON or CSV DataTable file to inspect column schema, row count, and sample rows.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "file_path": {"type": "string"},
+                    "max_rows": {"type": "integer", "default": 5},
+                },
+                "required": ["file_path"],
+            },
+        },
     ]
 
 
@@ -920,6 +958,30 @@ class LocalMCPServer:
             from astronverse.runner.skills_manager import validate_skill_dir
 
             return validate_skill_dir(str(args["skill_dir"]))
+        if name == "astron_flow_patterns":
+            from astronverse.local_mcp.flow_patterns import search_flow_patterns
+
+            return search_flow_patterns(
+                query=str(args.get("query", "")),
+                category=str(args.get("category", "")),
+                limit=int(args.get("limit", 5)),
+            )
+        if name == "astron_excel_inspect":
+            from astronverse.local_mcp.flow_patterns import inspect_excel_workbook
+
+            return inspect_excel_workbook(
+                file_path=str(args["file_path"]),
+                sheet_name=str(args.get("sheet_name", "")),
+                max_rows=int(args.get("max_rows", 5)),
+                max_cols=int(args.get("max_cols", 30)),
+            )
+        if name == "astron_datatable_inspect":
+            from astronverse.local_mcp.flow_patterns import inspect_datatable_file
+
+            return inspect_datatable_file(
+                file_path=str(args["file_path"]),
+                max_rows=int(args.get("max_rows", 5)),
+            )
         raise ValueError(f"Unknown tool: {name}")
 
     def handle_jsonrpc(self, message: dict[str, Any]) -> dict[str, Any] | None:

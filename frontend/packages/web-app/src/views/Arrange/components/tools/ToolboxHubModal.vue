@@ -20,10 +20,16 @@ const magicCode = ref('')
 const magicSafe = ref<boolean | null>(null)
 const reviewReport = ref('')
 
-// Tab 2: Webhooks & PiP Virtual Desktop
+// Tab 2: Webhooks, IM Long-Connection Bots & PiP Virtual Desktop
 const webhooks = ref<any[]>([])
 const newWebhookName = ref('')
 const pipStatus = ref<any>(null)
+const imBots = ref<any[]>([])
+const newBotPlatform = ref('wecom')
+const newBotName = ref('')
+const newBotAppId = ref('')
+const newBotSecret = ref('')
+const newBotPrefix = ref('/run')
 
 // Tab 3: Built-in Browser & Mobile Visual Element Picker
 const browserInfo = ref<any>(null)
@@ -82,15 +88,70 @@ async function handleRunFlowReview() {
 
 async function loadWebhooksAndPip() {
   try {
-    const [whRes, pipRes] = await Promise.all([
+    const [whRes, pipRes, imRes] = await Promise.all([
       axios.post(apiUrl('/scheduler/local-api/v1/webhooks/list'), {}),
       axios.get(apiUrl('/scheduler/local-api/v1/pip/status')),
+      axios.get(apiUrl('/scheduler/local-api/v1/triggers/im-bots/list')),
     ])
     webhooks.value = whRes.data?.webhooks || []
     pipStatus.value = pipRes.data || null
+    imBots.value = imRes.data?.bots || []
   }
   catch {
     // ignore
+  }
+}
+
+async function createImBot() {
+  const pid = String(route.query?.projectId || (processStore as any)?.project?.id || '')
+  if (!pid) {
+    message.warning('未找到当前工程 ID')
+    return
+  }
+  if (!newBotAppId.value.trim() || !newBotSecret.value.trim()) {
+    message.warning('请填写 Bot/App ID 与 Secret')
+    return
+  }
+  try {
+    await axios.post(apiUrl('/scheduler/local-api/v1/triggers/im-bots/create'), {
+      platform: newBotPlatform.value,
+      name: newBotName.value.trim() || `${newBotPlatform.value}_bot`,
+      flow_id: pid,
+      app_id: newBotAppId.value.trim(),
+      app_secret: newBotSecret.value.trim(),
+      keyword_prefix: newBotPrefix.value.trim(),
+    })
+    newBotName.value = ''
+    newBotAppId.value = ''
+    newBotSecret.value = ''
+    message.success('IM 长连接机器人已创建（免公网 IP）')
+    await loadWebhooksAndPip()
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '创建 IM 机器人失败')
+  }
+}
+
+async function toggleImBot(bot: any) {
+  const endpoint = bot.status === 'running' ? '/scheduler/local-api/v1/triggers/im-bots/stop' : '/scheduler/local-api/v1/triggers/im-bots/start'
+  try {
+    await axios.post(apiUrl(endpoint), { bot_trigger_id: bot.bot_trigger_id })
+    message.success(bot.status === 'running' ? '已停止长连接' : '已启动长连接监听')
+    await loadWebhooksAndPip()
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '操作失败')
+  }
+}
+
+async function deleteImBot(botId: string) {
+  try {
+    await axios.post(apiUrl('/scheduler/local-api/v1/triggers/im-bots/delete'), { bot_trigger_id: botId })
+    message.success('已删除 IM 机器人')
+    await loadWebhooksAndPip()
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '删除失败')
   }
 }
 
@@ -252,7 +313,7 @@ watch(open, (v) => {
         </div>
       </a-tab-pane>
 
-      <a-tab-pane key="trigger_pip" tab="Webhook & 画中画">
+      <a-tab-pane key="trigger_pip" tab="触发器 & 画中画">
         <div class="flex flex-col gap-3 text-xs">
           <div class="flex items-center justify-between p-2 border rounded">
             <div>
@@ -264,6 +325,39 @@ watch(open, (v) => {
             <a-button type="primary" size="small" @click="runInPip">
               画中画运行当前流程
             </a-button>
+          </div>
+
+          <div class="p-2 border rounded flex flex-col gap-2">
+            <div class="font-medium">IM 免公网长连接机器人（企微智能机器人 / 钉钉 Stream / 飞书长连接）</div>
+            <div class="grid grid-cols-5 gap-1.5">
+              <a-select v-model:value="newBotPlatform" size="small">
+                <a-select-option value="wecom">企业微信</a-select-option>
+                <a-select-option value="dingtalk">钉钉 Stream</a-select-option>
+                <a-select-option value="feishu">飞书长连接</a-select-option>
+              </a-select>
+              <a-input v-model:value="newBotName" size="small" placeholder="机器人名称" />
+              <a-input v-model:value="newBotAppId" size="small" placeholder="Bot ID / App ID" />
+              <a-input-password v-model:value="newBotSecret" size="small" placeholder="Secret" />
+              <div class="flex gap-1">
+                <a-input v-model:value="newBotPrefix" size="small" placeholder="前缀 /run" />
+                <a-button size="small" type="primary" @click="createImBot">添加</a-button>
+              </div>
+            </div>
+            <div v-if="imBots.length" class="border-t pt-1.5 flex flex-col gap-1" style="max-height: 120px; overflow: auto">
+              <div v-for="b in imBots" :key="b.bot_trigger_id" class="flex items-center justify-between py-0.5 border-b">
+                <span>
+                  [{{ b.platform }}] <b>{{ b.name }}</b> ({{ b.flow_id }}) · 前缀 <code>{{ b.keyword_prefix || '任意' }}</code> · 状态: {{ b.status }}
+                </span>
+                <div class="flex gap-1">
+                  <a-button size="small" type="link" @click="toggleImBot(b)">
+                    {{ b.status === 'running' ? '停止' : '启动' }}
+                  </a-button>
+                  <a-button size="small" type="link" danger @click="deleteImBot(b.bot_trigger_id)">
+                    删除
+                  </a-button>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div class="flex gap-2">

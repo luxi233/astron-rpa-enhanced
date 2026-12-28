@@ -71,3 +71,33 @@ atomic:
     icon: network-http
     path:
     - /atomicTree/network/http
+  CurlStorageExt.parse_curl_command:
+    title: 解析 cURL 命令
+    comment: 将从浏览器开发者工具复制的 cURL 命令一键解析为请求方法、URL、请求头、Cookie 与请求体
+    icon: http-request
+    path:
+    - /atomicTree/network/http
+  CurlStorageExt.execute_curl_command:
+    title: 执行 cURL 命令
+    comment: 直接解析并执行浏览器复制的 cURL 请求，返回状态码、响应头与 JSON/文本内容
+    icon: http-request
+    path:
+    - /atomicTree/network/http
+  CurlStorageExt.resumable_download:
+    title: 断点续传下载文件
+    comment: 支持 HTTP Range 协议的断点续传下载，中断后自动从未完成字节继续拉取
+    icon: http-download
+    path:
+    - /atomicTree/network/http
+  CurlStorageExt.qiniu_upload_file:
+    title: 上传文件到七牛云
+    comment: 通过七牛云官方 SDK 将本地文件上传至指定对象存储空间
+    icon: upload-folder
+    path:
+    - /atomicTree/network/http
+  CurlStorageExt.s3_compatible_upload:
+    title: 上传文件到对象存储(S3/OSS/COS)
+    comment: 基于标准 AWS SigV4 协议上传文件至阿里云 OSS、腾讯云 COS、MinIO 或 AWS S3
+    icon: upload-folder
+    path:
+    - /atomicTree/network/http

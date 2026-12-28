@@ -445,3 +445,77 @@ class CaptchaExt:
             "err_str": str(resp.get("err_str", "")),
             "raw": resp,
         }
+
+    # 9. 本地离线图文验证码识别 (ddddocr)
+    @staticmethod
+    @atomicMg.atomic(
+        "CaptchaExt",
+        inputList=[
+            atomicMg.param("image_source", types="Any"),
+            atomicMg.param("beta_model", types="Bool", required=False),
+        ],
+        outputList=[atomicMg.param("result", types="Dict")],
+    )
+    def recognize_offline_ddddocr(
+        image_source: Union[bytes, str],
+        beta_model: bool = False,
+        _classifier: Optional[Callable[[bytes], str]] = None,
+    ) -> Dict[str, Any]:
+        """Recognize an alphanumeric/math captcha image offline using ``ddddocr``."""
+        if isinstance(image_source, bytes):
+            raw_bytes = image_source
+        elif isinstance(image_source, str) and os.path.isfile(image_source):
+            with open(image_source, "rb") as f:
+                raw_bytes = f.read()
+        else:
+            b64_str = str(image_source or "").strip()
+            if "," in b64_str and b64_str.lower().startswith("data:image"):
+                b64_str = b64_str.split(",", 1)[1]
+            raw_bytes = base64.b64decode(b64_str)
+
+        if _classifier is not None:
+            text = str(_classifier(raw_bytes)).strip()
+            return {"success": bool(text), "code": text, "engine": "ddddocr"}
+
+        try:
+            import ddddocr
+        except ImportError as exc:
+            raise RuntimeError("离线验证码引擎 ddddocr 未安装，请执行 `pip install ddddocr`。") from exc
+
+        ocr = ddddocr.DdddOcr(show_ad=False, beta=bool(beta_model))
+        text = str(ocr.classification(raw_bytes)).strip()
+        return {"success": bool(text), "code": text, "engine": "ddddocr"}
+
+    # 10. 本地离线点选目标检测 (ddddocr det)
+    @staticmethod
+    @atomicMg.atomic(
+        "CaptchaExt",
+        inputList=[atomicMg.param("image_path", types="Str")],
+        outputList=[atomicMg.param("targets", types="Dict")],
+    )
+    def detect_click_targets_ddddocr(
+        image_path: str,
+        _detector: Optional[Callable[[bytes], List[List[int]]]] = None,
+    ) -> Dict[str, Any]:
+        """Detect clickable character/icon bounding boxes offline via ``ddddocr`` detection."""
+        if not os.path.isfile(image_path):
+            raise FileNotFoundError(f"Captcha image not found: {image_path}")
+        with open(image_path, "rb") as f:
+            raw_bytes = f.read()
+
+        if _detector is not None:
+            bboxes = _detector(raw_bytes)
+        else:
+            try:
+                import ddddocr
+            except ImportError as exc:
+                raise RuntimeError("离线验证码引擎 ddddocr 未安装，请执行 `pip install ddddocr`。") from exc
+            det = ddddocr.DdddOcr(det=True, show_ad=False)
+            bboxes = det.detection(raw_bytes)
+
+        points: List[Dict[str, Any]] = []
+        for box in bboxes or []:
+            if len(box) >= 4:
+                x1, y1, x2, y2 = int(box[0]), int(box[1]), int(box[2]), int(box[3])
+                points.append({"bbox": [x1, y1, x2, y2], "x": (x1 + x2) // 2, "y": (y1 + y2) // 2})
+        return {"engine": "ddddocr", "count": len(points), "points": points}

@@ -346,3 +346,177 @@ class PdfExt:
             return outputs
         finally:
             doc.close()
+
+    # 11. 解密 PDF
+    @staticmethod
+    @atomicMg.atomic(
+        "PdfExt",
+        inputList=[
+            atomicMg.param("pdf_path", types="Str"),
+            atomicMg.param("output_path", types="Str"),
+            atomicMg.param("password", types="Str"),
+        ],
+        outputList=[atomicMg.param("output_path", types="Str")],
+    )
+    def decrypt_pdf(pdf_path: str, output_path: str, password: str) -> str:
+        """Decrypt a password-protected PDF and save an unlocked copy."""
+        _ensure_parent(output_path)
+        try:
+            import fitz
+
+            doc = fitz.open(pdf_path)
+            try:
+                if doc.is_encrypted and not doc.authenticate(password):
+                    raise PermissionError("PDF 密码错误，无法解密。")
+                doc.save(output_path)
+            finally:
+                doc.close()
+            return output_path
+        except ImportError:
+            from pypdf import PdfReader, PdfWriter
+
+            reader = PdfReader(pdf_path)
+            if reader.is_encrypted:
+                ok = reader.decrypt(password)
+                if not ok:
+                    raise PermissionError("PDF 密码错误，无法解密。")
+            writer = PdfWriter()
+            for page in reader.pages:
+                writer.add_page(page)
+            with open(output_path, "wb") as fh:
+                writer.write(fh)
+            return output_path
+
+    # 12. 获取 PDF 书签目录
+    @staticmethod
+    @atomicMg.atomic(
+        "PdfExt",
+        inputList=[atomicMg.param("pdf_path", types="Str")],
+        outputList=[atomicMg.param("bookmarks", types="List")],
+    )
+    def get_bookmarks(pdf_path: str) -> list[dict[str, Any]]:
+        """Read hierarchical PDF outline bookmarks (level, title, 1-based page)."""
+        try:
+            import fitz
+
+            doc = fitz.open(pdf_path)
+            try:
+                toc = doc.get_toc(simple=True)
+                return [{"level": int(lvl), "title": str(title), "page": int(pg)} for lvl, title, pg in toc]
+            finally:
+                doc.close()
+        except ImportError:
+            from pypdf import PdfReader
+
+            reader = PdfReader(pdf_path)
+            result: list[dict[str, Any]] = []
+
+            def _walk(items: list[Any], level: int = 1) -> None:
+                for it in items:
+                    if isinstance(it, list):
+                        _walk(it, level + 1)
+                    else:
+                        title = str(getattr(it, "title", ""))
+                        try:
+                            pg = reader.get_destination_page_number(it) + 1
+                        except Exception:
+                            pg = 1
+                        result.append({"level": level, "title": title, "page": pg})
+
+            _walk(list(getattr(reader, "outline", []) or []))
+            return result
+
+    # 13. 写入 PDF 书签目录
+    @staticmethod
+    @atomicMg.atomic(
+        "PdfExt",
+        inputList=[
+            atomicMg.param("pdf_path", types="Str"),
+            atomicMg.param("output_path", types="Str"),
+            atomicMg.param("bookmarks", types="List"),
+        ],
+        outputList=[atomicMg.param("output_path", types="Str")],
+    )
+    def set_bookmarks(
+        pdf_path: str,
+        output_path: str,
+        bookmarks: list[dict[str, Any] | list[Any]],
+    ) -> str:
+        """Write or replace the PDF table-of-contents bookmarks."""
+        _ensure_parent(output_path)
+        toc_rows: list[list[Any]] = []
+        for item in bookmarks or []:
+            if isinstance(item, dict):
+                toc_rows.append([int(item.get("level", 1)), str(item.get("title", "")), int(item.get("page", 1))])
+            elif isinstance(item, (list, tuple)) and len(item) >= 3:
+                toc_rows.append([int(item[0]), str(item[1]), int(item[2])])
+        try:
+            import fitz
+
+            doc = fitz.open(pdf_path)
+            try:
+                doc.set_toc(toc_rows)
+                doc.save(output_path)
+            finally:
+                doc.close()
+            return output_path
+        except ImportError:
+            from pypdf import PdfReader, PdfWriter
+
+            reader = PdfReader(pdf_path)
+            writer = PdfWriter()
+            for page in reader.pages:
+                writer.add_page(page)
+            for _lvl, title, pg in toc_rows:
+                idx = max(0, min(len(reader.pages) - 1, int(pg) - 1))
+                writer.add_outline_item(title, idx)
+            with open(output_path, "wb") as fh:
+                writer.write(fh)
+            return output_path
+
+    # 14. PDF 盖章/插入签名图片
+    @staticmethod
+    @atomicMg.atomic(
+        "PdfExt",
+        inputList=[
+            atomicMg.param("pdf_path", types="Str"),
+            atomicMg.param("output_path", types="Str"),
+            atomicMg.param("stamp_image_path", types="Str"),
+            atomicMg.param("page_numbers", types="Str", required=False),
+            atomicMg.param("rect", types="List", required=False),
+        ],
+        outputList=[atomicMg.param("output_path", types="Str")],
+    )
+    def add_image_stamp(
+        pdf_path: str,
+        output_path: str,
+        stamp_image_path: str,
+        page_numbers: str = "1",
+        rect: list[float] | None = None,
+    ) -> str:
+        """Overlay a seal or handwritten signature image onto specified PDF pages."""
+        import os as _os
+
+        _ensure_parent(output_path)
+        if not _os.path.isfile(stamp_image_path):
+            raise FileNotFoundError(f"Stamp image not found: {stamp_image_path}")
+        try:
+            import fitz
+        except ImportError as exc:
+            raise RuntimeError("PDF 盖章需要 PyMuPDF，请执行 `pip install pymupdf`。") from exc
+
+        doc = fitz.open(pdf_path)
+        try:
+            indices = _parse_page_indices(page_numbers, len(doc))
+            for idx in indices:
+                page = doc[idx]
+                if rect and len(rect) >= 4:
+                    box = fitz.Rect(float(rect[0]), float(rect[1]), float(rect[2]), float(rect[3]))
+                else:
+                    pw, ph = page.rect.width, page.rect.height
+                    box = fitz.Rect(pw - 140, ph - 140, pw - 20, ph - 20)
+                page.insert_image(box, filename=stamp_image_path, overlay=True)
+            doc.save(output_path)
+            return output_path
+        finally:
+            doc.close()

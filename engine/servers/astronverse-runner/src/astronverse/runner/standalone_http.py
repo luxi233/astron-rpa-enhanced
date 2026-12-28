@@ -1,0 +1,545 @@
+"""Self-contained zero-dependency local HTTP microservice for exported AstronRPA EXEs.
+
+Exposes 5 enterprise endpoints for invoking and controlling an exported standalone
+flow bundle over HTTP (no FastAPI/uvicorn required inside minimal portable bundles):
+- ``POST /script/run`` (supports ``initparam``, ``mutirun``, ``waitfinish``, ``retparam``, ``callbackurl``)
+- ``POST /file/upload`` (``multipart/form-data`` or base64 JSON, ``exist_action``: error|overwrite|rename)
+- ``POST /file/delete``
+- ``POST /script/status``
+- ``POST /script/set`` (stop / pause / resume)
+- ``GET /`` & ``GET /api_document.html`` (built-in interactive Chinese API reference)
+"""
+
+from __future__ import annotations
+
+import base64
+import datetime
+import email.parser
+import email.policy
+import json
+import os
+import runpy
+import secrets
+import shutil
+import sys
+import tempfile
+import threading
+import urllib.request
+from dataclasses import dataclass, field
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+
+
+def _now_str() -> str:
+    return datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+
+def _normalize_init_params(raw: Any) -> dict[str, Any]:
+    """Accept either a dict or a list of single/multi-key dicts."""
+    if isinstance(raw, dict):
+        return dict(raw)
+    if isinstance(raw, list):
+        merged: dict[str, Any] = {}
+        for item in raw:
+            if isinstance(item, dict):
+                merged.update(item)
+        return merged
+    return {}
+
+
+def _safe_filename(name: str) -> str:
+    cleaned = Path(name).name.replace("\x00", "").strip()
+    if not cleaned or cleaned in {".", ".."}:
+        raise ValueError("Invalid filename")
+    return cleaned
+
+
+def _safe_json_value(val: Any) -> Any:
+    if val is None or isinstance(val, (bool, int, float, str)):
+        return val
+    if isinstance(val, (list, tuple)):
+        return [_safe_json_value(v) for v in val]
+    if isinstance(val, dict):
+        return {str(k): _safe_json_value(v) for k, v in val.items()}
+    return str(val)
+
+
+@dataclass
+class StandaloneRunRecord:
+    identify: str
+    app_name: str
+    init_params: dict[str, Any] = field(default_factory=dict)
+    ret_param_names: list[str] = field(default_factory=list)
+    multi_run: bool = False
+    callback_url: str = ""
+    status_code: int = 0  # 0=running, 1=success, 2=failed, 3=stopped, 4=paused
+    run_result: str = "运行中"
+    error: str = ""
+    runtime: str = field(default_factory=_now_str)
+    endtime: str = ""
+    extracted_params: dict[str, Any] = field(default_factory=dict)
+    done_event: threading.Event = field(default_factory=threading.Event)
+    pause_event: threading.Event = field(default_factory=lambda: _set_event())
+    stop_event: threading.Event = field(default_factory=threading.Event)
+
+    def to_status_dict(self) -> dict[str, Any]:
+        return {
+            "identify": self.identify,
+            "name": self.app_name,
+            "status_code": self.status_code,
+            "runresult": self.run_result,
+            "runtime": self.runtime,
+            "endtime": self.endtime,
+            "error": self.error,
+            "trigger": "API接口触发",
+        }
+
+
+def _set_event() -> threading.Event:
+    ev = threading.Event()
+    ev.set()
+    return ev
+
+
+class StandaloneExecutionService:
+    """Thread-safe execution & file upload controller for a single exported flow bundle."""
+
+    def __init__(self, bundle_root: Path | str, app_name: str = "AstronFlow", token: str = "") -> None:
+        self.bundle_root = Path(bundle_root).resolve()
+        self.app_name = app_name
+        self.token = token.strip()
+        self.upload_dir = self.bundle_root / "upload_file"
+        self.upload_dir.mkdir(parents=True, exist_ok=True)
+        self._records: dict[str, StandaloneRunRecord] = {}
+        self._lock = threading.Lock()
+
+    def check_token(self, provided: str | None) -> bool:
+        if not self.token:
+            return True
+        return secrets.compare_digest(str(provided or "").strip(), self.token)
+
+    def _has_running(self) -> bool:
+        return any(r.status_code in {0, 4} for r in self._records.values())
+
+    def start_run(
+        self,
+        init_params: Any = None,
+        multi_run: bool = False,
+        wait_finish: bool = False,
+        ret_params: list[str] | None = None,
+        callback_url: str = "",
+        timeout_seconds: float | None = None,
+    ) -> dict[str, Any]:
+        with self._lock:
+            if not multi_run and self._has_running():
+                return {
+                    "code": 10002,
+                    "result": False,
+                    "msg": "已有实例正在运行，如需并发请设置 mutirun=true",
+                }
+            identify = secrets.token_urlsafe(6).replace("-", "A").replace("_", "B")[:8]
+            rec = StandaloneRunRecord(
+                identify=identify,
+                app_name=self.app_name,
+                init_params=_normalize_init_params(init_params),
+                ret_param_names=[str(x) for x in (ret_params or []) if str(x).strip()],
+                multi_run=bool(multi_run),
+                callback_url=str(callback_url or "").strip(),
+            )
+            self._records[identify] = rec
+
+        worker = threading.Thread(target=self._run_worker, args=(rec,), name=f"standalone-{identify}", daemon=True)
+        worker.start()
+
+        if wait_finish:
+            finished = rec.done_event.wait(timeout=timeout_seconds)
+            if not finished:
+                return {
+                    "code": 10004,
+                    "result": False,
+                    "identify": identify,
+                    "msg": "等待流程执行超时",
+                    "data": rec.to_status_dict(),
+                }
+            resp: dict[str, Any] = {
+                "code": 0 if rec.status_code == 1 else 10001,
+                "result": rec.status_code == 1,
+                "identify": identify,
+                "msg": rec.run_result,
+                "data": rec.to_status_dict(),
+            }
+            if rec.ret_param_names:
+                resp["retparam"] = {"result": rec.status_code == 1, "retparam": rec.extracted_params}
+            return resp
+
+        return {"code": 0, "result": True, "identify": identify, "msg": "成功"}
+
+    def _run_worker(self, rec: StandaloneRunRecord) -> None:
+        main_py = self.bundle_root / "main.py"
+        temp_profile: str | None = None
+        prev_env: dict[str, str | None] = {}
+        try:
+            if not main_py.is_file():
+                raise FileNotFoundError(f"未找到流程入口文件: {main_py}")
+
+            if str(self.bundle_root) not in sys.path:
+                sys.path.insert(0, str(self.bundle_root))
+            mod_dir = self.bundle_root / "modules"
+            if mod_dir.is_dir() and str(mod_dir) not in sys.path:
+                sys.path.insert(0, str(mod_dir))
+
+            env_updates = {
+                "ASTRON_FLOW_BUNDLE_DIR": str(self.bundle_root),
+                "ASTRON_INIT_PARAMS": json.dumps(rec.init_params, ensure_ascii=False),
+                "ASTRON_RUN_IDENTIFY": rec.identify,
+            }
+            if rec.multi_run:
+                temp_profile = tempfile.mkdtemp(prefix=f"astron_browser_{rec.identify}_")
+                env_updates["ASTRON_BROWSER_USER_DATA_DIR"] = temp_profile
+
+            for k, v in env_updates.items():
+                prev_env[k] = os.environ.get(k)
+                os.environ[k] = v
+
+            init_globals = dict(rec.init_params)
+            init_globals["_astron_stop_event"] = rec.stop_event
+            init_globals["_astron_pause_event"] = rec.pause_event
+            init_globals["_astron_init_params"] = dict(rec.init_params)
+
+            ns = runpy.run_path(str(main_py), init_globals=init_globals, run_name="__astron_bundle__")
+            fn = ns.get("main") or ns.get("run_flow")
+            ret_val = None
+            if callable(fn):
+                try:
+                    ret_val = fn(rec.init_params)
+                except TypeError:
+                    ret_val = fn()
+
+            if rec.stop_event.is_set():
+                rec.status_code = 3
+                rec.run_result = "已停止"
+            else:
+                rec.status_code = 1
+                rec.run_result = "成功"
+
+            # Extract requested retparam keys from return dict or module globals
+            merged_scope: dict[str, Any] = dict(ns)
+            if isinstance(ret_val, dict):
+                merged_scope.update(ret_val)
+            merged_scope.setdefault("_run_result", True if rec.status_code == 1 else False)
+            if ret_val is not None:
+                merged_scope.setdefault("result", ret_val)
+            for key in rec.ret_param_names:
+                rec.extracted_params[key] = _safe_json_value(merged_scope.get(key))
+        except Exception as exc:
+            rec.status_code = 2
+            rec.run_result = "失败"
+            rec.error = str(exc)
+        finally:
+            rec.endtime = _now_str()
+            for k, old_v in prev_env.items():
+                if old_v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = old_v
+            if temp_profile:
+                shutil.rmtree(temp_profile, ignore_errors=True)
+            rec.done_event.set()
+            if rec.callback_url:
+                self._post_callback(rec)
+
+    def _post_callback(self, rec: StandaloneRunRecord) -> None:
+        payload = {
+            "code": 0 if rec.status_code == 1 else 10001,
+            "result": rec.status_code == 1,
+            "identify": rec.identify,
+            "msg": rec.run_result,
+            "data": rec.to_status_dict(),
+            "retparam": rec.extracted_params,
+        }
+        try:
+            body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+            req = urllib.request.Request(
+                rec.callback_url,
+                data=body,
+                headers={"Content-Type": "application/json; charset=utf-8"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=10):
+                pass
+        except Exception:
+            pass
+
+    def get_status(self, identify: str) -> dict[str, Any]:
+        rec = self._records.get(identify)
+        if rec is None:
+            return {"code": 10003, "result": False, "msg": f"未找到运行标识: {identify}"}
+        resp: dict[str, Any] = {
+            "code": 0,
+            "result": True,
+            "msg": "获取成功",
+            "data": rec.to_status_dict(),
+        }
+        if rec.ret_param_names:
+            resp["retparam"] = rec.extracted_params
+        return resp
+
+    def set_status(self, identify: str, action: str) -> dict[str, Any]:
+        rec = self._records.get(identify)
+        if rec is None:
+            return {"code": 10003, "result": False, "msg": f"未找到运行标识: {identify}"}
+        act = str(action or "").strip().lower()
+        if act in {"stop", "0", "kill"}:
+            rec.stop_event.set()
+            rec.pause_event.set()
+            if rec.status_code in {0, 4}:
+                rec.status_code = 3
+                rec.run_result = "已停止"
+            return {"code": 0, "result": True, "msg": "已发送停止信号", "data": rec.to_status_dict()}
+        if act in {"pause", "1"}:
+            rec.pause_event.clear()
+            if rec.status_code == 0:
+                rec.status_code = 4
+                rec.run_result = "已暂停"
+            return {"code": 0, "result": True, "msg": "已暂停", "data": rec.to_status_dict()}
+        if act in {"resume", "continue", "2"}:
+            rec.pause_event.set()
+            if rec.status_code == 4:
+                rec.status_code = 0
+                rec.run_result = "运行中"
+            return {"code": 0, "result": True, "msg": "已恢复运行", "data": rec.to_status_dict()}
+        return {"code": 10005, "result": False, "msg": f"不支持的控制动作: {action}"}
+
+    def save_uploaded_file(self, filename: str, content: bytes, exist_action: str = "rename") -> dict[str, Any]:
+        safe_name = _safe_filename(filename)
+        action = str(exist_action or "rename").strip().lower()
+        if action not in {"error", "overwrite", "rename"}:
+            action = "rename"
+
+        target = self.upload_dir / safe_name
+        if target.exists():
+            if action == "error":
+                return {"code": 10011, "result": False, "msg": f"同名文件已存在: {safe_name}"}
+            if action == "rename":
+                stem = target.stem
+                suffix = target.suffix
+                idx = 1
+                while target.exists():
+                    target = self.upload_dir / f"{stem} ({idx}){suffix}"
+                    idx += 1
+
+        target.write_bytes(content)
+        return {
+            "code": 0,
+            "result": True,
+            "msg": "上传成功",
+            "data": {
+                "filename": target.name,
+                "path": str(target.resolve()),
+                "size": len(content),
+            },
+        }
+
+    def delete_uploaded_file(self, filename_or_path: str) -> dict[str, Any]:
+        safe_name = _safe_filename(filename_or_path)
+        target = (self.upload_dir / safe_name).resolve()
+        if self.upload_dir.resolve() not in target.parents:
+            return {"code": 10012, "result": False, "msg": "非法文件路径"}
+        if not target.is_file():
+            return {"code": 10013, "result": False, "msg": f"文件不存在: {safe_name}"}
+        target.unlink()
+        return {"code": 0, "result": True, "msg": "删除成功", "data": {"filename": safe_name}}
+
+
+def render_standalone_api_doc_html(app_name: str, default_port: int) -> str:
+    return f"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>{app_name} — 星辰 RPA 独立 EXE 本地 API 文档</title>
+  <style>
+    body {{ font-family: -apple-system, BlinkMacSystemFont, "Microsoft YaHei", sans-serif; max-width: 960px; margin: 32px auto; padding: 0 20px; color: #1f2937; line-height: 1.65; }}
+    h1 {{ color: #165dff; border-bottom: 2px solid #e5e7eb; padding-bottom: 10px; }}
+    h2 {{ margin-top: 28px; color: #111827; }}
+    code {{ background: #f3f4f6; padding: 2px 6px; border-radius: 4px; font-family: Consolas, monospace; }}
+    pre {{ background: #0f172a; color: #e2e8f0; padding: 14px 16px; border-radius: 8px; overflow-x: auto; }}
+    .card {{ border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px 20px; margin: 14px 0; background: #fff; }}
+  </style>
+</head>
+<body>
+  <h1>{app_name} — 星辰 RPA 独立 EXE 接口文档</h1>
+  <p>Base URL：<code>http://127.0.0.1:{default_port}</code>（启用 <code>--token</code> 时请在请求体 <code>token</code> 或 Header <code>X-Astron-Token</code> 中传入）</p>
+  <div class="card">
+    <h2>1. 执行应用：<code>POST /script/run</code></h2>
+    <p>参数：<code>initparam</code>（注参）、<code>mutirun</code>（多开隔离浏览器）、<code>waitfinish</code>（同步等待）、<code>retparam</code>（回传变量名列表）、<code>callbackurl</code>（完成回调 URL）。</p>
+    <pre><code>curl -X POST http://127.0.0.1:{default_port}/script/run \\
+  -H "Content-Type: application/json" \\
+  -d '{{"initparam": [{{"input_file": "C:\\\\data.xlsx"}}], "waitfinish": true, "retparam": ["_run_result"]}}'</code></pre>
+  </div>
+  <div class="card">
+    <h2>2. 上传文件：<code>POST /file/upload</code></h2>
+    <p>支持 <code>multipart/form-data</code>（字段 <code>file</code>、<code>exist_action=error|overwrite|rename</code>、<code>token</code>），返回可直接传给 <code>initparam</code> 的绝对路径。</p>
+  </div>
+  <div class="card">
+    <h2>3. 删除上传文件：<code>POST /file/delete</code></h2>
+    <p>JSON 请求体：<code>{{"filename": "data.xlsx"}}</code></p>
+  </div>
+  <div class="card">
+    <h2>4. 查询执行状态：<code>POST /script/status</code></h2>
+    <p>JSON 请求体：<code>{{"identify": "运行标识"}}</code>（status_code: 0=运行中, 1=成功, 2=失败, 3=已停止, 4=已暂停）</p>
+  </div>
+  <div class="card">
+    <h2>5. 控制执行状态：<code>POST /script/set</code></h2>
+    <p>JSON 请求体：<code>{{"identify": "运行标识", "action": "stop|pause|resume"}}</code></p>
+  </div>
+</body>
+</html>
+"""
+
+
+def _parse_multipart(content_type: str, body: bytes) -> tuple[dict[str, str], dict[str, tuple[str, bytes]]]:
+    raw_msg = f"Content-Type: {content_type}\r\nMIME-Version: 1.0\r\n\r\n".encode("utf-8") + body
+    msg = email.parser.BytesParser(policy=email.policy.default).parsebytes(raw_msg)
+    fields: dict[str, str] = {}
+    files: dict[str, tuple[str, bytes]] = {}
+    if msg.is_multipart():
+        for part in msg.iter_parts():
+            name = part.get_param("name", header="content-disposition")
+            if not name:
+                continue
+            filename = part.get_filename()
+            payload = part.get_payload(decode=True) or b""
+            if filename:
+                files[str(name)] = (str(filename), payload)
+            else:
+                fields[str(name)] = payload.decode("utf-8", errors="replace")
+    return fields, files
+
+
+def create_standalone_http_server(
+    service: StandaloneExecutionService,
+    host: str = "127.0.0.1",
+    port: int = 18080,
+) -> ThreadingHTTPServer:
+    """Create a multi-threaded stdlib HTTP server backed by ``StandaloneExecutionService``."""
+    doc_html = render_standalone_api_doc_html(service.app_name, port).encode("utf-8")
+
+    class _Handler(BaseHTTPRequestHandler):
+        def log_message(self, format: str, *args: Any) -> None:
+            return
+
+        def _send_json(self, payload: dict[str, Any], status: int = HTTPStatus.OK) -> None:
+            raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def _header_token(self) -> str:
+            auth = self.headers.get("Authorization", "")
+            if auth.lower().startswith("bearer "):
+                return auth[7:].strip()
+            return self.headers.get("X-Astron-Token", "").strip()
+
+        def _read_body(self) -> bytes:
+            length = int(self.headers.get("Content-Length") or "0")
+            return self.rfile.read(length) if length > 0 else b""
+
+        def do_GET(self) -> None:
+            path = self.path.split("?", 1)[0]
+            if path in {"/", "/api_document.html", "/docs"}:
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(doc_html)))
+                self.end_headers()
+                self.wfile.write(doc_html)
+                return
+            if path == "/health":
+                self._send_json({"ok": True, "app": service.app_name})
+                return
+            self._send_json({"code": 404, "result": False, "msg": "Not Found"}, HTTPStatus.NOT_FOUND)
+
+        def do_POST(self) -> None:
+            path = self.path.split("?", 1)[0].rstrip("/")
+            ctype = self.headers.get("Content-Type", "")
+            raw_body = self._read_body()
+
+            if path == "/file/upload":
+                if "multipart/form-data" in ctype.lower():
+                    fields, files = _parse_multipart(ctype, raw_body)
+                    tok = fields.get("token") or self._header_token()
+                    if not service.check_token(tok):
+                        self._send_json({"code": 401, "result": False, "msg": "Token 验证失败"}, HTTPStatus.UNAUTHORIZED)
+                        return
+                    file_entry = files.get("file") or (next(iter(files.values())) if files else None)
+                    if not file_entry:
+                        self._send_json({"code": 400, "result": False, "msg": "缺少上传文件字段 file"}, HTTPStatus.BAD_REQUEST)
+                        return
+                    fname, fbytes = file_entry
+                    res = service.save_uploaded_file(fname, fbytes, exist_action=fields.get("exist_action", "rename"))
+                    self._send_json(res)
+                    return
+                try:
+                    data = json.loads(raw_body.decode("utf-8") or "{}")
+                except Exception:
+                    self._send_json({"code": 400, "result": False, "msg": "无效 JSON"}, HTTPStatus.BAD_REQUEST)
+                    return
+                if not service.check_token(data.get("token") or self._header_token()):
+                    self._send_json({"code": 401, "result": False, "msg": "Token 验证失败"}, HTTPStatus.UNAUTHORIZED)
+                    return
+                fname = str(data.get("filename") or "")
+                b64 = str(data.get("content_b64") or "")
+                if not fname:
+                    self._send_json({"code": 400, "result": False, "msg": "filename 必填"}, HTTPStatus.BAD_REQUEST)
+                    return
+                res = service.save_uploaded_file(
+                    fname,
+                    base64.b64decode(b64) if b64 else b"",
+                    exist_action=str(data.get("exist_action") or "rename"),
+                )
+                self._send_json(res)
+                return
+
+            try:
+                data = json.loads(raw_body.decode("utf-8") or "{}")
+            except Exception:
+                self._send_json({"code": 400, "result": False, "msg": "无效 JSON 请求体"}, HTTPStatus.BAD_REQUEST)
+                return
+
+            if not service.check_token(data.get("token") or self._header_token()):
+                self._send_json({"code": 401, "result": False, "msg": "Token 验证失败"}, HTTPStatus.UNAUTHORIZED)
+                return
+
+            if path in {"/script/run", "/api/v1/run"}:
+                res = service.start_run(
+                    init_params=data.get("initparam", data.get("init_params")),
+                    multi_run=bool(data.get("mutirun", data.get("multi_run", False))),
+                    wait_finish=bool(data.get("waitfinish", data.get("wait_finish", False))),
+                    ret_params=data.get("retparam", data.get("ret_params")),
+                    callback_url=str(data.get("callbackurl", data.get("callback_url", "")) or ""),
+                    timeout_seconds=data.get("timeout_seconds"),
+                )
+                self._send_json(res)
+                return
+            if path == "/file/delete":
+                target = str(data.get("filename") or data.get("path") or "")
+                self._send_json(service.delete_uploaded_file(target))
+                return
+            if path == "/script/status":
+                self._send_json(service.get_status(str(data.get("identify") or "")))
+                return
+            if path == "/script/set":
+                self._send_json(
+                    service.set_status(
+                        str(data.get("identify") or ""),
+                        str(data.get("action") or data.get("status") or ""),
+                    )
+                )
+                return
+
+            self._send_json({"code": 404, "result": False, "msg": f"未知接口: {path}"}, HTTPStatus.NOT_FOUND)
+
+    return ThreadingHTTPServer((host, int(port)), _Handler)

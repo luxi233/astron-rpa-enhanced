@@ -107,3 +107,27 @@ atomic:
     icon: pdf-extract-page
     path:
     - /atomicTree/document/document.PDF
+  PdfExt.decrypt_pdf:
+    comment: "使用密码解密受保护的 PDF 文档并另存为无密码版本"
+    title: 解密 PDF
+    icon: pdf-extract-page
+    path:
+    - /atomicTree/document/document.PDF
+  PdfExt.get_bookmarks:
+    comment: "读取 PDF 文档的多级大纲书签与对应页码"
+    title: 获取 PDF 书签目录
+    icon: pdf-extract-page
+    path:
+    - /atomicTree/document/document.PDF
+  PdfExt.set_bookmarks:
+    comment: "批量写入或替换 PDF 文档的多级书签目录"
+    title: 写入 PDF 书签目录
+    icon: pdf-extract-page
+    path:
+    - /atomicTree/document/document.PDF
+  PdfExt.add_image_stamp:
+    comment: "在 PDF 指定页面与坐标位置叠加电子印章或手写签名图片"
+    title: PDF 盖章/插入签名
+    icon: pdf-page-to-image
+    path:
+    - /atomicTree/document/document.PDF

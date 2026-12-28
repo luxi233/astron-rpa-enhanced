@@ -232,6 +232,90 @@ class OfflineOCR:
                     params={"file_type": "file", "filters": [".png", ".jpg", ".jpeg", ".bmp", ".webp"]},
                 ),
             ),
+            atomicMg.param(
+                "engine",
+                types="Str",
+                required=False,
+                formType=AtomicFormTypeMeta(
+                    AtomicFormType.SELECT.value,
+                    params={
+                        "options": [
+                            AtomicOption(label="自动降级 (RapidOCR → WeChatOCR → ddddocr)", value="auto"),
+                            AtomicOption(label="RapidOCR (ONNX)", value="rapidocr"),
+                            AtomicOption(label="微信本地 OCR (WeChatOCR)", value="wechat_ocr"),
+                            AtomicOption(label="ddddocr 轻量识别", value="ddddocr"),
+                        ]
+                    },
+                ),
+            ),
+            atomicMg.param("region", types="List", required=False, level=AtomicLevel.ADVANCED.value),
+            atomicMg.param("min_score", types="Float", required=False, level=AtomicLevel.ADVANCED.value),
+        ],
+        outputList=[atomicMg.param("ocr_result", types="Dict")],
+    )
+    def recognize_image_multi_engine(
+        image_path: str,
+        engine: str = "auto",
+        region: list[int] | None = None,
+        min_score: float = 0.5,
+        _rapid_engine: Callable[[Any], tuple[Any, Any]] | None = None,
+        _wechat_runner: Callable[[str, str, str], dict[str, Any]] | None = None,
+        _ddddocr_classifier: Callable[[bytes], str] | None = None,
+    ) -> dict[str, Any]:
+        """Recognize image text via selectable offline OCR backend with automatic fallback."""
+        path = Path(image_path)
+        if not path.is_file():
+            raise FileNotFoundError(f"Image file not found: {image_path}")
+
+        choice = str(engine or "auto").strip().lower()
+        order = (
+            ["rapidocr", "wechat_ocr", "ddddocr"]
+            if choice == "auto"
+            else [choice]
+        )
+        errors: list[str] = []
+        for backend in order:
+            try:
+                if backend == "rapidocr":
+                    res = OfflineOCR.recognize_image(
+                        image_path=str(path),
+                        region=region,
+                        min_score=min_score,
+                        _engine=_rapid_engine,
+                    )
+                    return {"engine": "rapidocr", **res}
+                if backend == "wechat_ocr":
+                    return OfflineOCR.recognize_wechat_ocr(
+                        image_path=str(path),
+                        fallback_to_rapidocr=False,
+                        _wechat_runner=_wechat_runner,
+                    )
+                if backend == "ddddocr":
+                    txt = OfflineOCR.recognize_captcha(
+                        image_path=str(path),
+                        _classifier=_ddddocr_classifier,
+                    )
+                    blocks = [{"text": txt, "score": 1.0, "bbox": {"x": 0, "y": 0, "width": 0, "height": 0}, "center": {"x": 0, "y": 0}}] if txt else []
+                    return {"engine": "ddddocr", "text": txt, "count": len(blocks), "blocks": blocks}
+                raise ValueError(f"不支持的离线 OCR 引擎: {backend}")
+            except Exception as exc:
+                errors.append(f"{backend}: {exc}")
+                if choice != "auto":
+                    raise
+        raise RuntimeError("所有离线 OCR 引擎均不可用: " + " | ".join(errors))
+
+    @staticmethod
+    @atomicMg.atomic(
+        "OfflineOCR",
+        inputList=[
+            atomicMg.param(
+                "image_path",
+                types="Str",
+                formType=AtomicFormTypeMeta(
+                    AtomicFormType.INPUT_VARIABLE_PYTHON_FILE.value,
+                    params={"file_type": "file", "filters": [".png", ".jpg", ".jpeg", ".bmp", ".webp"]},
+                ),
+            ),
             atomicMg.param("target_text", types="Str"),
             atomicMg.param(
                 "exact",
