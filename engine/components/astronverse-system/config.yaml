@@ -502,3 +502,23 @@ atomic:
     title: 获取当前应用 UUID
     icon: file-info
     path: *id001
+  OfficeSystemExt.silent_print_file:
+    title: 跨平台静默打印文件
+    comment: 在 Windows、麒麟/统信 UOS（CUPS）与 macOS 上静默打印 PDF/文档文件
+    icon: file-info
+    path: *id001
+  OfficeSystemExt.list_printers:
+    title: 获取本机打印机列表
+    comment: 枚举当前操作系统已安装的全部本地与网络打印机名称
+    icon: file-info
+    path: *id001
+  OfficeSystemExt.clipboard_html_write:
+    title: 写入富文本 HTML 到剪贴板
+    comment: 按标准 CF_HTML 格式写入富文本 HTML 到剪贴板，支持直接粘贴带样式表格到微信/邮件
+    icon: file-info
+    path: *id001
+  OfficeSystemExt.detect_os_xinchuang_env:
+    title: 检测操作系统与信创环境
+    comment: 自动识别 Windows、银河麒麟、统信 UOS、CPU 架构、显示协议与 WPS/LibreOffice 环境
+    icon: file-info
+    path: *id001

@@ -72,6 +72,16 @@ const pickedNode = ref<any>(null)
 // Tab 6: Recycle Bin
 const recycledProjects = ref<any[]>([])
 
+// Tab 7: LAN Multi-Machine Cluster & 20 Scenario Templates
+const clusterWorkers = ref<any[]>([])
+const clusterJobs = ref<any[]>([])
+const newWorkerName = ref('')
+const newWorkerUrl = ref('http://192.168.1.100:18080')
+const newWorkerTag = ref('win-finance')
+const scenarioTemplates = ref<any[]>([])
+const templateCategory = ref('')
+const templateOutput = ref('')
+
 function apiUrl(path: string) {
   return `${getBaseURL()}${path}`
 }
@@ -606,6 +616,89 @@ async function restoreProject(robotId: string) {
   }
 }
 
+async function loadClusterAndTemplates() {
+  try {
+    const [wRes, jRes, tRes] = await Promise.allSettled([
+      axios.get(apiUrl('/scheduler/local-api/v1/cluster/workers')),
+      axios.get(apiUrl('/scheduler/local-api/v1/cluster/jobs')),
+      axios.get(apiUrl(`/scheduler/local-api/v1/templates/list?category=${encodeURIComponent(templateCategory.value)}`)),
+    ])
+    if (wRes.status === 'fulfilled') clusterWorkers.value = wRes.value.data?.workers || []
+    if (jRes.status === 'fulfilled') clusterJobs.value = jRes.value.data?.jobs || []
+    if (tRes.status === 'fulfilled') scenarioTemplates.value = tRes.value.data?.templates || []
+  }
+  catch {
+    // ignore
+  }
+}
+
+async function registerWorker() {
+  if (!newWorkerUrl.value.trim()) return
+  try {
+    await axios.post(apiUrl('/scheduler/local-api/v1/cluster/workers/register'), {
+      name: newWorkerName.value.trim() || '执行机',
+      base_url: newWorkerUrl.value.trim(),
+      tags: newWorkerTag.value.trim() ? [newWorkerTag.value.trim()] : [],
+    })
+    newWorkerName.value = ''
+    message.success('局域网执行机已注册')
+    await loadClusterAndTemplates()
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '注册执行机失败')
+  }
+}
+
+async function pingWorker(wid: string) {
+  try {
+    await axios.post(apiUrl('/scheduler/local-api/v1/cluster/workers/heartbeat'), { worker_id: wid })
+    await loadClusterAndTemplates()
+  }
+  catch {
+    // ignore
+  }
+}
+
+async function removeWorker(wid: string) {
+  try {
+    await axios.post(apiUrl('/scheduler/local-api/v1/cluster/workers/remove'), { worker_id: wid })
+    await loadClusterAndTemplates()
+  }
+  catch {
+    // ignore
+  }
+}
+
+async function dispatchToLan() {
+  const pid = currentPid() || 'demo_flow'
+  try {
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/cluster/dispatch'), {
+      flow_id: pid,
+      target_tag: newWorkerTag.value.trim(),
+      dry_run: true,
+    })
+    message.success(`已派发至 ${res.data?.job?.worker_name || '执行机'}`)
+    await loadClusterAndTemplates()
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '派发失败')
+  }
+}
+
+async function instantiateTemplate(tplId: string) {
+  try {
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/templates/instantiate'), {
+      template_id: tplId,
+      params: {},
+    })
+    templateOutput.value = JSON.stringify(res.data, null, 2)
+    message.success(`已实例化模板：${res.data?.name}`)
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '实例化失败')
+  }
+}
+
 watch(open, (v) => {
   if (v) {
     loadWebhooksAndPip()
@@ -613,6 +706,7 @@ watch(open, (v) => {
     loadHistoryAndOps()
     loadBrowserAndMobile()
     loadRecycleBin()
+    loadClusterAndTemplates()
   }
 })
 </script>
@@ -890,6 +984,57 @@ watch(open, (v) => {
           <div v-if="pickedNode" class="p-2 border rounded bg-blue-50/50 flex items-center justify-between">
             <span class="truncate">已选控件 XPath：{{ pickedNode.xpath }}（中心点：{{ pickedNode.center?.x }}, {{ pickedNode.center?.y }}）</span>
             <a-button size="small" type="link" @click="copyText(pickedNode.xpath, 'XPath')">复制 XPath</a-button>
+          </div>
+        </div>
+      </a-tab-pane>
+
+      <a-tab-pane key="cluster_templates" tab="多机调度 & 场景模板">
+        <div class="flex flex-col gap-3 text-xs">
+          <div class="p-2 border rounded flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="font-medium">局域网轻量多机调度看板（在线执行机 {{ clusterWorkers.length }} 台 / 派发记录 {{ clusterJobs.length }} 条）</span>
+              <a-button size="small" type="primary" @click="dispatchToLan">派发当前流程至空闲机</a-button>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5">
+              <a-input v-model:value="newWorkerName" size="small" placeholder="执行机名称" />
+              <a-input v-model:value="newWorkerUrl" size="small" placeholder="http://192.168.1.100:18080" />
+              <a-input v-model:value="newWorkerTag" size="small" placeholder="标签 (如 win-finance)" />
+              <a-button size="small" @click="registerWorker">注册执行机</a-button>
+            </div>
+            <div v-if="clusterWorkers.length" class="border-t pt-1" style="max-height: 100px; overflow: auto">
+              <div v-for="w in clusterWorkers" :key="w.worker_id" class="flex items-center justify-between py-0.5 border-b">
+                <span>{{ w.online ? '🟢' : '🔴' }} <b>{{ w.name }}</b> ({{ w.base_url }}) · 负载 {{ w.active_jobs }}/{{ w.max_concurrency }}</span>
+                <div class="flex gap-1">
+                  <a-button size="small" type="link" @click="pingWorker(w.worker_id)">心跳</a-button>
+                  <a-button size="small" type="link" danger @click="removeWorker(w.worker_id)">移除</a-button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-2 border rounded flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="font-medium">开箱即用业务场景模板库（20 套，含财务/电商/人事/客服/销售/大数据）</span>
+              <a-select v-model:value="templateCategory" size="small" style="width: 130px" @change="loadClusterAndTemplates">
+                <a-select-option value="">全部分类</a-select-option>
+                <a-select-option value="财务税务">财务税务</a-select-option>
+                <a-select-option value="电商运营">电商运营</a-select-option>
+                <a-select-option value="人事行政">人事行政</a-select-option>
+                <a-select-option value="客户服务">客户服务</a-select-option>
+                <a-select-option value="销售营销">销售营销</a-select-option>
+                <a-select-option value="数据报表">数据报表</a-select-option>
+              </a-select>
+            </div>
+            <div style="max-height: 160px; overflow: auto">
+              <div v-for="tpl in scenarioTemplates" :key="tpl.template_id" class="flex items-center justify-between py-1 border-b">
+                <div class="pr-2">
+                  <b>[{{ tpl.category }}] {{ tpl.name }}</b>
+                  <div class="text-gray-500">{{ tpl.description }}</div>
+                </div>
+                <a-button size="small" type="link" @click="instantiateTemplate(tpl.template_id)">一键套用</a-button>
+              </div>
+            </div>
+            <a-textarea v-if="templateOutput" :value="templateOutput" :rows="4" readonly class="font-mono text-xs" />
           </div>
         </div>
       </a-tab-pane>

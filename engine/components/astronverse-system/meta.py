@@ -15,6 +15,7 @@ from astronverse.system.credential_ext import CredentialExt
 from astronverse.system.file import File
 from astronverse.system.file_ext import FileExt
 from astronverse.system.folder import Folder
+from astronverse.system.office_sys_ext import OfficeSystemExt
 from astronverse.system.printer_ext import PrinterExt
 from astronverse.system.process import Process
 from astronverse.system.process_manager import ProcessManager
@@ -42,6 +43,7 @@ if __name__ == "__main__":
     atomicMg.register(CredentialExt, version=version)
     atomicMg.register(FileExt, version=version)
     atomicMg.register(PrinterExt, version=version)
+    atomicMg.register(OfficeSystemExt, version=version)
     atomicMg.meta()
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

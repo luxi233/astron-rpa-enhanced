@@ -17,6 +17,8 @@ from astronverse.runner.copilot_closed_loop import ClosedLoopCopilot
 from astronverse.runner.event_triggers import EventTriggerManager
 from astronverse.runner.form_designer import compile_form_to_atomic_and_html, validate_form_submission
 from astronverse.runner.im_bot_triggers import IMBotTriggerManager
+from astronverse.runner.lan_cluster import LanClusterHub
+from astronverse.runner.scenario_templates import instantiate_scenario_template, list_scenario_templates
 from astronverse.runner.scrape_wizard import generate_pagination_scrape_flow, infer_similar_selector
 from astronverse.runner.ipaas_vault import IPaaSCredentialVault
 from astronverse.runner.llm_hub import create_llm_hub_router
@@ -1038,6 +1040,83 @@ def create_local_api_router(
                 output_var=str(payload.get("output_var") or "form_data"),
             ),
         }
+
+    cluster_hub = LanClusterHub()
+
+    @router.get("/cluster/workers")
+    def cluster_list_workers() -> dict[str, Any]:
+        items = cluster_hub.list_workers()
+        return {"ok": True, "count": len(items), "workers": items}
+
+    @router.post("/cluster/workers/register")
+    def cluster_register_worker(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            w = cluster_hub.register_worker(
+                worker_id=str(payload.get("worker_id") or ""),
+                name=str(payload.get("name") or ""),
+                base_url=str(payload.get("base_url") or ""),
+                tags=payload.get("tags"),
+                max_concurrency=int(payload.get("max_concurrency", 2) or 2),
+            )
+            return {"ok": True, "worker": w}
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/cluster/workers/heartbeat")
+    def cluster_worker_heartbeat(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            w = cluster_hub.heartbeat(
+                worker_id=str(payload.get("worker_id") or ""),
+                active_jobs=int(payload.get("active_jobs", 0) or 0),
+                cpu_pct=float(payload.get("cpu_pct", 0.0) or 0.0),
+                mem_pct=float(payload.get("mem_pct", 0.0) or 0.0),
+            )
+            return {"ok": True, "worker": w}
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+
+    @router.post("/cluster/workers/remove")
+    def cluster_remove_worker(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        wid = str(payload.get("worker_id") or "")
+        if not cluster_hub.remove_worker(wid):
+            raise HTTPException(status_code=404, detail=f"Worker '{wid}' not found")
+        return {"ok": True, "worker_id": wid}
+
+    @router.post("/cluster/dispatch")
+    def cluster_dispatch(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            job = cluster_hub.dispatch_task(
+                flow_id=str(payload.get("flow_id") or ""),
+                init_params=payload.get("init_params"),
+                target_tag=str(payload.get("target_tag") or ""),
+                dry_run=bool(payload.get("dry_run", False)),
+                token=str(payload.get("token") or ""),
+            )
+            return {"ok": True, "job": job}
+        except (ValueError, RuntimeError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.get("/cluster/jobs")
+    def cluster_list_jobs(limit: int = 50) -> dict[str, Any]:
+        items = cluster_hub.list_jobs(limit=limit)
+        return {"ok": True, "count": len(items), "jobs": items}
+
+    @router.get("/templates/list")
+    def templates_list(category: str = "", query: str = "") -> dict[str, Any]:
+        return {"ok": True, **list_scenario_templates(category=category, query=query)}
+
+    @router.post("/templates/instantiate")
+    def templates_instantiate(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return {
+                "ok": True,
+                **instantiate_scenario_template(
+                    template_id=str(payload.get("template_id") or ""),
+                    params=payload.get("params"),
+                ),
+            }
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
 
     @router.get("/pip/status")
     def pip_status() -> dict[str, Any]:

@@ -14,6 +14,7 @@ from astronverse.ai.offline_nlp import OfflineNLP
 from astronverse.ai.recruit import RecruitAI
 from astronverse.ai.screen_agent import ScreenAgent
 from astronverse.ai.semantic import SemanticAI
+from astronverse.ai.speech_ext import SpeechExt
 from astronverse.ai.voice_tts import VoiceAssistant
 from astronverse.baseline.config.config import load_config
 
@@ -32,6 +33,7 @@ if __name__ == "__main__":
     atomicMg.register(AIOps, version=version)
     atomicMg.register(VoiceAssistant, version=version)
     atomicMg.register(OfflineNLP, version=version)
+    atomicMg.register(SpeechExt, version=version)
     atomicMg.meta("meta.json")
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))
