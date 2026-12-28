@@ -44,6 +44,7 @@ function mergeEnvLines(tplLines, localLines) {
 const KEY_MAP = {
   VITE_AUTH_TYPE: 'app_auth_type',
   VITE_EDITION: 'app_edition',
+  VITE_OFFLINE_STANDALONE: 'offline_standalone_mode',
 };
 
 function envLinesToObj(lines) {

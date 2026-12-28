@@ -248,18 +248,6 @@ jobs:
           } | Set-Content -Encoding utf8NoBOM SHA256SUMS.txt
           Get-Content SHA256SUMS.txt
 
-      - name: Upload workflow artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: astron-rpa-windows-${{ steps.version.outputs.version }}
-          path: |
-            frontend/packages/electron-app/dist/*.exe
-            frontend/packages/electron-app/dist/*.blockmap
-            frontend/packages/electron-app/dist/latest.yml
-            frontend/packages/electron-app/dist/SHA256SUMS.txt
-          if-no-files-found: error
-          retention-days: 14
-
       - name: Upload to GitHub Release
         if: env.RELEASE_TAG != ''
         working-directory: frontend/packages/electron-app/dist
@@ -273,6 +261,19 @@ jobs:
           } | ForEach-Object { $_.Name })
           gh release upload "$env:RELEASE_TAG" @files --clobber --repo "$env:GITHUB_REPOSITORY"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload workflow artifact
+        if: env.RELEASE_TAG == ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: astron-rpa-windows-${{ steps.version.outputs.version }}
+          path: |
+            frontend/packages/electron-app/dist/*.exe
+            frontend/packages/electron-app/dist/*.blockmap
+            frontend/packages/electron-app/dist/latest.yml
+            frontend/packages/electron-app/dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Summary
         if: always()
