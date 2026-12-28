@@ -9,6 +9,7 @@ from astronverse.baseline.config.config import load_config
 from astronverse.datatable.bigdata_engine import BigDataTable
 from astronverse.datatable.bivartable import DataTableOps
 from astronverse.datatable.csv_ext import CsvExt
+from astronverse.datatable.data_analysis_ext import DataAnalysisExt
 from astronverse.datatable.databook_ext import DataBookExt
 from astronverse.datatable.datatable import DataTable
 
@@ -22,6 +23,7 @@ if __name__ == "__main__":
     atomicMg.register(CsvExt, version=version)
     atomicMg.register(BigDataTable, version=version)
     atomicMg.register(DataBookExt, version=version)
+    atomicMg.register(DataAnalysisExt, version=version)
     atomicMg.meta()
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

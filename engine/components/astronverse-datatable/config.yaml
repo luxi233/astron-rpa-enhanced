@@ -237,3 +237,27 @@ atomic:
     icon: excel-write-file
     path:
     - /atomicTree/datatable
+  DataAnalysisExt.profile_dataset:
+    title: 数据集画像与 IQR 异常值诊断
+    comment: 统计各列缺失率、唯一值、数值分位数并自动定位 IQR 异常值行索引
+    icon: excel-read-content
+    path:
+    - /atomicTree/datatable
+  DataAnalysisExt.analyze_funnel:
+    title: 多步骤转化漏斗分析
+    comment: 计算顺序漏斗各环节独立用户数、环节转化率、整体转化率与流失量
+    icon: excel-read-content
+    path:
+    - /atomicTree/datatable
+  DataAnalysisExt.analyze_cohort_retention:
+    title: 同期群留存矩阵分析(Cohort)
+    comment: 按用户首次活跃周期构建同期群留存矩阵(p+0/p+1/p+2...)
+    icon: excel-read-content
+    path:
+    - /atomicTree/datatable
+  DataAnalysisExt.analyze_dimension_attribution:
+    title: 维度下钻贡献度归因分析
+    comment: 按 @{dimension_key} 拆解 @{metric_key} 变化量并排序核心正负驱动因子
+    icon: excel-read-content
+    path:
+    - /atomicTree/datatable

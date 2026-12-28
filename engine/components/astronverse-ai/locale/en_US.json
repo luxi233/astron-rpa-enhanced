@@ -1496,5 +1496,11 @@
   },
   "ImageAiExt.understand_image": {
     "title": "AI Understand Image (VLM)"
+  },
+  "HumanizerZhExt.score_ai_style_zh": {
+    "title": "Score Chinese AI Writing Style"
+  },
+  "HumanizerZhExt.humanize_text_zh": {
+    "title": "Humanize Chinese Text"
   }
 }

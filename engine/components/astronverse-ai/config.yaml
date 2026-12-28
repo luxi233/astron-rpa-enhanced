@@ -288,3 +288,13 @@ atomic:
     comment: 对图片 @{image_path} 进行视觉理解分析并保存至 @{analysis}
     icon: ai-edit
     path: *id001
+  HumanizerZhExt.score_ai_style_zh:
+    title: 中文 AI 痕迹量化评分
+    comment: 检测文本中的高频 AI 套话、空洞总结与协作残留并输出 0-100 AI 味评分
+    icon: ai-edit
+    path: *id001
+  HumanizerZhExt.humanize_text_zh:
+    title: 中文去 AI 味自然化改写
+    comment: 消除中文文本的机械 AI 腔并输出自然表达及降分对比
+    icon: ai-edit
+    path: *id001

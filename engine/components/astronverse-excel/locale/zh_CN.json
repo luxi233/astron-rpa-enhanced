@@ -2299,5 +2299,14 @@
     "comment": "设置切片器选中项（COM 或按列筛选兼容模式）",
     "inputList": {},
     "outputList": {}
+  },
+  "ExcelAuditExt.audit_workbook_formulas": {
+    "title": "审计工作簿公式错误与断链"
+  },
+  "ExcelAuditExt.diff_workbooks": {
+    "title": "双工作簿单元格级 Diff 比对"
+  },
+  "ExcelAuditExt.workbook_profile": {
+    "title": "提取工作簿结构画像(只读)"
   }
 }

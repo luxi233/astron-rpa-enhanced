@@ -1312,6 +1312,82 @@ def _tool_defs() -> list[dict[str, Any]]:
                 },
             },
         },
+        {
+            "name": "astron_excel_audit_formulas",
+            "description": "Audit Excel workbooks for formula errors (#REF!, #DIV/0!, #VALUE!, #N/A, #NAME?), external links, profile structure, or diff two workbooks cell-by-cell.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["audit", "diff", "profile"], "default": "audit"},
+                    "file_path": {"type": "string", "default": ""},
+                    "before_path": {"type": "string", "default": ""},
+                    "after_path": {"type": "string", "default": ""},
+                },
+            },
+        },
+        {
+            "name": "astron_email_safe_draft",
+            "description": "Pre-flight scan an email draft for external domains, leaked secrets, and forgotten attachments; issue/verify one-time HITL confirmation tokens or search local .eml archives.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["prepare", "verify", "search_eml"], "default": "prepare"},
+                    "to_list": {"type": "array", "items": {"type": "string"}},
+                    "subject": {"type": "string", "default": ""},
+                    "body": {"type": "string", "default": ""},
+                    "internal_domains": {"type": "string", "default": ""},
+                    "draft_core": {"type": "object"},
+                    "confirm_token": {"type": "string", "default": ""},
+                    "folder_path": {"type": "string", "default": ""},
+                    "query": {"type": "string", "default": ""},
+                },
+            },
+        },
+        {
+            "name": "astron_humanize_zh",
+            "description": "Score Chinese text on a 0-100 AI-style cliché index or rewrite AI-heavy prose into natural human Chinese.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "mode": {"type": "string", "enum": ["score", "humanize"], "default": "humanize"},
+                    "text": {"type": "string"},
+                },
+                "required": ["text"],
+            },
+        },
+        {
+            "name": "astron_data_analytics",
+            "description": "Run zero-dependency business data analytics: dataset profiling & IQR outliers, conversion funnels, cohort retention matrices, or dimension contribution attribution.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "kind": {"type": "string", "enum": ["profile", "funnel", "cohort", "attribution"], "default": "profile"},
+                    "rows": {"type": "array", "items": {"type": "object"}},
+                    "events": {"type": "array", "items": {"type": "object"}},
+                    "steps": {"type": "array", "items": {"type": "string"}},
+                    "before_rows": {"type": "array", "items": {"type": "object"}},
+                    "after_rows": {"type": "array", "items": {"type": "object"}},
+                    "dimension_key": {"type": "string", "default": ""},
+                    "metric_key": {"type": "string", "default": ""},
+                },
+            },
+        },
+        {
+            "name": "astron_applet_manage",
+            "description": "Manage lightweight RPA Applets and their declared persistent KV/DB storage bindings.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["list", "register", "kv_set", "kv_get", "db_insert", "db_query", "delete"], "default": "list"},
+                    "manifest": {"type": "object"},
+                    "applet_id": {"type": "string", "default": ""},
+                    "binding": {"type": "string", "default": "items"},
+                    "key": {"type": "string", "default": ""},
+                    "value": {},
+                    "doc": {"type": "object"},
+                },
+            },
+        },
     ]
 
 
@@ -2551,6 +2627,82 @@ class LocalMCPServer:
             ws_root = getattr(self, "_workspace_root", None) or getattr(self, "workspace_dir", None) or (Path.home() / ".astron-rpa")
             reg_dir = Path(args["registry_dir"]) if args.get("registry_dir") else (Path(ws_root) / "digest_plugins")
             return DigestPluginRegistry(reg_dir).verify_all_installed()
+        if name == "astron_excel_audit_formulas":
+            from astronverse.excel.excel_audit_ext import ExcelAuditExt
+
+            act = str(args.get("action") or "audit").lower()
+            if act == "diff":
+                return ExcelAuditExt.diff_workbooks(
+                    before_path=str(args.get("before_path") or ""),
+                    after_path=str(args.get("after_path") or ""),
+                )
+            if act == "profile":
+                return ExcelAuditExt.workbook_profile(file_path=str(args.get("file_path") or ""))
+            return ExcelAuditExt.audit_workbook_formulas(file_path=str(args.get("file_path") or ""))
+        if name == "astron_email_safe_draft":
+            from astronverse.email.email_safety_ext import EmailSafetyExt
+
+            act = str(args.get("action") or "prepare").lower()
+            if act == "verify":
+                return {
+                    "verified": EmailSafetyExt.verify_email_send_token(
+                        draft_core=args.get("draft_core") or {},
+                        confirm_token=str(args.get("confirm_token") or ""),
+                    )
+                }
+            if act == "search_eml":
+                return EmailSafetyExt.search_local_eml_archive(
+                    folder_path=str(args.get("folder_path") or ""),
+                    query=str(args.get("query") or ""),
+                )
+            return EmailSafetyExt.prepare_safe_email_draft(
+                to_list=args.get("to_list") or [],
+                subject=str(args.get("subject") or ""),
+                body=str(args.get("body") or ""),
+                internal_domains=str(args.get("internal_domains") or ""),
+            )
+        if name == "astron_humanize_zh":
+            from astronverse.ai.humanizer_zh_ext import HumanizerZhExt
+
+            if str(args.get("mode") or "humanize").lower() == "score":
+                return HumanizerZhExt.score_ai_style_zh(text=str(args.get("text") or ""))
+            return HumanizerZhExt.humanize_text_zh(text=str(args.get("text") or ""))
+        if name == "astron_data_analytics":
+            from astronverse.datatable.data_analysis_ext import DataAnalysisExt
+
+            kind = str(args.get("kind") or "profile").lower()
+            if kind == "funnel":
+                return DataAnalysisExt.analyze_funnel(events=args.get("events") or [], steps=args.get("steps") or [])
+            if kind == "cohort":
+                return DataAnalysisExt.analyze_cohort_retention(events=args.get("events") or [])
+            if kind == "attribution":
+                return DataAnalysisExt.analyze_dimension_attribution(
+                    before_rows=args.get("before_rows") or [],
+                    after_rows=args.get("after_rows") or [],
+                    dimension_key=str(args.get("dimension_key") or ""),
+                    metric_key=str(args.get("metric_key") or ""),
+                )
+            return DataAnalysisExt.profile_dataset(rows=args.get("rows") or [])
+        if name == "astron_applet_manage":
+            from astronverse.runner.applet_runtime import AppletRuntimeService
+
+            ws_root = getattr(self, "_workspace_root", None) or getattr(self, "workspace_dir", None) or (Path.home() / ".astron-rpa")
+            svc = AppletRuntimeService(Path(ws_root) / "applets")
+            act = str(args.get("action") or "list").lower()
+            if act == "register":
+                return svc.register_applet(args.get("manifest") or {})
+            if act == "kv_set":
+                return svc.kv_set(str(args.get("applet_id") or ""), str(args.get("binding") or "items"), str(args.get("key") or ""), args.get("value"))
+            if act == "kv_get":
+                return svc.kv_get(str(args.get("applet_id") or ""), str(args.get("binding") or "items"), str(args.get("key") or ""))
+            if act == "db_insert":
+                return svc.db_insert(str(args.get("applet_id") or ""), str(args.get("binding") or "records"), args.get("doc") or {})
+            if act == "db_query":
+                return svc.db_query(str(args.get("applet_id") or ""), str(args.get("binding") or "records"))
+            if act == "delete":
+                return svc.delete_applet(str(args.get("applet_id") or ""))
+            items = svc.list_applets()
+            return {"count": len(items), "applets": items}
         raise ValueError(f"Unknown tool: {name}")
 
     def handle_jsonrpc(self, message: dict[str, Any]) -> dict[str, Any] | None:

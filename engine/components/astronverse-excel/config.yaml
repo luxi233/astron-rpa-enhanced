@@ -506,3 +506,21 @@ atomic:
     icon: excel-read
     path:
     - /atomicTree/document/document.Excel
+  ExcelAuditExt.audit_workbook_formulas:
+    title: 审计工作簿公式错误与断链
+    comment: 扫描 @{file_path} 全部工作表的公式错误(#REF!/#DIV/0!等)、外部断链与未缓存公式
+    icon: excel-read
+    path:
+    - /atomicTree/document/document.Excel
+  ExcelAuditExt.diff_workbooks:
+    title: 双工作簿单元格级 Diff 比对
+    comment: 对比 @{before_path} 与 @{after_path} 的工作表及单元格差异，预警公式被意外覆盖
+    icon: excel-read
+    path:
+    - /atomicTree/document/document.Excel
+  ExcelAuditExt.workbook_profile:
+    title: 提取工作簿结构画像(只读)
+    comment: 只读扫描 @{file_path} 的工作表行列维度、表头预览与文件体量
+    icon: excel-read
+    path:
+    - /atomicTree/document/document.Excel

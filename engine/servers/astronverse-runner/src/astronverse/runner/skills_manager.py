@@ -248,3 +248,69 @@ class SkillsManager:
             exported.append(validated["skill"])
 
         return {"output_dir": str(out_root), "count": len(exported), "skills": exported}
+
+    def stage_and_promote_skill(self, working_dir: str | Path) -> dict[str, Any]:
+        """Validate a skill in an isolated staging copy (SKILL.md + script AST syntax) then atomically promote it."""
+        import ast
+        import hashlib
+        import shutil
+        import time
+
+        src = Path(working_dir).resolve()
+        if not src.is_dir():
+            raise FileNotFoundError(f"Skill working directory not found: {src}")
+
+        validation = validate_skill_dir(src)
+        if not validation.get("valid"):
+            raise ValueError(f"Skill validation failed: {validation.get('errors')}")
+
+        skill_info = validation["skill"]
+        skill_name = str(skill_info["name"]).strip()
+        if not skill_name or "/" in skill_name or "\\" in skill_name or ".." in skill_name:
+            raise ValueError(f"Invalid skill name: {skill_name!r}")
+
+        # Verify syntax of every Python script inside the working copy before staging
+        checked_scripts: list[str] = []
+        for pyf in sorted(src.rglob("*.py")):
+            ast.parse(pyf.read_text(encoding="utf-8"), filename=str(pyf))
+            checked_scripts.append(pyf.relative_to(src).as_posix())
+
+        staging_root = self.skills_root / ".staging"
+        staging_root.mkdir(parents=True, exist_ok=True)
+        stage_dir = staging_root / f"{skill_name}_{int(time.time() * 1000)}"
+        target_dir = self.skills_root / skill_name
+        backup_dir = self.skills_root / f".{skill_name}.bak"
+
+        try:
+            shutil.copytree(src, stage_dir)
+            # Compute deterministic SHA-256 content digest of staged skill
+            h = hashlib.sha256()
+            for fp in sorted(p for p in stage_dir.rglob("*") if p.is_file() and p.name != ".DS_Store"):
+                h.update(fp.relative_to(stage_dir).as_posix().encode("utf-8") + b"\x00" + fp.read_bytes() + b"\x00")
+            digest = h.hexdigest()
+
+            had_existing = target_dir.exists()
+            if backup_dir.exists():
+                shutil.rmtree(backup_dir, ignore_errors=True)
+            if had_existing:
+                target_dir.rename(backup_dir)
+            try:
+                stage_dir.rename(target_dir)
+            except Exception:
+                if had_existing and backup_dir.exists():
+                    backup_dir.rename(target_dir)
+                raise
+            if backup_dir.exists():
+                shutil.rmtree(backup_dir, ignore_errors=True)
+
+            return {
+                "ok": True,
+                "skill_name": skill_name,
+                "action": "promoted_upgrade" if had_existing else "promoted_new",
+                "target_dir": str(target_dir),
+                "content_digest": digest,
+                "checked_scripts": checked_scripts,
+            }
+        finally:
+            if stage_dir.exists():
+                shutil.rmtree(stage_dir, ignore_errors=True)

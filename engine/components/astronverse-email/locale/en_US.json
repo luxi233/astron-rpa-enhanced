@@ -141,5 +141,14 @@
       "qq": "QQ",
       "iflytek": "iFlytek Mail"
     }
+  },
+  "EmailSafetyExt.prepare_safe_email_draft": {
+    "title": "Prepare Safe Email Draft & Confirm Token"
+  },
+  "EmailSafetyExt.verify_email_send_token": {
+    "title": "Verify Email Send Confirmation Token"
+  },
+  "EmailSafetyExt.search_local_eml_archive": {
+    "title": "Search Local EML Archive & Extract Attachments"
   }
 }

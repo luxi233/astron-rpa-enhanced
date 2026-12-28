@@ -12,6 +12,7 @@ from astronverse.ai.chat import ChatAI
 from astronverse.ai.contract import ContractAI
 from astronverse.ai.document import DocumentAI
 from astronverse.ai.document_image_ext import DocumentWriteExt, ImageAiExt
+from astronverse.ai.humanizer_zh_ext import HumanizerZhExt
 from astronverse.ai.offline_nlp import OfflineNLP
 from astronverse.ai.recruit import RecruitAI
 from astronverse.ai.screen_agent import ScreenAgent
@@ -39,6 +40,7 @@ if __name__ == "__main__":
     atomicMg.register(AgentBrainExt, version=version)
     atomicMg.register(DocumentWriteExt, version=version)
     atomicMg.register(ImageAiExt, version=version)
+    atomicMg.register(HumanizerZhExt, version=version)
     atomicMg.meta("meta.json")
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

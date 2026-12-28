@@ -2009,6 +2009,99 @@ async function handleCoworkAction(action: 'apa_inspect' | 'apa_scaffold' | 'apa_
   }
 }
 
+// --- Phase 21: Excel Audit / Email Safety / Humanizer-ZH / Analytics / Applets / Skill Stage-Promote ---
+const phase21ExcelPath = ref('')
+const phase21AppletId = ref('approval-board')
+const phase21SkillWorkDir = ref('')
+
+async function handlePhase21Action(action: 'excel_audit' | 'email_draft' | 'humanize' | 'analytics' | 'applet_list' | 'applet_register' | 'applet_kv' | 'applet_db' | 'applet_delete' | 'skill_promote') {
+  try {
+    if (action === 'excel_audit') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/excel/audit-formulas'), {
+        action: 'audit',
+        file_path: phase21ExcelPath.value.trim(),
+      })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'email_draft') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/email/safe-draft'), {
+        action: 'prepare',
+        to_list: ['partner@external.com'],
+        internal_domains: 'company.com',
+        subject: '月度财务报表（见附件）',
+        body: '请查收附件中的对账单。',
+      })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'humanize') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/ai/humanize-zh'), {
+        mode: 'humanize',
+        text: '在当今数字化转型的时代，值得注意的是，RPA全方位赋能企业构建新生态。综上所述，它扮演着至关重要的角色。',
+      })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'analytics') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/analytics/run'), {
+        kind: 'funnel',
+        steps: ['visit', 'signup', 'pay'],
+        events: [
+          { user_id: 'u1', step: 'visit' },
+          { user_id: 'u1', step: 'signup' },
+          { user_id: 'u1', step: 'pay' },
+          { user_id: 'u2', step: 'visit' },
+          { user_id: 'u2', step: 'signup' },
+        ],
+      })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'applet_list') {
+      const res = await axios.get(apiUrl('/scheduler/local-api/v1/applets/list'))
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'applet_register') {
+      const aid = phase21AppletId.value.trim() || 'approval-board'
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/applets/register'), {
+        manifest: {
+          appletId: aid,
+          name: '审批数据看板',
+          entry: 'index.html',
+          resources: {
+            items: { type: 'kv', access: ['read', 'write'] },
+            records: { type: 'db', access: ['read', 'write'] },
+          },
+        },
+      })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'applet_kv') {
+      const aid = phase21AppletId.value.trim() || 'approval-board'
+      await axios.post(apiUrl('/scheduler/local-api/v1/applets/kv'), { op: 'set', applet_id: aid, binding: 'items', key: 'theme', value: 'light' })
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/applets/kv'), { op: 'list', applet_id: aid, binding: 'items' })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'applet_db') {
+      const aid = phase21AppletId.value.trim() || 'approval-board'
+      await axios.post(apiUrl('/scheduler/local-api/v1/applets/db'), { op: 'insert', applet_id: aid, binding: 'records', doc: { status: 'approved', amount: 1280 } })
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/applets/db'), { op: 'query', applet_id: aid, binding: 'records' })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'applet_delete') {
+      const aid = encodeURIComponent(phase21AppletId.value.trim() || 'approval-board')
+      const res = await axios.delete(apiUrl(`/scheduler/local-api/v1/applets/${aid}`))
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/skills/stage-promote'), {
+        working_dir: phase21SkillWorkDir.value.trim(),
+      })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '质检 / 轻应用 / 分析工具调用失败')
+  }
+}
+
 async function handleBrowserUseSnapshot() {
   try {
     const res = await axios.post(apiUrl('/scheduler/local-api/v1/browser/use/snapshot'), { max_elements: 100 })
@@ -3405,6 +3498,51 @@ watch(open, (v) => {
               </a-button>
               <a-button size="small" danger @click="handleCoworkAction('plugin_uninstall')">
                 卸载
+              </a-button>
+            </div>
+          </div>
+
+          <div class="p-3 border rounded flex flex-col gap-2">
+            <div class="font-medium">
+              Excel 公式质检 · 邮件防误发 · 中文去 AI 味 · 漏斗分析 · Applet 轻应用宿主 · Skill 原子发布
+            </div>
+            <div class="flex gap-2">
+              <a-input v-model:value="phase21ExcelPath" size="small" placeholder="待质检 .xlsx 文件路径" />
+              <a-button size="small" @click="handlePhase21Action('excel_audit')">
+                审计公式错误
+              </a-button>
+              <a-button size="small" @click="handlePhase21Action('email_draft')">
+                邮件防误发预检
+              </a-button>
+              <a-button size="small" @click="handlePhase21Action('humanize')">
+                去 AI 味改写
+              </a-button>
+              <a-button size="small" @click="handlePhase21Action('analytics')">
+                漏斗/留存分析
+              </a-button>
+            </div>
+            <div class="flex flex-wrap gap-2 items-center">
+              <a-input v-model:value="phase21AppletId" size="small" placeholder="Applet ID" style="max-width: 150px" />
+              <a-button size="small" @click="handlePhase21Action('applet_register')">
+                注册轻应用
+              </a-button>
+              <a-button size="small" @click="handlePhase21Action('applet_list')">
+                轻应用列表
+              </a-button>
+              <a-button size="small" @click="handlePhase21Action('applet_kv')">
+                KV 读写
+              </a-button>
+              <a-button size="small" @click="handlePhase21Action('applet_db')">
+                DB 读写
+              </a-button>
+              <a-button size="small" danger @click="handlePhase21Action('applet_delete')">
+                删除应用
+              </a-button>
+            </div>
+            <div class="flex gap-2">
+              <a-input v-model:value="phase21SkillWorkDir" size="small" placeholder="Skill 工作副本目录路径" />
+              <a-button size="small" @click="handlePhase21Action('skill_promote')">
+                校验并原子发布 Skill
               </a-button>
             </div>
           </div>

@@ -9,6 +9,7 @@ from astronverse.baseline.config.config import load_config
 from astronverse.email.email import Email
 from astronverse.email.email_discovery_ews_ext import EmailEnterpriseExt
 from astronverse.email.email_ext import EmailExt
+from astronverse.email.email_safety_ext import EmailSafetyExt
 
 LANGS = ("zh_CN", "en_US")
 
@@ -19,6 +20,7 @@ if __name__ == "__main__":
     atomicMg.register(Email, version=version)
     atomicMg.register(EmailExt, version=version)
     atomicMg.register(EmailEnterpriseExt, version=version)
+    atomicMg.register(EmailSafetyExt, version=version)
     atomicMg.meta()
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

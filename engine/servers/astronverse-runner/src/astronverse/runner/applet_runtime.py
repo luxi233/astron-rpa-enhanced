@@ -1,0 +1,271 @@
+"""Clean-room RPA Applet Runtime — declarative lightweight interactive app host with KV, DB & Bucket.
+
+Inspired by Cowork's declarative Applet contract: each applet declares its persistent resources
+(``kv``, ``db``, ``bucket``) and access modes (``read``, ``write``) in its manifest instead of relying
+on ephemeral browser ``localStorage``.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import sqlite3
+import time
+import uuid
+from pathlib import Path
+from typing import Any
+
+APPLET_ID_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$")
+RESOURCE_TYPES = frozenset({"kv", "db", "bucket"})
+ACCESS_MODES = frozenset({"read", "write"})
+
+
+class AppletRuntimeService:
+    """SQLite + sandboxed filesystem host for lightweight RPA interactive Applets."""
+
+    def __init__(self, root_dir: str | Path) -> None:
+        self.root_dir = Path(root_dir)
+        self.root_dir.mkdir(parents=True, exist_ok=True)
+        self.db_path = self.root_dir / "applets.sqlite3"
+        self.buckets_dir = self.root_dir / "buckets"
+        self.buckets_dir.mkdir(parents=True, exist_ok=True)
+        self._init_db()
+
+    def _connect(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(str(self.db_path))
+        conn.row_factory = sqlite3.Row
+        return conn
+
+    def _init_db(self) -> None:
+        with self._connect() as conn:
+            conn.executescript(
+                """
+                CREATE TABLE IF NOT EXISTS applets (
+                    applet_id TEXT PRIMARY KEY,
+                    name TEXT NOT NULL,
+                    entry TEXT NOT NULL,
+                    manifest_json TEXT NOT NULL,
+                    updated_at INTEGER NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS applet_kv (
+                    applet_id TEXT NOT NULL,
+                    binding TEXT NOT NULL,
+                    k TEXT NOT NULL,
+                    v_json TEXT NOT NULL,
+                    updated_at INTEGER NOT NULL,
+                    PRIMARY KEY (applet_id, binding, k)
+                );
+                CREATE TABLE IF NOT EXISTS applet_docs (
+                    doc_id TEXT PRIMARY KEY,
+                    applet_id TEXT NOT NULL,
+                    binding TEXT NOT NULL,
+                    doc_json TEXT NOT NULL,
+                    created_at INTEGER NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_applet_docs_ab ON applet_docs(applet_id, binding);
+                """
+            )
+
+    @staticmethod
+    def validate_manifest(manifest: dict[str, Any]) -> dict[str, Any]:
+        errors: list[str] = []
+        if not isinstance(manifest, dict):
+            return {"valid": False, "errors": ["manifest must be a JSON object"]}
+
+        aid = str(manifest.get("appletId") or "").strip()
+        if not APPLET_ID_RE.match(aid):
+            errors.append("appletId must match ^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$")
+        if not str(manifest.get("name") or "").strip():
+            errors.append("name is required")
+        entry = str(manifest.get("entry") or "index.html").strip()
+        if ".." in entry or entry.startswith(("/", "\\")):
+            errors.append("entry must be a safe relative path")
+
+        resources = manifest.get("resources")
+        if resources is None or not isinstance(resources, dict):
+            errors.append("resources must be an object (use {} if no storage is needed)")
+        else:
+            for rname, rcfg in resources.items():
+                if not APPLET_ID_RE.match(str(rname)):
+                    errors.append(f"invalid resource binding name: {rname}")
+                    continue
+                if not isinstance(rcfg, dict):
+                    errors.append(f"resource '{rname}' must be an object")
+                    continue
+                if rcfg.get("type") not in RESOURCE_TYPES:
+                    errors.append(f"resource '{rname}' type must be one of {sorted(RESOURCE_TYPES)}")
+                acc = rcfg.get("access") or []
+                if not isinstance(acc, list) or not acc or any(a not in ACCESS_MODES for a in acc):
+                    errors.append(f"resource '{rname}' access must be a non-empty subset of ['read', 'write']")
+
+        return {"valid": len(errors) == 0, "errors": errors}
+
+    def register_applet(self, manifest: dict[str, Any]) -> dict[str, Any]:
+        check = self.validate_manifest(manifest)
+        if not check["valid"]:
+            raise ValueError(f"Invalid applet manifest: {check['errors']}")
+        aid = str(manifest["appletId"]).strip()
+        name = str(manifest["name"]).strip()
+        entry = str(manifest.get("entry") or "index.html").strip()
+        now = int(time.time())
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO applets(applet_id, name, entry, manifest_json, updated_at)
+                VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT(applet_id) DO UPDATE SET
+                    name=excluded.name,
+                    entry=excluded.entry,
+                    manifest_json=excluded.manifest_json,
+                    updated_at=excluded.updated_at
+                """,
+                (aid, name, entry, json.dumps(manifest, ensure_ascii=False), now),
+            )
+        return {"appletId": aid, "name": name, "entry": entry, "resources": manifest.get("resources", {}), "updated_at": now}
+
+    def list_applets(self) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute("SELECT applet_id, name, entry, manifest_json, updated_at FROM applets ORDER BY applet_id").fetchall()
+        return [
+            {
+                "appletId": r["applet_id"],
+                "name": r["name"],
+                "entry": r["entry"],
+                "manifest": json.loads(r["manifest_json"]),
+                "updated_at": r["updated_at"],
+            }
+            for r in rows
+        ]
+
+    def delete_applet(self, applet_id: str) -> dict[str, Any]:
+        with self._connect() as conn:
+            cur = conn.execute("DELETE FROM applets WHERE applet_id = ?", (applet_id,))
+            conn.execute("DELETE FROM applet_kv WHERE applet_id = ?", (applet_id,))
+            conn.execute("DELETE FROM applet_docs WHERE applet_id = ?", (applet_id,))
+        bdir = self.buckets_dir / applet_id
+        if bdir.is_dir():
+            shutil.rmtree(bdir, ignore_errors=True)
+        return {"appletId": applet_id, "deleted": cur.rowcount > 0}
+
+    def _authorize_resource(self, applet_id: str, binding: str, expected_type: str, mode: str) -> None:
+        with self._connect() as conn:
+            row = conn.execute("SELECT manifest_json FROM applets WHERE applet_id = ?", (applet_id,)).fetchone()
+        if not row:
+            raise KeyError(f"Applet not registered: {applet_id}")
+        manifest = json.loads(row["manifest_json"])
+        rcfg = (manifest.get("resources") or {}).get(binding)
+        if not rcfg:
+            raise PermissionError(f"Resource binding '{binding}' is not declared in applet '{applet_id}'")
+        if rcfg.get("type") != expected_type:
+            raise PermissionError(f"Resource '{binding}' has type '{rcfg.get('type')}', expected '{expected_type}'")
+        if mode not in (rcfg.get("access") or []):
+            raise PermissionError(f"Resource '{binding}' does not permit '{mode}' access")
+
+    # ---- KV Operations ----
+    def kv_set(self, applet_id: str, binding: str, key: str, value: Any) -> dict[str, Any]:
+        self._authorize_resource(applet_id, binding, "kv", "write")
+        now = int(time.time())
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO applet_kv(applet_id, binding, k, v_json, updated_at)
+                VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT(applet_id, binding, k) DO UPDATE SET v_json=excluded.v_json, updated_at=excluded.updated_at
+                """,
+                (applet_id, binding, key, json.dumps(value, ensure_ascii=False), now),
+            )
+        return {"ok": True, "key": key, "updated_at": now}
+
+    def kv_get(self, applet_id: str, binding: str, key: str) -> dict[str, Any]:
+        self._authorize_resource(applet_id, binding, "kv", "read")
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT v_json, updated_at FROM applet_kv WHERE applet_id=? AND binding=? AND k=?",
+                (applet_id, binding, key),
+            ).fetchone()
+        if not row:
+            return {"found": False, "key": key, "value": None}
+        return {"found": True, "key": key, "value": json.loads(row["v_json"]), "updated_at": row["updated_at"]}
+
+    def kv_list(self, applet_id: str, binding: str, prefix: str = "") -> dict[str, Any]:
+        self._authorize_resource(applet_id, binding, "kv", "read")
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT k, v_json, updated_at FROM applet_kv WHERE applet_id=? AND binding=? AND k LIKE ? ORDER BY k",
+                (applet_id, binding, f"{prefix}%"),
+            ).fetchall()
+        items = [{"key": r["k"], "value": json.loads(r["v_json"]), "updated_at": r["updated_at"]} for r in rows]
+        return {"count": len(items), "items": items}
+
+    def kv_delete(self, applet_id: str, binding: str, key: str) -> dict[str, Any]:
+        self._authorize_resource(applet_id, binding, "kv", "write")
+        with self._connect() as conn:
+            cur = conn.execute(
+                "DELETE FROM applet_kv WHERE applet_id=? AND binding=? AND k=?",
+                (applet_id, binding, key),
+            )
+        return {"deleted": cur.rowcount > 0, "key": key}
+
+    # ---- Structured Collection DB Operations ----
+    def db_insert(self, applet_id: str, binding: str, doc: dict[str, Any]) -> dict[str, Any]:
+        self._authorize_resource(applet_id, binding, "db", "write")
+        doc_id = str(doc.get("_id") or uuid.uuid4().hex[:16])
+        stored = {**doc, "_id": doc_id}
+        now = int(time.time())
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT OR REPLACE INTO applet_docs(doc_id, applet_id, binding, doc_json, created_at) VALUES (?, ?, ?, ?, ?)",
+                (doc_id, applet_id, binding, json.dumps(stored, ensure_ascii=False), now),
+            )
+        return {"doc_id": doc_id, "doc": stored}
+
+    def db_query(self, applet_id: str, binding: str, equals_filter: dict[str, Any] | None = None, limit: int = 100) -> dict[str, Any]:
+        self._authorize_resource(applet_id, binding, "db", "read")
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT doc_json FROM applet_docs WHERE applet_id=? AND binding=? ORDER BY created_at DESC",
+                (applet_id, binding),
+            ).fetchall()
+        flt = equals_filter or {}
+        docs: list[dict[str, Any]] = []
+        for r in rows:
+            d = json.loads(r["doc_json"])
+            if all(d.get(k) == v for k, v in flt.items()):
+                docs.append(d)
+                if len(docs) >= max(1, int(limit)):
+                    break
+        return {"count": len(docs), "docs": docs}
+
+    def db_delete(self, applet_id: str, binding: str, doc_id: str) -> dict[str, Any]:
+        self._authorize_resource(applet_id, binding, "db", "write")
+        with self._connect() as conn:
+            cur = conn.execute(
+                "DELETE FROM applet_docs WHERE applet_id=? AND binding=? AND doc_id=?",
+                (applet_id, binding, doc_id),
+            )
+        return {"deleted": cur.rowcount > 0, "doc_id": doc_id}
+
+    # ---- Sandboxed Attachment Bucket Operations ----
+    def _bucket_file(self, applet_id: str, binding: str, key: str) -> Path:
+        base = (self.buckets_dir / applet_id / binding).resolve()
+        base.mkdir(parents=True, exist_ok=True)
+        resolved = (base / key.lstrip("/")).resolve()
+        if not str(resolved).startswith(str(base) + os.sep):
+            raise ValueError(f"Blocked bucket path traversal: {key}")
+        return resolved
+
+    def bucket_put(self, applet_id: str, binding: str, key: str, content: bytes) -> dict[str, Any]:
+        self._authorize_resource(applet_id, binding, "bucket", "write")
+        target = self._bucket_file(applet_id, binding, key)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(content)
+        return {"key": key, "bytes": len(content)}
+
+    def bucket_get(self, applet_id: str, binding: str, key: str) -> bytes:
+        self._authorize_resource(applet_id, binding, "bucket", "read")
+        target = self._bucket_file(applet_id, binding, key)
+        if not target.is_file():
+            raise FileNotFoundError(f"Bucket object not found: {key}")
+        return target.read_bytes()

@@ -85,3 +85,21 @@ atomic:
     icon: send-email
     path:
     - /atomicTree/network/email
+  EmailSafetyExt.prepare_safe_email_draft:
+    title: 邮件安全草稿预检与确认令牌
+    comment: 预检收件人外域风险、敏感凭据泄露与附件遗漏，签发一次性发送确认令牌
+    icon: send-email
+    path:
+    - /atomicTree/network/email
+  EmailSafetyExt.verify_email_send_token:
+    title: 校验邮件发送确认令牌
+    comment: 校验人工确认令牌 @{confirm_token} 与不可变草稿摘要一致后放行发送
+    icon: send-email
+    path:
+    - /atomicTree/network/email
+  EmailSafetyExt.search_local_eml_archive:
+    title: 本地 .eml 邮件跨目录检索与附件归档
+    comment: 检索 @{folder_path} 下全部 .eml 邮件正文/主题/发件人并按需批量提取附件
+    icon: receive-email
+    path:
+    - /atomicTree/network/email

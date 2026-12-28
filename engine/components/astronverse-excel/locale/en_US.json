@@ -2299,5 +2299,14 @@
     "comment": "Set Slicer",
     "inputList": {},
     "outputList": {}
+  },
+  "ExcelAuditExt.audit_workbook_formulas": {
+    "title": "Audit Workbook Formulas & Errors"
+  },
+  "ExcelAuditExt.diff_workbooks": {
+    "title": "Diff Two Workbooks Cell-by-Cell"
+  },
+  "ExcelAuditExt.workbook_profile": {
+    "title": "Profile Workbook Structure (Read-Only)"
   }
 }

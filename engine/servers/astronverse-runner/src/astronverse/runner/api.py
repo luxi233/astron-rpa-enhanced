@@ -2737,6 +2737,170 @@ def create_local_api_router(
     def plugins_digest_uninstall(plugin_id: str) -> dict[str, Any]:
         return digest_registry.uninstall(plugin_id)
 
+    # ── Phase 21: Excel Audit, Email Safety Gate, Humanizer-ZH, Data Analytics, Applet Host & Skill Promote ──
+    from astronverse.runner.applet_runtime import AppletRuntimeService
+
+    applet_host = AppletRuntimeService((Path(bundle_root) if bundle_root else Path.home() / ".astron-rpa") / "applets")
+
+    @router.post("/excel/audit-formulas")
+    def excel_audit_formulas(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.excel.excel_audit_ext import ExcelAuditExt
+
+        action = str(payload.get("action") or "audit").strip().lower()
+        try:
+            if action == "diff":
+                return ExcelAuditExt.diff_workbooks(
+                    before_path=str(payload.get("before_path") or ""),
+                    after_path=str(payload.get("after_path") or ""),
+                    max_diffs=int(payload.get("max_diffs", 500) or 500),
+                )
+            if action == "profile":
+                return ExcelAuditExt.workbook_profile(file_path=str(payload.get("file_path") or ""))
+            return ExcelAuditExt.audit_workbook_formulas(file_path=str(payload.get("file_path") or ""))
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/email/safe-draft")
+    def email_safe_draft(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.email.email_safety_ext import EmailSafetyExt
+
+        action = str(payload.get("action") or "prepare").strip().lower()
+        if action == "verify":
+            ok = EmailSafetyExt.verify_email_send_token(
+                draft_core=payload.get("draft_core") or {},
+                confirm_token=str(payload.get("confirm_token") or ""),
+            )
+            return {"verified": ok}
+        if action == "search_eml":
+            try:
+                return EmailSafetyExt.search_local_eml_archive(
+                    folder_path=str(payload.get("folder_path") or ""),
+                    query=str(payload.get("query") or ""),
+                    sender=str(payload.get("sender") or ""),
+                    extract_attachments_dir=str(payload.get("extract_attachments_dir") or ""),
+                )
+            except FileNotFoundError as exc:
+                raise HTTPException(status_code=404, detail=str(exc))
+        return EmailSafetyExt.prepare_safe_email_draft(
+            to_list=payload.get("to_list") or [],
+            subject=str(payload.get("subject") or ""),
+            body=str(payload.get("body") or ""),
+            internal_domains=str(payload.get("internal_domains") or ""),
+            cc_list=payload.get("cc_list") or "",
+            attachment_paths=payload.get("attachment_paths") or "",
+            max_attachment_mb=float(payload.get("max_attachment_mb", 25.0) or 25.0),
+        )
+
+    @router.post("/ai/humanize-zh")
+    def ai_humanize_zh(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.ai.humanizer_zh_ext import HumanizerZhExt
+
+        mode = str(payload.get("mode") or "humanize").strip().lower()
+        text = str(payload.get("text") or "")
+        if mode == "score":
+            return HumanizerZhExt.score_ai_style_zh(text=text)
+        return HumanizerZhExt.humanize_text_zh(
+            text=text,
+            preserve_facts=bool(payload.get("preserve_facts", True)),
+        )
+
+    @router.post("/analytics/run")
+    def analytics_run(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.datatable.data_analysis_ext import DataAnalysisExt
+
+        kind = str(payload.get("kind") or "profile").strip().lower()
+        try:
+            if kind == "funnel":
+                return DataAnalysisExt.analyze_funnel(
+                    events=payload.get("events") or [],
+                    steps=payload.get("steps") or [],
+                    user_key=str(payload.get("user_key") or "user_id"),
+                    step_key=str(payload.get("step_key") or "step"),
+                )
+            if kind == "cohort":
+                return DataAnalysisExt.analyze_cohort_retention(
+                    events=payload.get("events") or [],
+                    user_key=str(payload.get("user_key") or "user_id"),
+                    period_key=str(payload.get("period_key") or "period"),
+                )
+            if kind == "attribution":
+                return DataAnalysisExt.analyze_dimension_attribution(
+                    before_rows=payload.get("before_rows") or [],
+                    after_rows=payload.get("after_rows") or [],
+                    dimension_key=str(payload.get("dimension_key") or ""),
+                    metric_key=str(payload.get("metric_key") or ""),
+                )
+            return DataAnalysisExt.profile_dataset(rows=payload.get("rows") or [])
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.get("/applets/list")
+    def applets_list() -> dict[str, Any]:
+        items = applet_host.list_applets()
+        return {"count": len(items), "applets": items}
+
+    @router.post("/applets/register")
+    def applets_register(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        manifest = payload.get("manifest") if isinstance(payload.get("manifest"), dict) else payload
+        try:
+            return applet_host.register_applet(manifest)
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/applets/kv")
+    def applets_kv(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        op = str(payload.get("op") or "get").strip().lower()
+        aid = str(payload.get("applet_id") or "")
+        binding = str(payload.get("binding") or "items")
+        key = str(payload.get("key") or "")
+        try:
+            if op == "set":
+                return applet_host.kv_set(aid, binding, key, payload.get("value"))
+            if op == "list":
+                return applet_host.kv_list(aid, binding, prefix=str(payload.get("prefix") or ""))
+            if op == "delete":
+                return applet_host.kv_delete(aid, binding, key)
+            return applet_host.kv_get(aid, binding, key)
+        except (KeyError, PermissionError, ValueError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/applets/db")
+    def applets_db(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        op = str(payload.get("op") or "query").strip().lower()
+        aid = str(payload.get("applet_id") or "")
+        binding = str(payload.get("binding") or "records")
+        try:
+            if op == "insert":
+                return applet_host.db_insert(aid, binding, payload.get("doc") or {})
+            if op == "delete":
+                return applet_host.db_delete(aid, binding, str(payload.get("doc_id") or ""))
+            return applet_host.db_query(
+                aid,
+                binding,
+                equals_filter=payload.get("filter"),
+                limit=int(payload.get("limit", 100) or 100),
+            )
+        except (KeyError, PermissionError, ValueError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.delete("/applets/{applet_id}")
+    def applets_delete(applet_id: str) -> dict[str, Any]:
+        return applet_host.delete_applet(applet_id)
+
+    @router.post("/skills/stage-promote")
+    def skills_stage_promote(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        working_dir = str(payload.get("working_dir") or "").strip()
+        if not working_dir:
+            raise HTTPException(status_code=400, detail="working_dir is required")
+        try:
+            return skills_mgr.stage_and_promote_skill(working_dir)
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
     if mcp_server is not None:
         gateway = LocalRobotAgentGateway(mcp_server=mcp_server, manager=manager, repo=repo, sandbox=sandbox)
         router.include_router(create_robot_agent_router(gateway), prefix="/agent", tags=["robot-agent"])
