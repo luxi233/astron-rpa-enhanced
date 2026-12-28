@@ -391,3 +391,15 @@ atomic:
     icon: connect-table
     path:
     - /atomicTree/data/data.SQLServer
+  SqlBuilderExt.build_select_sql:
+    title: 参数化安全 SQL 查询构造器
+    comment: 声明式生成防 SQL 注入的参数化 SELECT / WHERE / ORDER BY / LIMIT 语句与绑定参数（支持多方言）
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.SQLServer
+  SqlBuilderExt.build_batch_insert_sql:
+    title: 参数化批量写入/Upsert SQL 构造器
+    comment: 声明式生成防注入的多行 INSERT 或方言级 UPSERT 语句与绑定参数列表
+    icon: connect-table
+    path:
+    - /atomicTree/data/data.SQLServer

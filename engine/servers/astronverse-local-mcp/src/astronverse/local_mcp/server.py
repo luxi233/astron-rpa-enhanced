@@ -1134,6 +1134,112 @@ def _tool_defs() -> list[dict[str, Any]]:
                 "required": ["action"],
             },
         },
+        {
+            "name": "astron_authoring_session",
+            "description": "Optimistic-concurrency transactional flow authoring session with base_version locking, Undo/Redo, AI Change Review, and Subflow extraction.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "enum": ["open", "get", "commit_batch", "review_change", "undo", "redo", "extract_subflow"],
+                    },
+                    "store_path": {"type": "string", "default": ""},
+                    "flow_id": {"type": "string", "default": "demo_flow"},
+                    "flow_payload": {"type": "object"},
+                    "base_version": {"type": "integer", "default": 1},
+                    "edits": {"type": "array", "items": {"type": "object"}},
+                    "origin": {"type": "string", "default": "agent"},
+                    "summary": {"type": "string", "default": ""},
+                    "require_review": {"type": "boolean", "default": False},
+                    "review_id": {"type": "string", "default": ""},
+                    "decision": {"type": "string", "default": "accept"},
+                    "start_index": {"type": "integer", "default": 0},
+                    "end_index": {"type": "integer", "default": 0},
+                    "subflow_name": {"type": "string", "default": "extracted_subflow"},
+                },
+                "required": ["action"],
+            },
+        },
+        {
+            "name": "astron_package_resolve",
+            "description": "Resolve RPA package dependency graphs with SemVer ranges, cycle detection, conflict diagnosis, client compatibility check, and topological install ordering.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "root_dependencies": {"type": "object"},
+                    "registry_packages": {"type": "array", "items": {"type": "object"}},
+                    "client_version": {"type": "string", "default": "1.1.8"},
+                },
+                "required": ["root_dependencies", "registry_packages"],
+            },
+        },
+        {
+            "name": "astron_param_presets",
+            "description": "Manage flow runtime parameter cache/presets, personal favorite atomics, and reusable Copilot Prompt presets.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "enum": [
+                            "save_last",
+                            "get_last",
+                            "save_preset",
+                            "list_presets",
+                            "delete_preset",
+                            "toggle_favorite",
+                            "list_favorites",
+                            "upsert_prompt",
+                            "list_prompts",
+                            "render_prompt",
+                        ],
+                    },
+                    "store_dir": {"type": "string", "default": ""},
+                    "flow_id": {"type": "string", "default": "demo_flow"},
+                    "params": {"type": "object"},
+                    "remember": {"type": "boolean", "default": True},
+                    "preset_name": {"type": "string", "default": ""},
+                    "atomic_key": {"type": "string", "default": ""},
+                    "label": {"type": "string", "default": ""},
+                    "group": {"type": "string", "default": "常用"},
+                    "title": {"type": "string", "default": ""},
+                    "prompt_template": {"type": "string", "default": ""},
+                    "category": {"type": "string", "default": "general"},
+                    "tags": {"type": "array", "items": {"type": "string"}},
+                    "preset_id": {"type": "string", "default": ""},
+                    "keyword": {"type": "string", "default": ""},
+                    "variables": {"type": "object"},
+                },
+                "required": ["action"],
+            },
+        },
+        {
+            "name": "astron_sql_html_tools",
+            "description": "Injection-safe parameterized SQL builder (SELECT & batch INSERT/UPSERT) and zero-dependency HTML sanitizer/table extractor.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "enum": ["build_select", "build_batch_insert", "clean_html", "extract_html_tables"],
+                    },
+                    "table_name": {"type": "string", "default": ""},
+                    "columns": {"type": "array", "items": {"type": "string"}},
+                    "conditions": {"type": "array", "items": {"type": "object"}},
+                    "order_by": {"type": "array", "items": {"type": "object"}},
+                    "limit": {"type": "integer", "default": 0},
+                    "offset": {"type": "integer", "default": 0},
+                    "rows": {"type": "array", "items": {"type": "object"}},
+                    "conflict_columns": {"type": "array", "items": {"type": "string"}},
+                    "mode": {"type": "string", "default": "insert"},
+                    "dialect": {"type": "string", "default": "mysql"},
+                    "html_content": {"type": "string", "default": ""},
+                    "allowed_tags": {"type": "string", "default": ""},
+                },
+                "required": ["action"],
+            },
+        },
     ]
 
 
@@ -2209,6 +2315,121 @@ class LocalMCPServer:
                     rules=args.get("rules") or [],
                 )
             raise ValueError(f"Unsupported devkit action: {act}")
+        if name == "astron_authoring_session":
+            from astronverse.runner.authoring_session import FlowAuthoringSessionManager
+
+            sp = str(args.get("store_path") or (Path.home() / ".astronverse" / "authoring_sessions.json"))
+            mgr = FlowAuthoringSessionManager(sp)
+            act = str(args.get("action") or "").strip().lower()
+            fid = str(args.get("flow_id") or "demo_flow")
+            if act == "open":
+                return mgr.open_session(fid, args.get("flow_payload"))
+            if act == "get":
+                return mgr.get_session(fid)
+            if act == "commit_batch":
+                return mgr.commit_batch(
+                    flow_id=fid,
+                    base_version=int(args.get("base_version", 1)),
+                    edits=args.get("edits") or [],
+                    origin=str(args.get("origin") or "agent"),
+                    summary=str(args.get("summary") or ""),
+                    require_review=bool(args.get("require_review", False)),
+                )
+            if act == "review_change":
+                return mgr.review_change(fid, str(args.get("review_id") or ""), str(args.get("decision") or "accept"))
+            if act == "undo":
+                return mgr.undo(fid)
+            if act == "redo":
+                return mgr.redo(fid)
+            if act == "extract_subflow":
+                return mgr.extract_subflow(
+                    flow_payload=args.get("flow_payload") or {},
+                    start_index=int(args.get("start_index", 0)),
+                    end_index=int(args.get("end_index", 0)),
+                    subflow_name=str(args.get("subflow_name") or "extracted_subflow"),
+                )
+            raise ValueError(f"Unsupported authoring session action: {act}")
+        if name == "astron_package_resolve":
+            from astronverse.runner.package_resolver import RpaPackageDependencyResolver
+
+            return RpaPackageDependencyResolver.resolve(
+                root_dependencies=args.get("root_dependencies") or {},
+                registry_packages=args.get("registry_packages") or [],
+                client_version=str(args.get("client_version") or "1.1.8"),
+            )
+        if name == "astron_param_presets":
+            from astronverse.runner.studio_productivity import FlowParameterCacheStore, StudioFavoritesPresetsStore
+
+            sdir = Path(str(args.get("store_dir") or (Path.home() / ".astronverse" / "productivity")))
+            pcache = FlowParameterCacheStore(sdir / "param_cache.json")
+            favs = StudioFavoritesPresetsStore(sdir / "studio_favorites_prompts.json")
+            act = str(args.get("action") or "").strip().lower()
+            fid = str(args.get("flow_id") or "demo_flow")
+            if act == "save_last":
+                return pcache.save_last_params(fid, args.get("params") or {}, remember=bool(args.get("remember", True)))
+            if act == "get_last":
+                return pcache.get_last_params(fid)
+            if act == "save_preset":
+                return pcache.save_preset(fid, str(args.get("preset_name") or "default"), args.get("params") or {})
+            if act == "list_presets":
+                items = pcache.list_presets(fid)
+                return {"ok": True, "count": len(items), "presets": items}
+            if act == "delete_preset":
+                return pcache.delete_preset(fid, str(args.get("preset_name") or ""))
+            if act == "toggle_favorite":
+                return favs.toggle_favorite(
+                    atomic_key=str(args.get("atomic_key") or ""),
+                    label=str(args.get("label") or ""),
+                    group=str(args.get("group") or "常用"),
+                )
+            if act == "list_favorites":
+                items = favs.list_favorites(str(args.get("group") or ""))
+                return {"ok": True, "count": len(items), "favorites": items}
+            if act == "upsert_prompt":
+                return favs.upsert_prompt_preset(
+                    title=str(args.get("title") or ""),
+                    prompt_template=str(args.get("prompt_template") or ""),
+                    category=str(args.get("category") or "general"),
+                    tags=args.get("tags"),
+                    preset_id=str(args.get("preset_id") or ""),
+                )
+            if act == "list_prompts":
+                items = favs.list_prompt_presets(str(args.get("category") or ""), str(args.get("keyword") or ""))
+                return {"ok": True, "count": len(items), "presets": items}
+            if act == "render_prompt":
+                return favs.render_prompt_preset(str(args.get("preset_id") or ""), args.get("variables"))
+            raise ValueError(f"Unsupported param/presets action: {act}")
+        if name == "astron_sql_html_tools":
+            from astronverse.database.sql_builder_ext import SqlBuilderExt
+            from astronverse.dataprocess.html_clean_ext import HtmlCleanExt
+
+            act = str(args.get("action") or "").strip().lower()
+            if act == "build_select":
+                return SqlBuilderExt.build_select_sql(
+                    table_name=str(args.get("table_name") or ""),
+                    columns=args.get("columns") or "*",
+                    conditions=args.get("conditions") or "",
+                    order_by=args.get("order_by") or "",
+                    limit=int(args.get("limit", 0)),
+                    offset=int(args.get("offset", 0)),
+                    dialect=str(args.get("dialect") or "mysql"),
+                )
+            if act == "build_batch_insert":
+                return SqlBuilderExt.build_batch_insert_sql(
+                    table_name=str(args.get("table_name") or ""),
+                    rows=args.get("rows") or [],
+                    conflict_columns=args.get("conflict_columns") or "",
+                    mode=str(args.get("mode") or "insert"),
+                    dialect=str(args.get("dialect") or "mysql"),
+                )
+            if act == "clean_html":
+                kw = {"html_content": str(args.get("html_content") or ""), "mode": str(args.get("mode") or "sanitize")}
+                if args.get("allowed_tags"):
+                    kw["allowed_tags"] = str(args["allowed_tags"])
+                return HtmlCleanExt.clean_html(**kw)
+            if act == "extract_html_tables":
+                return HtmlCleanExt.extract_html_tables(html_content=str(args.get("html_content") or ""))
+            raise ValueError(f"Unsupported sql/html action: {act}")
         raise ValueError(f"Unknown tool: {name}")
 
     def handle_jsonrpc(self, message: dict[str, Any]) -> dict[str, Any] | None:

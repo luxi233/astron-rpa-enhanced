@@ -139,6 +139,13 @@ const devRegexPattern = ref('1[3-9]\\d{9}')
 const devRegexSample = ref('联系电话 13800138000，备用 13912345678')
 const devCookieInput = ref('session_id=abc123xyz; theme=dark')
 const lastMigrationBackup = ref('')
+const authoringSessionState = ref<any>(null)
+const studioFavorites = ref<any[]>([])
+const studioPrompts = ref<any[]>([])
+const paramPresetsList = ref<any[]>([])
+const newFavAtomic = ref('Browser.open_web')
+const newPromptTitle = ref('财务发票核对流程生成')
+const newPresetName = ref('华东月报默认参数')
 
 // Tab 5: Built-in Browser & Mobile Visual Element Picker
 const browserInfo = ref<any>(null)
@@ -796,7 +803,7 @@ async function exportBuiltinSkills() {
 // --- Tab 4: History, HITL, UV/MCP, Ops ---
 async function loadHistoryAndOps() {
   try {
-    const [hRes, uvRes, arRes, lkRes, wsRes, qRes, htRes, dbRes, wdRes, dgRes, vrRes, roiRes, psRes, wtRes, alRes, ahRes, akRes, mfRes, jrRes] = await Promise.allSettled([
+    const [hRes, uvRes, arRes, lkRes, wsRes, qRes, htRes, dbRes, wdRes, dgRes, vrRes, roiRes, psRes, wtRes, alRes, ahRes, akRes, mfRes, jrRes, auRes, pcRes, ppRes, favRes, prmRes] = await Promise.allSettled([
       axios.post(apiUrl('/scheduler/local-api/v1/executions/history'), { limit: 30 }),
       axios.get(apiUrl('/scheduler/local-api/v1/runtime/uv/status')),
       axios.get(apiUrl('/scheduler/local-api/v1/system/autorun/status')),
@@ -816,6 +823,11 @@ async function loadHistoryAndOps() {
       axios.get(apiUrl('/scheduler/local-api/v1/integrations/api-keys/list')),
       axios.get(apiUrl('/scheduler/local-api/v1/integrations/mcp-flows/list')),
       axios.get(apiUrl('/scheduler/local-api/v1/agent/journal/project'), { params: { session_id: 'default' } }),
+      axios.get(apiUrl('/scheduler/local-api/v1/authoring/session/state'), { params: { flow_id: currentPid() || 'demo_flow' } }),
+      axios.get(apiUrl('/scheduler/local-api/v1/flows/params/cache/get'), { params: { flow_id: currentPid() || 'demo_flow' } }),
+      axios.get(apiUrl('/scheduler/local-api/v1/flows/params/presets/list'), { params: { flow_id: currentPid() || 'demo_flow' } }),
+      axios.get(apiUrl('/scheduler/local-api/v1/studio/favorites/list')),
+      axios.get(apiUrl('/scheduler/local-api/v1/studio/prompts/list')),
     ])
     if (hRes.status === 'fulfilled')
       execHistory.value = hRes.value.data?.executions || []
@@ -857,6 +869,16 @@ async function loadHistoryAndOps() {
       mcpFlowTools.value = mfRes.value.data?.tools || []
     if (jrRes.status === 'fulfilled' && jrRes.value.data?.corrupt_line_count > 0)
       opsDiagnosticOutput.value = JSON.stringify(jrRes.value.data, null, 2)
+    if (auRes.status === 'fulfilled')
+      authoringSessionState.value = auRes.value.data || null
+    if (pcRes.status === 'fulfilled' && pcRes.value.data?.presets)
+      paramPresetsList.value = pcRes.value.data.presets
+    if (ppRes.status === 'fulfilled')
+      paramPresetsList.value = ppRes.value.data?.presets || paramPresetsList.value
+    if (favRes.status === 'fulfilled')
+      studioFavorites.value = favRes.value.data?.favorites || []
+    if (prmRes.status === 'fulfilled')
+      studioPrompts.value = prmRes.value.data?.presets || []
   }
   catch {
     // ignore
@@ -1743,6 +1765,155 @@ async function handleIntegrationAndDevkit(mode: 'create_key' | 'verify_key' | 'r
   }
   catch (e: any) {
     message.error(e?.response?.data?.detail || '集成治理/开发工具操作失败')
+  }
+}
+
+async function handleAuthoringAndPackages(mode: 'open' | 'commit' | 'review' | 'undo' | 'redo' | 'extract' | 'resolve_pkg') {
+  try {
+    const fid = currentPid() || 'demo_flow'
+    if (mode === 'open') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/authoring/session/open'), {
+        flow_id: fid,
+        flow_payload: {
+          id: fid,
+          steps: [
+            { id: 's1', atomic: 'Browser.open_web', params: { url: 'https://example.com' }, output: 'page' },
+            { id: 's2', atomic: 'DataProcess.parse_json', params: { text: '{{page}}' }, output: 'parsed' },
+          ],
+        },
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+      message.success('已开启人机协同事务编辑会话（v1）')
+      await loadHistoryAndOps()
+    }
+    else if (mode === 'commit') {
+      const ver = authoringSessionState.value?.version || 1
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/authoring/session/commit'), {
+        flow_id: fid,
+        base_version: ver,
+        origin: 'agent',
+        summary: 'AI 提议追加数据清洗步骤',
+        require_review: true,
+        edits: [{ op: 'insert_step', step: { atomic: 'BloomExtractExt.field_clean_pipeline', params: {} } }],
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+      message.info(`协同提交状态：${res.data?.status || 'ok'}`)
+      await loadHistoryAndOps()
+    }
+    else if (mode === 'review') {
+      const rid = authoringSessionState.value?.pending_reviews?.[0]?.review_id || ''
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/authoring/session/review'), {
+        flow_id: fid,
+        review_id: rid,
+        decision: 'accept',
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+      message.success('已采纳 AI 变更审阅补丁')
+      await loadHistoryAndOps()
+    }
+    else if (mode === 'undo' || mode === 'redo') {
+      const ep = mode === 'undo' ? '/scheduler/local-api/v1/authoring/session/undo' : '/scheduler/local-api/v1/authoring/session/redo'
+      const res = await axios.post(apiUrl(ep), { flow_id: fid })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+      await loadHistoryAndOps()
+    }
+    else if (mode === 'extract') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/authoring/subflow/extract'), {
+        flow_payload: authoringSessionState.value?.flow || {
+          id: fid,
+          steps: [
+            { id: 's1', atomic: 'System.env', params: {}, output: 'url' },
+            { id: 's2', atomic: 'Browser.open_web', params: { url: '{{url}}' }, output: 'html' },
+          ],
+        },
+        start_index: 1,
+        end_index: 1,
+        subflow_name: '抓取网页子流程',
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+      message.success('已一键抽取子流程并自动推导出入参')
+    }
+    else {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/packages/dependencies/resolve'), {
+        root_dependencies: { 'finance-kit': '^1.0.0' },
+        registry_packages: [
+          { name: 'finance-kit', version: '1.2.0', min_client_version: '1.1.0', dependencies: { 'excel-utils': '>=2.0.0' } },
+          { name: 'excel-utils', version: '2.1.0', min_client_version: '1.0.0', dependencies: {} },
+        ],
+        client_version: '1.1.8',
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+      message.success(`依赖图求解完成（${res.data?.resolved_count || 0} 个包）`)
+    }
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '协同编辑/依赖求解操作失败')
+  }
+}
+
+async function handleProductivityAndSqlHtml(mode: 'save_cache' | 'save_preset' | 'fav' | 'prompt' | 'sql' | 'html') {
+  try {
+    const fid = currentPid() || 'demo_flow'
+    if (mode === 'save_cache') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/flows/params/cache/save'), {
+        flow_id: fid,
+        params: { region: '华东', month: '2026-12', api_secret: 'hidden' },
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+      message.success('已缓存上次运行入参（已自动剔除敏感字段）')
+      await loadHistoryAndOps()
+    }
+    else if (mode === 'save_preset') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/flows/params/presets/save'), {
+        flow_id: fid,
+        preset_name: newPresetName.value.trim() || '默认参数预设',
+        params: { region: '华东', export_pdf: true },
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+      message.success('已保存命名参数预设')
+      await loadHistoryAndOps()
+    }
+    else if (mode === 'fav') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/studio/favorites/toggle'), {
+        atomic_key: newFavAtomic.value.trim() || 'Browser.open_web',
+        group: '高频指令',
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+      message.success(res.data?.favorited ? '已收藏该原子指令' : '已取消收藏')
+      await loadHistoryAndOps()
+    }
+    else if (mode === 'prompt') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/studio/prompts/upsert'), {
+        title: newPromptTitle.value.trim() || '通用流程生成模板',
+        prompt_template: '请生成用于处理 {biz_name} 报表的自动化流程，并包含异常告警与结果导出。',
+        category: 'finance',
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+      message.success('已保存 Copilot Prompt 预设模板')
+      await loadHistoryAndOps()
+    }
+    else if (mode === 'sql') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/devkit/sql/build'), {
+        kind: 'select',
+        table_name: 'orders',
+        columns: ['id', 'amount', 'status'],
+        conditions: [{ column: 'status', op: '=', value: 'PAID' }],
+        limit: 50,
+        dialect: 'mysql',
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/devkit/html/clean'), {
+        action: 'clean',
+        mode: 'sanitize',
+        html_content: `<div><${'script'}>alert(1)</${'script'}><p onclick="bad()">干净<b>正文</b></p></div>`,
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+    }
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '参数预设/SQL/HTML 工具操作失败')
   }
 }
 
@@ -2871,6 +3042,65 @@ watch(open, (v) => {
                 </a-button>
                 <a-button size="small" @click="handleIntegrationAndDevkit('bloom')">
                   布隆去重
+                </a-button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="p-2 border rounded flex flex-col gap-1.5">
+              <div class="font-medium">
+                人机协同事务编辑（v{{ authoringSessionState?.version ?? 0 }} · 待审阅 {{ authoringSessionState?.pending_review_count ?? 0 }}）& 依赖图求解
+              </div>
+              <div class="flex gap-1 flex-wrap">
+                <a-button size="small" type="primary" @click="handleAuthoringAndPackages('open')">
+                  开启会话
+                </a-button>
+                <a-button size="small" @click="handleAuthoringAndPackages('commit')">
+                  AI 提议
+                </a-button>
+                <a-button size="small" @click="handleAuthoringAndPackages('review')">
+                  采纳审阅
+                </a-button>
+                <a-button size="small" @click="handleAuthoringAndPackages('undo')">
+                  撤销
+                </a-button>
+                <a-button size="small" @click="handleAuthoringAndPackages('redo')">
+                  重做
+                </a-button>
+                <a-button size="small" @click="handleAuthoringAndPackages('extract')">
+                  抽子流程
+                </a-button>
+                <a-button size="small" @click="handleAuthoringAndPackages('resolve_pkg')">
+                  包依赖求解
+                </a-button>
+              </div>
+            </div>
+            <div class="p-2 border rounded flex flex-col gap-1.5">
+              <div class="font-medium">
+                参数预设 ({{ paramPresetsList.length }}) · 收藏 ({{ studioFavorites.length }}) · Prompt ({{ studioPrompts.length }}) · SQL/HTML
+              </div>
+              <div class="flex gap-1 flex-wrap">
+                <a-input v-model:value="newPresetName" size="small" style="width: 110px" placeholder="参数预设名" />
+                <a-button size="small" @click="handleProductivityAndSqlHtml('save_cache')">
+                  记入参
+                </a-button>
+                <a-button size="small" type="primary" @click="handleProductivityAndSqlHtml('save_preset')">
+                  存预设
+                </a-button>
+                <a-input v-model:value="newFavAtomic" size="small" style="width: 110px" placeholder="收藏指令键" />
+                <a-button size="small" @click="handleProductivityAndSqlHtml('fav')">
+                  收藏
+                </a-button>
+                <a-input v-model:value="newPromptTitle" size="small" style="width: 110px" placeholder="Prompt 标题" />
+                <a-button size="small" @click="handleProductivityAndSqlHtml('prompt')">
+                  存 Prompt
+                </a-button>
+                <a-button size="small" @click="handleProductivityAndSqlHtml('sql')">
+                  构 SQL
+                </a-button>
+                <a-button size="small" @click="handleProductivityAndSqlHtml('html')">
+                  洗 HTML
                 </a-button>
               </div>
             </div>

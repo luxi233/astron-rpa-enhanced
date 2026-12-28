@@ -846,3 +846,13 @@ atomic:
     comment: 将 Markdown 转换为安全 HTML 或纯文本，或直接抽取其中的 GFM 表格与超链接列表
     icon: create-new-dict
     path: *id002
+  HtmlCleanExt.clean_html:
+    title: HTML 安全清洗消毒与纯文本提取
+    comment: 剔除采集网页或邮件 HTML 中的 script/style/事件属性，按安全白名单清洗或提取干净正文
+    icon: create-new-dict
+    path: *id002
+  HtmlCleanExt.extract_html_tables:
+    title: HTML 表格结构化提取
+    comment: 从网页或邮件 HTML 中零依赖解析全部 table 元素为表头与二维行数据列表
+    icon: create-new-list
+    path: *id001

@@ -33,8 +33,11 @@ from astronverse.runner.execution_control_ops import (
 )
 from astronverse.runner.agent_guard_journal import AgentHardDenyGuard, AgentSessionJournal
 from astronverse.runner.alarm_engine import OpsAlarmEngine
+from astronverse.runner.authoring_session import FlowAuthoringSessionManager
 from astronverse.runner.flow_migrator import FlowSchemaMigrator
 from astronverse.runner.integration_hub import DynamicMcpFlowRegistry, LocalApiKeyManager, StudioDevKit
+from astronverse.runner.package_resolver import RpaPackageDependencyResolver
+from astronverse.runner.studio_productivity import FlowParameterCacheStore, StudioFavoritesPresetsStore
 from astronverse.runner.shadow_finale_ops import ExecutionVideoRecorder, UrlProtocolSecurityGate
 from astronverse.runner.stuck_watchdog import ExecutionStuckWatchdog
 from astronverse.runner.studio_governance import (
@@ -2427,6 +2430,192 @@ def create_local_api_router(
             )
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc))
+
+    authoring_mgr = FlowAuthoringSessionManager(sys_root / "authoring_sessions.json")
+    param_cache_store = FlowParameterCacheStore(sys_root / "flow_param_cache.json")
+    studio_fav_store = StudioFavoritesPresetsStore(sys_root / "studio_favorites_prompts.json")
+
+    @router.post("/authoring/session/open")
+    def authoring_session_open(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return authoring_mgr.open_session(
+                flow_id=str(payload.get("flow_id") or ""),
+                flow_payload=payload.get("flow_payload") if isinstance(payload.get("flow_payload"), dict) else None,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.get("/authoring/session/state")
+    def authoring_session_state(flow_id: str = "demo_flow") -> dict[str, Any]:
+        return authoring_mgr.get_session(flow_id=flow_id)
+
+    @router.post("/authoring/session/commit")
+    def authoring_session_commit(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return authoring_mgr.commit_batch(
+                flow_id=str(payload.get("flow_id") or ""),
+                base_version=int(payload.get("base_version", 1) or 1),
+                edits=payload.get("edits") or [],
+                origin=str(payload.get("origin") or "user"),
+                summary=str(payload.get("summary") or ""),
+                require_review=bool(payload.get("require_review", False)),
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/authoring/session/review")
+    def authoring_session_review(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return authoring_mgr.review_change(
+                flow_id=str(payload.get("flow_id") or ""),
+                review_id=str(payload.get("review_id") or ""),
+                decision=str(payload.get("decision") or "accept"),
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/authoring/session/undo")
+    def authoring_session_undo(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return authoring_mgr.undo(flow_id=str(payload.get("flow_id") or ""))
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/authoring/session/redo")
+    def authoring_session_redo(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return authoring_mgr.redo(flow_id=str(payload.get("flow_id") or ""))
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/authoring/subflow/extract")
+    def authoring_subflow_extract(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return authoring_mgr.extract_subflow(
+                flow_payload=payload.get("flow_payload") or {},
+                start_index=int(payload.get("start_index", 0) or 0),
+                end_index=int(payload.get("end_index", 0) or 0),
+                subflow_name=str(payload.get("subflow_name") or "extracted_subflow"),
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/packages/dependencies/resolve")
+    def packages_dependencies_resolve(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return RpaPackageDependencyResolver.resolve(
+                root_dependencies=payload.get("root_dependencies") or {},
+                registry_packages=payload.get("registry_packages") or [],
+                client_version=str(payload.get("client_version") or "1.1.8"),
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/flows/params/cache/save")
+    def flows_params_cache_save(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return param_cache_store.save_last_params(
+                flow_id=str(payload.get("flow_id") or ""),
+                params=payload.get("params") if isinstance(payload.get("params"), dict) else {},
+                remember=bool(payload.get("remember", True)),
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.get("/flows/params/cache/get")
+    def flows_params_cache_get(flow_id: str = "demo_flow") -> dict[str, Any]:
+        return param_cache_store.get_last_params(flow_id=flow_id)
+
+    @router.post("/flows/params/presets/save")
+    def flows_params_presets_save(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return param_cache_store.save_preset(
+                flow_id=str(payload.get("flow_id") or ""),
+                preset_name=str(payload.get("preset_name") or ""),
+                params=payload.get("params") if isinstance(payload.get("params"), dict) else {},
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.get("/flows/params/presets/list")
+    def flows_params_presets_list(flow_id: str = "demo_flow") -> dict[str, Any]:
+        items = param_cache_store.list_presets(flow_id=flow_id)
+        return {"ok": True, "count": len(items), "presets": items}
+
+    @router.post("/studio/favorites/toggle")
+    def studio_favorites_toggle(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return studio_fav_store.toggle_favorite(
+                atomic_key=str(payload.get("atomic_key") or ""),
+                label=str(payload.get("label") or ""),
+                group=str(payload.get("group") or "常用"),
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.get("/studio/favorites/list")
+    def studio_favorites_list(group: str = "") -> dict[str, Any]:
+        items = studio_fav_store.list_favorites(group=group)
+        return {"ok": True, "count": len(items), "favorites": items}
+
+    @router.post("/studio/prompts/upsert")
+    def studio_prompts_upsert(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return studio_fav_store.upsert_prompt_preset(
+                title=str(payload.get("title") or ""),
+                prompt_template=str(payload.get("prompt_template") or ""),
+                category=str(payload.get("category") or "general"),
+                tags=payload.get("tags"),
+                preset_id=str(payload.get("preset_id") or ""),
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.get("/studio/prompts/list")
+    def studio_prompts_list(category: str = "", keyword: str = "") -> dict[str, Any]:
+        items = studio_fav_store.list_prompt_presets(category=category, keyword=keyword)
+        return {"ok": True, "count": len(items), "presets": items}
+
+    @router.post("/devkit/sql/build")
+    def devkit_sql_build(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.database.sql_builder_ext import SqlBuilderExt
+
+        try:
+            kind = str(payload.get("kind") or "select").strip().lower()
+            if kind == "batch_insert":
+                return SqlBuilderExt.build_batch_insert_sql(
+                    table_name=str(payload.get("table_name") or ""),
+                    rows=payload.get("rows") or [],
+                    conflict_columns=payload.get("conflict_columns") or "",
+                    mode=str(payload.get("mode") or "insert"),
+                    dialect=str(payload.get("dialect") or "mysql"),
+                )
+            return SqlBuilderExt.build_select_sql(
+                table_name=str(payload.get("table_name") or ""),
+                columns=payload.get("columns") or "*",
+                conditions=payload.get("conditions") or "",
+                order_by=payload.get("order_by") or "",
+                limit=int(payload.get("limit", 0) or 0),
+                offset=int(payload.get("offset", 0) or 0),
+                dialect=str(payload.get("dialect") or "mysql"),
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/devkit/html/clean")
+    def devkit_html_clean(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.dataprocess.html_clean_ext import HtmlCleanExt
+
+        action = str(payload.get("action") or "clean").strip().lower()
+        if action == "extract_tables":
+            return HtmlCleanExt.extract_html_tables(html_content=str(payload.get("html_content") or ""))
+        kw: dict[str, Any] = {
+            "html_content": str(payload.get("html_content") or ""),
+            "mode": str(payload.get("mode") or "sanitize"),
+        }
+        if payload.get("allowed_tags"):
+            kw["allowed_tags"] = str(payload["allowed_tags"])
+        return HtmlCleanExt.clean_html(**kw)
 
     if mcp_server is not None:
         gateway = LocalRobotAgentGateway(mcp_server=mcp_server, manager=manager, repo=repo, sandbox=sandbox)
