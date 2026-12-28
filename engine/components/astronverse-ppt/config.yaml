@@ -79,3 +79,27 @@ atomic:
     path:
     - /atomicTree/document/document.PPT
     icon: application
+  PptTemplateExt.render_pptx_template:
+    title: PPTX 原生母版保真模板填充
+    comment: 保留 @{template_path} 原版母版与字体样式，批量替换占位符并保存至 @{output_path}
+    path:
+    - /atomicTree/document/document.PPT
+    icon: application
+  PptTemplateExt.get_slide_notes:
+    title: 读取 PPT 全部页演讲备注
+    comment: 提取 @{file_path} 每一页的演讲者备注列表
+    path:
+    - /atomicTree/document/document.PPT
+    icon: application
+  PptTemplateExt.set_slide_notes:
+    title: 写入 PPT 指定页演讲备注
+    comment: 设置 @{file_path} 第 @{slide_index} 页演讲者备注
+    path:
+    - /atomicTree/document/document.PPT
+    icon: application
+  PptTemplateExt.extract_pptx_structure:
+    title: 提取 PPTX 结构化大纲与表格
+    comment: 提取 @{file_path} 全部页标题、正文、表格与备注为结构化 JSON
+    path:
+    - /atomicTree/document/document.PPT
+    icon: application

@@ -258,5 +258,17 @@
     "comment": "Close PPT",
     "inputList": {},
     "outputList": {}
+  },
+  "PptTemplateExt.render_pptx_template": {
+    "title": "Render Native PPTX Template"
+  },
+  "PptTemplateExt.get_slide_notes": {
+    "title": "Get PPTX Slide Speaker Notes"
+  },
+  "PptTemplateExt.set_slide_notes": {
+    "title": "Set PPTX Slide Speaker Notes"
+  },
+  "PptTemplateExt.extract_pptx_structure": {
+    "title": "Extract PPTX Structure & Tables"
   }
 }

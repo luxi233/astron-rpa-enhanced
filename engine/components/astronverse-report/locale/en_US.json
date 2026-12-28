@@ -46,5 +46,11 @@
       "warning": "Warning",
       "error": "Error"
     }
+  },
+  "ReportExportExt.export_html_report": {
+    "title": "Export Self-Contained HTML Report"
+  },
+  "ReportExportExt.export_docx_report": {
+    "title": "Export Formal DOCX Report"
   }
 }

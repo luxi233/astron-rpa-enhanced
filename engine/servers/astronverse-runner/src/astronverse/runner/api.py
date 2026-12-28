@@ -2901,6 +2901,97 @@ def create_local_api_router(
         except Exception as exc:
             raise HTTPException(status_code=400, detail=str(exc))
 
+    # ── Phase 22: Browser Human Takeover / Download Watcher, PPTX Template & Report Exporter ──
+    @router.post("/browser/takeover/request")
+    def browser_takeover_request(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.browser.browser_takeover_ext import BrowserTakeoverExt
+
+        try:
+            return BrowserTakeoverExt.request_human_takeover(
+                session_id=str(payload.get("session_id") or ""),
+                reason=str(payload.get("reason") or "等待人工核对"),
+                wait_for_resume=False,
+            )
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/browser/takeover/resume")
+    def browser_takeover_resume(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.browser.browser_takeover_ext import BrowserTakeoverExt
+
+        try:
+            return BrowserTakeoverExt.resume_agent_control(
+                session_id=str(payload.get("session_id") or ""),
+                note=str(payload.get("note") or ""),
+            )
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.get("/browser/takeover/list")
+    def browser_takeover_list() -> dict[str, Any]:
+        from astronverse.browser.browser_takeover_ext import list_takeover_sessions
+
+        items = list_takeover_sessions()
+        return {"count": len(items), "sessions": items}
+
+    @router.post("/ppt/template")
+    def ppt_template_ops(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.ppt.ppt_template_ext import PptTemplateExt
+
+        action = str(payload.get("action") or "extract").strip().lower()
+        try:
+            if action == "render":
+                return PptTemplateExt.render_pptx_template(
+                    template_path=str(payload.get("template_path") or ""),
+                    output_path=str(payload.get("output_path") or ""),
+                    variables=payload.get("variables") or {},
+                )
+            if action == "get_notes":
+                notes = PptTemplateExt.get_slide_notes(file_path=str(payload.get("file_path") or ""))
+                return {"count": len(notes), "notes": notes}
+            if action == "set_notes":
+                return PptTemplateExt.set_slide_notes(
+                    file_path=str(payload.get("file_path") or ""),
+                    slide_index=int(payload.get("slide_index", 1) or 1),
+                    notes_text=str(payload.get("notes_text") or ""),
+                    output_path=str(payload.get("output_path") or ""),
+                )
+            return PptTemplateExt.extract_pptx_structure(file_path=str(payload.get("file_path") or ""))
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/report/export")
+    def report_export(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.report.report_export_ext import ReportExportExt
+
+        fmt = str(payload.get("format") or "html").strip().lower()
+        title = str(payload.get("title") or "AstronRPA 自动化报告")
+        output_path = str(payload.get("output_path") or "").strip()
+        if not output_path:
+            raise HTTPException(status_code=400, detail="output_path is required")
+        try:
+            if fmt == "docx":
+                return ReportExportExt.export_docx_report(
+                    title=title,
+                    output_path=output_path,
+                    subtitle=str(payload.get("subtitle") or ""),
+                    kpis=payload.get("kpis"),
+                    sections=payload.get("sections"),
+                    tables=payload.get("tables"),
+                )
+            return ReportExportExt.export_html_report(
+                title=title,
+                output_path=output_path,
+                subtitle=str(payload.get("subtitle") or ""),
+                kpis=payload.get("kpis"),
+                sections=payload.get("sections"),
+                tables=payload.get("tables"),
+            )
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
     if mcp_server is not None:
         gateway = LocalRobotAgentGateway(mcp_server=mcp_server, manager=manager, repo=repo, sandbox=sandbox)
         router.include_router(create_robot_agent_router(gateway), prefix="/agent", tags=["robot-agent"])

@@ -3436,5 +3436,14 @@
   },
   "UnifiedBrowserBatchExt.execute_browser_batch": {
     "title": "批量执行声明式浏览器动作"
+  },
+  "BrowserTakeoverExt.request_human_takeover": {
+    "title": "移交内置浏览器给人工接管"
+  },
+  "BrowserTakeoverExt.resume_agent_control": {
+    "title": "恢复浏览器自动化控制权"
+  },
+  "BrowserTakeoverExt.wait_for_download_complete": {
+    "title": "监听浏览器下载目录直至完成"
   }
 }

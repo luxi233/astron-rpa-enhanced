@@ -2102,6 +2102,54 @@ async function handlePhase21Action(action: 'excel_audit' | 'email_draft' | 'huma
   }
 }
 
+// --- Phase 22: Browser Human Takeover, PPTX Template & Report Exporter ---
+const phase22SessionId = ref('builtin-1')
+const phase22PptPath = ref('')
+const phase22ReportOut = ref('')
+
+async function handlePhase22Action(action: 'takeover_req' | 'takeover_resume' | 'takeover_list' | 'ppt_extract' | 'report_html') {
+  try {
+    if (action === 'takeover_req') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/browser/takeover/request'), {
+        session_id: phase22SessionId.value.trim() || 'builtin-1',
+        reason: '等待人工完成登录或二次确认',
+      })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'takeover_resume') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/browser/takeover/resume'), {
+        session_id: phase22SessionId.value.trim() || 'builtin-1',
+        note: '人工操作已完成',
+      })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'takeover_list') {
+      const res = await axios.get(apiUrl('/scheduler/local-api/v1/browser/takeover/list'))
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'ppt_extract') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/ppt/template'), {
+        action: 'extract',
+        file_path: phase22PptPath.value.trim(),
+      })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/report/export'), {
+        format: 'html',
+        title: 'AstronRPA 自动化运行交付报告',
+        output_path: phase22ReportOut.value.trim(),
+        kpis: [{ label: '成功执行', value: '100%', delta: '+12%' }],
+        sections: [{ heading: '执行摘要', body: '全部流程节点已完成自动化处理与校验。' }],
+      })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '接管 / PPT 模板 / 报告导出失败')
+  }
+}
+
 async function handleBrowserUseSnapshot() {
   try {
     const res = await axios.post(apiUrl('/scheduler/local-api/v1/browser/use/snapshot'), { max_elements: 100 })
@@ -3543,6 +3591,34 @@ watch(open, (v) => {
               <a-input v-model:value="phase21SkillWorkDir" size="small" placeholder="Skill 工作副本目录路径" />
               <a-button size="small" @click="handlePhase21Action('skill_promote')">
                 校验并原子发布 Skill
+              </a-button>
+            </div>
+          </div>
+
+          <div class="p-3 border rounded flex flex-col gap-2">
+            <div class="font-medium">
+              内置浏览器人机接管 · PPTX 原生模板 · 自动化交付报告
+            </div>
+            <div class="flex flex-wrap gap-2 items-center">
+              <a-input v-model:value="phase22SessionId" size="small" placeholder="浏览器会话 ID" style="max-width: 140px" />
+              <a-button size="small" @click="handlePhase22Action('takeover_req')">
+                移交人工接管
+              </a-button>
+              <a-button size="small" type="primary" @click="handlePhase22Action('takeover_resume')">
+                恢复自动控制
+              </a-button>
+              <a-button size="small" @click="handlePhase22Action('takeover_list')">
+                接管队列
+              </a-button>
+            </div>
+            <div class="flex gap-2">
+              <a-input v-model:value="phase22PptPath" size="small" placeholder="PPTX 文件路径" />
+              <a-button size="small" @click="handlePhase22Action('ppt_extract')">
+                提取 PPT 结构
+              </a-button>
+              <a-input v-model:value="phase22ReportOut" size="small" placeholder="报告输出路径 (.html/.docx)" />
+              <a-button size="small" @click="handlePhase22Action('report_html')">
+                导出交付报告
               </a-button>
             </div>
           </div>

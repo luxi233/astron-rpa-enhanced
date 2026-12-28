@@ -258,5 +258,17 @@
     "comment": "保存并关闭 PPT 会话（支持另存为）",
     "inputList": {},
     "outputList": {}
+  },
+  "PptTemplateExt.render_pptx_template": {
+    "title": "PPTX 原生母版保真模板填充"
+  },
+  "PptTemplateExt.get_slide_notes": {
+    "title": "读取 PPT 全部页演讲备注"
+  },
+  "PptTemplateExt.set_slide_notes": {
+    "title": "写入 PPT 指定页演讲备注"
+  },
+  "PptTemplateExt.extract_pptx_structure": {
+    "title": "提取 PPTX 结构化大纲与表格"
   }
 }

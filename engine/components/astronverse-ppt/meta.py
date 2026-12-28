@@ -8,6 +8,7 @@ from astronverse.actionlib.tree import treeMg
 from astronverse.baseline.config.config import load_config
 from astronverse.ppt.ppt import PowerPoint
 from astronverse.ppt.ppt_ext import PptExt
+from astronverse.ppt.ppt_template_ext import PptTemplateExt
 
 LANGS = ("zh_CN", "en_US")
 
@@ -16,6 +17,7 @@ if __name__ == "__main__":
     config.set_config_file("config.yaml")
     atomicMg.register(PowerPoint, version=version)
     atomicMg.register(PptExt, version=version)
+    atomicMg.register(PptTemplateExt, version=version)
     atomicMg.meta()
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

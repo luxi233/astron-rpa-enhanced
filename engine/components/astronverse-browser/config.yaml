@@ -964,3 +964,18 @@ atomic:
     comment: 在指定 @{backend} 后端一次下发并顺序执行多步浏览器动作
     icon: click-element-web
     path: *id001
+  BrowserTakeoverExt.request_human_takeover:
+    title: 移交内置浏览器给人工接管
+    comment: 暂停 @{session_id} 的自动控制并因 @{reason} 移交给人工操作
+    icon: open-web-page
+    path: *id001
+  BrowserTakeoverExt.resume_agent_control:
+    title: 恢复浏览器自动化控制权
+    comment: 人工操作完成后将 @{session_id} 控制权交回 RPA 引擎继续执行
+    icon: open-web-page
+    path: *id001
+  BrowserTakeoverExt.wait_for_download_complete:
+    title: 监听浏览器下载目录直至完成
+    comment: 监听 @{download_dir} 中匹配 @{filename_pattern} 的文件完成写入并校验体积稳定与哈希
+    icon: open-web-page
+    path: *id001

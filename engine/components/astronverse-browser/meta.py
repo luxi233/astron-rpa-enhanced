@@ -15,6 +15,7 @@ from astronverse.browser.browser_script import BrowserScript
 from astronverse.browser.browser_software import BrowserSoftware
 from astronverse.browser.browser_batch_ext import UnifiedBrowserBatchExt
 from astronverse.browser.browser_tactical_ext import BrowserTacticalExt
+from astronverse.browser.browser_takeover_ext import BrowserTakeoverExt
 from astronverse.browser.browser_use_snapshot import BrowserUseBridge
 from astronverse.browser.browser_window_ext import BrowserWindowExt
 from astronverse.browser.canvas_table_ext import CanvasTableExt
@@ -70,6 +71,7 @@ if __name__ == "__main__":
     atomicMg.register(SmartDatePickerExt, version=version)
     atomicMg.register(IeBrowserExt, version=version)
     atomicMg.register(UnifiedBrowserBatchExt, version=version)
+    atomicMg.register(BrowserTakeoverExt, version=version)
     atomicMg.meta("meta.json")
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))
 

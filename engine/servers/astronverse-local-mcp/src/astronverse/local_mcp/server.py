@@ -1388,6 +1388,55 @@ def _tool_defs() -> list[dict[str, Any]]:
                 },
             },
         },
+        {
+            "name": "astron_browser_takeover",
+            "description": "Manage Human-in-the-Loop browser control handoff (request takeover, resume agent control, list active handoffs) or wait for a browser download to finish.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["request", "resume", "list", "wait_download"], "default": "list"},
+                    "session_id": {"type": "string", "default": ""},
+                    "reason": {"type": "string", "default": ""},
+                    "note": {"type": "string", "default": ""},
+                    "download_dir": {"type": "string", "default": ""},
+                    "filename_pattern": {"type": "string", "default": "*"},
+                    "timeout_seconds": {"type": "number", "default": 15.0},
+                },
+            },
+        },
+        {
+            "name": "astron_ppt_template",
+            "description": "Render native master-preserving PPTX {{var}} templates, read/write slide speaker notes, or extract structured slide JSON.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["render", "get_notes", "set_notes", "extract"], "default": "extract"},
+                    "template_path": {"type": "string", "default": ""},
+                    "file_path": {"type": "string", "default": ""},
+                    "output_path": {"type": "string", "default": ""},
+                    "variables": {"type": "object"},
+                    "slide_index": {"type": "integer", "default": 1},
+                    "notes_text": {"type": "string", "default": ""},
+                },
+            },
+        },
+        {
+            "name": "astron_report_export",
+            "description": "Export structured KPI cards, prose sections, and tables into a self-contained HTML or formal DOCX deliverable report.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "format": {"type": "string", "enum": ["html", "docx"], "default": "html"},
+                    "title": {"type": "string"},
+                    "output_path": {"type": "string"},
+                    "subtitle": {"type": "string", "default": ""},
+                    "kpis": {"type": "array", "items": {"type": "object"}},
+                    "sections": {"type": "array", "items": {"type": "object"}},
+                    "tables": {"type": "array", "items": {"type": "object"}},
+                },
+                "required": ["title", "output_path"],
+            },
+        },
     ]
 
 
@@ -2703,6 +2752,71 @@ class LocalMCPServer:
                 return svc.delete_applet(str(args.get("applet_id") or ""))
             items = svc.list_applets()
             return {"count": len(items), "applets": items}
+        if name == "astron_browser_takeover":
+            from astronverse.browser.browser_takeover_ext import BrowserTakeoverExt, list_takeover_sessions
+
+            act = str(args.get("action") or "list").lower()
+            if act == "request":
+                return BrowserTakeoverExt.request_human_takeover(
+                    session_id=str(args.get("session_id") or ""),
+                    reason=str(args.get("reason") or "等待人工操作"),
+                    wait_for_resume=False,
+                )
+            if act == "resume":
+                return BrowserTakeoverExt.resume_agent_control(
+                    session_id=str(args.get("session_id") or ""),
+                    note=str(args.get("note") or ""),
+                )
+            if act == "wait_download":
+                return BrowserTakeoverExt.wait_for_download_complete(
+                    download_dir=str(args.get("download_dir") or ""),
+                    filename_pattern=str(args.get("filename_pattern") or "*"),
+                    timeout_seconds=float(args.get("timeout_seconds", 15.0) or 15.0),
+                )
+            sessions = list_takeover_sessions()
+            return {"count": len(sessions), "sessions": sessions}
+        if name == "astron_ppt_template":
+            from astronverse.ppt.ppt_template_ext import PptTemplateExt
+
+            act = str(args.get("action") or "extract").lower()
+            if act == "render":
+                return PptTemplateExt.render_pptx_template(
+                    template_path=str(args.get("template_path") or ""),
+                    output_path=str(args.get("output_path") or ""),
+                    variables=args.get("variables") or {},
+                )
+            if act == "get_notes":
+                notes = PptTemplateExt.get_slide_notes(file_path=str(args.get("file_path") or ""))
+                return {"count": len(notes), "notes": notes}
+            if act == "set_notes":
+                return PptTemplateExt.set_slide_notes(
+                    file_path=str(args.get("file_path") or ""),
+                    slide_index=int(args.get("slide_index", 1) or 1),
+                    notes_text=str(args.get("notes_text") or ""),
+                    output_path=str(args.get("output_path") or ""),
+                )
+            return PptTemplateExt.extract_pptx_structure(file_path=str(args.get("file_path") or ""))
+        if name == "astron_report_export":
+            from astronverse.report.report_export_ext import ReportExportExt
+
+            fmt = str(args.get("format") or "html").lower()
+            if fmt == "docx":
+                return ReportExportExt.export_docx_report(
+                    title=str(args.get("title") or ""),
+                    output_path=str(args.get("output_path") or ""),
+                    subtitle=str(args.get("subtitle") or ""),
+                    kpis=args.get("kpis"),
+                    sections=args.get("sections"),
+                    tables=args.get("tables"),
+                )
+            return ReportExportExt.export_html_report(
+                title=str(args.get("title") or ""),
+                output_path=str(args.get("output_path") or ""),
+                subtitle=str(args.get("subtitle") or ""),
+                kpis=args.get("kpis"),
+                sections=args.get("sections"),
+                tables=args.get("tables"),
+            )
         raise ValueError(f"Unknown tool: {name}")
 
     def handle_jsonrpc(self, message: dict[str, Any]) -> dict[str, Any] | None:

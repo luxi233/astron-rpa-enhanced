@@ -7,3 +7,15 @@ atomic:
     icon: log-print
     path:
     - /atomicTree/code
+  ReportExportExt.export_html_report:
+    title: 导出自包含 HTML 交付报告
+    comment: 将标题 @{title}、KPI 指标卡、章节与表格一键渲染为离线自包含 HTML 报告至 @{output_path}
+    icon: log-print
+    path:
+    - /atomicTree/code
+  ReportExportExt.export_docx_report:
+    title: 导出标准 DOCX 正式业务报告
+    comment: 将标题 @{title}、KPI 指标卡、章节与表格一键生成标准 Word 报告至 @{output_path}
+    icon: log-print
+    path:
+    - /atomicTree/code

@@ -3417,5 +3417,14 @@
   },
   "UnifiedBrowserBatchExt.execute_browser_batch": {
     "title": "Execute Browser Batch Actions"
+  },
+  "BrowserTakeoverExt.request_human_takeover": {
+    "title": "Request Human Browser Takeover"
+  },
+  "BrowserTakeoverExt.resume_agent_control": {
+    "title": "Resume Agent Browser Control"
+  },
+  "BrowserTakeoverExt.wait_for_download_complete": {
+    "title": "Wait For Browser Download Complete"
   }
 }
