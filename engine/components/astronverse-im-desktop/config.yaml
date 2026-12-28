@@ -19,3 +19,51 @@ atomic:
     icon: application
     path:
     - /atomicTreeExtend/office_collab/im_desktop
+  DesktopIMExt.detect_unread_chats:
+    title: 检测桌面 IM 未读会话
+    comment: 扫描微信/企微/钉钉/千牛桌面客户端会话列表，提取带未读红点的联系人与未读数
+    icon: application
+    path:
+    - /atomicTreeExtend/office_collab/im_desktop
+  DesktopIMExt.read_recent_messages:
+    title: 读取当前聊天最近消息
+    comment: 读取桌面 IM 当前激活会话的最近 N 条聊天记录与发送人
+    icon: application
+    path:
+    - /atomicTreeExtend/office_collab/im_desktop
+  DesktopIMExt.send_file_to_chat:
+    title: 桌面 IM 发送本地文件
+    comment: 通过剪贴板 CF_HDROP 向微信/企微/钉钉/千牛指定联系人发送本地文件
+    icon: application
+    path:
+    - /atomicTreeExtend/office_collab/im_desktop
+  DesktopIMExt.send_image_to_chat:
+    title: 桌面 IM 发送图片
+    comment: 向桌面 IM 指定联系人发送本地图片文件
+    icon: application
+    path:
+    - /atomicTreeExtend/office_collab/im_desktop
+  DesktopIMExt.send_group_at_message:
+    title: 桌面 IM 群聊 @ 成员发消息
+    comment: 在微信/企微/钉钉群聊中 @ 指定成员并发送文本消息
+    icon: application
+    path:
+    - /atomicTreeExtend/office_collab/im_desktop
+  DesktopIMExt.batch_send_messages:
+    title: 桌面 IM 批量群发(带防风控抖动)
+    comment: 按模板批量向联系人列表发送个性化消息并支持随机延时抖动
+    icon: application
+    path:
+    - /atomicTreeExtend/office_collab/im_desktop
+  DesktopIMExt.watch_new_message:
+    title: 监听桌面 IM 新消息
+    comment: 持续轮询聊天窗口直至收到包含指定关键词的新消息或超时
+    icon: application
+    path:
+    - /atomicTreeExtend/office_collab/im_desktop
+  DesktopIMExt.auto_reply_by_rules:
+    title: 客服消息规则自动回复匹配
+    comment: 按关键词/正则规则表匹配千牛或微信客户消息并生成自动回复内容
+    icon: application
+    path:
+    - /atomicTreeExtend/office_collab/im_desktop

@@ -19,9 +19,11 @@ const magicDesc = ref('')
 const magicCode = ref('')
 const magicSafe = ref<boolean | null>(null)
 const reviewReport = ref('')
+const flowSchemaJson = ref('')
 
-// Tab 2: Webhooks, IM Long-Connection Bots & PiP Virtual Desktop
+// Tab 2: Triggers (IM Long-Connection, File Watch, Email Arrival, Webhook) & PiP
 const webhooks = ref<any[]>([])
+const webhookAudits = ref<any[]>([])
 const newWebhookName = ref('')
 const pipStatus = ref<any>(null)
 const imBots = ref<any[]>([])
@@ -30,8 +32,36 @@ const newBotName = ref('')
 const newBotAppId = ref('')
 const newBotSecret = ref('')
 const newBotPrefix = ref('/run')
+const eventTriggers = ref<any[]>([])
+const newFileWatchDir = ref('')
+const newFilePattern = ref('*')
+const newEmailSender = ref('')
+const newEmailSubject = ref('')
 
-// Tab 3: Built-in Browser & Mobile Visual Element Picker
+// Tab 3: iPaaS Credential Vault & Agent Skills
+const connectors = ref<any[]>([])
+const newConnId = ref('')
+const newConnProvider = ref('database')
+const newConnName = ref('')
+const newConnConfig = ref('{"host":"127.0.0.1"}')
+const skills = ref<any[]>([])
+const skillDirInput = ref('')
+const skillCheckOutput = ref('')
+
+// Tab 4: Execution History, HITL Approval, UV/MCP Config & Ops
+const execHistory = ref<any[]>([])
+const hitlExecId = ref('')
+const hitlPayloadJson = ref('{"approved": true}')
+const uvStatus = ref<any>(null)
+const mcpPkgName = ref('astronverse-local-mcp')
+const mcpCmdOutput = ref('')
+const updateManifestUrl = ref('')
+const updateResult = ref('')
+const captureOutput = ref('')
+const deleteFilePath = ref('')
+const deleteFlowId = ref('')
+
+// Tab 5: Built-in Browser & Mobile Visual Element Picker
 const browserInfo = ref<any>(null)
 const mobileDevices = ref<any[]>([])
 const selectedSerial = ref('')
@@ -39,13 +69,28 @@ const mobileScreenB64 = ref('')
 const mobileNodes = ref<any[]>([])
 const pickedNode = ref<any>(null)
 
-// Tab 4: Recycle Bin
+// Tab 6: Recycle Bin
 const recycledProjects = ref<any[]>([])
 
 function apiUrl(path: string) {
   return `${getBaseURL()}${path}`
 }
 
+function currentPid(): string {
+  return String(route.query?.projectId || (processStore as any)?.project?.id || '')
+}
+
+async function copyText(text: string, label: string) {
+  try {
+    await navigator.clipboard.writeText(text)
+    message.success(`已复制${label}`)
+  }
+  catch {
+    message.warning('复制失败')
+  }
+}
+
+// --- Tab 1 ---
 async function handleGenerateMagic() {
   if (!magicDesc.value.trim()) {
     message.warning('请输入想要生成的魔法指令需求描述')
@@ -70,13 +115,18 @@ async function handleGenerateMagic() {
 }
 
 async function handleRunFlowReview() {
-  const pid = String(route.query?.projectId || (processStore as any)?.project?.id || '')
   loading.value = true
   try {
-    const res = await axios.post(apiUrl('/scheduler/local-api/v1/copilot/review'), {
-      project_id: pid,
-    })
-    reviewReport.value = JSON.stringify(res.data, null, 2)
+    const [revRes, schemaRes] = await Promise.allSettled([
+      axios.post(apiUrl('/scheduler/local-api/v1/copilot/review'), { project_id: currentPid() }),
+      axios.post(apiUrl('/scheduler/local-api/v1/flows/schema'), {}),
+    ])
+    if (revRes.status === 'fulfilled') {
+      reviewReport.value = JSON.stringify(revRes.value.data, null, 2)
+    }
+    if (schemaRes.status === 'fulfilled') {
+      flowSchemaJson.value = JSON.stringify(schemaRes.value.data?.schema || schemaRes.value.data, null, 2).slice(0, 600)
+    }
   }
   catch (e: any) {
     reviewReport.value = e?.response?.data?.detail || '体检服务暂未就绪'
@@ -86,16 +136,21 @@ async function handleRunFlowReview() {
   }
 }
 
+// --- Tab 2 ---
 async function loadWebhooksAndPip() {
   try {
-    const [whRes, pipRes, imRes] = await Promise.all([
+    const [whRes, audRes, pipRes, imRes, trigRes] = await Promise.allSettled([
       axios.post(apiUrl('/scheduler/local-api/v1/webhooks/list'), {}),
+      axios.post(apiUrl('/scheduler/local-api/v1/webhooks/audits'), { limit: 20 }),
       axios.get(apiUrl('/scheduler/local-api/v1/pip/status')),
       axios.get(apiUrl('/scheduler/local-api/v1/triggers/im-bots/list')),
+      axios.get(apiUrl('/scheduler/local-api/v1/triggers/list')),
     ])
-    webhooks.value = whRes.data?.webhooks || []
-    pipStatus.value = pipRes.data || null
-    imBots.value = imRes.data?.bots || []
+    if (whRes.status === 'fulfilled') webhooks.value = whRes.value.data?.webhooks || []
+    if (audRes.status === 'fulfilled') webhookAudits.value = audRes.value.data?.audits || []
+    if (pipRes.status === 'fulfilled') pipStatus.value = pipRes.value.data || null
+    if (imRes.status === 'fulfilled') imBots.value = imRes.value.data?.bots || []
+    if (trigRes.status === 'fulfilled') eventTriggers.value = trigRes.value.data?.triggers || []
   }
   catch {
     // ignore
@@ -103,7 +158,7 @@ async function loadWebhooksAndPip() {
 }
 
 async function createImBot() {
-  const pid = String(route.query?.projectId || (processStore as any)?.project?.id || '')
+  const pid = currentPid()
   if (!pid) {
     message.warning('未找到当前工程 ID')
     return
@@ -144,6 +199,19 @@ async function toggleImBot(bot: any) {
   }
 }
 
+async function testImBot(bot: any) {
+  try {
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/triggers/im-bots/test'), {
+      bot_trigger_id: bot.bot_trigger_id,
+      text: `${bot.keyword_prefix || ''} test_ping`.trim(),
+    })
+    message.success(`模拟触发完成：matched=${Boolean(res.data?.dispatch?.matched)}`)
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '模拟测试失败')
+  }
+}
+
 async function deleteImBot(botId: string) {
   try {
     await axios.post(apiUrl('/scheduler/local-api/v1/triggers/im-bots/delete'), { bot_trigger_id: botId })
@@ -156,7 +224,7 @@ async function deleteImBot(botId: string) {
 }
 
 async function createWebhook() {
-  const pid = String(route.query?.projectId || (processStore as any)?.project?.id || '')
+  const pid = currentPid()
   if (!pid) {
     message.warning('未找到当前工程 ID')
     return
@@ -175,8 +243,101 @@ async function createWebhook() {
   }
 }
 
+async function deleteWebhook(triggerId: string) {
+  try {
+    await axios.post(apiUrl('/scheduler/local-api/v1/webhooks/delete'), { trigger_id: triggerId })
+    message.success('已删除 Webhook')
+    await loadWebhooksAndPip()
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '删除失败')
+  }
+}
+
+async function createFileTrigger() {
+  const pid = currentPid()
+  if (!pid || !newFileWatchDir.value.trim()) {
+    message.warning('请填写监听目录路径')
+    return
+  }
+  try {
+    await axios.post(apiUrl('/scheduler/local-api/v1/triggers/file/create'), {
+      flow_id: pid,
+      name: `文件监听_${newFilePattern.value || '*'}`,
+      watch_dir: newFileWatchDir.value.trim(),
+      pattern: newFilePattern.value.trim() || '*',
+    })
+    newFileWatchDir.value = ''
+    message.success('文件监控触发器已创建')
+    await loadWebhooksAndPip()
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '创建文件监听失败')
+  }
+}
+
+async function pollFileTriggers() {
+  try {
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/triggers/file/poll'), {})
+    message.success(`扫描完成，命中 ${res.data?.fired_count || 0} 个文件变更事件`)
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '文件扫描失败')
+  }
+}
+
+async function createEmailTrigger() {
+  const pid = currentPid()
+  if (!pid) {
+    message.warning('未找到当前工程 ID')
+    return
+  }
+  try {
+    await axios.post(apiUrl('/scheduler/local-api/v1/triggers/email/create'), {
+      flow_id: pid,
+      name: `邮件触发_${newEmailSubject.value || '全部'}`,
+      sender_contains: newEmailSender.value.trim(),
+      subject_contains: newEmailSubject.value.trim(),
+    })
+    newEmailSender.value = ''
+    newEmailSubject.value = ''
+    message.success('邮件到达触发器已创建')
+    await loadWebhooksAndPip()
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '创建邮件触发器失败')
+  }
+}
+
+async function evaluateEmailSample() {
+  try {
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/triggers/email/evaluate'), {
+      message: {
+        sender: newEmailSender.value.trim() || 'finance@example.com',
+        subject: newEmailSubject.value.trim() || '日报汇总',
+        has_attachment: true,
+      },
+    })
+    message.success(`模拟邮件匹配命中 ${res.data?.matched_count || 0} 条规则`)
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '测试邮件触发失败')
+  }
+}
+
+async function deleteEventTrigger(triggerId: string) {
+  try {
+    await axios.post(apiUrl('/scheduler/local-api/v1/triggers/delete'), { trigger_id: triggerId })
+    message.success('已删除事件触发器')
+    await loadWebhooksAndPip()
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '删除失败')
+  }
+}
+
 async function runInPip() {
-  const pid = String(route.query?.projectId || (processStore as any)?.project?.id || '')
+  const pid = currentPid()
   if (!pid) {
     message.warning('未找到当前工程 ID')
     return
@@ -186,13 +347,203 @@ async function runInPip() {
       flow_id: pid,
       use_virtual_desktop: true,
     })
-    message.success(`已提交画中画后台执行（ID: ${res.data?.execution_id || 'started'}）`)
+    message.success(`已提交画中画后台执行（ID: ${res.data?.execution_id || res.data?.execution?.execution_id || 'started'}）`)
   }
   catch (e: any) {
     message.error(e?.response?.data?.detail || '画中画启动失败')
   }
 }
 
+// --- Tab 3: Vault & Skills ---
+async function loadVaultAndSkills() {
+  try {
+    const [cRes, sRes] = await Promise.allSettled([
+      axios.get(apiUrl('/scheduler/local-api/v1/ipaas/connectors/list')),
+      axios.get(apiUrl('/scheduler/local-api/v1/skills/list')),
+    ])
+    if (cRes.status === 'fulfilled') connectors.value = cRes.value.data?.connectors || []
+    if (sRes.status === 'fulfilled') skills.value = sRes.value.data?.skills || []
+  }
+  catch {
+    // ignore
+  }
+}
+
+async function upsertConnector() {
+  if (!newConnId.value.trim() || !newConnName.value.trim()) {
+    message.warning('请填写凭据 ID 与名称')
+    return
+  }
+  try {
+    const cfg = JSON.parse(newConnConfig.value || '{}')
+    await axios.post(apiUrl('/scheduler/local-api/v1/ipaas/connectors/upsert'), {
+      connector_id: newConnId.value.trim(),
+      provider: newConnProvider.value.trim() || 'custom',
+      name: newConnName.value.trim(),
+      config: cfg,
+    })
+    newConnId.value = ''
+    newConnName.value = ''
+    message.success('加密凭据已保存至本地 Vault')
+    await loadVaultAndSkills()
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || e?.message || '保存凭据失败（请检查 JSON 格式）')
+  }
+}
+
+async function deleteConnector(cid: string) {
+  try {
+    await axios.post(apiUrl('/scheduler/local-api/v1/ipaas/connectors/delete'), { connector_id: cid })
+    message.success('已删除凭据')
+    await loadVaultAndSkills()
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '删除失败')
+  }
+}
+
+async function validateOrImportSkill(doImport: boolean) {
+  if (!skillDirInput.value.trim()) {
+    message.warning('请输入本地 SKILL 目录路径')
+    return
+  }
+  const ep = doImport ? '/scheduler/local-api/v1/skills/import' : '/scheduler/local-api/v1/skills/validate'
+  try {
+    const res = await axios.post(apiUrl(ep), { skill_dir: skillDirInput.value.trim(), overwrite: true })
+    skillCheckOutput.value = JSON.stringify(res.data, null, 2)
+    message.success(doImport ? '技能包已导入' : '技能包校验完成')
+    if (doImport) await loadVaultAndSkills()
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '技能包操作失败')
+  }
+}
+
+async function exportBuiltinSkills() {
+  try {
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/skills/export-builtin'), {})
+    skillCheckOutput.value = JSON.stringify(res.data, null, 2)
+    message.success('内置 SKILL.md 技能包已导出')
+    await loadVaultAndSkills()
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '导出失败')
+  }
+}
+
+// --- Tab 4: History, HITL, UV/MCP, Ops ---
+async function loadHistoryAndOps() {
+  try {
+    const [hRes, uvRes] = await Promise.allSettled([
+      axios.post(apiUrl('/scheduler/local-api/v1/executions/history'), { limit: 30 }),
+      axios.get(apiUrl('/scheduler/local-api/v1/runtime/uv/status')),
+    ])
+    if (hRes.status === 'fulfilled') execHistory.value = hRes.value.data?.executions || []
+    if (uvRes.status === 'fulfilled') uvStatus.value = uvRes.value.data?.runtime || uvRes.value.data || null
+  }
+  catch {
+    // ignore
+  }
+}
+
+async function checkExecStatus(execId: string) {
+  try {
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/executions/status'), { execution_id: execId })
+    message.info(`状态：${res.data?.execution?.state || res.data?.execution?.status || 'unknown'}`)
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '查询状态失败')
+  }
+}
+
+async function submitHitlForm() {
+  if (!hitlExecId.value.trim()) {
+    message.warning('请输入挂起等待人工输入的 Execution ID')
+    return
+  }
+  try {
+    const body = JSON.parse(hitlPayloadJson.value || '{}')
+    await axios.post(apiUrl('/scheduler/local-api/v1/executions/form-submit'), {
+      execution_id: hitlExecId.value.trim(),
+      input_json: body,
+    })
+    message.success('人工审批/表单参数已提交，流程已恢复运行')
+    await loadHistoryAndOps()
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || e?.message || '提交失败')
+  }
+}
+
+async function buildUvMcpCommand() {
+  try {
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/runtime/uv/mcp-command'), {
+      package_name: mcpPkgName.value.trim() || 'astronverse-local-mcp',
+    })
+    mcpCmdOutput.value = JSON.stringify(res.data, null, 2)
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '生成 MCP 启动配置失败')
+  }
+}
+
+async function checkHotUpdate() {
+  if (!updateManifestUrl.value.trim()) {
+    message.warning('请输入更新 Manifest JSON URL')
+    return
+  }
+  try {
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/system/check-update'), {
+      manifest_url: updateManifestUrl.value.trim(),
+      dry_run: true,
+    })
+    updateResult.value = JSON.stringify(res.data?.update || res.data, null, 2)
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '检查更新失败')
+  }
+}
+
+async function exportTaskCapture() {
+  try {
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/capture/export'), {
+      title: `任务录屏采集_${currentPid() || 'demo'}`,
+      steps: [],
+    })
+    captureOutput.value = JSON.stringify(res.data, null, 2)
+    message.success('已导出任务步骤文档')
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '导出失败')
+  }
+}
+
+async function handleDeleteUploadedFile() {
+  if (!deleteFilePath.value.trim()) return
+  try {
+    await axios.post(apiUrl('/scheduler/local-api/v1/files/delete'), { path: deleteFilePath.value.trim() })
+    deleteFilePath.value = ''
+    message.success('已删除沙箱上传文件')
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '删除文件失败')
+  }
+}
+
+async function handleDeleteRunnerFlow() {
+  if (!deleteFlowId.value.trim()) return
+  try {
+    await axios.post(apiUrl('/scheduler/local-api/v1/flows/delete'), { flow_id: deleteFlowId.value.trim() })
+    deleteFlowId.value = ''
+    message.success('已从本地运行库删除流程')
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '删除流程失败')
+  }
+}
+
+// --- Tab 5: Browser & Mobile ---
 async function loadBrowserAndMobile() {
   try {
     const [bRes, mRes] = await Promise.all([
@@ -233,16 +584,7 @@ async function inspectMobileScreen() {
   }
 }
 
-async function copyText(text: string, label: string) {
-  try {
-    await navigator.clipboard.writeText(text)
-    message.success(`已复制${label}`)
-  }
-  catch {
-    message.warning('复制失败')
-  }
-}
-
+// --- Tab 6: Recycle Bin ---
 async function loadRecycleBin() {
   try {
     const res = await axios.post(apiUrl('/scheduler/local-api/v1/offline/projects/recycle/list'), {})
@@ -267,6 +609,8 @@ async function restoreProject(robotId: string) {
 watch(open, (v) => {
   if (v) {
     loadWebhooksAndPip()
+    loadVaultAndSkills()
+    loadHistoryAndOps()
     loadBrowserAndMobile()
     loadRecycleBin()
   }
@@ -277,7 +621,7 @@ watch(open, (v) => {
   <a-modal
     v-model:open="open"
     title="星辰 RPA 高级工具箱"
-    width="860px"
+    width="920px"
     :footer="null"
   >
     <a-tabs v-model:active-key="activeTab" size="small">
@@ -300,16 +644,17 @@ watch(open, (v) => {
                 复制代码
               </a-button>
             </div>
-            <a-textarea v-model:value="magicCode" :rows="7" class="font-mono text-xs" />
+            <a-textarea v-model:value="magicCode" :rows="6" class="font-mono text-xs" />
           </div>
           <a-divider class="my-2" />
           <div class="flex items-center justify-between">
-            <span class="text-xs font-medium">一键流程质量与安全体检（FlowChecker / AppReview）</span>
+            <span class="text-xs font-medium">一键流程质量与安全体检（FlowChecker / AppReview + Flow Schema）</span>
             <a-button size="small" :loading="loading" @click="handleRunFlowReview">
               运行体检
             </a-button>
           </div>
           <a-textarea v-if="reviewReport" :value="reviewReport" :rows="6" readonly class="font-mono text-xs" />
+          <a-textarea v-if="flowSchemaJson" :value="flowSchemaJson" :rows="3" readonly class="font-mono text-xs" />
         </div>
       </a-tab-pane>
 
@@ -343,39 +688,157 @@ watch(open, (v) => {
                 <a-button size="small" type="primary" @click="createImBot">添加</a-button>
               </div>
             </div>
-            <div v-if="imBots.length" class="border-t pt-1.5 flex flex-col gap-1" style="max-height: 120px; overflow: auto">
+            <div v-if="imBots.length" class="border-t pt-1.5 flex flex-col gap-1" style="max-height: 110px; overflow: auto">
               <div v-for="b in imBots" :key="b.bot_trigger_id" class="flex items-center justify-between py-0.5 border-b">
                 <span>
                   [{{ b.platform }}] <b>{{ b.name }}</b> ({{ b.flow_id }}) · 前缀 <code>{{ b.keyword_prefix || '任意' }}</code> · 状态: {{ b.status }}
                 </span>
                 <div class="flex gap-1">
-                  <a-button size="small" type="link" @click="toggleImBot(b)">
-                    {{ b.status === 'running' ? '停止' : '启动' }}
-                  </a-button>
-                  <a-button size="small" type="link" danger @click="deleteImBot(b.bot_trigger_id)">
-                    删除
-                  </a-button>
+                  <a-button size="small" type="link" @click="testImBot(b)">测试</a-button>
+                  <a-button size="small" type="link" @click="toggleImBot(b)">{{ b.status === 'running' ? '停止' : '启动' }}</a-button>
+                  <a-button size="small" type="link" danger @click="deleteImBot(b.bot_trigger_id)">删除</a-button>
                 </div>
               </div>
             </div>
           </div>
 
+          <div class="grid grid-cols-2 gap-2">
+            <div class="p-2 border rounded flex flex-col gap-1.5">
+              <div class="font-medium">目录文件监控触发器</div>
+              <div class="flex gap-1">
+                <a-input v-model:value="newFileWatchDir" size="small" placeholder="监听目录路径" />
+                <a-input v-model:value="newFilePattern" size="small" style="width: 90px" placeholder="*.xlsx" />
+                <a-button size="small" type="primary" @click="createFileTrigger">添加</a-button>
+                <a-button size="small" @click="pollFileTriggers">立即扫描</a-button>
+              </div>
+            </div>
+            <div class="p-2 border rounded flex flex-col gap-1.5">
+              <div class="font-medium">邮件到达规则触发器</div>
+              <div class="flex gap-1">
+                <a-input v-model:value="newEmailSender" size="small" placeholder="发件人包含" />
+                <a-input v-model:value="newEmailSubject" size="small" placeholder="主题包含" />
+                <a-button size="small" type="primary" @click="createEmailTrigger">添加</a-button>
+                <a-button size="small" @click="evaluateEmailSample">试算</a-button>
+              </div>
+            </div>
+          </div>
+
+          <div v-if="eventTriggers.length" class="border rounded p-2" style="max-height: 90px; overflow: auto">
+            <div v-for="t in eventTriggers" :key="t.trigger_id" class="flex items-center justify-between py-0.5 border-b">
+              <span>[{{ t.type }}] {{ t.name }} ({{ t.flow_id }})</span>
+              <a-button size="small" type="link" danger @click="deleteEventTrigger(t.trigger_id)">删除</a-button>
+            </div>
+          </div>
+
           <div class="flex gap-2">
             <a-input v-model:value="newWebhookName" size="small" placeholder="输入 Webhook 触发器名称" />
-            <a-button size="small" type="primary" @click="createWebhook">
-              创建 Webhook
-            </a-button>
+            <a-button size="small" type="primary" @click="createWebhook">创建 Webhook</a-button>
           </div>
-          <div class="border rounded p-2" style="max-height: 220px; overflow: auto">
-            <div v-if="!webhooks.length" class="text-gray-400">暂无 Webhook 触发器</div>
+          <div class="border rounded p-2" style="max-height: 130px; overflow: auto">
+            <div v-if="!webhooks.length" class="text-gray-400">暂无 Webhook 触发器（审计日志：{{ webhookAudits.length }} 条）</div>
             <div v-for="wh in webhooks" :key="wh.trigger_id" class="flex items-center justify-between py-1 border-b">
               <div>
                 <div class="font-medium">{{ wh.name }} ({{ wh.flow_id }})</div>
                 <div class="text-gray-500">/scheduler/local-api/v1/webhooks/trigger/{{ wh.trigger_id }}</div>
               </div>
-              <a-button size="small" type="link" @click="copyText(wh.secret || '', 'Webhook 密钥')">
-                复制密钥
-              </a-button>
+              <div class="flex gap-1">
+                <a-button size="small" type="link" @click="copyText(wh.secret || '', 'Webhook 密钥')">复制密钥</a-button>
+                <a-button size="small" type="link" danger @click="deleteWebhook(wh.trigger_id)">删除</a-button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </a-tab-pane>
+
+      <a-tab-pane key="vault_skills" tab="凭据库 & 技能包">
+        <div class="flex flex-col gap-3 text-xs">
+          <div class="p-2 border rounded flex flex-col gap-2">
+            <div class="font-medium">iPaaS 加密凭据/连接器安全库（数据库、邮箱、API 密钥集中托管）</div>
+            <div class="grid grid-cols-4 gap-1.5">
+              <a-input v-model:value="newConnId" size="small" placeholder="凭据 ID (如 erp_db)" />
+              <a-input v-model:value="newConnProvider" size="small" placeholder="类型 (database/feishu/s3)" />
+              <a-input v-model:value="newConnName" size="small" placeholder="显示名称" />
+              <a-button size="small" type="primary" @click="upsertConnector">保存凭据</a-button>
+            </div>
+            <a-input v-model:value="newConnConfig" size="small" placeholder='配置 JSON，例如 {"host":"127.0.0.1","token":"***"}' />
+            <div class="border-t pt-1" style="max-height: 120px; overflow: auto">
+              <div v-if="!connectors.length" class="text-gray-400">暂无已保存凭据</div>
+              <div v-for="c in connectors" :key="c.connector_id" class="flex items-center justify-between py-0.5 border-b">
+                <span>[{{ c.provider }}] <b>{{ c.name }}</b> ({{ c.connector_id }})</span>
+                <a-button size="small" type="link" danger @click="deleteConnector(c.connector_id)">删除</a-button>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-2 border rounded flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="font-medium">Agent 技能包管理（SKILL.md 标准，已安装 {{ skills.length }} 个）</span>
+              <a-button size="small" @click="exportBuiltinSkills">导出内置技能包</a-button>
+            </div>
+            <div class="flex gap-1.5">
+              <a-input v-model:value="skillDirInput" size="small" placeholder="输入本地 SKILL.md 所在目录路径" />
+              <a-button size="small" @click="validateOrImportSkill(false)">校验</a-button>
+              <a-button size="small" type="primary" @click="validateOrImportSkill(true)">导入</a-button>
+            </div>
+            <a-textarea v-if="skillCheckOutput" :value="skillCheckOutput" :rows="4" readonly class="font-mono text-xs" />
+          </div>
+        </div>
+      </a-tab-pane>
+
+      <a-tab-pane key="ops_history" tab="运行历史 & 运维">
+        <div class="flex flex-col gap-3 text-xs">
+          <div class="p-2 border rounded flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-medium">本地执行历史（最近 {{ execHistory.length }} 条）</span>
+              <a-button size="small" @click="loadHistoryAndOps">刷新</a-button>
+            </div>
+            <div style="max-height: 110px; overflow: auto">
+              <div v-if="!execHistory.length" class="text-gray-400">暂无执行历史记录</div>
+              <div v-for="ex in execHistory" :key="ex.execution_id" class="flex items-center justify-between py-0.5 border-b">
+                <span>{{ ex.flow_id }} · {{ ex.execution_id }} · 状态: {{ ex.state || ex.status }}</span>
+                <a-button size="small" type="link" @click="checkExecStatus(ex.execution_id)">查详情</a-button>
+              </div>
+            </div>
+            <div class="flex gap-1.5 pt-1 border-t">
+              <a-input v-model:value="hitlExecId" size="small" style="width: 190px" placeholder="HITL 挂起 Execution ID" />
+              <a-input v-model:value="hitlPayloadJson" size="small" placeholder='表单 JSON {"approved":true}' />
+              <a-button size="small" type="primary" @click="submitHitlForm">提交人工审批</a-button>
+            </div>
+          </div>
+
+          <div class="p-2 border rounded flex flex-col gap-1.5">
+            <div class="font-medium">
+              UV 运行时与外部 AI IDE（Claude / Cursor / OpenCode）MCP 接入配置
+              <span class="text-gray-500 ml-2">uv: {{ uvStatus?.uv_available ? '✅ 可用' : '内置 Python' }}</span>
+            </div>
+            <div class="flex gap-1.5">
+              <a-input v-model:value="mcpPkgName" size="small" placeholder="包名 astronverse-local-mcp" />
+              <a-button size="small" type="primary" @click="buildUvMcpCommand">生成 MCP 启动命令</a-button>
+              <a-button size="small" @click="exportTaskCapture">导出步骤采集文档</a-button>
+            </div>
+            <a-textarea v-if="mcpCmdOutput" :value="mcpCmdOutput" :rows="3" readonly class="font-mono text-xs" />
+            <a-textarea v-if="captureOutput" :value="captureOutput" :rows="2" readonly class="font-mono text-xs" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="p-2 border rounded flex flex-col gap-1">
+              <div class="font-medium">检查独立版热更新</div>
+              <div class="flex gap-1">
+                <a-input v-model:value="updateManifestUrl" size="small" placeholder="Manifest JSON URL" />
+                <a-button size="small" @click="checkHotUpdate">检查</a-button>
+              </div>
+              <pre v-if="updateResult" class="text-xs m-0 max-h-16 overflow-auto">{{ updateResult }}</pre>
+            </div>
+            <div class="p-2 border rounded flex flex-col gap-1">
+              <div class="font-medium">沙箱文件 / 运行库清理</div>
+              <div class="flex gap-1">
+                <a-input v-model:value="deleteFilePath" size="small" placeholder="上传文件名" />
+                <a-button size="small" danger @click="handleDeleteUploadedFile">删文件</a-button>
+              </div>
+              <div class="flex gap-1">
+                <a-input v-model:value="deleteFlowId" size="small" placeholder="Runner Flow ID" />
+                <a-button size="small" danger @click="handleDeleteRunnerFlow">删流程</a-button>
+              </div>
             </div>
           </div>
         </div>
@@ -399,12 +862,8 @@ watch(open, (v) => {
                 {{ d.serial || d }} {{ d.model ? `(${d.model})` : '' }}
               </a-select-option>
             </a-select>
-            <a-button size="small" @click="loadBrowserAndMobile">
-              刷新设备
-            </a-button>
-            <a-button size="small" type="primary" :loading="loading" @click="inspectMobileScreen">
-              截屏并捕获控件树
-            </a-button>
+            <a-button size="small" @click="loadBrowserAndMobile">刷新设备</a-button>
+            <a-button size="small" type="primary" :loading="loading" @click="inspectMobileScreen">截屏并捕获控件树</a-button>
           </div>
 
           <div v-if="mobileScreenB64 || mobileNodes.length" class="grid grid-cols-2 gap-3">
@@ -430,9 +889,7 @@ watch(open, (v) => {
           </div>
           <div v-if="pickedNode" class="p-2 border rounded bg-blue-50/50 flex items-center justify-between">
             <span class="truncate">已选控件 XPath：{{ pickedNode.xpath }}（中心点：{{ pickedNode.center?.x }}, {{ pickedNode.center?.y }}）</span>
-            <a-button size="small" type="link" @click="copyText(pickedNode.xpath, 'XPath')">
-              复制 XPath
-            </a-button>
+            <a-button size="small" type="link" @click="copyText(pickedNode.xpath, 'XPath')">复制 XPath</a-button>
           </div>
         </div>
       </a-tab-pane>
@@ -445,9 +902,7 @@ watch(open, (v) => {
               <div class="font-medium">{{ p.name }}</div>
               <div class="text-gray-500">ID: {{ p.robotId }}</div>
             </div>
-            <a-button size="small" type="link" @click="restoreProject(p.robotId)">
-              恢复工程
-            </a-button>
+            <a-button size="small" type="link" @click="restoreProject(p.robotId)">恢复工程</a-button>
           </div>
         </div>
       </a-tab-pane>

@@ -27,3 +27,45 @@ atomic:
     icon: avatar-ecommerce
     path:
     - /atomicTreeExtend/industry/ecommerce
+  EcommerceExt.detect_carrier_from_tracking:
+    title: 智能识别快递公司
+    comment: 根据运单号规则自动识别顺丰/京东/中通/圆通/申通/韵达/极兔/EMS 等快递公司
+    icon: avatar-ecommerce
+    path:
+    - /atomicTreeExtend/industry/ecommerce
+  EcommerceExt.query_express_tracking:
+    title: 批量查询快递物流轨迹
+    comment: 查询运单号当前签收状态与最新物流轨迹节点
+    icon: avatar-ecommerce
+    path:
+    - /atomicTreeExtend/industry/ecommerce
+  EcommerceExt.reconcile_shipping_orders:
+    title: 电商订单与发货清单对账
+    comment: 交叉核对平台订单与快递发货表，输出已匹配、未发货、金额差异与异常运单
+    icon: avatar-ecommerce
+    path:
+    - /atomicTreeExtend/industry/ecommerce
+  EcommerceExt.clean_sku_catalog:
+    title: SKU 商品目录清洗与毛利预警
+    comment: 去重标准化 SKU 价格成本库存，计算毛利率并输出低库存预警清单
+    icon: avatar-ecommerce
+    path:
+    - /atomicTreeExtend/industry/ecommerce
+  EcommerceExt.generate_picking_manifest:
+    title: 生成仓库配货拣货单
+    comment: 按仓库与快递渠道汇总 SKU 拣货数量并可选导出 CSV 拣货单
+    icon: avatar-ecommerce
+    path:
+    - /atomicTreeExtend/industry/ecommerce
+  EcommerceExt.detect_negative_review_alerts:
+    title: 商品差评缺陷标签提取与告警
+    comment: 自动识别物流慢/破损/漏发/色差等高频差评缺陷标签并生成客服告警单
+    icon: avatar-ecommerce
+    path:
+    - /atomicTreeExtend/industry/ecommerce
+  EcommerceExt.compute_platform_settlement:
+    title: 电商平台结算与净利核算
+    comment: 自动汇总 GMV、退款、平台佣金、运费支出并核算净结算金额
+    icon: avatar-ecommerce
+    path:
+    - /atomicTreeExtend/industry/ecommerce

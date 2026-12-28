@@ -101,6 +101,7 @@ class OfflinePackageExeRequest(BaseModel):
     autoRun: bool = False
     delaySeconds: int = Field(default=0, ge=0, le=3600)
     finishExit: bool = False
+    updateUrl: str = ""
     includeBrowser: bool | None = None
     bundleRuntime: bool = False
 
@@ -2774,6 +2775,7 @@ def create_offline_designer_router(
                 auto_run=req.autoRun,
                 delay_seconds=req.delaySeconds,
                 finish_exit=req.finishExit,
+                update_url=req.updateUrl,
                 include_browser=req.includeBrowser,
                 bundle_runtime=req.bundleRuntime,
             )

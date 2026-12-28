@@ -7,3 +7,63 @@ atomic:
     icon: receive-email
     path:
     - /atomicTree/network/email
+  EmailExt.send_html_email:
+    title: 发送 HTML 富文本邮件(支持内嵌图/附件)
+    comment: 发送支持 HTML 模板、CID 内嵌图片、多附件与抄送密送的企业邮件
+    icon: send-email
+    path:
+    - /atomicTree/network/email
+  EmailExt.fetch_emails_filtered:
+    title: 条件筛选收取邮件(IMAP)
+    comment: 按发件人、主题关键词、未读状态和起始日期筛选拉取 IMAP 邮件
+    icon: receive-email
+    path:
+    - /atomicTree/network/email
+  EmailExt.download_attachments:
+    title: 按规则下载邮件附件
+    comment: 从指定 UID 邮件中按通配符筛选并安全下载附件到本地目录
+    icon: receive-email
+    path:
+    - /atomicTree/network/email
+  EmailExt.mark_emails:
+    title: 标记邮件已读/未读/星标
+    comment: 批量设置 IMAP 邮件的已读、未读或星标状态
+    icon: receive-email
+    path:
+    - /atomicTree/network/email
+  EmailExt.move_or_delete_emails:
+    title: 移动或删除邮件
+    comment: 批量将 IMAP 邮件归档至目标文件夹或永久删除
+    icon: receive-email
+    path:
+    - /atomicTree/network/email
+  EmailExt.list_mailboxes:
+    title: 获取邮箱文件夹列表
+    comment: 列出 IMAP 邮箱服务器中的全部文件夹目录
+    icon: receive-email
+    path:
+    - /atomicTree/network/email
+  EmailExt.watch_new_emails:
+    title: 监听等待新邮件到达
+    comment: 持续轮询 IMAP 收件箱直至匹配条件的新邮件到达或超时
+    icon: receive-email
+    path:
+    - /atomicTree/network/email
+  EmailExt.parse_eml_file:
+    title: 解析本地 EML 邮件文件
+    comment: 解析本地 .eml 文件的收发件人、主题、正文并可选提取全部附件
+    icon: receive-email
+    path:
+    - /atomicTree/network/email
+  EmailExt.outlook_send_mail:
+    title: Outlook 桌面客户端发信
+    comment: 通过 Windows Outlook COM 直连发送文本/HTML 邮件与附件
+    icon: send-email
+    path:
+    - /atomicTree/network/email
+  EmailExt.outlook_read_inbox:
+    title: 读取 Outlook 收件箱
+    comment: 通过 Windows Outlook COM 直接读取本机收件箱邮件列表
+    icon: receive-email
+    path:
+    - /atomicTree/network/email

@@ -65,3 +65,39 @@ atomic:
     path:
     - /atomicTreeExtend/industry/finance
     icon: finance
+  FinanceExt.normalize_bank_statement:
+    title: 银行/支付宝/微信流水标准化清洗
+    comment: 自动识别工农中建招及支付宝微信账单表头并转换为统一标准流水格式
+    icon: avatar-finance
+    path:
+    - /atomicTreeExtend/industry/finance
+  FinanceExt.reconcile_bank_vs_ledger:
+    title: 银企流水与总账智能勾稽对账
+    comment: 按金额、日期窗口与对手方模糊匹配银行流水与 ERP 台账，输出未达账项清单
+    icon: avatar-finance
+    path:
+    - /atomicTreeExtend/industry/finance
+  FinanceExt.batch_dedup_invoices:
+    title: 批量发票查重与税率异常核验
+    comment: 按发票代码/数电发票号批量去重并检测异常税率发票
+    icon: avatar-finance
+    path:
+    - /atomicTreeExtend/industry/finance
+  FinanceExt.generate_erp_voucher:
+    title: 生成金蝶/用友标准记账凭证
+    comment: 校验借贷平衡并生成适配金蝶 K3/Cloud 或用友 U8/NC 导入的记账凭证 CSV/JSON
+    icon: avatar-finance
+    path:
+    - /atomicTreeExtend/industry/finance
+  FinanceExt.build_aging_report:
+    title: 生成应收应付账龄分析表
+    comment: 按客户维度自动统计 0-30天/31-60天/61-90天/90天+ 账龄余额分布
+    icon: avatar-finance
+    path:
+    - /atomicTreeExtend/industry/finance
+  FinanceExt.verify_bank_card_luhn:
+    title: 银行卡号 Luhn 校验与发卡行识别
+    comment: 使用 Luhn 算法校验银行卡号合法性并识别国内主流发卡行
+    icon: avatar-finance
+    path:
+    - /atomicTreeExtend/industry/finance

@@ -15,9 +15,12 @@ const route = useRoute()
 const processStore = useProcessStore()
 
 const loading = ref(false)
+const preflightLoading = ref(false)
+const shareLoading = ref(false)
 const resultPath = ref('')
 const resultWarning = ref('')
 const resultMode = ref('')
+const preflightReport = ref<any>(null)
 const form = reactive({
   appName: '',
   outputDir: '',
@@ -27,6 +30,9 @@ const form = reactive({
   finishExit: false,
   runAsAdmin: false,
   port: 18080,
+  delaySeconds: 0,
+  updateUrl: '',
+  hideShareSource: true,
 })
 
 watch(() => props.open, (v) => {
@@ -34,9 +40,14 @@ watch(() => props.open, (v) => {
     resultPath.value = ''
     resultWarning.value = ''
     resultMode.value = ''
+    preflightReport.value = null
     form.appName = String((processStore as any)?.project?.name || route.query?.projectName || 'AstronFlow')
   }
 })
+
+function currentProjectId(): string {
+  return String(route.query?.projectId || (processStore as any)?.project?.id || '')
+}
 
 async function handleSelectOutputDir() {
   try {
@@ -53,8 +64,56 @@ async function handleSelectOutputDir() {
   }
 }
 
+async function handlePreflight() {
+  const projectId = currentProjectId()
+  if (!projectId) {
+    message.warning('未找到当前工程 ID，请先保存流程')
+    return
+  }
+  preflightLoading.value = true
+  try {
+    const res = await axios.post(`${getBaseURL()}/scheduler/local-api/v1/flows/package/preflight`, {
+      flow_id: projectId,
+    })
+    preflightReport.value = res.data?.preflight || res.data || null
+    message.success('依赖预检完成')
+  }
+  catch (err: any) {
+    message.warning(err?.response?.data?.detail || '离线工程未导入 Runner 仓库，将在导出时自动执行依赖扫描')
+  }
+  finally {
+    preflightLoading.value = false
+  }
+}
+
+async function handleExportShare() {
+  const projectId = currentProjectId()
+  if (!projectId) {
+    message.warning('未找到当前工程 ID，请先保存流程')
+    return
+  }
+  shareLoading.value = true
+  try {
+    const res = await axios.post(`${getBaseURL()}/scheduler/local-api/v1/flows/share/export`, {
+      flow_id: projectId,
+      hide_source: form.hideShareSource,
+    })
+    const out = res.data?.share?.archive_path || res.data?.share?.path || JSON.stringify(res.data?.share || {})
+    resultPath.value = String(out)
+    resultWarning.value = ''
+    resultMode.value = 'share_archive'
+    message.success('已导出 .astron 便携分享包')
+  }
+  catch (err: any) {
+    message.error(err?.response?.data?.detail || '导出分享包失败')
+  }
+  finally {
+    shareLoading.value = false
+  }
+}
+
 async function handleExport() {
-  const projectId = String(route.query?.projectId || (processStore as any)?.project?.id || '')
+  const projectId = currentProjectId()
   if (!projectId) {
     message.warning('未找到当前工程 ID，请先保存流程')
     return
@@ -70,6 +129,8 @@ async function handleExport() {
         appName: form.appName.trim() || projectId,
         outputDir: form.outputDir.trim() || undefined,
         port: form.port,
+        delaySeconds: form.delaySeconds,
+        updateUrl: form.updateUrl.trim() || '',
         compileExe: form.compileExe,
         bundleRuntime: form.bundleRuntime,
         runAsAdmin: form.runAsAdmin,
@@ -102,9 +163,10 @@ async function handleExport() {
 <template>
   <a-modal
     :open="open"
-    title="导出独立 EXE 应用"
+    title="导出独立 EXE / 加密分享包"
+    width="640px"
     :confirm-loading="loading"
-    ok-text="开始导出"
+    ok-text="开始导出 EXE"
     cancel-text="关闭"
     @ok="handleExport"
     @cancel="emit('update:open', false)"
@@ -125,12 +187,23 @@ async function handleExport() {
           </a-button>
         </a-input-group>
       </a-form-item>
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-3 gap-2 mb-3">
+        <a-form-item label="内置 HTTP 服务端口" class="mb-0">
+          <a-input-number v-model:value="form.port" :min="1024" :max="65535" style="width: 100%" />
+        </a-form-item>
+        <a-form-item label="启动延时（秒）" class="mb-0">
+          <a-input-number v-model:value="form.delaySeconds" :min="0" :max="3600" style="width: 100%" />
+        </a-form-item>
+        <a-form-item label="热更新 Manifest URL" class="mb-0">
+          <a-input v-model:value="form.updateUrl" placeholder="可选：https://.../manifest.json" />
+        </a-form-item>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
         <a-checkbox v-model:checked="form.compileExe">
-          生成可直接双击运行的 .exe
+          生成可直接双击运行的 .exe（内置本地 HTTP API）
         </a-checkbox>
         <a-checkbox v-model:checked="form.bundleRuntime">
-          携带独立运行环境（跨电脑离线运行）
+          携带独立运行环境（AST 智能裁剪，跨机离线运行）
         </a-checkbox>
         <a-checkbox v-model:checked="form.autoRun">
           双击启动后自动执行
@@ -141,13 +214,27 @@ async function handleExport() {
         <a-checkbox v-model:checked="form.runAsAdmin">
           以管理员权限运行
         </a-checkbox>
+        <a-checkbox v-model:checked="form.hideShareSource">
+          分享包隐藏源码（编译为 .pyc）
+        </a-checkbox>
+      </div>
+      <div class="flex items-center gap-2 mt-3 pt-2 border-t">
+        <a-button size="small" :loading="preflightLoading" @click="handlePreflight">
+          依赖预检
+        </a-button>
+        <a-button size="small" :loading="shareLoading" @click="handleExportShare">
+          导出 .astron 分享包
+        </a-button>
+        <span v-if="preflightReport" class="text-xs text-gray-500">
+          浏览器：{{ preflightReport.uses_browser ? '需要' : '无需' }} · 缺失包：{{ (preflightReport.missing_packages || []).length }}
+        </span>
       </div>
       <a-alert
         v-if="resultPath"
         :type="resultWarning ? 'warning' : 'success'"
         show-icon
         class="mt-4"
-        :message="resultWarning ? '已生成独立打包工程' : (resultMode === 'prebuilt_host_reuse' ? '导出完成（预编译宿主极速封装）' : '导出完成')"
+        :message="resultWarning ? '已生成独立打包工程' : (resultMode === 'share_archive' ? '分享包导出完成' : (resultMode === 'prebuilt_host_reuse' ? '导出完成（预编译宿主极速封装 + 内置 HTTP API）' : '导出完成'))"
         :description="resultWarning ? `${resultWarning} 输出路径：${resultPath}` : `输出路径：${resultPath}`"
       />
     </a-form>
