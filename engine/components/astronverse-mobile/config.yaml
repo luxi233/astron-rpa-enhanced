@@ -193,3 +193,9 @@ atomic:
     icon: avatar-telecom
     path:
     - /atomicTreeExtend/industry/mobile
+  AdbUnicodeExt.read_recent_sms:
+    title: 读取 Android 手机收件箱短信(ADB)
+    comment: 通过 ADB 查询连接手机的最新收件箱短信并按发件人/关键词筛选与提取数字验证码
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile

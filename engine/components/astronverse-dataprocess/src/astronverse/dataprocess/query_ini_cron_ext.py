@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+import ast
 import configparser
 import datetime as _dt
 import json
+import operator
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
+import yaml
 from astronverse.actionlib.atomic import atomicMg
 
 _NATSORT_RE = re.compile(r"(\d+)")
@@ -304,3 +308,102 @@ class DataToolsExt:
             cursor += _dt.timedelta(minutes=1)
 
         return {"ok": True, "cron_expr": cron_expr, "count": len(runs), "next_runs": runs}
+
+    @staticmethod
+    @atomicMg.atomic(
+        "DataToolsExt",
+        inputList=[
+            atomicMg.param("xml_input", types="Str"),
+            atomicMg.param("xpath", types="Str"),
+            atomicMg.param("is_file", types="Bool", required=False),
+        ],
+        outputList=[atomicMg.param("xml_matches", types="List")],
+    )
+    def xml_query_xpath(xml_input: str, xpath: str, is_file: bool = False) -> list[dict[str, Any]]:
+        """Query an XML string or file with ElementTree XPath and return structured tag/text/attrib dicts."""
+        raw = Path(xml_input).expanduser().read_text(encoding="utf-8") if is_file else str(xml_input or "")
+        root = ET.fromstring(raw.strip())
+        xp = str(xpath or ".").strip()
+        if xp.startswith("/"):
+            xp = "." + xp
+        nodes = root.findall(xp)
+        return [
+            {
+                "tag": el.tag.split("}", 1)[-1] if "}" in el.tag else el.tag,
+                "text": (el.text or "").strip(),
+                "attrib": dict(el.attrib),
+            }
+            for el in nodes
+        ]
+
+    @staticmethod
+    @atomicMg.atomic(
+        "DataToolsExt",
+        inputList=[
+            atomicMg.param("file_path", types="Str"),
+            atomicMg.param("action", types="Str", required=False),
+            atomicMg.param("data", types="Any", required=False),
+        ],
+        outputList=[atomicMg.param("yaml_result", types="Dict")],
+    )
+    def yaml_read_write(file_path: str, action: str = "read", data: Any = None) -> dict[str, Any]:
+        """Safely read or write a .yaml / .yml configuration file using yaml.safe_load / safe_dump."""
+        p = Path(file_path).expanduser().resolve()
+        act = str(action or "read").strip().lower()
+        if act == "read":
+            if not p.is_file():
+                raise FileNotFoundError(f"YAML file not found: {p}")
+            loaded = yaml.safe_load(p.read_text(encoding="utf-8"))
+            return {"ok": True, "file_path": str(p), "data": loaded}
+        if act == "write":
+            p.parent.mkdir(parents=True, exist_ok=True)
+            dumped = yaml.safe_dump(data, allow_unicode=True, sort_keys=False)
+            p.write_text(dumped, encoding="utf-8")
+            return {"ok": True, "file_path": str(p), "bytes": len(dumped.encode("utf-8"))}
+        raise ValueError(f"Unsupported YAML action: {action}")
+
+    @staticmethod
+    @atomicMg.atomic(
+        "DataToolsExt",
+        inputList=[atomicMg.param("expression", types="Str")],
+        outputList=[atomicMg.param("calc_result", types="Dict")],
+    )
+    def eval_safe_math_expression(expression: str) -> dict[str, Any]:
+        """Safely evaluate symbolic or Chinese arithmetic expressions (e.g. '12 加 35 乘 2') via AST without eval()."""
+        s = str(expression or "").strip()
+        for src, dst in (
+            ("加上", "+"), ("加", "+"), ("减去", "-"), ("减", "-"),
+            ("乘以", "*"), ("乘", "*"), ("×", "*"), ("x", "*"), ("X", "*"),
+            ("除以", "/"), ("除", "/"), ("÷", "/"),
+            ("（", "("), ("）", ")"),
+        ):
+            s = s.replace(src, dst)
+        s = re.sub(r"(等于|=|\?|？).*$", "", s).strip()
+        if not s:
+            raise ValueError("Empty arithmetic expression")
+
+        bin_ops = {
+            ast.Add: operator.add,
+            ast.Sub: operator.sub,
+            ast.Mult: operator.mul,
+            ast.Div: operator.truediv,
+            ast.FloorDiv: operator.floordiv,
+            ast.Mod: operator.mod,
+        }
+        unary_ops = {ast.UAdd: operator.pos, ast.USub: operator.neg}
+
+        def _eval_node(node: ast.AST) -> float:
+            if isinstance(node, ast.Expression):
+                return _eval_node(node.body)
+            if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+                return float(node.value)
+            if isinstance(node, ast.BinOp) and type(node.op) in bin_ops:
+                return float(bin_ops[type(node.op)](_eval_node(node.left), _eval_node(node.right)))
+            if isinstance(node, ast.UnaryOp) and type(node.op) in unary_ops:
+                return float(unary_ops[type(node.op)](_eval_node(node.operand)))
+            raise ValueError(f"Disallowed expression node: {type(node).__name__}")
+
+        tree = ast.parse(s, mode="eval")
+        val = _eval_node(tree)
+        out_val: int | float = int(val) if val.is_integer() else round(val, 6)
+        return {"ok": True, "normalized": s, "value": out_val}

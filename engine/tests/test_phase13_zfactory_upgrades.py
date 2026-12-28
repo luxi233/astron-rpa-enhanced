@@ -201,3 +201,58 @@ def test_phase13_mcp_tools_and_rest_api_end_to_end(tmp_path: Path) -> None:
     assert client.post("/local-api/v1/triggers/window/create", json={"flow_id": "f1", "title_contains": "发票"}).status_code == 200
     assert client.get("/local-api/v1/triggers/window/list").json()["count"] == 1
     assert client.post("/local-api/v1/triggers/window/evaluate", json={"event_type": "window_created", "window_title": "增值税发票导入"}).json()["matched_count"] == 1
+
+
+def test_xml_yaml_safe_math_adb_sms_and_office_to_pdf(tmp_path: Path) -> None:
+    from astronverse.system.office_convert_ext import OfficeConvertExt
+
+    # XML XPath query
+    xml_str = "<root><item id='1'>Alpha</item><item id='2'>Beta</item></root>"
+    xml_hits = DataToolsExt.xml_query_xpath(xml_input=xml_str, xpath=".//item")
+    assert len(xml_hits) == 2 and xml_hits[1]["text"] == "Beta" and xml_hits[1]["attrib"]["id"] == "2"
+
+    # YAML read/write
+    yml_p = str(tmp_path / "settings.yaml")
+    assert DataToolsExt.yaml_read_write(file_path=yml_p, action="write", data={"env": "prod", "ports": [80, 443]})["ok"] is True
+    assert DataToolsExt.yaml_read_write(file_path=yml_p, action="read")["data"]["env"] == "prod"
+
+    # Safe Chinese/symbolic math expression evaluator
+    calc1 = DataToolsExt.eval_safe_math_expression(expression="12 加 35 乘 2 等于？")
+    assert calc1["ok"] is True and calc1["value"] == 82
+    calc2 = DataToolsExt.eval_safe_math_expression(expression="(100 - 25) / 5")
+    assert calc2["value"] == 15
+
+    # ADB SMS inbox reader & code extraction
+    fake_sms_out = (
+        "Row: 0 address=10690000, body=【星辰科技】您的登录验证码为 839204，5分钟内有效。, date=1735370000000\n"
+        "Row: 1 address=10086, body=本月话费账单已出, date=1735360000000\n"
+    )
+    sms = AdbUnicodeExt.read_recent_sms(
+        serial="dev1",
+        keyword="星辰",
+        _run_cmd=lambda _cmd: (0, fake_sms_out),
+    )
+    assert sms["ok"] is True and sms["count"] == 1 and sms["latest_code"] == "839204"
+
+    # Office to PDF dry-run & mocked LibreOffice execution
+    doc = tmp_path / "report.docx"
+    doc.write_bytes(b"PK\x03\x04dummy")
+    conv = OfficeConvertExt.office_to_pdf(
+        input_path=str(doc),
+        output_dir=str(tmp_path / "pdfs"),
+        backend="libreoffice",
+        _run_cmd=lambda _cmd: (0, "converted"),
+    )
+    assert conv["ok"] is True and conv["output_pdf"].endswith("report.pdf")
+
+    # Verify all 5 new atomics registered in catalog
+    components_dir = Path(__file__).resolve().parents[1] / "components"
+    catalog = AtomicCatalogBuilder(components_dir).build()
+    for aid in (
+        "DataToolsExt.xml_query_xpath",
+        "DataToolsExt.yaml_read_write",
+        "DataToolsExt.eval_safe_math_expression",
+        "AdbUnicodeExt.read_recent_sms",
+        "OfficeConvertExt.office_to_pdf",
+    ):
+        assert catalog.get(aid) is not None, f"Missing atomic: {aid}"

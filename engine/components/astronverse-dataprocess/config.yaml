@@ -810,3 +810,19 @@ atomic:
     comment: 校验 5 段式 Cron 表达式并推演未来 N 次精确触发时间点
     icon: get-current-time
     path: *id003
+  DataToolsExt.xml_query_xpath:
+    title: XML 文件/文本 XPath 查询
+    comment: 解析 XML 文本或本地文件并按 XPath 表达式提取节点标签、文本与属性
+    icon: create-new-dict
+    path: *id002
+  DataToolsExt.yaml_read_write:
+    title: YAML 配置文件安全读写
+    comment: 使用 yaml.safe_load / safe_dump 安全读取或写入 .yaml / .yml 配置文件
+    icon: create-new-dict
+    path: *id002
+  DataToolsExt.eval_safe_math_expression:
+    title: 安全算术表达式求值(支持中文运算)
+    comment: 基于 Python AST 安全计算符号或中文算术表达式（如 12 加 35 乘 2），无 eval 注入风险
+    icon: math-calculation
+    path:
+    - /atomicTree/data/data.Math

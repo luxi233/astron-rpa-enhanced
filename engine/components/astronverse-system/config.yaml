@@ -572,3 +572,8 @@ atomic:
     comment: 汇总各流程累计办理单量、折算节省人时/人天及预估人工成本节约额
     icon: cmd-command
     path: *id001
+  OfficeConvertExt.office_to_pdf:
+    title: 跨平台 Office 文档一键转 PDF
+    comment: 自动路由 LibreOffice 或 Windows Office COM，将 docx/xlsx/pptx 等文档静默转换为 PDF
+    icon: file-info
+    path: *id001
