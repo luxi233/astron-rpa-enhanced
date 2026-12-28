@@ -6,6 +6,7 @@ from astronverse.actionlib.config import config
 from astronverse.actionlib.locale import apply_locale, load_locale
 from astronverse.actionlib.tree import treeMg
 from astronverse.baseline.config.config import load_config
+from astronverse.datatable.bigdata_engine import BigDataTable
 from astronverse.datatable.bivartable import DataTableOps
 from astronverse.datatable.csv_ext import CsvExt
 from astronverse.datatable.datatable import DataTable
@@ -18,6 +19,7 @@ if __name__ == "__main__":
     atomicMg.register(DataTable, version=version)
     atomicMg.register(DataTableOps, version=version)
     atomicMg.register(CsvExt, version=version)
+    atomicMg.register(BigDataTable, version=version)
     atomicMg.meta()
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

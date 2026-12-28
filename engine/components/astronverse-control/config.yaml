@@ -227,3 +227,51 @@ atomic:
     icon: application
     path:
     - /atomicTree/process
+  ReliabilityOps.checkpoint_init:
+    title: 初始化断点续跑任务(Checkpoint)
+    comment: 创建或恢复基于本地 SQLite 的持久化断点续跑作业状态
+    icon: application
+    path:
+    - /atomicTree/process
+  ReliabilityOps.checkpoint_mark_done:
+    title: 记录断点已完成条目
+    comment: 将已成功处理的订单号/行号写入断点库，崩溃重启后自动跳过
+    icon: application
+    path:
+    - /atomicTree/process
+  ReliabilityOps.checkpoint_filter_pending:
+    title: 过滤待处理条目(断点续跑)
+    comment: 自动剔除已完成的条目，仅返回尚未处理的剩余任务列表
+    icon: application
+    path:
+    - /atomicTree/process
+  ReliabilityOps.checkpoint_get_progress:
+    title: 查询断点续跑进度
+    comment: 返回当前断点作业的已完成数、失败数与百分比进度
+    icon: application
+    path:
+    - /atomicTree/process
+  ReliabilityOps.checkpoint_reset:
+    title: 重置断点续跑状态
+    comment: 清空指定断点作业的历史进度以便从头执行
+    icon: application
+    path:
+    - /atomicTree/process
+  ReliabilityOps.capture_failure_blackbox:
+    title: 生成失败现场黑匣子快照
+    comment: 报错时自动打包脱敏变量表、系统资源、失败截屏与运行日志为排错 ZIP 包
+    icon: application
+    path:
+    - /atomicTree/process
+  ReliabilityOps.start_popup_watcher:
+    title: 启动全局异常弹窗守护器
+    comment: 在后台持续监测并自动关闭广告、更新提示等干扰弹窗，保障无人值守运行
+    icon: application
+    path:
+    - /atomicTree/process
+  ReliabilityOps.stop_popup_watcher:
+    title: 停止全局弹窗守护器
+    comment: 停止后台弹窗监测线程并返回期间拦截关闭的全部弹窗记录
+    icon: application
+    path:
+    - /atomicTree/process

@@ -159,3 +159,39 @@ atomic:
     icon: excel-write-file
     path:
     - /atomicTree/datatable
+  BigDataTable.stream_csv_filter_transform:
+    title: 百万行 CSV 流式筛选与列裁剪
+    comment: O(1) 内存流式过滤超大 CSV 文件并按需投影指定列输出
+    icon: excel-write-file
+    path:
+    - /atomicTree/datatable
+  BigDataTable.stream_xlsx_to_csv:
+    title: 超大 Excel 流式转 CSV
+    comment: 以只读流式模式将十万/百万行 Excel 转换为 CSV，避免内存溢出
+    icon: excel-write-file
+    path:
+    - /atomicTree/datatable
+  BigDataTable.sql_query_files:
+    title: 多表文件 SQL 查询(DuckDB/SQLite)
+    comment: 直接对多个本地 CSV/JSON/Excel 文件执行 JOIN、GROUP BY、聚合等标准 SQL
+    icon: add-table
+    path:
+    - /atomicTree/datatable
+  BigDataTable.deduplicate_large_csv:
+    title: 大文件 CSV 流式去重
+    comment: 按单个或多个主键列对大体积 CSV 流式去重并输出去重统计
+    icon: excel-write-file
+    path:
+    - /atomicTree/datatable
+  BigDataTable.merge_csv_folder:
+    title: 文件夹批量流式合并 CSV
+    comment: 将目录下全部匹配 CSV 文件按表头对齐流式合并为单文件
+    icon: excel-write-file
+    path:
+    - /atomicTree/datatable
+  BigDataTable.profile_large_table:
+    title: 大表数据质量剖析(Profile)
+    comment: 流式统计大表各列的空值数、去重基数及数值型最小/最大/均值
+    icon: add-table
+    path:
+    - /atomicTree/datatable

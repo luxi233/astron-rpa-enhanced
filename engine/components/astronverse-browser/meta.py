@@ -26,6 +26,7 @@ from astronverse.browser.core.wait_any_web import WaitAnyWeb
 from astronverse.browser.core.web_ext import WebExt
 from astronverse.browser.core.web_scraper import WebScraper
 from astronverse.browser.date_picker_ext import DatePickerExt
+from astronverse.browser.fingerprint_browser import FingerprintBrowser
 
 LANGS = ("zh_CN", "en_US")
 
@@ -52,6 +53,7 @@ if __name__ == "__main__":
     atomicMg.register(BrowserWindowExt, version=version)
     atomicMg.register(CanvasTableExt, version=version)
     atomicMg.register(DatePickerExt, version=version)
+    atomicMg.register(FingerprintBrowser, version=version)
     atomicMg.meta("meta.json")
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))
 

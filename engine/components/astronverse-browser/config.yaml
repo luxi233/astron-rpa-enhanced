@@ -779,3 +779,38 @@ atomic:
     title: 设置单元格内容
     icon: click-element-web
     path: *id001
+  FingerprintBrowser.open_bitbrowser:
+    title: 打开比特浏览器并接管 CDP
+    comment: 通过比特浏览器本地 API 启动指定店铺环境并返回 CDP 调试连接信息
+    icon: open-web-page
+    path: *id001
+  FingerprintBrowser.close_bitbrowser:
+    title: 关闭比特浏览器环境
+    comment: 通过比特浏览器本地 API 关闭指定运行中的店铺环境
+    icon: open-web-page
+    path: *id001
+  FingerprintBrowser.open_adspower:
+    title: 打开 AdsPower 指纹浏览器
+    comment: 通过 AdsPower 本地 API 启动指定环境并获取 Puppeteer/CDP 调试地址
+    icon: open-web-page
+    path: *id001
+  FingerprintBrowser.close_adspower:
+    title: 关闭 AdsPower 环境
+    comment: 通过 AdsPower 本地 API 停止指定环境
+    icon: open-web-page
+    path: *id001
+  FingerprintBrowser.open_custom_fingerprint_browser:
+    title: 接管紫鸟/HubStudio/自定义指纹浏览器
+    comment: 调用紫鸟、HubStudio 或自定义指纹浏览器本地接口并解析 CDP 连接地址
+    icon: open-web-page
+    path: *id001
+  FingerprintBrowser.build_isolated_profile_config:
+    title: 生成内置浏览器多店铺防关联配置
+    comment: 为内置 Chromium 生成独立 Profile 目录、代理 IP 与 Canvas/WebGL 防指纹初始化脚本
+    icon: open-web-page
+    path: *id001
+  FingerprintBrowser.filter_network_xhr_responses:
+    title: 筛选解析 XHR/Fetch 抓包接口响应
+    comment: 按 URL 正则、请求方法与状态码筛选浏览器抓包数据并自动解析结构化 JSON
+    icon: click-element-web
+    path: *id001
