@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import secrets
 from collections.abc import Callable
 from pathlib import Path
@@ -37,7 +38,7 @@ from astronverse.runner.skills_manager import SkillsManager, validate_skill_dir
 from astronverse.runner.task_capture import TaskCaptureExporter, TaskCaptureExportRequest
 from astronverse.runner.updater import StandaloneAutoUpdater
 from astronverse.runner.uv_runtime import UvRuntimeManager
-from fastapi import APIRouter, Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi import APIRouter, Body, Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
@@ -828,6 +829,134 @@ def create_local_api_router(
         if not event_triggers.delete_trigger(req.trigger_id):
             raise HTTPException(status_code=404, detail=f"Event trigger '{req.trigger_id}' not found.")
         return {"ok": True, "trigger_id": req.trigger_id}
+
+    @router.post("/copilot/magic-step")
+    def copilot_magic_step(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        desc = str(payload.get("description") or "").strip()
+        if not desc:
+            raise HTTPException(status_code=400, detail="description must not be empty")
+        from astronverse.ai.screen_agent import ScreenAgent
+
+        res = ScreenAgent.magic_generate_step(
+            description=desc,
+            input_schema=payload.get("input_schema"),
+            custom_code=str(payload.get("custom_code") or ""),
+        )
+        return {"ok": True, "magic_step": res}
+
+    @router.post("/copilot/review")
+    def copilot_review(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        project_id = str(payload.get("project_id") or "").strip()
+        issues: list[dict[str, Any]] = []
+        node_count = 0
+        if offline_store is not None and project_id:
+            designer = OfflineDesignerStore(offline_store.db_path)
+            procs = designer.list_processes(project_id)
+            for p in procs:
+                for idx, node in enumerate(p.get("nodes") or []):
+                    node_count += 1
+                    if not isinstance(node, dict):
+                        continue
+                    key = str(node.get("key") or node.get("atomic_id") or "")
+                    if key and "." in key and not key.startswith("Code.") and catalog.get(key) is None:
+                        issues.append({"severity": "error", "process": p["name"], "step": idx + 1, "msg": f"未知原子指令: {key}"})
+                    raw_str = json.dumps(node, ensure_ascii=False)
+                    if any(sec in raw_str.lower() for sec in ("sk-", "password", "secret_key")) and "var" not in raw_str.lower():
+                        issues.append({"severity": "warning", "process": p["name"], "step": idx + 1, "msg": "疑似硬编码敏感凭据，建议改用凭据库或变量"})
+        score = max(0, 100 - sum(15 if i["severity"] == "error" else 5 for i in issues))
+        return {
+            "ok": True,
+            "project_id": project_id,
+            "node_count": node_count,
+            "score": score,
+            "issue_count": len(issues),
+            "issues": issues,
+        }
+
+    @router.get("/pip/status")
+    def pip_status() -> dict[str, Any]:
+        import os
+        import sys
+
+        candidates = []
+        if os.environ.get("ASTRON_PIP_HOST_EXE"):
+            candidates.append(Path(os.environ["ASTRON_PIP_HOST_EXE"]))
+        if os.environ.get("ASTRON_RESOURCE_DIR"):
+            candidates.append(Path(os.environ["ASTRON_RESOURCE_DIR"]) / "astron_pip_host.exe")
+        candidates.append(Path(sys.executable).resolve().parent / "astron_pip_host.exe")
+        host_path = next((str(p.resolve()) for p in candidates if p.is_file()), "")
+        return {
+            "ok": True,
+            "platform": sys.platform,
+            "host_ready": bool(host_path),
+            "host_path": host_path,
+        }
+
+    @router.get("/browser/builtin-status")
+    def browser_builtin_status() -> dict[str, Any]:
+        from astronverse.browser.core.cdp_backend import ControlledBrowser
+
+        return {"ok": True, **ControlledBrowser.get_builtin_browser_info()}
+
+    @router.get("/mobile/devices")
+    def mobile_devices() -> dict[str, Any]:
+        try:
+            from astronverse.mobile.mobile import MobileDevice
+
+            devs = MobileDevice.list_devices()
+            return {"ok": True, "devices": devs}
+        except Exception as exc:
+            return {"ok": False, "devices": [], "error": str(exc)}
+
+    @router.post("/mobile/inspect")
+    def mobile_inspect(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        import base64
+        import tempfile
+        import xml.etree.ElementTree as ET
+
+        serial = str(payload.get("serial") or "").strip()
+        if not serial:
+            raise HTTPException(status_code=400, detail="serial is required")
+        from astronverse.mobile.mobile import MobileDevice
+
+        with tempfile.TemporaryDirectory(prefix="astron_mob_inspect_") as td:
+            shot_path = Path(td) / "screen.png"
+            MobileDevice.take_screenshot(serial=serial, output_path=str(shot_path))
+            shot_b64 = base64.b64encode(shot_path.read_bytes()).decode("ascii") if shot_path.is_file() else ""
+            hierarchy = MobileDevice.dump_ui_hierarchy(serial=serial)
+            xml_text = str(hierarchy.get("xml") or "") if isinstance(hierarchy, dict) else str(hierarchy or "")
+            nodes: list[dict[str, Any]] = []
+            if xml_text.strip():
+                try:
+                    root_el = ET.fromstring(xml_text)
+                    import re as _re
+
+                    for elem in root_el.iter("node"):
+                        text = elem.attrib.get("text", "").strip()
+                        rid = elem.attrib.get("resource-id", "").strip()
+                        cls = elem.attrib.get("class", "").strip()
+                        bounds = elem.attrib.get("bounds", "")
+                        if not text and not rid:
+                            continue
+                        m = _re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", bounds)
+                        center = {"x": (int(m.group(1)) + int(m.group(3))) // 2, "y": (int(m.group(2)) + int(m.group(4))) // 2} if m else None
+                        if rid:
+                            xpath = f"//*[@resource-id='{rid}']"
+                        elif text:
+                            xpath = f"//*[@text='{text}']"
+                        else:
+                            xpath = f"//{cls}"
+                        nodes.append({
+                            "text": text,
+                            "resource_id": rid,
+                            "class_name": cls,
+                            "bounds": bounds,
+                            "center": center,
+                            "xpath": xpath,
+                        })
+                except Exception:
+                    pass
+            return {"ok": True, "serial": serial, "screenshot_b64": shot_b64, "nodes": nodes[:150]}
 
     if mcp_server is not None:
         gateway = LocalRobotAgentGateway(mcp_server=mcp_server, manager=manager, repo=repo, sandbox=sandbox)

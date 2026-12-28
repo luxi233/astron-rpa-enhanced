@@ -55,6 +55,132 @@ def _flatten_ui_tree(
     return acc
 
 
+def _find_jab_dll_path() -> str | None:
+    """Locate WindowsAccessBridge-64.dll on Windows from JAVA_HOME, System32, or PATH."""
+    import shutil
+
+    candidates: list[Path] = []
+    jh = os.environ.get("JAVA_HOME", "").strip()
+    if jh:
+        p = Path(jh)
+        candidates.extend([p / "bin" / "WindowsAccessBridge-64.dll", p / "jre" / "bin" / "WindowsAccessBridge-64.dll"])
+    sys_root = os.environ.get("SystemRoot", r"C:\Windows")
+    candidates.append(Path(sys_root) / "System32" / "WindowsAccessBridge-64.dll")
+    for c in candidates:
+        if c.is_file():
+            return str(c)
+    found = shutil.which("WindowsAccessBridge-64.dll")
+    return found
+
+
+def _probe_live_jab_tree(window_title: str = "", max_depth: int = 6) -> dict[str, Any]:
+    """Traverse a live Java Swing/AWT accessibility tree on Windows via WindowsAccessBridge-64.dll."""
+    if os.name != "nt":
+        raise RuntimeError("Live Java Access Bridge inspection requires Windows with jabswitch enabled.")
+    dll_path = _find_jab_dll_path()
+    if not dll_path:
+        raise RuntimeError(
+            "未找到 WindowsAccessBridge-64.dll，请先执行 `jabswitch -enable` 并配置 JAVA_HOME。"
+        )
+    import ctypes
+    from ctypes import wintypes
+
+    jab = ctypes.WinDLL(dll_path)
+    user32 = ctypes.windll.user32
+
+    class AccessibleContextInfo(ctypes.Structure):
+        _fields_ = [
+            ("name", ctypes.c_wchar * 1024),
+            ("description", ctypes.c_wchar * 1024),
+            ("role", ctypes.c_wchar * 256),
+            ("role_en_US", ctypes.c_wchar * 256),
+            ("states", ctypes.c_wchar * 256),
+            ("states_en_US", ctypes.c_wchar * 256),
+            ("indexInParent", ctypes.c_int),
+            ("childrenCount", ctypes.c_int),
+            ("x", ctypes.c_int),
+            ("y", ctypes.c_int),
+            ("width", ctypes.c_int),
+            ("height", ctypes.c_int),
+            ("accessibleComponent", ctypes.c_int),
+            ("accessibleAction", ctypes.c_int),
+            ("accessibleSelection", ctypes.c_int),
+            ("accessibleText", ctypes.c_int),
+            ("accessibleInterfaces", ctypes.c_int),
+        ]
+
+    jab.Windows_run.restype = None
+    jab.isJavaWindow.argtypes = [wintypes.HWND]
+    jab.isJavaWindow.restype = wintypes.BOOL
+    jab.getAccessibleContextFromHWND.argtypes = [wintypes.HWND, ctypes.POINTER(ctypes.c_long), ctypes.POINTER(ctypes.c_int64)]
+    jab.getAccessibleContextFromHWND.restype = wintypes.BOOL
+    jab.getAccessibleContextInfo.argtypes = [ctypes.c_long, ctypes.c_int64, ctypes.POINTER(AccessibleContextInfo)]
+    jab.getAccessibleContextInfo.restype = wintypes.BOOL
+    jab.getAccessibleChildFromContext.argtypes = [ctypes.c_long, ctypes.c_int64, ctypes.c_int]
+    jab.getAccessibleChildFromContext.restype = ctypes.c_int64
+    jab.releaseJavaObject.argtypes = [ctypes.c_long, ctypes.c_int64]
+    jab.releaseJavaObject.restype = None
+
+    jab.Windows_run()
+
+    target_hwnd: int | None = None
+    query = window_title.strip().lower()
+    enum_proc = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+
+    def _find_cb(hwnd: int, _lp: int) -> bool:
+        nonlocal target_hwnd
+        if not user32.IsWindowVisible(hwnd) or not jab.isJavaWindow(hwnd):
+            return True
+        length = user32.GetWindowTextLengthW(hwnd)
+        title = ""
+        if length > 0:
+            buf = ctypes.create_unicode_buffer(length + 1)
+            user32.GetWindowTextW(hwnd, buf, length + 1)
+            title = buf.value.lower()
+        if not query or query in title:
+            target_hwnd = int(hwnd)
+            return False
+        return True
+
+    user32.EnumWindows(enum_proc(_find_cb), 0)
+    if target_hwnd is None:
+        raise LookupError(f"未检测到符合条件的 Java Swing/AWT 窗口: {window_title!r}")
+
+    vm_id = ctypes.c_long(0)
+    root_ac = ctypes.c_int64(0)
+    if not jab.getAccessibleContextFromHWND(target_hwnd, ctypes.byref(vm_id), ctypes.byref(root_ac)):
+        raise RuntimeError(f"无法获取 Java 窗口 AccessibleContext (hwnd={target_hwnd})")
+
+    def _walk_ac(ac_val: int, depth: int) -> dict[str, Any]:
+        info = AccessibleContextInfo()
+        jab.getAccessibleContextInfo(vm_id.value, ac_val, ctypes.byref(info))
+        node = {
+            "role": info.role_en_US or info.role or "control",
+            "name": info.name,
+            "text": info.name or info.description,
+            "object_name": "",
+            "class_name": info.role_en_US or info.role,
+            "states": [s.strip() for s in (info.states_en_US or info.states).split(",") if s.strip()],
+            "bbox": [info.x, info.y, info.width, info.height],
+            "children": [],
+        }
+        if depth < max(1, int(max_depth)) and info.childrenCount > 0:
+            cap = min(info.childrenCount, 120)
+            for idx in range(cap):
+                child_ac = jab.getAccessibleChildFromContext(vm_id.value, ac_val, idx)
+                if child_ac:
+                    try:
+                        node["children"].append(_walk_ac(child_ac, depth + 1))
+                    finally:
+                        jab.releaseJavaObject(vm_id.value, child_ac)
+        return node
+
+    try:
+        return _walk_ac(root_ac.value, 0)
+    finally:
+        jab.releaseJavaObject(vm_id.value, root_ac.value)
+
+
 class DesktopProbe:
     """Legacy enterprise desktop accessibility probes (JAB / Qt) and UI Explorer utilities."""
 
@@ -140,9 +266,7 @@ class DesktopProbe:
         if _bridge is not None:
             raw_tree = _bridge(window_title)
         else:
-            if os.name != "nt":
-                raise RuntimeError("Live Java Access Bridge inspection requires Windows with jabswitch enabled.")
-            raise RuntimeError("No active JAB bridge session bound; pass a bridge or run on Windows JAB host.")
+            raw_tree = _probe_live_jab_tree(window_title=window_title, max_depth=max_depth)
         nodes = _flatten_ui_tree(raw_tree, max_depth=max(1, int(max_depth)))
         return {
             "backend": "jab",
@@ -476,9 +600,7 @@ class DesktopProbe:
         if _bridge is not None:
             raw_tree = _bridge(window_title)
         else:
-            if os.name != "nt":
-                raise RuntimeError("Live Java table scraping requires Windows with Java Access Bridge enabled.")
-            raise RuntimeError("No active JAB bridge session bound; pass a bridge or run on Windows JAB host.")
+            raw_tree = _probe_live_jab_tree(window_title=window_title, max_depth=8)
 
         table_node = DesktopProbe._find_jab_table_node(raw_tree, table_name=table_name)
         if table_node is None:

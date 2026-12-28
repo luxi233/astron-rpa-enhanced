@@ -64,19 +64,100 @@ def find_prebuilt_host_exe() -> Path | None:
     return None
 
 
-def _copy_portable_runtime(dst_dir: Path) -> Path:
-    """Copy the current Python runtime into `<dst_dir>/runtime`, pruning caches and tests."""
+_CORE_ASTRON_SUBPKGS = frozenset(
+    {
+        "actionlib",
+        "baseline",
+        "browser_bridge",
+        "browser_plugin",
+        "executor",
+        "local_mcp",
+        "locator",
+        "picker",
+        "runner",
+        "scheduler",
+        "trigger",
+        "vision_picker",
+        "websocket_client",
+        "websocket_server",
+        "workflowlib",
+    }
+)
+
+
+def _detect_used_astron_subpkgs(out_dir: Path) -> set[str]:
+    """Detect which ``astronverse.<subpkg>`` component namespaces are referenced by the exported flow."""
+    used: set[str] = set(_CORE_ASTRON_SUBPKGS)
+    for f in out_dir.rglob("*"):
+        if not f.is_file() or f.suffix not in {".py", ".json"}:
+            continue
+        try:
+            text = f.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        for match in _ASTRON_IMPORT_RE.findall(text):
+            parts = match.split(".")
+            if len(parts) >= 2:
+                used.add(parts[1])
+        # Also map well-known atomic class prefixes in processes.json / flow.json
+        for hint, subpkg in (
+            ("Browser", "browser"),
+            ("ControlledBrowser", "browser"),
+            ("Excel", "excel"),
+            ("WpsOnline", "wpsonline"),
+            ("CloudSheet", "cloudsheet"),
+            ("Database", "database"),
+            ("OfflineOCR", "vision"),
+            ("ImageExt", "vision"),
+            ("VideoExt", "vision"),
+            ("Word", "word"),
+            ("Pdf", "pdf"),
+            ("PowerPoint", "ppt"),
+            ("PptExt", "ppt"),
+            ("MobileDevice", "mobile"),
+            ("Feishu", "feishu"),
+            ("DingTalk", "dingtalk"),
+            ("WeCom", "wecom"),
+            ("FinanceOps", "finance"),
+            ("EcommerceOps", "ecommerce"),
+            ("Photoshop", "photoshop"),
+            ("SapAutomation", "sap"),
+            ("DesktopProbe", "desktop_probe"),
+            ("System", "system"),
+            ("Window", "window"),
+            ("WinEle", "winelement"),
+            ("Dialog", "dialog"),
+            ("Archive", "archive"),
+            ("Encrypt", "encrypt"),
+            ("DataProcess", "dataprocess"),
+            ("DataTable", "datatable"),
+            ("AIOps", "ai"),
+            ("OfflineNLP", "ai"),
+            ("ScreenAgent", "ai"),
+        ):
+            if hint in text:
+                used.add(subpkg)
+    return used
+
+
+def _copy_portable_runtime(dst_dir: Path, keep_astron_subpkgs: set[str] | None = None) -> Path:
+    """Copy the current Python runtime into `<dst_dir>/runtime`, pruning caches, tests, and unused components."""
     src_root = Path(sys.executable).resolve().parent
     runtime_dst = dst_dir / "runtime"
     if runtime_dst.exists():
         shutil.rmtree(runtime_dst)
 
-    def _ignore(_directory: str, names: list[str]) -> set[str]:
-        skip = {"__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", "pip"}
+    def _ignore(directory: str, names: list[str]) -> set[str]:
+        skip = {"__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", "pip", "tests"}
         ignored: set[str] = set()
+        dir_path = Path(directory)
+        is_astron_ns = dir_path.name == "astronverse" and dir_path.parent.name == "site-packages"
         for name in names:
             if name in skip or name.endswith((".pyc", ".pyo", ".pdb")):
                 ignored.add(name)
+            elif is_astron_ns and keep_astron_subpkgs is not None:
+                if not name.startswith("_") and (dir_path / name).is_dir() and name not in keep_astron_subpkgs:
+                    ignored.add(name)
         return ignored
 
     shutil.copytree(src_root, runtime_dst, ignore=_ignore, dirs_exist_ok=True)
@@ -243,9 +324,48 @@ def build_standalone_exe_bundle(
         "    except Exception as exc:\n"
         '        print(f"[AstronRPA] 流程执行失败: {exc}", file=sys.stderr)\n'
         "        return 1\n\n\n"
+        "def _maybe_apply_hot_update(bundle_root: Path, ini: dict[str, str]) -> bool:\n"
+        '    update_url = str(ini.get("update_url") or "").strip()\n'
+        "    if not update_url:\n"
+        "        return False\n"
+        "    import hashlib, io, urllib.request, zipfile\n"
+        "    try:\n"
+        '        manifest_url = update_url if update_url.endswith(".json") else (update_url.rstrip("/") + "/manifest.json")\n'
+        "        with urllib.request.urlopen(manifest_url, timeout=5) as resp:\n"
+        '            remote = json.loads(resp.read().decode("utf-8", errors="replace"))\n'
+        '        local_mf = bundle_root / "package_manifest.json"\n'
+        '        local = json.loads(local_mf.read_text(encoding="utf-8")) if local_mf.is_file() else {}\n'
+        '        remote_ver = str(remote.get("version") or "")\n'
+        '        local_ver = str(local.get("version") or "")\n'
+        '        pkg_url = str(remote.get("download_url") or remote.get("url") or "").strip()\n'
+        "        if not pkg_url or (remote_ver and remote_ver == local_ver):\n"
+        "            return False\n"
+        "        with urllib.request.urlopen(pkg_url, timeout=30) as zresp:\n"
+        "            blob = zresp.read()\n"
+        '        want_sha = str(remote.get("sha256") or "").strip().lower()\n'
+        "        if want_sha and hashlib.sha256(blob).hexdigest().lower() != want_sha:\n"
+        '            print("[AstronRPA] 热更新包校验失败，已跳过。", file=sys.stderr)\n'
+        "            return False\n"
+        "        with zipfile.ZipFile(io.BytesIO(blob)) as zf:\n"
+        "            for info in zf.infolist():\n"
+        "                dest = (bundle_root / info.filename).resolve()\n"
+        "                if bundle_root.resolve() not in dest.parents and dest != bundle_root.resolve():\n"
+        "                    continue\n"
+        "                if info.is_dir():\n"
+        "                    dest.mkdir(parents=True, exist_ok=True)\n"
+        "                else:\n"
+        "                    dest.parent.mkdir(parents=True, exist_ok=True)\n"
+        "                    dest.write_bytes(zf.read(info.filename))\n"
+        '        local["version"] = remote_ver or local_ver\n'
+        '        local_mf.write_text(json.dumps(local, ensure_ascii=False, indent=2), encoding="utf-8")\n'
+        '        print(f"[AstronRPA] 已自动完成热更新 -> {remote_ver}")\n'
+        "        return True\n"
+        "    except Exception:\n"
+        "        return False\n\n\n"
         "def main() -> None:\n"
         "    bundle_root = _resolve_bundle_root()\n"
         "    ini = _load_start_ini(bundle_root)\n"
+        "    _maybe_apply_hot_update(bundle_root, ini)\n"
         f'    default_port = int(ini.get("port", {int(port)}))\n'
         f'    default_auto_run = _as_bool(ini.get("auto_run"), {bool(auto_run)!r})\n'
         f'    default_delay = int(ini.get("delay_seconds", {max(0, int(delay_seconds))}))\n'
@@ -391,7 +511,8 @@ def build_standalone_exe_bundle(
         host_dst = out_dir / f"{exe_name}.exe"
         shutil.copy2(resolved_host, host_dst)
         if bundle_runtime:
-            runtime_bundled_dir = str(_copy_portable_runtime(out_dir))
+            used_subpkgs = _detect_used_astron_subpkgs(out_dir)
+            runtime_bundled_dir = str(_copy_portable_runtime(out_dir, keep_astron_subpkgs=used_subpkgs))
             if bundle_browser:
                 try:
                     from astronverse.browser.core.cdp_backend import find_builtin_chromium_exe

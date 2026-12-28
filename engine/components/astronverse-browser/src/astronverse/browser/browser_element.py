@@ -42,6 +42,70 @@ def get_default_browser(raw_browser_type: str = None):
     return browser
 
 
+def _try_silent_self_heal(browser_obj: Browser, element_data: WebPick) -> bool:
+    """Silently attempt semantic DOM self-healing via SmartLocator when primary selector misses."""
+    if not browser_obj or not isinstance(element_data, dict):
+        return False
+    ed = element_data.get("elementData")
+    if not isinstance(ed, dict):
+        return False
+    path_cfg = ed.get("path")
+    if not isinstance(path_cfg, dict):
+        return False
+
+    # Build SmartAnchor from picked element metadata (name / text / tag / css / attributes)
+    anchor_text = str(ed.get("name") or path_cfg.get("text") or path_cfg.get("innerText") or "").strip()
+    anchor_tag = str(path_cfg.get("tag") or "").strip().lower()
+    anchor_attrs: dict[str, str] = {}
+    for k in ("id", "name", "aria-label", "placeholder", "data-testid"):
+        v = path_cfg.get(k)
+        if v:
+            anchor_attrs[k] = str(v)
+    if not anchor_text and not anchor_attrs:
+        return False
+
+    try:
+        from astronverse.browser.core.smart_locator import _DOM_SNAPSHOT_JS, SmartAnchor, score_candidate_element
+
+        candidates = browser_obj.send_browser_extension(
+            browser_type=browser_obj.browser_type.value,
+            key="runJS",
+            data={"code": f"return ({_DOM_SNAPSHOT_JS})();"},
+        )
+        if not isinstance(candidates, list) or not candidates:
+            return False
+
+        anchor = SmartAnchor(text=anchor_text, tag=anchor_tag, attributes=anchor_attrs)
+        best_score = 0.0
+        best_cand: dict | None = None
+        for cand in candidates:
+            if not isinstance(cand, dict) or not cand.get("suggested_selector"):
+                continue
+            sc = score_candidate_element(anchor, cand)
+            if sc > best_score:
+                best_score = sc
+                best_cand = cand
+
+        if best_cand is not None and best_score >= 0.72:
+            repaired_css = str(best_cand["suggested_selector"])
+            path_cfg["cssSelector"] = repaired_css
+            path_cfg["checkType"] = "css"
+            logger.info(
+                f"[SmartLocator] 网页元素静默自愈成功 (score={best_score:.2f}): {anchor_text!r} -> {repaired_css}"
+            )
+            return bool(
+                BrowserElement.wait_element(
+                    browser_obj=browser_obj,
+                    element_data=element_data,
+                    ele_status=WaitElementForStatusFlag.ElementExists,
+                    element_timeout=2,
+                )
+            )
+    except Exception as exc:
+        logger.debug(f"[SmartLocator] 静默自愈跳过: {exc}")
+    return False
+
+
 def check_element(browser_obj: Browser, element_data: WebPick, element_timeout: int = 10):
     """检测browser_obj， element_data"""
     if element_data:
@@ -60,7 +124,7 @@ def check_element(browser_obj: Browser, element_data: WebPick, element_timeout: 
             ele_status=WaitElementForStatusFlag.ElementExists,
             element_timeout=element_timeout,
         )
-        if not res:
+        if not res and not _try_silent_self_heal(browser_obj, element_data):
             reason = browser_obj.send_browser_extension(
                 browser_type=browser_obj.browser_type.value,
                 key="checkElement",

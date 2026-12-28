@@ -133,14 +133,42 @@ def _parse_coord_pairs(raw: Union[str, Sequence[Any]]) -> List[Tuple[int, int]]:
 
 
 def _estimate_slider_gap_x(bg_path: str, slider_path: Optional[str] = None) -> int:
-    """Pure-Pillow edge-profile gap estimator for slider puzzles."""
+    """Edge-profile & slider-template correlation gap estimator for slider puzzles."""
     with Image.open(bg_path).convert("L") as bg:
         edges = bg.filter(ImageFilter.FIND_EDGES)
         w, h = edges.size
         px = edges.load()
-        col_scores = [0] * w
-        start_x = int(w * 0.15)
+        start_x = int(w * 0.12)
         end_x = int(w * 0.92)
+
+        # When slider piece image is provided, compute 1D horizontal edge-profile correlation
+        if slider_path and os.path.isfile(slider_path):
+            with Image.open(slider_path).convert("L") as sl:
+                sl_edges = sl.filter(ImageFilter.FIND_EDGES)
+                sw, sh = sl_edges.size
+                spx = sl_edges.load()
+                if 8 <= sw < w:
+                    sl_prof = [sum(spx[x, y] for y in range(sh)) for x in range(sw)]
+                    bg_prof = [sum(px[x, y] for y in range(h)) for x in range(w)]
+                    sl_mean = sum(sl_prof) / sw
+                    sl_norm = [v - sl_mean for v in sl_prof]
+                    best_x = start_x
+                    best_corr = -1e18
+                    limit_x = min(end_x, w - sw)
+                    for x0 in range(start_x, max(start_x + 1, limit_x)):
+                        seg = bg_prof[x0 : x0 + sw]
+                        seg_mean = sum(seg) / sw
+                        seg_norm = [v - seg_mean for v in seg]
+                        denom = math.sqrt(sum(v * v for v in seg_norm) * sum(v * v for v in sl_norm))
+                        if denom <= 1e-9:
+                            continue
+                        corr = sum(seg_norm[i] * sl_norm[i] for i in range(sw)) / denom
+                        if corr > best_corr:
+                            best_corr = corr
+                            best_x = x0
+                    return int(best_x)
+
+        col_scores = [0] * w
         for x in range(start_x, end_x):
             s = 0
             for y in range(int(h * 0.1), int(h * 0.9)):

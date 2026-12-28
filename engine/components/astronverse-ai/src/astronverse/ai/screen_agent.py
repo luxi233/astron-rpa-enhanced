@@ -593,6 +593,8 @@ class ScreenAgent:
                 formType=AtomicFormTypeMeta(AtomicFormType.INPUT_PYTHON_TEXTAREAMODAL_VARIABLE.value),
                 level=AtomicLevel.ADVANCED.value,
             ),
+            atomicMg.param("engine", types="Any", required=False, level=AtomicLevel.ADVANCED.value),
+            atomicMg.param("model", types="Str", required=False, level=AtomicLevel.ADVANCED.value),
         ],
         outputList=[atomicMg.param("magic_step", types="Dict")],
     )
@@ -600,50 +602,88 @@ class ScreenAgent:
         description: str,
         input_schema: dict[str, Any] | None = None,
         custom_code: str = "",
+        engine: Any = None,
+        model: str = "",
+        _llm_caller: Any = None,
     ) -> dict[str, Any]:
-        """Generate and statically AST-validate a single reusable Magic Step snippet."""
+        """Generate (via LLM when configured, with deterministic offline fallback) and AST-validate a Magic Step."""
         desc = description.strip()
         if not desc:
             raise ValueError("description must not be empty")
 
+        code = ""
+        template_used = "generic_transform"
         if custom_code.strip():
             code = custom_code.strip()
             template_used = "custom"
-        elif any(k in desc.lower() for k in ("去重", "dedup", "unique")):
-            code = (
-                "def magic_step(items: list) -> list:\n"
-                "    seen = set()\n"
-                "    result = []\n"
-                "    for item in items:\n"
-                "        key = str(item)\n"
-                "        if key not in seen:\n"
-                "            seen.add(key)\n"
-                "            result.append(item)\n"
-                "    return result\n"
-            )
-            template_used = "deduplicate_list"
-        elif any(k in desc.lower() for k in ("日期", "date", "时间", "format")):
-            code = (
-                "import datetime\n\n"
-                "def magic_step(date_str: str, out_fmt: str = '%Y-%m-%d') -> str:\n"
-                "    cleaned = date_str.strip().replace('/', '-').replace('.', '-')\n"
-                "    dt = datetime.datetime.fromisoformat(cleaned)\n"
-                "    return dt.strftime(out_fmt)\n"
-            )
-            template_used = "normalize_date"
-        elif any(k in desc.lower() for k in ("正则", "regex", "提取", "extract")):
-            code = (
-                "import re\n\n"
-                "def magic_step(text: str, pattern: str) -> list[str]:\n"
-                "    return re.findall(pattern, text or '')\n"
-            )
-            template_used = "regex_extract"
         else:
-            params = ", ".join(f"{k}=None" for k in (input_schema or {"data": "any"}))
-            code = (
-                f"def magic_step({params}):\n    # {desc}\n    return {next(iter(input_schema or {'data': 'any'}))}\n"
-            )
-            template_used = "generic_transform"
+            # Attempt real LLM code synthesis via AIOps engine / local gateway
+            try:
+                from astronverse.ai.ai_ops import _invoke_llm_text
+
+                sys_prompt = (
+                    "You are an expert Python RPA engineer. Write ONLY clean, safe Python 3 code defining "
+                    "`def magic_step(...):` that fulfills the user's requirement. "
+                    "Do NOT import os, sys, subprocess, shutil, socket, ctypes, importlib, or pathlib. "
+                    "Do NOT call eval, exec, compile, __import__, or open. Return ONLY code without markdown fences."
+                )
+                user_prompt = json.dumps(
+                    {"description": desc, "input_schema": input_schema or {}},
+                    ensure_ascii=False,
+                )
+                llm_out = _invoke_llm_text(
+                    sys_prompt,
+                    user_prompt,
+                    engine=engine,
+                    model=model,
+                    _llm_caller=_llm_caller,
+                )
+                if llm_out and llm_out.strip():
+                    cleaned = llm_out.strip()
+                    if cleaned.startswith("```"):
+                        lines = [ln for ln in cleaned.splitlines() if not ln.strip().startswith("```")]
+                        cleaned = "\n".join(lines).strip()
+                    code = cleaned
+                    template_used = "llm_generated"
+            except Exception:
+                pass
+
+        if not code:
+            if any(k in desc.lower() for k in ("去重", "dedup", "unique")):
+                code = (
+                    "def magic_step(items: list) -> list:\n"
+                    "    seen = set()\n"
+                    "    result = []\n"
+                    "    for item in items:\n"
+                    "        key = str(item)\n"
+                    "        if key not in seen:\n"
+                    "            seen.add(key)\n"
+                    "            result.append(item)\n"
+                    "    return result\n"
+                )
+                template_used = "deduplicate_list"
+            elif any(k in desc.lower() for k in ("日期", "date", "时间", "format")):
+                code = (
+                    "import datetime\n\n"
+                    "def magic_step(date_str: str, out_fmt: str = '%Y-%m-%d') -> str:\n"
+                    "    cleaned = date_str.strip().replace('/', '-').replace('.', '-')\n"
+                    "    dt = datetime.datetime.fromisoformat(cleaned)\n"
+                    "    return dt.strftime(out_fmt)\n"
+                )
+                template_used = "normalize_date"
+            elif any(k in desc.lower() for k in ("正则", "regex", "提取", "extract")):
+                code = (
+                    "import re\n\n"
+                    "def magic_step(text: str, pattern: str) -> list[str]:\n"
+                    "    return re.findall(pattern, text or '')\n"
+                )
+                template_used = "regex_extract"
+            else:
+                params = ", ".join(f"{k}=None" for k in (input_schema or {"data": "any"}))
+                code = (
+                    f"def magic_step({params}):\n    # {desc}\n    return {next(iter(input_schema or {'data': 'any'}))}\n"
+                )
+                template_used = "generic_transform"
 
         validation = validate_magic_code_ast(code)
         return {

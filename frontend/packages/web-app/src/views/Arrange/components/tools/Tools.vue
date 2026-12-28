@@ -11,7 +11,9 @@ import { useAiCanvasBridge } from '@/views/Arrange/utils/aiCanvasPatch'
 import ProjectName from '../../components/projectName/Index.vue'
 
 import AiCanvasModal from './AiCanvasModal.vue'
+import DataTableModal from './DataTableModal.vue'
 import ExportExeModal from './ExportExeModal.vue'
+import ToolboxHubModal from './ToolboxHubModal.vue'
 
 import { useHotkey } from './hooks/useHotkey'
 import { useToolsBack } from './hooks/useToolsBack'
@@ -111,6 +113,8 @@ function toolItemFn(item: ArrangeTools) {
 useHotkey(btnList, toolItemFn)
 useAiCanvasBridge()
 const aiCanvasModalOpen = ref(false)
+const dataTableModalOpen = ref(false)
+const toolboxHubModalOpen = ref(false)
 const exportExeModalOpen = ref(false)
 
 const [DefineTool, ReuseTool] = createReusableTemplate<{ item: ReturnType<typeof getComputedTool>['value'] }>()
@@ -158,6 +162,12 @@ const [DefineTool, ReuseTool] = createReusableTemplate<{ item: ReturnType<typeof
       <a-button size="small" type="link" class="mx-1" @click="aiCanvasModalOpen = true">
         AI画布
       </a-button>
+      <a-button size="small" type="link" class="mx-1" @click="dataTableModalOpen = true">
+        数据表格
+      </a-button>
+      <a-button size="small" type="link" class="mx-1" @click="toolboxHubModalOpen = true">
+        工具箱
+      </a-button>
     </section>
     <section class="tools-box flex items-center justify-center">
       <ReuseTool :item="toolDebug" />
@@ -174,6 +184,8 @@ const [DefineTool, ReuseTool] = createReusableTemplate<{ item: ReturnType<typeof
     </section>
   </nav>
   <AiCanvasModal v-model:open="aiCanvasModalOpen" />
+  <DataTableModal v-model:open="dataTableModalOpen" />
+  <ToolboxHubModal v-model:open="toolboxHubModalOpen" />
   <ExportExeModal v-model:open="exportExeModalOpen" />
 </template>
 

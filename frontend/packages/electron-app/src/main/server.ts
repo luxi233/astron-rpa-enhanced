@@ -101,6 +101,10 @@ export async function startServer() {
   if (fsSync.existsSync(builtinBrowserExe)) {
     childEnv.ASTRON_BUILTIN_BROWSER_EXE = builtinBrowserExe
   }
+  const pipHostExe = join(resourcePath, 'astron_pip_host.exe')
+  if (fsSync.existsSync(pipHostExe)) {
+    childEnv.ASTRON_PIP_HOST_EXE = pipHostExe
+  }
 
   const rpaSetup = spawn(
     pythonExe,

@@ -295,14 +295,14 @@ if errorlevel 1 (
 )
 
 @REM ===========================================
-@REM Build native prebuilt flow host EXE (astron_flow_host.exe)
+@REM Build native prebuilt flow host EXE (astron_flow_host.exe) & PiP host (astron_pip_host.exe)
 @REM ===========================================
 set "HOST_SRC=%ENGINE_DIR%\servers\astronverse-runner\host\astron_flow_host.cpp"
 if exist "%HOST_SRC%" (
     where cl >nul 2>&1
     if not errorlevel 1 (
         echo Compiling native prebuilt flow host astron_flow_host.exe...
-        cl /nologo /O2 /MT /EHsc /utf-8 /DUNICODE /D_UNICODE "%HOST_SRC%" /Fo"%BUILD_DIR%\astron_flow_host.obj" /Fe:"%ARCHIVE_DIST_DIR%\astron_flow_host.exe" /link user32.lib shell32.lib advapi32.lib
+        cl /nologo /std:c++17 /O2 /MT /EHsc /utf-8 /DUNICODE /D_UNICODE "%HOST_SRC%" /Fo"%BUILD_DIR%\astron_flow_host.obj" /Fe:"%ARCHIVE_DIST_DIR%\astron_flow_host.exe" /link user32.lib shell32.lib advapi32.lib
         if errorlevel 1 (
             echo Failed to compile astron_flow_host.exe
             exit /b 1
@@ -311,6 +311,21 @@ if exist "%HOST_SRC%" (
         echo Prebuilt flow host compiled successfully
     ) else (
         echo Warning: MSVC cl.exe not found in PATH, skipping astron_flow_host.exe compilation
+    )
+)
+
+set "PIP_SRC=%ENGINE_DIR%\native\win-virtual-desktop\src\child_session_host.cpp"
+if exist "%PIP_SRC%" (
+    where cl >nul 2>&1
+    if not errorlevel 1 (
+        echo Compiling Windows Child Session PiP host astron_pip_host.exe...
+        cl /nologo /std:c++17 /O2 /MT /EHsc /utf-8 /DUNICODE /D_UNICODE /DWIN32_LEAN_AND_MEAN "%PIP_SRC%" /Fo"%BUILD_DIR%\astron_pip_host.obj" /Fe:"%ARCHIVE_DIST_DIR%\astron_pip_host.exe" /link /SUBSYSTEM:WINDOWS wtsapi32.lib userenv.lib ole32.lib oleaut32.lib advapi32.lib user32.lib gdi32.lib shell32.lib
+        if errorlevel 1 (
+            echo Warning: Failed to compile astron_pip_host.exe, continuing without PiP binary
+        ) else (
+            copy /Y "%ARCHIVE_DIST_DIR%\astron_pip_host.exe" "%PYTHON_CORE_DIR%\astron_pip_host.exe" >nul
+            echo PiP host compiled successfully
+        )
     )
 )
 
