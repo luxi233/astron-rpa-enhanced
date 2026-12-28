@@ -27,6 +27,10 @@ from astronverse.runner.enterprise_ops import (
     dispatch_mobile_touch,
     search_execution_logs,
 )
+from astronverse.runner.execution_control_ops import (
+    ExecutionPauseController,
+    WindowEventTriggerRegistry,
+)
 from astronverse.runner.shadow_finale_ops import ExecutionVideoRecorder, UrlProtocolSecurityGate
 from astronverse.runner.stuck_watchdog import ExecutionStuckWatchdog
 from astronverse.runner.studio_governance import (
@@ -2098,6 +2102,98 @@ def create_local_api_router(
         return verify_package_sigstore(
             package_dir=pkg_dir,
             signing_key=str(payload.get("signing_key") or ""),
+        )
+
+    kb_db = sys_root / "local_kb.sqlite3"
+    roi_db = sys_root / "business_roi.sqlite3"
+    pause_ctrl = ExecutionPauseController()
+    win_triggers = WindowEventTriggerRegistry()
+
+    @router.post("/kb/ingest")
+    def kb_ingest(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.ai.agent_brain_ext import LocalKnowledgeBase
+
+        return LocalKnowledgeBase(kb_db).ingest_document(
+            kb_name=str(payload.get("kb_name") or "default"),
+            doc_id=str(payload.get("doc_id") or "doc"),
+            content=str(payload.get("content") or ""),
+            source=str(payload.get("source") or ""),
+            chunk_size=int(payload.get("chunk_size", 400) or 400),
+        )
+
+    @router.post("/kb/search")
+    def kb_search(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.ai.agent_brain_ext import LocalKnowledgeBase
+
+        return LocalKnowledgeBase(kb_db).search(
+            kb_name=str(payload.get("kb_name") or "default"),
+            query=str(payload.get("query") or ""),
+            top_k=int(payload.get("top_k", 5) or 5),
+        )
+
+    @router.post("/roi/record")
+    def roi_record(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.system.usbhub_roi_ext import BusinessRoiStore
+
+        return BusinessRoiStore(roi_db).record(
+            flow_id=str(payload.get("flow_id") or "default_flow"),
+            order_count=int(payload.get("order_count", 1) or 1),
+            manual_minutes_per_order=float(payload.get("manual_minutes_per_order", 5.0) or 5.0),
+            label=str(payload.get("label") or ""),
+        )
+
+    @router.get("/roi/summary")
+    def roi_summary(flow_id: str = "", hourly_wage_cny: float = 60.0) -> dict[str, Any]:
+        from astronverse.system.usbhub_roi_ext import BusinessRoiStore
+
+        return BusinessRoiStore(roi_db).summary(flow_id=flow_id, hourly_wage_cny=hourly_wage_cny)
+
+    @router.post("/executions/pause")
+    def executions_pause(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return pause_ctrl.pause(
+                execution_id=str(payload.get("execution_id") or ""),
+                reason=str(payload.get("reason") or "manual_pause"),
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/executions/resume")
+    def executions_resume(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return pause_ctrl.resume(execution_id=str(payload.get("execution_id") or ""))
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.get("/executions/pause-states")
+    def executions_pause_states() -> dict[str, Any]:
+        states = pause_ctrl.list_states()
+        return {"ok": True, "count": len(states), "states": states}
+
+    @router.post("/triggers/window/create")
+    def triggers_window_create(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return win_triggers.register(
+                flow_id=str(payload.get("flow_id") or ""),
+                event_type=str(payload.get("event_type") or "window_created"),
+                title_contains=str(payload.get("title_contains") or ""),
+                process_name=str(payload.get("process_name") or ""),
+                name=str(payload.get("name") or ""),
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.get("/triggers/window/list")
+    def triggers_window_list() -> dict[str, Any]:
+        items = win_triggers.list_triggers()
+        return {"ok": True, "count": len(items), "triggers": items}
+
+    @router.post("/triggers/window/evaluate")
+    def triggers_window_evaluate(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        return win_triggers.evaluate_event(
+            event_type=str(payload.get("event_type") or "window_created"),
+            window_title=str(payload.get("window_title") or ""),
+            process_name=str(payload.get("process_name") or ""),
         )
 
     if mcp_server is not None:

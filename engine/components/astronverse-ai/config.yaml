@@ -223,3 +223,28 @@ atomic:
     comment: 解析本地 .srt 字幕为结构化时间轴分段及纯文本内容
     icon: ai-edit
     path: *id001
+  AgentBrainExt.kb_ingest_document:
+    title: 本地知识库文档切片入库(RAG)
+    comment: 将文档切片并建索引至本地离线 SQLite 知识库，支持后续 BM25 检索与来源引用
+    icon: ai-edit
+    path: *id001
+  AgentBrainExt.kb_retrieve:
+    title: 本地知识库检索(RAG)
+    comment: 对本地离线知识库执行中英文 BM25 检索并返回 Top-K 片段与引用出处
+    icon: ai-edit
+    path: *id001
+  AgentBrainExt.classify_intent:
+    title: AI 问题意图分类路由
+    comment: 根据配置的多分类关键词与语义特征将输入文本路由至目标意图分支并给出置信度
+    icon: ai-edit
+    path: *id001
+  AgentBrainExt.extract_parameters:
+    title: 结构化参数抽取器
+    comment: 按字段 Schema 从非结构化自然语言/邮件/合同中提取带类型转换的结构化参数
+    icon: ai-edit
+    path: *id001
+  AgentBrainExt.aggregate_variables:
+    title: 多分支变量聚合器
+    comment: 将多条条件分支的输出按首个非空、合并列表、合并字典或文本拼接策略统一聚合
+    icon: ai-edit
+    path: *id001

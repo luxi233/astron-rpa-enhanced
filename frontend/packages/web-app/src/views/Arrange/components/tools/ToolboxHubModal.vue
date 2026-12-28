@@ -120,6 +120,12 @@ const flowSearchQuery = ref('')
 const flowRefSymbol = ref('')
 const versionChangelog = ref('日常稳定版本快照')
 const cacheKeepDays = ref(7)
+const kbQuery = ref('')
+const kbDocContent = ref('')
+const roiSummary = ref<any>(null)
+const pauseStates = ref<any[]>([])
+const winTriggers = ref<any[]>([])
+const newWinTitle = ref('')
 
 // Tab 5: Built-in Browser & Mobile Visual Element Picker
 const browserInfo = ref<any>(null)
@@ -777,7 +783,7 @@ async function exportBuiltinSkills() {
 // --- Tab 4: History, HITL, UV/MCP, Ops ---
 async function loadHistoryAndOps() {
   try {
-    const [hRes, uvRes, arRes, lkRes, wsRes, qRes, htRes, dbRes, wdRes, dgRes, vrRes] = await Promise.allSettled([
+    const [hRes, uvRes, arRes, lkRes, wsRes, qRes, htRes, dbRes, wdRes, dgRes, vrRes, roiRes, psRes, wtRes] = await Promise.allSettled([
       axios.post(apiUrl('/scheduler/local-api/v1/executions/history'), { limit: 30 }),
       axios.get(apiUrl('/scheduler/local-api/v1/runtime/uv/status')),
       axios.get(apiUrl('/scheduler/local-api/v1/system/autorun/status')),
@@ -789,6 +795,9 @@ async function loadHistoryAndOps() {
       axios.get(apiUrl('/scheduler/local-api/v1/watchdog/status')),
       axios.get(apiUrl('/scheduler/local-api/v1/diagnostics/list')),
       axios.get(apiUrl('/scheduler/local-api/v1/versions/list')),
+      axios.get(apiUrl('/scheduler/local-api/v1/roi/summary')),
+      axios.get(apiUrl('/scheduler/local-api/v1/executions/pause-states')),
+      axios.get(apiUrl('/scheduler/local-api/v1/triggers/window/list')),
     ])
     if (hRes.status === 'fulfilled')
       execHistory.value = hRes.value.data?.executions || []
@@ -814,6 +823,12 @@ async function loadHistoryAndOps() {
       diagRecords.value = dgRes.value.data?.records || []
     if (vrRes.status === 'fulfilled')
       flowVersions.value = vrRes.value.data?.versions || []
+    if (roiRes.status === 'fulfilled')
+      roiSummary.value = roiRes.value.data || null
+    if (psRes.status === 'fulfilled')
+      pauseStates.value = psRes.value.data?.states || []
+    if (wtRes.status === 'fulfilled')
+      winTriggers.value = wtRes.value.data?.triggers || []
   }
   catch {
     // ignore
@@ -1438,6 +1453,93 @@ async function handleVerifyPackageSigstore() {
   }
 }
 
+async function handleLocalKbAction(ingest: boolean) {
+  try {
+    if (ingest) {
+      if (!kbDocContent.value.trim()) {
+        message.warning('请输入要入库的知识文本')
+        return
+      }
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/kb/ingest'), {
+        kb_name: 'default',
+        doc_id: `doc_${Date.now()}`,
+        content: kbDocContent.value.trim(),
+      })
+      copilotSpecOutput.value = JSON.stringify(res.data, null, 2)
+      message.success(`文档已切片入库（${res.data?.chunk_count || 0} 段）`)
+    }
+    else {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/kb/search'), {
+        kb_name: 'default',
+        query: kbQuery.value.trim() || '报销',
+        top_k: 5,
+      })
+      copilotSpecOutput.value = JSON.stringify(res.data, null, 2)
+    }
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '本地 RAG 知识库操作失败')
+  }
+}
+
+async function handleRecordBusinessRoi() {
+  try {
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/roi/record'), {
+      flow_id: currentPid() || 'demo_flow',
+      order_count: 10,
+      manual_minutes_per_order: 6,
+    })
+    opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+    message.success('已记录 10 笔业务单量至 ROI 统计库')
+    await loadHistoryAndOps()
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '上报 ROI 单量失败')
+  }
+}
+
+async function handlePauseOrResume(doPause: boolean) {
+  try {
+    const ep = doPause ? '/scheduler/local-api/v1/executions/pause' : '/scheduler/local-api/v1/executions/resume'
+    const res = await axios.post(apiUrl(ep), {
+      execution_id: videoExecId.value.trim() || 'demo_exec',
+      reason: 'operator_takeover',
+    })
+    opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+    message.success(doPause ? '已协作挂起该执行任务' : '已恢复该执行任务继续运行')
+    await loadHistoryAndOps()
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '挂起/恢复操作失败')
+  }
+}
+
+async function handleWindowTrigger(evaluate: boolean) {
+  try {
+    if (!evaluate) {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/triggers/window/create'), {
+        flow_id: currentPid() || 'demo_flow',
+        event_type: 'window_created',
+        title_contains: newWinTitle.value.trim() || '财务系统',
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+      message.success('已注册窗口生命周期触发器')
+      await loadHistoryAndOps()
+    }
+    else {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/triggers/window/evaluate'), {
+        event_type: 'window_created',
+        window_title: newWinTitle.value.trim() || '财务系统 - 审批弹窗',
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+      message.info(`窗口事件匹配命中 ${res.data?.matched_count || 0} 条规则`)
+    }
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '窗口触发器操作失败')
+  }
+}
+
 async function handleBrowserUseSnapshot() {
   try {
     const res = await axios.post(apiUrl('/scheduler/local-api/v1/browser/use/snapshot'), { max_elements: 100 })
@@ -1690,6 +1792,16 @@ watch(open, (v) => {
               </a-button>
               <a-button size="small" @click="handleFlowGovernance('orphans')">
                 查孤儿资源
+              </a-button>
+            </div>
+            <div class="flex gap-1.5 pt-1 border-t">
+              <a-input v-model:value="kbDocContent" size="small" placeholder="本地离线 RAG 知识文本入库" />
+              <a-button size="small" @click="handleLocalKbAction(true)">
+                切片入库
+              </a-button>
+              <a-input v-model:value="kbQuery" size="small" placeholder="RAG 检索提问" />
+              <a-button size="small" type="primary" @click="handleLocalKbAction(false)">
+                本地检索
               </a-button>
             </div>
           </div>
@@ -2424,6 +2536,39 @@ watch(open, (v) => {
                 </a-button>
                 <a-button size="small" @click="handleVerifyPackageSigstore">
                   验签包
+                </a-button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="p-2 border rounded flex flex-col gap-1.5">
+              <div class="font-medium">
+                业务办理单量 & ROI 看板（累计 {{ roiSummary?.total_orders ?? 0 }} 笔 · 节省 {{ roiSummary?.saved_person_days ?? 0 }} 人天）
+              </div>
+              <div class="flex gap-1">
+                <a-button size="small" type="primary" @click="handleRecordBusinessRoi">
+                  演练上报 +10 笔
+                </a-button>
+                <a-button size="small" @click="handlePauseOrResume(true)">
+                  挂起运行 ({{ pauseStates.length }})
+                </a-button>
+                <a-button size="small" @click="handlePauseOrResume(false)">
+                  恢复运行
+                </a-button>
+              </div>
+            </div>
+            <div class="p-2 border rounded flex flex-col gap-1.5">
+              <div class="font-medium">
+                窗口生命周期触发器（已注册 {{ winTriggers.length }} 条）
+              </div>
+              <div class="flex gap-1">
+                <a-input v-model:value="newWinTitle" size="small" placeholder="窗口标题关键词（如 财务系统）" />
+                <a-button size="small" type="primary" @click="handleWindowTrigger(false)">
+                  注册
+                </a-button>
+                <a-button size="small" @click="handleWindowTrigger(true)">
+                  模拟命中
                 </a-button>
               </div>
             </div>

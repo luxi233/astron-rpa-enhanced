@@ -1,0 +1,116 @@
+"""Cooperative Execution Pause/Resume Controller and Window Lifecycle Event Trigger Registry."""
+
+from __future__ import annotations
+
+import threading
+import time
+import uuid
+from typing import Any
+
+
+class ExecutionPauseController:
+    """Thread-safe cooperative pause/resume controller so human operators can temporarily take over a running flow."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._events: dict[str, threading.Event] = {}
+        self._meta: dict[str, dict[str, Any]] = {}
+
+    def pause(self, execution_id: str, reason: str = "manual_pause") -> dict[str, Any]:
+        eid = str(execution_id or "").strip()
+        if not eid:
+            raise ValueError("execution_id is required")
+        with self._lock:
+            ev = self._events.setdefault(eid, threading.Event())
+            ev.clear()
+            self._meta[eid] = {"execution_id": eid, "paused": True, "reason": str(reason), "updated_at": time.time()}
+            return {"ok": True, **self._meta[eid]}
+
+    def resume(self, execution_id: str) -> dict[str, Any]:
+        eid = str(execution_id or "").strip()
+        if not eid:
+            raise ValueError("execution_id is required")
+        with self._lock:
+            ev = self._events.setdefault(eid, threading.Event())
+            ev.set()
+            self._meta[eid] = {"execution_id": eid, "paused": False, "reason": "resumed", "updated_at": time.time()}
+            return {"ok": True, **self._meta[eid]}
+
+    def is_paused(self, execution_id: str) -> bool:
+        with self._lock:
+            ev = self._events.get(str(execution_id or "").strip())
+            return (ev is not None) and (not ev.is_set())
+
+    def wait_if_paused(self, execution_id: str, timeout: float | None = None) -> bool:
+        with self._lock:
+            ev = self._events.get(str(execution_id or "").strip())
+        if ev is None:
+            return True
+        return ev.wait(timeout=timeout)
+
+    def list_states(self) -> list[dict[str, Any]]:
+        with self._lock:
+            return list(self._meta.values())
+
+
+class WindowEventTriggerRegistry:
+    """Register and evaluate window lifecycle event triggers (window_created / title_changed / foreground_changed)."""
+
+    VALID_EVENTS = {"window_created", "window_closed", "title_changed", "foreground_changed"}
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._triggers: dict[str, dict[str, Any]] = {}
+
+    def register(
+        self,
+        flow_id: str,
+        event_type: str = "window_created",
+        title_contains: str = "",
+        process_name: str = "",
+        name: str = "",
+    ) -> dict[str, Any]:
+        fid = str(flow_id or "").strip()
+        et = str(event_type or "window_created").strip().lower()
+        if not fid:
+            raise ValueError("flow_id is required")
+        if et not in self.VALID_EVENTS:
+            raise ValueError(f"Unsupported event_type: {event_type}")
+        tid = f"win_{uuid.uuid4().hex[:10]}"
+        rec = {
+            "trigger_id": tid,
+            "flow_id": fid,
+            "name": str(name or f"{fid}_{et}"),
+            "event_type": et,
+            "title_contains": str(title_contains or "").strip(),
+            "process_name": str(process_name or "").strip().lower(),
+            "created_at": time.time(),
+        }
+        with self._lock:
+            self._triggers[tid] = rec
+        return {"ok": True, "trigger": rec}
+
+    def list_triggers(self) -> list[dict[str, Any]]:
+        with self._lock:
+            return list(self._triggers.values())
+
+    def delete_trigger(self, trigger_id: str) -> bool:
+        with self._lock:
+            return self._triggers.pop(str(trigger_id or "").strip(), None) is not None
+
+    def evaluate_event(self, event_type: str, window_title: str = "", process_name: str = "") -> dict[str, Any]:
+        et = str(event_type or "").strip().lower()
+        title_low = str(window_title or "").lower()
+        proc_low = str(process_name or "").lower()
+        matched: list[dict[str, Any]] = []
+        with self._lock:
+            items = list(self._triggers.values())
+        for trig in items:
+            if trig["event_type"] != et:
+                continue
+            if trig["title_contains"] and trig["title_contains"].lower() not in title_low:
+                continue
+            if trig["process_name"] and trig["process_name"] not in proc_low:
+                continue
+            matched.append(trig)
+        return {"ok": True, "event_type": et, "matched_count": len(matched), "matched": matched}

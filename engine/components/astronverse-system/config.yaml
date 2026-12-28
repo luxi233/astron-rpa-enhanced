@@ -557,3 +557,18 @@ atomic:
     comment: 一键对记录列表执行空白清理、日期 ISO 标准化、手机号脱敏与严格去重
     icon: cmd-command
     path: *id001
+  UsbHubExt.switch_usb_port:
+    title: 物理 USB-Hub 端口通断切换(U盾)
+    comment: 通过串口 RS-232 或网络 TCP 按端口号通断可编程 USB-Hub，实现多银行 U 盾防冲突轮询切换
+    icon: cmd-command
+    path: *id001
+  BusinessMetricsExt.record_business_order:
+    title: 上报业务办理单量(ROI计量)
+    comment: 记录当前流程处理的业务单据/订单数量及单笔人工耗时，用于企业级 RPA ROI 统计
+    icon: cmd-command
+    path: *id001
+  BusinessMetricsExt.get_roi_summary:
+    title: 查询 RPA 业务单量与节省工时汇总
+    comment: 汇总各流程累计办理单量、折算节省人时/人天及预估人工成本节约额
+    icon: cmd-command
+    path: *id001

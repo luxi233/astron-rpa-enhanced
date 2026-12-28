@@ -905,6 +905,68 @@ def _tool_defs() -> list[dict[str, Any]]:
                 "required": ["workspace_root"],
             },
         },
+        {
+            "name": "astron_kb_rag",
+            "description": "Index documents or run offline BM25 RAG retrieval with citations in the local SQLite knowledge base.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["ingest", "search"], "default": "search"},
+                    "kb_name": {"type": "string", "default": "default"},
+                    "doc_id": {"type": "string", "default": ""},
+                    "content": {"type": "string", "default": ""},
+                    "query": {"type": "string", "default": ""},
+                    "top_k": {"type": "integer", "default": 5},
+                    "db_path": {"type": "string", "default": ""},
+                },
+                "required": ["action"],
+            },
+        },
+        {
+            "name": "astron_agent_brain",
+            "description": "Run Agent-Brain workflow operators: intent classification, schema parameter extraction, or multi-branch variable aggregation.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["classify", "extract", "aggregate"]},
+                    "text": {"type": "string", "default": ""},
+                    "categories": {"type": "object", "default": {}},
+                    "schema": {"type": "array", "items": {"type": "object"}, "default": []},
+                    "candidates": {"type": "array", "default": []},
+                    "strategy": {"type": "string", "default": "first_non_empty"},
+                },
+                "required": ["action"],
+            },
+        },
+        {
+            "name": "astron_roi_metrics",
+            "description": "Record processed business orders or retrieve RPA ROI summary (orders, saved hours/person-days, CNY savings).",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["record", "summary"], "default": "summary"},
+                    "flow_id": {"type": "string", "default": ""},
+                    "order_count": {"type": "integer", "default": 1},
+                    "manual_minutes_per_order": {"type": "number", "default": 5.0},
+                    "hourly_wage_cny": {"type": "number", "default": 60.0},
+                    "db_path": {"type": "string", "default": ""},
+                },
+                "required": ["action"],
+            },
+        },
+        {
+            "name": "astron_cron_preview",
+            "description": "Validate a 5-field Cron expression and preview its next N scheduled execution timestamps.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "cron_expr": {"type": "string"},
+                    "count": {"type": "integer", "default": 5},
+                    "start_iso": {"type": "string", "default": ""},
+                },
+                "required": ["cron_expr"],
+            },
+        },
     ]
 
 
@@ -1724,6 +1786,73 @@ class LocalMCPServer:
                 categories=args.get("categories"),
                 keep_days=float(args.get("keep_days", 7.0)),
                 dry_run=bool(args.get("dry_run", True)),
+            )
+        if name == "astron_kb_rag":
+            from astronverse.ai.agent_brain_ext import LocalKnowledgeBase
+
+            db = Path(str(args.get("db_path") or (Path.home() / ".astron-rpa" / "local_kb.sqlite3")))
+            kb = LocalKnowledgeBase(db)
+            act = str(args.get("action") or "search").strip().lower()
+            if act == "ingest":
+                return kb.ingest_document(
+                    kb_name=str(args.get("kb_name") or "default"),
+                    doc_id=str(args.get("doc_id") or "doc"),
+                    content=str(args.get("content") or ""),
+                )
+            if act == "search":
+                return kb.search(
+                    kb_name=str(args.get("kb_name") or "default"),
+                    query=str(args.get("query") or ""),
+                    top_k=int(args.get("top_k", 5)),
+                )
+            raise ValueError(f"Unsupported kb action: {act}")
+        if name == "astron_agent_brain":
+            from astronverse.ai.agent_brain_ext import AgentBrainExt
+
+            act = str(args.get("action") or "").strip().lower()
+            if act == "classify":
+                return AgentBrainExt.classify_intent(
+                    text=str(args.get("text") or ""),
+                    categories=dict(args.get("categories") or {}),
+                )
+            if act == "extract":
+                return AgentBrainExt.extract_parameters(
+                    text=str(args.get("text") or ""),
+                    schema=list(args.get("schema") or []),
+                )
+            if act == "aggregate":
+                return {
+                    "ok": True,
+                    "value": AgentBrainExt.aggregate_variables(
+                        candidates=list(args.get("candidates") or []),
+                        strategy=str(args.get("strategy") or "first_non_empty"),
+                    ),
+                }
+            raise ValueError(f"Unsupported agent_brain action: {act}")
+        if name == "astron_roi_metrics":
+            from astronverse.system.usbhub_roi_ext import BusinessRoiStore
+
+            store = BusinessRoiStore(db_path=str(args.get("db_path") or "") or None)
+            act = str(args.get("action") or "summary").strip().lower()
+            if act == "record":
+                return store.record(
+                    flow_id=str(args.get("flow_id") or "default_flow"),
+                    order_count=int(args.get("order_count", 1)),
+                    manual_minutes_per_order=float(args.get("manual_minutes_per_order", 5.0)),
+                )
+            if act == "summary":
+                return store.summary(
+                    flow_id=str(args.get("flow_id") or ""),
+                    hourly_wage_cny=float(args.get("hourly_wage_cny", 60.0)),
+                )
+            raise ValueError(f"Unsupported roi action: {act}")
+        if name == "astron_cron_preview":
+            from astronverse.dataprocess.query_ini_cron_ext import DataToolsExt
+
+            return DataToolsExt.cron_next_runs(
+                cron_expr=str(args["cron_expr"]),
+                count=int(args.get("count", 5)),
+                start_iso=str(args.get("start_iso") or ""),
             )
         raise ValueError(f"Unknown tool: {name}")
 

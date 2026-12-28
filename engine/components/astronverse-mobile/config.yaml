@@ -187,3 +187,9 @@ atomic:
     icon: avatar-telecom
     path:
     - /atomicTreeExtend/industry/mobile
+  AdbUnicodeExt.input_unicode_text:
+    title: Android 中文/Unicode 广播输入(ADBKeyboard)
+    comment: 通过 ADBKeyboard 的 Base64 广播指令在 Android 手机稳定输入中文与 Emoji 文本
+    icon: avatar-telecom
+    path:
+    - /atomicTreeExtend/industry/mobile

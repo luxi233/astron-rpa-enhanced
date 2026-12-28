@@ -790,3 +790,23 @@ atomic:
     title: DateTimeExt.is_holiday
     icon: get-current-time
     path: *id003
+  DataToolsExt.jsonpath_query:
+    title: JSONPath 深度查询提取
+    comment: 使用标准 JSONPath 表达式（含递归 ..、通配符 *、切片与条件过滤）提取深层嵌套 JSON 字段
+    icon: create-new-dict
+    path: *id002
+  DataToolsExt.ini_config_manage:
+    title: INI 配置文件读写管理
+    comment: 读取、写入、枚举或删除传统 .ini 配置文件的小节与键值
+    icon: create-new-dict
+    path: *id002
+  DataToolsExt.natural_sort:
+    title: 列表自然排序(Natsort)
+    comment: 按人类自然数字顺序对文件名或文本列表排序（如 file2.pdf 排在 file10.pdf 前）
+    icon: create-new-list
+    path: *id001
+  DataToolsExt.cron_next_runs:
+    title: Cron 表达式校验与未来触发推演
+    comment: 校验 5 段式 Cron 表达式并推演未来 N 次精确触发时间点
+    icon: get-current-time
+    path: *id003
