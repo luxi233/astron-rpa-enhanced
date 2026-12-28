@@ -3452,6 +3452,41 @@ def create_local_api_router(
             return StatusBannerState.clear()
         return StatusBannerState.get()
 
+    # ── Phase 27: Enterprise Web (Semantic Table, Shadow DOM Piercing, SAP Fiori/Salesforce Selectors & Tab Entrancy Lock) ──
+    @router.post("/browser/enterprise-web")
+    def browser_enterprise_web_ops(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.browser.enterprise_web_ext import EnterpriseWebExt
+
+        action = str(payload.get("action") or "tab_lock").strip().lower()
+        try:
+            if action == "semantic_table":
+                return EnterpriseWebExt.locate_semantic_table_cell(
+                    html=str(payload.get("html") or ""),
+                    row_name=str(payload.get("row_name") or ""),
+                    col_name=str(payload.get("col_name") or ""),
+                    table_index=int(payload.get("table_index", 0) or 0),
+                    exact_match=bool(payload.get("exact_match", False)),
+                )
+            if action == "shadow_js":
+                return EnterpriseWebExt.build_shadow_piercing_js(
+                    selector_chain=payload.get("selector_chain") or "",
+                    action=str(payload.get("op") or "query"),
+                    value=str(payload.get("value") or ""),
+                )
+            if action == "enterprise_selector":
+                return EnterpriseWebExt.build_enterprise_selector(
+                    framework=str(payload.get("framework") or "sap_fiori"),
+                    element_attrs=payload.get("element_attrs") or {},
+                )
+            return EnterpriseWebExt.manage_tab_entrancy_lock(
+                tab_id=str(payload.get("tab_id") or ""),
+                action=str(payload.get("lock_action") or "status"),
+                owner=str(payload.get("owner") or "rpa"),
+                ttl_seconds=float(payload.get("ttl_seconds", 30.0) or 30.0),
+            )
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
     if mcp_server is not None:
         gateway = LocalRobotAgentGateway(mcp_server=mcp_server, manager=manager, repo=repo, sandbox=sandbox)
         router.include_router(create_robot_agent_router(gateway), prefix="/agent", tags=["robot-agent"])

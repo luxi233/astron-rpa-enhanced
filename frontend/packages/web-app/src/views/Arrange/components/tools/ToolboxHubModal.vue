@@ -2260,9 +2260,16 @@ async function handlePhase24Action(action: 'kb_search' | 'kb_list' | 'turns_list
 const phase26TradeDate = ref('2026-02-14')
 const phase26ErrText = ref('')
 
-async function handlePhase26Action(action: 'trade_check' | 'sm2_keygen' | 'ime_current' | 'translate_err' | 'banner_get') {
+async function handlePhase26Action(action: 'trade_check' | 'sm2_keygen' | 'ime_current' | 'translate_err' | 'banner_get' | 'ent_web_locks') {
   try {
-    if (action === 'trade_check') {
+    if (action === 'ent_web_locks') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/browser/enterprise-web'), {
+        action: 'tab_lock',
+        lock_action: 'status',
+      })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'trade_check') {
       const res = await axios.post(apiUrl('/scheduler/local-api/v1/finance/trading-calendar'), {
         action: 'is_trading_day',
         date_value: phase26TradeDate.value.trim(),
@@ -3860,6 +3867,9 @@ watch(open, (v) => {
               </a-button>
               <a-button size="small" @click="handlePhase26Action('banner_get')">
                 运行态字幕状态
+              </a-button>
+              <a-button size="small" @click="handlePhase26Action('ent_web_locks')">
+                企业Web重入锁状态
               </a-button>
             </div>
             <div class="flex gap-2">

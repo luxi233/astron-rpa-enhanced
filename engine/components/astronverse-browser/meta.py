@@ -33,6 +33,7 @@ from astronverse.browser.core.web_ext import WebExt
 from astronverse.browser.core.web_scraper import WebScraper
 from astronverse.browser.date_picker_ext import DatePickerExt
 from astronverse.browser.element_healer import ElementHealer
+from astronverse.browser.enterprise_web_ext import EnterpriseWebExt
 from astronverse.browser.fingerprint_browser import FingerprintBrowser
 from astronverse.browser.ie_browser_ext import IeBrowserExt
 from astronverse.browser.smart_datepicker_ext import SmartDatePickerExt
@@ -72,6 +73,7 @@ if __name__ == "__main__":
     atomicMg.register(IeBrowserExt, version=version)
     atomicMg.register(UnifiedBrowserBatchExt, version=version)
     atomicMg.register(BrowserTakeoverExt, version=version)
+    atomicMg.register(EnterpriseWebExt, version=version)
     atomicMg.meta("meta.json")
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))
 

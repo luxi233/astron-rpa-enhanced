@@ -1658,6 +1658,24 @@ def _tool_defs() -> list[dict[str, Any]]:
                 "required": ["error_text"],
             },
         },
+        {
+            "name": "astron_enterprise_web",
+            "description": "Enterprise Web automation utilities: semantic HTML table cell lookup by row/col name, Shadow DOM piercing JS generator, SAP Fiori / Salesforce LWC dynamic-ID-resilient selector builder, and tab entrancy mutex.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["semantic_table", "shadow_js", "enterprise_selector", "tab_lock"], "default": "tab_lock"},
+                    "html": {"type": "string", "default": ""},
+                    "row_name": {"type": "string", "default": ""},
+                    "col_name": {"type": "string", "default": ""},
+                    "selector_chain": {"type": "string", "default": ""},
+                    "framework": {"type": "string", "default": "sap_fiori"},
+                    "element_attrs": {"type": "object"},
+                    "tab_id": {"type": "string", "default": ""},
+                    "lock_action": {"type": "string", "default": "status"},
+                },
+            },
+        },
     ]
 
 
@@ -3280,6 +3298,27 @@ class LocalMCPServer:
             return ErrorTranslator.translate(
                 str(args.get("error_text") or ""),
                 lang=str(args.get("lang") or "zh_CN"),
+            )
+        if name == "astron_enterprise_web":
+            from astronverse.browser.enterprise_web_ext import EnterpriseWebExt
+
+            act = str(args.get("action") or "tab_lock").lower()
+            if act == "semantic_table":
+                return EnterpriseWebExt.locate_semantic_table_cell(
+                    html=str(args.get("html") or ""),
+                    row_name=str(args.get("row_name") or ""),
+                    col_name=str(args.get("col_name") or ""),
+                )
+            if act == "shadow_js":
+                return EnterpriseWebExt.build_shadow_piercing_js(selector_chain=str(args.get("selector_chain") or ""))
+            if act == "enterprise_selector":
+                return EnterpriseWebExt.build_enterprise_selector(
+                    framework=str(args.get("framework") or "sap_fiori"),
+                    element_attrs=args.get("element_attrs") or {},
+                )
+            return EnterpriseWebExt.manage_tab_entrancy_lock(
+                tab_id=str(args.get("tab_id") or ""),
+                action=str(args.get("lock_action") or "status"),
             )
         raise ValueError(f"Unknown tool: {name}")
 

@@ -979,3 +979,23 @@ atomic:
     comment: 监听 @{download_dir} 中匹配 @{filename_pattern} 的文件完成写入并校验体积稳定与哈希
     icon: open-web-page
     path: *id001
+  EnterpriseWebExt.locate_semantic_table_cell:
+    title: 语义化网页表格行列名定位
+    comment: 按行名 @{row_name} 与列名 @{col_name} 精准定位 HTML 表格单元格（兼容合并行列）
+    icon: click-element-web
+    path: *id001
+  EnterpriseWebExt.build_shadow_piercing_js:
+    title: 生成多层 Shadow DOM 穿透脚本
+    comment: 针对多层嵌套 Shadow DOM 生成零依赖查询/点击/赋值执行脚本
+    icon: click-element-web
+    path: *id001
+  EnterpriseWebExt.build_enterprise_selector:
+    title: 生成 SAP Fiori / Salesforce 抗动态ID选择器
+    comment: 剔除 @{framework} 动态前缀噪声并生成高鲁棒性企业级 Web 控件选择器
+    icon: click-element-web
+    path: *id001
+  EnterpriseWebExt.manage_tab_entrancy_lock:
+    title: 浏览器标签页重入并发互斥锁
+    comment: 对标签页 @{tab_id} 执行 @{action} 不可重入锁，防止并发指令冲突
+    icon: open-web-page
+    path: *id001

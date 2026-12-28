@@ -3426,5 +3426,17 @@
   },
   "BrowserTakeoverExt.wait_for_download_complete": {
     "title": "Wait For Browser Download Complete"
+  },
+  "EnterpriseWebExt.locate_semantic_table_cell": {
+    "title": "Locate Semantic Web Table Cell (Row/Col Name)"
+  },
+  "EnterpriseWebExt.build_shadow_piercing_js": {
+    "title": "Build Shadow DOM Piercing Script"
+  },
+  "EnterpriseWebExt.build_enterprise_selector": {
+    "title": "Build SAP Fiori / Salesforce Resilient Selector"
+  },
+  "EnterpriseWebExt.manage_tab_entrancy_lock": {
+    "title": "Manage Browser Tab Entrancy Lock"
   }
 }
