@@ -73,7 +73,7 @@ export async function scanDependenciesViaMcp(params: { source_code?: string, tar
       arguments: params,
     },
   })
-  return (res?.data?.result?.structuredContent ?? res?.result?.structuredContent ?? null) as DepsScanReport | null
+  return (res?.data?.result?.structuredContent ?? (res as any)?.result?.structuredContent ?? null) as DepsScanReport | null
 }
 
 export interface LocalScheduleItem {
@@ -190,6 +190,6 @@ export async function queryCompactCatalogViaMcp(query = '', max_chars = 8000) {
       arguments: { query, max_chars },
     },
   })
-  const content = res?.data?.result?.content ?? res?.result?.content ?? []
+  const content = res?.data?.result?.content ?? (res as any)?.result?.content ?? []
   return content[0]?.text ?? ''
 }

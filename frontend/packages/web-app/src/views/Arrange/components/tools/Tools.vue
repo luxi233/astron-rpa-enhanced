@@ -13,9 +13,6 @@ import ProjectName from '../../components/projectName/Index.vue'
 import AiCanvasModal from './AiCanvasModal.vue'
 import DataTableModal from './DataTableModal.vue'
 import ExportExeModal from './ExportExeModal.vue'
-import StudioCopilotWizardModal from './StudioCopilotWizardModal.vue'
-import ToolboxHubModal from './ToolboxHubModal.vue'
-
 import { useHotkey } from './hooks/useHotkey'
 import { useToolsBack } from './hooks/useToolsBack'
 import { useToolsCustomComp } from './hooks/useToolsCustomComp'
@@ -33,6 +30,8 @@ import { useToolsSave } from './hooks/useToolsSave'
 import { useToolsStop } from './hooks/useToolsStop'
 import { useToolsUndo } from './hooks/useToolsUndo'
 import { useToolsUnGroup } from './hooks/useToolsUnGroup'
+import StudioCopilotWizardModal from './StudioCopilotWizardModal.vue'
+import ToolboxHubModal from './ToolboxHubModal.vue'
 
 type CheckFn = boolean | ((data: { status: string, isBreak?: boolean, canUndo?: boolean, canRestore?: boolean }) => boolean)
 

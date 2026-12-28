@@ -233,7 +233,8 @@ async function handleDemoPermissionAndCompact() {
 }
 
 async function handleDecidePermission(decision: string) {
-  if (!pendingPerm.value?.permission_id) return
+  if (!pendingPerm.value?.permission_id)
+    return
   try {
     const res = await axios.post(apiUrl('/scheduler/local-api/v1/agent/permission/decide'), {
       permission_id: pendingPerm.value.permission_id,
@@ -330,12 +331,18 @@ async function loadWebhooksAndPip() {
       axios.get(apiUrl('/scheduler/local-api/v1/triggers/list')),
       axios.get(apiUrl('/scheduler/local-api/v1/triggers/hotkeys/list')),
     ])
-    if (whRes.status === 'fulfilled') webhooks.value = whRes.value.data?.webhooks || []
-    if (audRes.status === 'fulfilled') webhookAudits.value = audRes.value.data?.audits || []
-    if (pipRes.status === 'fulfilled') pipStatus.value = pipRes.value.data || null
-    if (imRes.status === 'fulfilled') imBots.value = imRes.value.data?.bots || []
-    if (trigRes.status === 'fulfilled') eventTriggers.value = trigRes.value.data?.triggers || []
-    if (hkRes.status === 'fulfilled') hotkeys.value = hkRes.value.data?.hotkeys || []
+    if (whRes.status === 'fulfilled')
+      webhooks.value = whRes.value.data?.webhooks || []
+    if (audRes.status === 'fulfilled')
+      webhookAudits.value = audRes.value.data?.audits || []
+    if (pipRes.status === 'fulfilled')
+      pipStatus.value = pipRes.value.data || null
+    if (imRes.status === 'fulfilled')
+      imBots.value = imRes.value.data?.bots || []
+    if (trigRes.status === 'fulfilled')
+      eventTriggers.value = trigRes.value.data?.triggers || []
+    if (hkRes.status === 'fulfilled')
+      hotkeys.value = hkRes.value.data?.hotkeys || []
   }
   catch {
     // ignore
@@ -592,8 +599,10 @@ async function loadVaultAndSkills() {
       axios.get(apiUrl('/scheduler/local-api/v1/ipaas/connectors/list')),
       axios.get(apiUrl('/scheduler/local-api/v1/skills/list')),
     ])
-    if (cRes.status === 'fulfilled') connectors.value = cRes.value.data?.connectors || []
-    if (sRes.status === 'fulfilled') skills.value = sRes.value.data?.skills || []
+    if (cRes.status === 'fulfilled')
+      connectors.value = cRes.value.data?.connectors || []
+    if (sRes.status === 'fulfilled')
+      skills.value = sRes.value.data?.skills || []
   }
   catch {
     // ignore
@@ -644,7 +653,8 @@ async function validateOrImportSkill(doImport: boolean) {
     const res = await axios.post(apiUrl(ep), { skill_dir: skillDirInput.value.trim(), overwrite: true })
     skillCheckOutput.value = JSON.stringify(res.data, null, 2)
     message.success(doImport ? '技能包已导入' : '技能包校验完成')
-    if (doImport) await loadVaultAndSkills()
+    if (doImport)
+      await loadVaultAndSkills()
   }
   catch (e: any) {
     message.error(e?.response?.data?.detail || '技能包操作失败')
@@ -673,14 +683,18 @@ async function loadHistoryAndOps() {
       axios.get(apiUrl('/scheduler/local-api/v1/locks/list')),
       axios.get(apiUrl('/scheduler/local-api/v1/settings/workspace')),
     ])
-    if (hRes.status === 'fulfilled') execHistory.value = hRes.value.data?.executions || []
-    if (uvRes.status === 'fulfilled') uvStatus.value = uvRes.value.data?.runtime || uvRes.value.data || null
+    if (hRes.status === 'fulfilled')
+      execHistory.value = hRes.value.data?.executions || []
+    if (uvRes.status === 'fulfilled')
+      uvStatus.value = uvRes.value.data?.runtime || uvRes.value.data || null
     if (arRes.status === 'fulfilled') {
       autorunStatus.value = arRes.value.data || null
       autorunBootFlows.value = (arRes.value.data?.boot_flows || []).join(',')
     }
-    if (lkRes.status === 'fulfilled') activeLocks.value = lkRes.value.data?.locks || []
-    if (wsRes.status === 'fulfilled' && wsRes.value.data?.settings) wsSettings.value = wsRes.value.data.settings
+    if (lkRes.status === 'fulfilled')
+      activeLocks.value = lkRes.value.data?.locks || []
+    if (wsRes.status === 'fulfilled' && wsRes.value.data?.settings)
+      wsSettings.value = wsRes.value.data.settings
   }
   catch {
     // ignore
@@ -760,7 +774,8 @@ async function exportTaskCapture() {
 }
 
 async function handleDeleteUploadedFile() {
-  if (!deleteFilePath.value.trim()) return
+  if (!deleteFilePath.value.trim())
+    return
   try {
     await axios.post(apiUrl('/scheduler/local-api/v1/files/delete'), { path: deleteFilePath.value.trim() })
     deleteFilePath.value = ''
@@ -772,7 +787,8 @@ async function handleDeleteUploadedFile() {
 }
 
 async function handleDeleteRunnerFlow() {
-  if (!deleteFlowId.value.trim()) return
+  if (!deleteFlowId.value.trim())
+    return
   try {
     await axios.post(apiUrl('/scheduler/local-api/v1/flows/delete'), { flow_id: deleteFlowId.value.trim() })
     deleteFlowId.value = ''
@@ -1072,9 +1088,12 @@ async function loadClusterAndTemplates() {
       axios.get(apiUrl('/scheduler/local-api/v1/cluster/jobs')),
       axios.get(apiUrl(`/scheduler/local-api/v1/templates/list?category=${encodeURIComponent(templateCategory.value)}`)),
     ])
-    if (wRes.status === 'fulfilled') clusterWorkers.value = wRes.value.data?.workers || []
-    if (jRes.status === 'fulfilled') clusterJobs.value = jRes.value.data?.jobs || []
-    if (tRes.status === 'fulfilled') scenarioTemplates.value = tRes.value.data?.templates || []
+    if (wRes.status === 'fulfilled')
+      clusterWorkers.value = wRes.value.data?.workers || []
+    if (jRes.status === 'fulfilled')
+      clusterJobs.value = jRes.value.data?.jobs || []
+    if (tRes.status === 'fulfilled')
+      scenarioTemplates.value = tRes.value.data?.templates || []
   }
   catch {
     // ignore
@@ -1082,7 +1101,8 @@ async function loadClusterAndTemplates() {
 }
 
 async function registerWorker() {
-  if (!newWorkerUrl.value.trim()) return
+  if (!newWorkerUrl.value.trim())
+    return
   try {
     await axios.post(apiUrl('/scheduler/local-api/v1/cluster/workers/register'), {
       name: newWorkerName.value.trim() || '执行机',
@@ -1201,37 +1221,57 @@ watch(open, (v) => {
 
           <a-divider class="my-1" />
           <div class="p-2 border rounded flex flex-col gap-1.5 text-xs">
-            <div class="font-medium">AI 自定义指令热注册 / 分级权限审批 / 元素指纹自愈（已注册 {{ customInstructions.length }} 条）</div>
+            <div class="font-medium">
+              AI 自定义指令热注册 / 分级权限审批 / 元素指纹自愈（已注册 {{ customInstructions.length }} 条）
+            </div>
             <div class="grid grid-cols-3 gap-1.5">
               <a-input v-model:value="customInstrName" size="small" placeholder="函数名 snake_case" />
               <a-input v-model:value="customInstrTitle" size="small" placeholder="中文指令标题" />
-              <a-button size="small" type="primary" @click="handleCreateCustomInstruction">生成并热注册指令</a-button>
+              <a-button size="small" type="primary" @click="handleCreateCustomInstruction">
+                生成并热注册指令
+              </a-button>
             </div>
             <a-input v-model:value="customInstrBody" size="small" placeholder="Python 函数体（经 AST 安全审计）" />
             <div class="flex gap-1.5">
-              <a-button size="small" @click="handleDemoPermissionAndCompact">权限审批 & 对话压缩演练</a-button>
-              <a-button size="small" @click="handleTestElementHeal">测试元素指纹自愈</a-button>
+              <a-button size="small" @click="handleDemoPermissionAndCompact">
+                权限审批 & 对话压缩演练
+              </a-button>
+              <a-button size="small" @click="handleTestElementHeal">
+                测试元素指纹自愈
+              </a-button>
               <template v-if="pendingPerm?.permission_id">
-                <a-button size="small" type="primary" @click="handleDecidePermission('allow_session')">本会话放行</a-button>
-                <a-button size="small" danger @click="handleDecidePermission('deny')">拒绝</a-button>
+                <a-button size="small" type="primary" @click="handleDecidePermission('allow_session')">
+                  本会话放行
+                </a-button>
+                <a-button size="small" danger @click="handleDecidePermission('deny')">
+                  拒绝
+                </a-button>
               </template>
             </div>
             <a-textarea v-if="phase7Output" :value="phase7Output" :rows="3" readonly class="font-mono text-xs" />
             <div class="flex gap-1.5 pt-1 border-t">
               <a-input v-model:value="llmTestBaseUrl" size="small" placeholder="模型 Base URL" />
               <a-input v-model:value="tokenSampleText" size="small" placeholder="Token 预估文本" />
-              <a-button size="small" @click="handleModelTestAndTokens">测速 & 计 Token</a-button>
+              <a-button size="small" @click="handleModelTestAndTokens">
+                测速 & 计 Token
+              </a-button>
             </div>
             <div class="flex gap-1.5">
               <a-input v-model:value="newSessionTitle" size="small" placeholder="新建 AI 会话名称" />
-              <a-button size="small" @click="handleCreateAiSession">新建会话</a-button>
+              <a-button size="small" @click="handleCreateAiSession">
+                新建会话
+              </a-button>
             </div>
             <div v-if="aiSessions.length" class="flex flex-col gap-0.5" style="max-height: 70px; overflow: auto">
               <div v-for="s in aiSessions" :key="s.session_id" class="flex items-center justify-between border-b">
                 <span>{{ s.title }} ({{ s.session_id }})</span>
                 <div class="flex gap-1">
-                  <a-button size="small" type="link" @click="handleRenameAiSession(s.session_id, s.title)">归档改名</a-button>
-                  <a-button size="small" type="link" danger @click="handleDeleteAiSession(s.session_id)">删除</a-button>
+                  <a-button size="small" type="link" @click="handleRenameAiSession(s.session_id, s.title)">
+                    归档改名
+                  </a-button>
+                  <a-button size="small" type="link" danger @click="handleDeleteAiSession(s.session_id)">
+                    删除
+                  </a-button>
                 </div>
               </div>
             </div>
@@ -1243,7 +1283,9 @@ watch(open, (v) => {
         <div class="flex flex-col gap-3 text-xs">
           <div class="flex items-center justify-between p-2 border rounded">
             <div>
-              <div class="font-medium">Windows 画中画后台运行（Child Session PiP，不抢主桌面键鼠）</div>
+              <div class="font-medium">
+                Windows 画中画后台运行（Child Session PiP，不抢主桌面键鼠）
+              </div>
               <div class="text-gray-500">
                 宿主状态：{{ pipStatus?.host_ready ? `✅ 已就绪 (${pipStatus.host_path})` : '⚠️ 未检测到 Windows PiP 宿主' }}
               </div>
@@ -1254,19 +1296,29 @@ watch(open, (v) => {
           </div>
 
           <div class="p-2 border rounded flex flex-col gap-2">
-            <div class="font-medium">IM 免公网长连接机器人（企微智能机器人 / 钉钉 Stream / 飞书长连接）</div>
+            <div class="font-medium">
+              IM 免公网长连接机器人（企微智能机器人 / 钉钉 Stream / 飞书长连接）
+            </div>
             <div class="grid grid-cols-5 gap-1.5">
               <a-select v-model:value="newBotPlatform" size="small">
-                <a-select-option value="wecom">企业微信</a-select-option>
-                <a-select-option value="dingtalk">钉钉 Stream</a-select-option>
-                <a-select-option value="feishu">飞书长连接</a-select-option>
+                <a-select-option value="wecom">
+                  企业微信
+                </a-select-option>
+                <a-select-option value="dingtalk">
+                  钉钉 Stream
+                </a-select-option>
+                <a-select-option value="feishu">
+                  飞书长连接
+                </a-select-option>
               </a-select>
               <a-input v-model:value="newBotName" size="small" placeholder="机器人名称" />
               <a-input v-model:value="newBotAppId" size="small" placeholder="Bot ID / App ID" />
               <a-input-password v-model:value="newBotSecret" size="small" placeholder="Secret" />
               <div class="flex gap-1">
                 <a-input v-model:value="newBotPrefix" size="small" placeholder="前缀 /run" />
-                <a-button size="small" type="primary" @click="createImBot">添加</a-button>
+                <a-button size="small" type="primary" @click="createImBot">
+                  添加
+                </a-button>
               </div>
             </div>
             <div v-if="imBots.length" class="border-t pt-1.5 flex flex-col gap-1" style="max-height: 110px; overflow: auto">
@@ -1275,9 +1327,15 @@ watch(open, (v) => {
                   [{{ b.platform }}] <b>{{ b.name }}</b> ({{ b.flow_id }}) · 前缀 <code>{{ b.keyword_prefix || '任意' }}</code> · 状态: {{ b.status }}
                 </span>
                 <div class="flex gap-1">
-                  <a-button size="small" type="link" @click="testImBot(b)">测试</a-button>
-                  <a-button size="small" type="link" @click="toggleImBot(b)">{{ b.status === 'running' ? '停止' : '启动' }}</a-button>
-                  <a-button size="small" type="link" danger @click="deleteImBot(b.bot_trigger_id)">删除</a-button>
+                  <a-button size="small" type="link" @click="testImBot(b)">
+                    测试
+                  </a-button>
+                  <a-button size="small" type="link" @click="toggleImBot(b)">
+                    {{ b.status === 'running' ? '停止' : '启动' }}
+                  </a-button>
+                  <a-button size="small" type="link" danger @click="deleteImBot(b.bot_trigger_id)">
+                    删除
+                  </a-button>
                 </div>
               </div>
             </div>
@@ -1285,21 +1343,33 @@ watch(open, (v) => {
 
           <div class="grid grid-cols-2 gap-2">
             <div class="p-2 border rounded flex flex-col gap-1.5">
-              <div class="font-medium">目录文件监控触发器</div>
+              <div class="font-medium">
+                目录文件监控触发器
+              </div>
               <div class="flex gap-1">
                 <a-input v-model:value="newFileWatchDir" size="small" placeholder="监听目录路径" />
                 <a-input v-model:value="newFilePattern" size="small" style="width: 90px" placeholder="*.xlsx" />
-                <a-button size="small" type="primary" @click="createFileTrigger">添加</a-button>
-                <a-button size="small" @click="pollFileTriggers">立即扫描</a-button>
+                <a-button size="small" type="primary" @click="createFileTrigger">
+                  添加
+                </a-button>
+                <a-button size="small" @click="pollFileTriggers">
+                  立即扫描
+                </a-button>
               </div>
             </div>
             <div class="p-2 border rounded flex flex-col gap-1.5">
-              <div class="font-medium">邮件到达规则触发器</div>
+              <div class="font-medium">
+                邮件到达规则触发器
+              </div>
               <div class="flex gap-1">
                 <a-input v-model:value="newEmailSender" size="small" placeholder="发件人包含" />
                 <a-input v-model:value="newEmailSubject" size="small" placeholder="主题包含" />
-                <a-button size="small" type="primary" @click="createEmailTrigger">添加</a-button>
-                <a-button size="small" @click="evaluateEmailSample">试算</a-button>
+                <a-button size="small" type="primary" @click="createEmailTrigger">
+                  添加
+                </a-button>
+                <a-button size="small" @click="evaluateEmailSample">
+                  试算
+                </a-button>
               </div>
             </div>
           </div>
@@ -1307,23 +1377,33 @@ watch(open, (v) => {
           <div v-if="eventTriggers.length" class="border rounded p-2" style="max-height: 90px; overflow: auto">
             <div v-for="t in eventTriggers" :key="t.trigger_id" class="flex items-center justify-between py-0.5 border-b">
               <span>[{{ t.type }}] {{ t.name }} ({{ t.flow_id }})</span>
-              <a-button size="small" type="link" danger @click="deleteEventTrigger(t.trigger_id)">删除</a-button>
+              <a-button size="small" type="link" danger @click="deleteEventTrigger(t.trigger_id)">
+                删除
+              </a-button>
             </div>
           </div>
 
           <div class="p-2 border rounded flex flex-col gap-1.5">
-            <div class="font-medium">全局快捷键触发器（任意界面按组合键一键启动流程）</div>
+            <div class="font-medium">
+              全局快捷键触发器（任意界面按组合键一键启动流程）
+            </div>
             <div class="flex gap-1.5">
               <a-input v-model:value="newHotkeyCombo" size="small" style="width: 160px" placeholder="Ctrl+Shift+F9" />
               <a-input v-model:value="newHotkeyName" size="small" placeholder="快捷键备注名" />
-              <a-button size="small" type="primary" @click="bindGlobalHotkey">绑定当前流程</a-button>
+              <a-button size="small" type="primary" @click="bindGlobalHotkey">
+                绑定当前流程
+              </a-button>
             </div>
             <div v-if="hotkeys.length" class="border-t pt-1" style="max-height: 80px; overflow: auto">
               <div v-for="hk in hotkeys" :key="hk.hotkey" class="flex items-center justify-between py-0.5 border-b">
                 <span><code>{{ hk.hotkey }}</code> → <b>{{ hk.name }}</b> ({{ hk.flow_id }})</span>
                 <div class="flex gap-1">
-                  <a-button size="small" type="link" @click="testGlobalHotkey(hk.hotkey)">测试</a-button>
-                  <a-button size="small" type="link" danger @click="deleteGlobalHotkey(hk.hotkey)">解绑</a-button>
+                  <a-button size="small" type="link" @click="testGlobalHotkey(hk.hotkey)">
+                    测试
+                  </a-button>
+                  <a-button size="small" type="link" danger @click="deleteGlobalHotkey(hk.hotkey)">
+                    解绑
+                  </a-button>
                 </div>
               </div>
             </div>
@@ -1331,18 +1411,30 @@ watch(open, (v) => {
 
           <div class="flex gap-2">
             <a-input v-model:value="newWebhookName" size="small" placeholder="输入 Webhook 触发器名称" />
-            <a-button size="small" type="primary" @click="createWebhook">创建 Webhook</a-button>
+            <a-button size="small" type="primary" @click="createWebhook">
+              创建 Webhook
+            </a-button>
           </div>
           <div class="border rounded p-2" style="max-height: 130px; overflow: auto">
-            <div v-if="!webhooks.length" class="text-gray-400">暂无 Webhook 触发器（审计日志：{{ webhookAudits.length }} 条）</div>
+            <div v-if="!webhooks.length" class="text-gray-400">
+              暂无 Webhook 触发器（审计日志：{{ webhookAudits.length }} 条）
+            </div>
             <div v-for="wh in webhooks" :key="wh.trigger_id" class="flex items-center justify-between py-1 border-b">
               <div>
-                <div class="font-medium">{{ wh.name }} ({{ wh.flow_id }})</div>
-                <div class="text-gray-500">/scheduler/local-api/v1/webhooks/trigger/{{ wh.trigger_id }}</div>
+                <div class="font-medium">
+                  {{ wh.name }} ({{ wh.flow_id }})
+                </div>
+                <div class="text-gray-500">
+                  /scheduler/local-api/v1/webhooks/trigger/{{ wh.trigger_id }}
+                </div>
               </div>
               <div class="flex gap-1">
-                <a-button size="small" type="link" @click="copyText(wh.secret || '', 'Webhook 密钥')">复制密钥</a-button>
-                <a-button size="small" type="link" danger @click="deleteWebhook(wh.trigger_id)">删除</a-button>
+                <a-button size="small" type="link" @click="copyText(wh.secret || '', 'Webhook 密钥')">
+                  复制密钥
+                </a-button>
+                <a-button size="small" type="link" danger @click="deleteWebhook(wh.trigger_id)">
+                  删除
+                </a-button>
               </div>
             </div>
           </div>
@@ -1352,19 +1444,27 @@ watch(open, (v) => {
       <a-tab-pane key="vault_skills" tab="凭据库 & 技能包">
         <div class="flex flex-col gap-3 text-xs">
           <div class="p-2 border rounded flex flex-col gap-2">
-            <div class="font-medium">iPaaS 加密凭据/连接器安全库（数据库、邮箱、API 密钥集中托管）</div>
+            <div class="font-medium">
+              iPaaS 加密凭据/连接器安全库（数据库、邮箱、API 密钥集中托管）
+            </div>
             <div class="grid grid-cols-4 gap-1.5">
               <a-input v-model:value="newConnId" size="small" placeholder="凭据 ID (如 erp_db)" />
               <a-input v-model:value="newConnProvider" size="small" placeholder="类型 (database/feishu/s3)" />
               <a-input v-model:value="newConnName" size="small" placeholder="显示名称" />
-              <a-button size="small" type="primary" @click="upsertConnector">保存凭据</a-button>
+              <a-button size="small" type="primary" @click="upsertConnector">
+                保存凭据
+              </a-button>
             </div>
-            <a-input v-model:value="newConnConfig" size="small" placeholder='配置 JSON，例如 {"host":"127.0.0.1","token":"***"}' />
+            <a-input v-model:value="newConnConfig" size="small" placeholder="配置 JSON，例如 {&quot;host&quot;:&quot;127.0.0.1&quot;,&quot;token&quot;:&quot;***&quot;}" />
             <div class="border-t pt-1" style="max-height: 120px; overflow: auto">
-              <div v-if="!connectors.length" class="text-gray-400">暂无已保存凭据</div>
+              <div v-if="!connectors.length" class="text-gray-400">
+                暂无已保存凭据
+              </div>
               <div v-for="c in connectors" :key="c.connector_id" class="flex items-center justify-between py-0.5 border-b">
                 <span>[{{ c.provider }}] <b>{{ c.name }}</b> ({{ c.connector_id }})</span>
-                <a-button size="small" type="link" danger @click="deleteConnector(c.connector_id)">删除</a-button>
+                <a-button size="small" type="link" danger @click="deleteConnector(c.connector_id)">
+                  删除
+                </a-button>
               </div>
             </div>
           </div>
@@ -1372,12 +1472,18 @@ watch(open, (v) => {
           <div class="p-2 border rounded flex flex-col gap-2">
             <div class="flex items-center justify-between">
               <span class="font-medium">Agent 技能包管理（SKILL.md 标准，已安装 {{ skills.length }} 个）</span>
-              <a-button size="small" @click="exportBuiltinSkills">导出内置技能包</a-button>
+              <a-button size="small" @click="exportBuiltinSkills">
+                导出内置技能包
+              </a-button>
             </div>
             <div class="flex gap-1.5">
               <a-input v-model:value="skillDirInput" size="small" placeholder="输入本地 SKILL.md 所在目录路径" />
-              <a-button size="small" @click="validateOrImportSkill(false)">校验</a-button>
-              <a-button size="small" type="primary" @click="validateOrImportSkill(true)">导入</a-button>
+              <a-button size="small" @click="validateOrImportSkill(false)">
+                校验
+              </a-button>
+              <a-button size="small" type="primary" @click="validateOrImportSkill(true)">
+                导入
+              </a-button>
             </div>
             <a-textarea v-if="skillCheckOutput" :value="skillCheckOutput" :rows="4" readonly class="font-mono text-xs" />
           </div>
@@ -1389,19 +1495,27 @@ watch(open, (v) => {
           <div class="p-2 border rounded flex flex-col gap-1.5">
             <div class="flex items-center justify-between">
               <span class="font-medium">本地执行历史（最近 {{ execHistory.length }} 条）</span>
-              <a-button size="small" @click="loadHistoryAndOps">刷新</a-button>
+              <a-button size="small" @click="loadHistoryAndOps">
+                刷新
+              </a-button>
             </div>
             <div style="max-height: 110px; overflow: auto">
-              <div v-if="!execHistory.length" class="text-gray-400">暂无执行历史记录</div>
+              <div v-if="!execHistory.length" class="text-gray-400">
+                暂无执行历史记录
+              </div>
               <div v-for="ex in execHistory" :key="ex.execution_id" class="flex items-center justify-between py-0.5 border-b">
                 <span>{{ ex.flow_id }} · {{ ex.execution_id }} · 状态: {{ ex.state || ex.status }}</span>
-                <a-button size="small" type="link" @click="checkExecStatus(ex.execution_id)">查详情</a-button>
+                <a-button size="small" type="link" @click="checkExecStatus(ex.execution_id)">
+                  查详情
+                </a-button>
               </div>
             </div>
             <div class="flex gap-1.5 pt-1 border-t">
               <a-input v-model:value="hitlExecId" size="small" style="width: 190px" placeholder="HITL 挂起 Execution ID" />
-              <a-input v-model:value="hitlPayloadJson" size="small" placeholder='表单 JSON {"approved":true}' />
-              <a-button size="small" type="primary" @click="submitHitlForm">提交人工审批</a-button>
+              <a-input v-model:value="hitlPayloadJson" size="small" placeholder="表单 JSON {&quot;approved&quot;:true}" />
+              <a-button size="small" type="primary" @click="submitHitlForm">
+                提交人工审批
+              </a-button>
             </div>
           </div>
 
@@ -1412,8 +1526,12 @@ watch(open, (v) => {
             </div>
             <div class="flex gap-1.5">
               <a-input v-model:value="mcpPkgName" size="small" placeholder="包名 astronverse-local-mcp" />
-              <a-button size="small" type="primary" @click="buildUvMcpCommand">生成 MCP 启动命令</a-button>
-              <a-button size="small" @click="exportTaskCapture">导出步骤采集文档</a-button>
+              <a-button size="small" type="primary" @click="buildUvMcpCommand">
+                生成 MCP 启动命令
+              </a-button>
+              <a-button size="small" @click="exportTaskCapture">
+                导出步骤采集文档
+              </a-button>
             </div>
             <a-textarea v-if="mcpCmdOutput" :value="mcpCmdOutput" :rows="3" readonly class="font-mono text-xs" />
             <a-textarea v-if="captureOutput" :value="captureOutput" :rows="2" readonly class="font-mono text-xs" />
@@ -1421,45 +1539,65 @@ watch(open, (v) => {
 
           <div class="grid grid-cols-2 gap-2">
             <div class="p-2 border rounded flex flex-col gap-1">
-              <div class="font-medium">检查独立版热更新</div>
+              <div class="font-medium">
+                检查独立版热更新
+              </div>
               <div class="flex gap-1">
                 <a-input v-model:value="updateManifestUrl" size="small" placeholder="Manifest JSON URL" />
-                <a-button size="small" @click="checkHotUpdate">检查</a-button>
+                <a-button size="small" @click="checkHotUpdate">
+                  检查
+                </a-button>
               </div>
               <pre v-if="updateResult" class="text-xs m-0 max-h-16 overflow-auto">{{ updateResult }}</pre>
             </div>
             <div class="p-2 border rounded flex flex-col gap-1">
-              <div class="font-medium">沙箱文件 / 运行库清理</div>
+              <div class="font-medium">
+                沙箱文件 / 运行库清理
+              </div>
               <div class="flex gap-1">
                 <a-input v-model:value="deleteFilePath" size="small" placeholder="上传文件名" />
-                <a-button size="small" danger @click="handleDeleteUploadedFile">删文件</a-button>
+                <a-button size="small" danger @click="handleDeleteUploadedFile">
+                  删文件
+                </a-button>
               </div>
               <div class="flex gap-1">
                 <a-input v-model:value="deleteFlowId" size="small" placeholder="Runner Flow ID" />
-                <a-button size="small" danger @click="handleDeleteRunnerFlow">删流程</a-button>
+                <a-button size="small" danger @click="handleDeleteRunnerFlow">
+                  删流程
+                </a-button>
               </div>
             </div>
           </div>
 
           <div class="p-2 border rounded flex flex-col gap-1.5">
-            <div class="font-medium">运行时闭环诊断（结果断言 / 产物摘要 / 安全装包 / 日志读取）</div>
+            <div class="font-medium">
+              运行时闭环诊断（结果断言 / 产物摘要 / 安全装包 / 日志读取）
+            </div>
             <div class="grid grid-cols-3 gap-1.5">
               <div class="flex gap-1">
                 <a-input v-model:value="opsArtifactPath" size="small" placeholder="产物路径 (.xlsx/.csv/.json)" />
-                <a-button size="small" @click="handleInspectArtifact">摘要</a-button>
+                <a-button size="small" @click="handleInspectArtifact">
+                  摘要
+                </a-button>
               </div>
               <div class="flex gap-1">
                 <a-input v-model:value="opsPkgSpec" size="small" placeholder="包名 (如 pandas>=2.0)" />
-                <a-button size="small" @click="handleSafeInstallPackage">安全装包</a-button>
+                <a-button size="small" @click="handleSafeInstallPackage">
+                  安全装包
+                </a-button>
               </div>
               <div class="flex gap-1">
                 <a-input v-model:value="opsLogExecId" size="small" placeholder="Execution ID (可留空)" />
-                <a-button size="small" @click="handleReadExecutionLogs">读日志</a-button>
+                <a-button size="small" @click="handleReadExecutionLogs">
+                  读日志
+                </a-button>
               </div>
             </div>
             <div class="flex gap-1">
               <a-input v-model:value="opsVerifyJson" size="small" placeholder="断言 JSON" />
-              <a-button size="small" type="primary" @click="handleVerifyRuntime">运行断言校验</a-button>
+              <a-button size="small" type="primary" @click="handleVerifyRuntime">
+                运行断言校验
+              </a-button>
             </div>
             <a-textarea v-if="opsDiagnosticOutput" :value="opsDiagnosticOutput" :rows="4" readonly class="font-mono text-xs" />
           </div>
@@ -1472,40 +1610,64 @@ watch(open, (v) => {
               </div>
               <a-input v-model:value="autorunBootFlows" size="small" placeholder="开机自启流程 ID 列表（逗号分隔）" />
               <div class="flex gap-1">
-                <a-button size="small" type="primary" @click="handleSaveAutoRun(true)">开启自启</a-button>
-                <a-button size="small" @click="handleSaveAutoRun(false)">关闭自启</a-button>
+                <a-button size="small" type="primary" @click="handleSaveAutoRun(true)">
+                  开启自启
+                </a-button>
+                <a-button size="small" @click="handleSaveAutoRun(false)">
+                  关闭自启
+                </a-button>
               </div>
             </div>
             <div class="p-2 border rounded flex flex-col gap-1.5">
-              <div class="font-medium">工程依赖增量缓存与镜像校验</div>
+              <div class="font-medium">
+                工程依赖增量缓存与镜像校验
+              </div>
               <div class="flex gap-1">
                 <a-input v-model:value="depsProjectDir" size="small" placeholder="工程目录路径" />
-                <a-button size="small" @click="handleAnalyzeProjectDeps">增量扫描</a-button>
+                <a-button size="small" @click="handleAnalyzeProjectDeps">
+                  增量扫描
+                </a-button>
               </div>
               <div class="flex gap-1">
                 <a-select v-model:value="depsMirror" size="small" style="width: 110px">
-                  <a-select-option value="tsinghua">清华源</a-select-option>
-                  <a-select-option value="aliyun">阿里源</a-select-option>
-                  <a-select-option value="tencent">腾讯源</a-select-option>
-                  <a-select-option value="official">PyPI官方</a-select-option>
+                  <a-select-option value="tsinghua">
+                    清华源
+                  </a-select-option>
+                  <a-select-option value="aliyun">
+                    阿里源
+                  </a-select-option>
+                  <a-select-option value="tencent">
+                    腾讯源
+                  </a-select-option>
+                  <a-select-option value="official">
+                    PyPI官方
+                  </a-select-option>
                 </a-select>
-                <a-button size="small" type="primary" @click="handleValidateRequirements">校验 requirements</a-button>
+                <a-button size="small" type="primary" @click="handleValidateRequirements">
+                  校验 requirements
+                </a-button>
               </div>
             </div>
           </div>
 
           <div class="p-2 border rounded flex flex-col gap-1.5">
-            <div class="font-medium">内置轻量数据表预览/调试器（CSV / JSON / Excel）</div>
+            <div class="font-medium">
+              内置轻量数据表预览/调试器（CSV / JSON / Excel）
+            </div>
             <div class="flex gap-1">
               <a-input v-model:value="dtFilePath" size="small" placeholder="本地表格文件路径 (.csv / .json / .xlsx)" />
-              <a-button size="small" type="primary" @click="handlePreviewOrEditTable(false)">加载预览</a-button>
+              <a-button size="small" type="primary" @click="handlePreviewOrEditTable(false)">
+                加载预览
+              </a-button>
             </div>
             <div v-if="dtPreviewData" class="flex flex-col gap-1">
               <div class="flex gap-1 items-center">
                 <span>行:</span><a-input-number v-model:value="dtEditRow" size="small" :min="0" style="width: 60px" />
                 <span>列:</span><a-input-number v-model:value="dtEditCol" size="small" :min="0" style="width: 60px" />
                 <a-input v-model:value="dtEditVal" size="small" placeholder="新单元格值" />
-                <a-button size="small" @click="handlePreviewOrEditTable(true)">修改并保存</a-button>
+                <a-button size="small" @click="handlePreviewOrEditTable(true)">
+                  修改并保存
+                </a-button>
               </div>
               <div class="text-gray-500">
                 表头：{{ (dtPreviewData.headers || []).join(' | ') }}（共 {{ dtPreviewData.total_rows }} 行）
@@ -1515,35 +1677,59 @@ watch(open, (v) => {
 
           <div class="grid grid-cols-2 gap-2">
             <div class="p-2 border rounded flex flex-col gap-1.5">
-              <div class="font-medium">并发独占资源互斥锁（活跃锁 {{ activeLocks.length }} 个）</div>
+              <div class="font-medium">
+                并发独占资源互斥锁（活跃锁 {{ activeLocks.length }} 个）
+              </div>
               <div class="flex gap-1">
                 <a-input v-model:value="lockKeyInput" size="small" placeholder="资源键 (如 excel_report)" />
                 <a-input v-model:value="lockOwnerInput" size="small" style="width: 90px" placeholder="持有者" />
-                <a-button size="small" type="primary" @click="handleLockAction(true)">加锁</a-button>
-                <a-button size="small" @click="handleLockAction(false)">解锁</a-button>
+                <a-button size="small" type="primary" @click="handleLockAction(true)">
+                  加锁
+                </a-button>
+                <a-button size="small" @click="handleLockAction(false)">
+                  解锁
+                </a-button>
               </div>
             </div>
             <div class="p-2 border rounded flex flex-col gap-1.5">
-              <div class="font-medium">错过必跑补跑 / 子流程调用 & 思考流</div>
+              <div class="font-medium">
+                错过必跑补跑 / 子流程调用 & 思考流
+              </div>
               <div class="flex gap-1">
                 <a-input v-model:value="mustRunSchedId" size="small" placeholder="计划 ID" />
-                <a-button size="small" @click="handleMustRunCatchup">补跑巡检</a-button>
+                <a-button size="small" @click="handleMustRunCatchup">
+                  补跑巡检
+                </a-button>
                 <a-input v-model:value="subflowTargetId" size="small" placeholder="子流程 ID" />
-                <a-button size="small" type="primary" @click="handleSubWorkflowAndThinking">子流程/思考流</a-button>
+                <a-button size="small" type="primary" @click="handleSubWorkflowAndThinking">
+                  子流程/思考流
+                </a-button>
               </div>
             </div>
           </div>
 
           <div class="p-2 border rounded flex flex-col gap-1.5">
-            <div class="font-medium">工作区自动保存 / 防遮挡偏好 & 事务性资源快照</div>
+            <div class="font-medium">
+              工作区自动保存 / 防遮挡偏好 & 事务性资源快照
+            </div>
             <div class="flex items-center gap-2 flex-wrap">
-              <a-checkbox v-model:checked="wsSettings.auto_save_enabled">自动保存</a-checkbox>
+              <a-checkbox v-model:checked="wsSettings.auto_save_enabled">
+                自动保存
+              </a-checkbox>
               <a-input-number v-model:value="wsSettings.auto_save_interval_sec" size="small" :min="10" :max="3600" style="width: 72px" />
               <span>秒</span>
-              <a-checkbox v-model:checked="wsSettings.debug_minimize_window">调试自动最小化主窗</a-checkbox>
-              <a-button size="small" type="primary" @click="handleSaveWorkspaceSettings">保存偏好</a-button>
-              <a-button size="small" @click="handleResourceTxDemo(false)">事务提交演练</a-button>
-              <a-button size="small" @click="handleResourceTxDemo(true)">事务回滚演练</a-button>
+              <a-checkbox v-model:checked="wsSettings.debug_minimize_window">
+                调试自动最小化主窗
+              </a-checkbox>
+              <a-button size="small" type="primary" @click="handleSaveWorkspaceSettings">
+                保存偏好
+              </a-button>
+              <a-button size="small" @click="handleResourceTxDemo(false)">
+                事务提交演练
+              </a-button>
+              <a-button size="small" @click="handleResourceTxDemo(true)">
+                事务回滚演练
+              </a-button>
             </div>
           </div>
         </div>
@@ -1552,7 +1738,9 @@ watch(open, (v) => {
       <a-tab-pane key="browser_mobile" tab="内置浏览器 & 手机拾取">
         <div class="flex flex-col gap-3 text-xs">
           <div class="p-2 border rounded">
-            <div class="font-medium">星辰内置 Chromium 浏览器状态（双轨：静默扩展 + CDP）</div>
+            <div class="font-medium">
+              星辰内置 Chromium 浏览器状态（双轨：静默扩展 + CDP）
+            </div>
             <div class="text-gray-500 mt-1">
               内核：{{ browserInfo?.ready ? `✅ ${browserInfo.executable_path}` : '⚠️ 未检测到内置 Chromium' }}
             </div>
@@ -1567,8 +1755,12 @@ watch(open, (v) => {
                 {{ d.serial || d }} {{ d.model ? `(${d.model})` : '' }}
               </a-select-option>
             </a-select>
-            <a-button size="small" @click="loadBrowserAndMobile">刷新设备</a-button>
-            <a-button size="small" type="primary" :loading="loading" @click="inspectMobileScreen">截屏并捕获控件树</a-button>
+            <a-button size="small" @click="loadBrowserAndMobile">
+              刷新设备
+            </a-button>
+            <a-button size="small" type="primary" :loading="loading" @click="inspectMobileScreen">
+              截屏并捕获控件树
+            </a-button>
           </div>
 
           <div v-if="mobileScreenB64 || mobileNodes.length" class="grid grid-cols-2 gap-3">
@@ -1587,14 +1779,20 @@ watch(open, (v) => {
                 class="p-1.5 border-b cursor-pointer hover:bg-blue-50"
                 @click="pickedNode = node"
               >
-                <div class="font-medium">{{ node.text || node.resource_id || node.class_name }}</div>
-                <div class="text-gray-500 truncate">{{ node.xpath }}</div>
+                <div class="font-medium">
+                  {{ node.text || node.resource_id || node.class_name }}
+                </div>
+                <div class="text-gray-500 truncate">
+                  {{ node.xpath }}
+                </div>
               </div>
             </div>
           </div>
           <div v-if="pickedNode" class="p-2 border rounded bg-blue-50/50 flex items-center justify-between">
             <span class="truncate">已选控件 XPath：{{ pickedNode.xpath }}（中心点：{{ pickedNode.center?.x }}, {{ pickedNode.center?.y }}）</span>
-            <a-button size="small" type="link" @click="copyText(pickedNode.xpath, 'XPath')">复制 XPath</a-button>
+            <a-button size="small" type="link" @click="copyText(pickedNode.xpath, 'XPath')">
+              复制 XPath
+            </a-button>
           </div>
         </div>
       </a-tab-pane>
@@ -1604,20 +1802,28 @@ watch(open, (v) => {
           <div class="p-2 border rounded flex flex-col gap-2">
             <div class="flex items-center justify-between">
               <span class="font-medium">局域网轻量多机调度看板（在线执行机 {{ clusterWorkers.length }} 台 / 派发记录 {{ clusterJobs.length }} 条）</span>
-              <a-button size="small" type="primary" @click="dispatchToLan">派发当前流程至空闲机</a-button>
+              <a-button size="small" type="primary" @click="dispatchToLan">
+                派发当前流程至空闲机
+              </a-button>
             </div>
             <div class="grid grid-cols-4 gap-1.5">
               <a-input v-model:value="newWorkerName" size="small" placeholder="执行机名称" />
               <a-input v-model:value="newWorkerUrl" size="small" placeholder="http://192.168.1.100:18080" />
               <a-input v-model:value="newWorkerTag" size="small" placeholder="标签 (如 win-finance)" />
-              <a-button size="small" @click="registerWorker">注册执行机</a-button>
+              <a-button size="small" @click="registerWorker">
+                注册执行机
+              </a-button>
             </div>
             <div v-if="clusterWorkers.length" class="border-t pt-1" style="max-height: 100px; overflow: auto">
               <div v-for="w in clusterWorkers" :key="w.worker_id" class="flex items-center justify-between py-0.5 border-b">
                 <span>{{ w.online ? '🟢' : '🔴' }} <b>{{ w.name }}</b> ({{ w.base_url }}) · 负载 {{ w.active_jobs }}/{{ w.max_concurrency }}</span>
                 <div class="flex gap-1">
-                  <a-button size="small" type="link" @click="pingWorker(w.worker_id)">心跳</a-button>
-                  <a-button size="small" type="link" danger @click="removeWorker(w.worker_id)">移除</a-button>
+                  <a-button size="small" type="link" @click="pingWorker(w.worker_id)">
+                    心跳
+                  </a-button>
+                  <a-button size="small" type="link" danger @click="removeWorker(w.worker_id)">
+                    移除
+                  </a-button>
                 </div>
               </div>
             </div>
@@ -1627,22 +1833,40 @@ watch(open, (v) => {
             <div class="flex items-center justify-between">
               <span class="font-medium">开箱即用业务场景模板库（20 套，含财务/电商/人事/客服/销售/大数据）</span>
               <a-select v-model:value="templateCategory" size="small" style="width: 130px" @change="loadClusterAndTemplates">
-                <a-select-option value="">全部分类</a-select-option>
-                <a-select-option value="财务税务">财务税务</a-select-option>
-                <a-select-option value="电商运营">电商运营</a-select-option>
-                <a-select-option value="人事行政">人事行政</a-select-option>
-                <a-select-option value="客户服务">客户服务</a-select-option>
-                <a-select-option value="销售营销">销售营销</a-select-option>
-                <a-select-option value="数据报表">数据报表</a-select-option>
+                <a-select-option value="">
+                  全部分类
+                </a-select-option>
+                <a-select-option value="财务税务">
+                  财务税务
+                </a-select-option>
+                <a-select-option value="电商运营">
+                  电商运营
+                </a-select-option>
+                <a-select-option value="人事行政">
+                  人事行政
+                </a-select-option>
+                <a-select-option value="客户服务">
+                  客户服务
+                </a-select-option>
+                <a-select-option value="销售营销">
+                  销售营销
+                </a-select-option>
+                <a-select-option value="数据报表">
+                  数据报表
+                </a-select-option>
               </a-select>
             </div>
             <div style="max-height: 160px; overflow: auto">
               <div v-for="tpl in scenarioTemplates" :key="tpl.template_id" class="flex items-center justify-between py-1 border-b">
                 <div class="pr-2">
                   <b>[{{ tpl.category }}] {{ tpl.name }}</b>
-                  <div class="text-gray-500">{{ tpl.description }}</div>
+                  <div class="text-gray-500">
+                    {{ tpl.description }}
+                  </div>
                 </div>
-                <a-button size="small" type="link" @click="instantiateTemplate(tpl.template_id)">一键套用</a-button>
+                <a-button size="small" type="link" @click="instantiateTemplate(tpl.template_id)">
+                  一键套用
+                </a-button>
               </div>
             </div>
             <a-textarea v-if="templateOutput" :value="templateOutput" :rows="4" readonly class="font-mono text-xs" />
@@ -1652,13 +1876,21 @@ watch(open, (v) => {
 
       <a-tab-pane key="recycle" tab="工程回收站">
         <div class="flex flex-col gap-2 text-xs">
-          <div v-if="!recycledProjects.length" class="text-gray-400 p-4 text-center">回收站为空</div>
+          <div v-if="!recycledProjects.length" class="text-gray-400 p-4 text-center">
+            回收站为空
+          </div>
           <div v-for="p in recycledProjects" :key="p.robotId" class="flex items-center justify-between p-2 border rounded">
             <div>
-              <div class="font-medium">{{ p.name }}</div>
-              <div class="text-gray-500">ID: {{ p.robotId }}</div>
+              <div class="font-medium">
+                {{ p.name }}
+              </div>
+              <div class="text-gray-500">
+                ID: {{ p.robotId }}
+              </div>
             </div>
-            <a-button size="small" type="link" @click="restoreProject(p.robotId)">恢复工程</a-button>
+            <a-button size="small" type="link" @click="restoreProject(p.robotId)">
+              恢复工程
+            </a-button>
           </div>
         </div>
       </a-tab-pane>

@@ -33,7 +33,7 @@ export async function extractCanvasSemantics(nodes: Record<string, any>[]) {
       arguments: { nodes },
     },
   })
-  return res?.data?.result?.structuredContent ?? res?.result?.structuredContent ?? null
+  return res?.data?.result?.structuredContent ?? (res as any)?.result?.structuredContent ?? null
 }
 
 export async function applyCanvasPatch(
@@ -49,7 +49,7 @@ export async function applyCanvasPatch(
       arguments: { nodes, ops },
     },
   })
-  return res?.data?.result?.structuredContent ?? res?.result?.structuredContent ?? null
+  return res?.data?.result?.structuredContent ?? (res as any)?.result?.structuredContent ?? null
 }
 
 /**

@@ -172,7 +172,8 @@ async function pushRecordedEvent() {
 }
 
 async function stopAndCompileRecorder() {
-  if (!recorderSessionId.value) return
+  if (!recorderSessionId.value)
+    return
   try {
     const res = await axios.post(apiUrl('/scheduler/local-api/v1/recorder/stop-compile'), {
       session_id: recorderSessionId.value,
@@ -284,11 +285,15 @@ async function compileCustomForm() {
             <pre class="m-0 max-h-36 overflow-auto font-mono text-xs">{{ JSON.stringify(generatedNodes, null, 2) }}</pre>
           </div>
           <a-divider class="my-1" />
-          <div class="font-medium">失败自动诊断与自愈补丁（联动 ExperienceStore 经验库）</div>
+          <div class="font-medium">
+            失败自动诊断与自愈补丁（联动 ExperienceStore 经验库）
+          </div>
           <div class="flex gap-2">
             <a-input v-model:value="repairErrorText" placeholder="粘贴失败报错，例如：Element not found: #submit-btn 或 Timeout" />
             <a-input-number v-model:value="repairStepIndex" :min="0" style="width: 100px" placeholder="步骤索引" />
-            <a-button :loading="loading" @click="runDiagnoseRepair">诊断并自动修复</a-button>
+            <a-button :loading="loading" @click="runDiagnoseRepair">
+              诊断并自动修复
+            </a-button>
           </div>
           <a-textarea v-if="repairOutput" :value="repairOutput" :rows="5" readonly class="font-mono text-xs" />
         </div>
@@ -298,25 +303,43 @@ async function compileCustomForm() {
         <div class="flex flex-col gap-2.5 text-xs">
           <div class="flex gap-2 items-center">
             <a-select v-model:value="recorderMode" size="small" style="width: 120px">
-              <a-select-option value="web">网页录制</a-select-option>
-              <a-select-option value="desktop">桌面录制</a-select-option>
+              <a-select-option value="web">
+                网页录制
+              </a-select-option>
+              <a-select-option value="desktop">
+                桌面录制
+              </a-select-option>
             </a-select>
             <a-input v-model:value="recorderUrl" size="small" placeholder="起始网址（网页录制）" />
-            <a-button size="small" type="primary" @click="startRecording">开始录制</a-button>
-            <a-button size="small" danger :disabled="!recorderSessionId" @click="stopAndCompileRecorder">停止并编译为流程</a-button>
+            <a-button size="small" type="primary" @click="startRecording">
+              开始录制
+            </a-button>
+            <a-button size="small" danger :disabled="!recorderSessionId" @click="stopAndCompileRecorder">
+              停止并编译为流程
+            </a-button>
           </div>
           <div v-if="recorderSessionId" class="p-2 border rounded flex flex-col gap-2">
             <div>活动会话：<code>{{ recorderSessionId }}</code> · 已采集事件：<b>{{ recorderEventsCount }}</b></div>
             <div class="flex gap-1.5">
               <a-select v-model:value="simEventAction" size="small" style="width: 100px">
-                <a-select-option value="click">click</a-select-option>
-                <a-select-option value="input">input</a-select-option>
-                <a-select-option value="scroll">scroll</a-select-option>
-                <a-select-option value="hotkey">hotkey</a-select-option>
+                <a-select-option value="click">
+                  click
+                </a-select-option>
+                <a-select-option value="input">
+                  input
+                </a-select-option>
+                <a-select-option value="scroll">
+                  scroll
+                </a-select-option>
+                <a-select-option value="hotkey">
+                  hotkey
+                </a-select-option>
               </a-select>
               <a-input v-model:value="simEventSelector" size="small" placeholder="元素选择器 / 窗口名" />
               <a-input v-model:value="simEventValue" size="small" placeholder="输入值（可选）" />
-              <a-button size="small" @click="pushRecordedEvent">追加录制步骤</a-button>
+              <a-button size="small" @click="pushRecordedEvent">
+                追加录制步骤
+              </a-button>
               <a-button v-if="recorderInjectJs" size="small" type="link" @click="copyText(recorderInjectJs, '浏览器录制注入脚本')">
                 复制浏览器录制脚本
               </a-button>
@@ -333,7 +356,9 @@ async function compileCustomForm() {
             <a-input v-model:value="sampleSel2" size="small" placeholder="示例元素 2 选择器（如 ul > li:nth-child(2) > a）" />
           </div>
           <div class="flex items-center gap-2">
-            <a-button size="small" type="primary" @click="inferSimilarSelectors">智能推断相似元素规则</a-button>
+            <a-button size="small" type="primary" @click="inferSimilarSelectors">
+              智能推断相似元素规则
+            </a-button>
             <span v-if="inferredContainer">容器：<code>{{ inferredContainer }}</code> · 字段：<code>{{ inferredFieldSel }}</code></span>
           </div>
           <div class="grid grid-cols-4 gap-2">
@@ -343,8 +368,12 @@ async function compileCustomForm() {
             <a-input v-model:value="outputExcel" size="small" placeholder="导出文件名.xlsx" />
           </div>
           <div class="flex items-center gap-3">
-            <a-checkbox v-model:checked="scrollLoad">使用下拉瀑布流加载</a-checkbox>
-            <a-button size="small" type="primary" @click="generateScrapeFlow">一键生成跨页抓取流程</a-button>
+            <a-checkbox v-model:checked="scrollLoad">
+              使用下拉瀑布流加载
+            </a-checkbox>
+            <a-button size="small" type="primary" @click="generateScrapeFlow">
+              一键生成跨页抓取流程
+            </a-button>
           </div>
           <a-textarea v-if="generatedScrapeFlow" :value="generatedScrapeFlow" :rows="7" readonly class="font-mono text-xs" />
         </div>
@@ -361,22 +390,44 @@ async function compileCustomForm() {
               <a-input v-model:value="f.name" size="small" placeholder="变量名" />
               <a-input v-model:value="f.label" size="small" placeholder="标签" />
               <a-select v-model:value="f.type" size="small">
-                <a-select-option value="text">文本</a-select-option>
-                <a-select-option value="number">数字</a-select-option>
-                <a-select-option value="select">下拉</a-select-option>
-                <a-select-option value="checkbox">复选框</a-select-option>
-                <a-select-option value="date">日期</a-select-option>
-                <a-select-option value="file">文件</a-select-option>
-                <a-select-option value="password">密码</a-select-option>
+                <a-select-option value="text">
+                  文本
+                </a-select-option>
+                <a-select-option value="number">
+                  数字
+                </a-select-option>
+                <a-select-option value="select">
+                  下拉
+                </a-select-option>
+                <a-select-option value="checkbox">
+                  复选框
+                </a-select-option>
+                <a-select-option value="date">
+                  日期
+                </a-select-option>
+                <a-select-option value="file">
+                  文件
+                </a-select-option>
+                <a-select-option value="password">
+                  密码
+                </a-select-option>
               </a-select>
               <a-input v-model:value="f.placeholder" size="small" placeholder="提示文字" />
-              <a-checkbox v-model:checked="f.required">必填</a-checkbox>
-              <a-button size="small" type="link" danger @click="removeFormField(idx)">删除</a-button>
+              <a-checkbox v-model:checked="f.required">
+                必填
+              </a-checkbox>
+              <a-button size="small" type="link" danger @click="removeFormField(idx)">
+                删除
+              </a-button>
             </div>
           </div>
           <div class="flex gap-2">
-            <a-button size="small" @click="addFormField">+ 添加字段</a-button>
-            <a-button size="small" type="primary" @click="compileCustomForm">编译为弹窗指令节点并试校验</a-button>
+            <a-button size="small" @click="addFormField">
+              + 添加字段
+            </a-button>
+            <a-button size="small" type="primary" @click="compileCustomForm">
+              编译为弹窗指令节点并试校验
+            </a-button>
           </div>
           <a-textarea v-if="formCompileResult" :value="formCompileResult" :rows="5" readonly class="font-mono text-xs" />
           <a-textarea v-if="formValidateResult" :value="formValidateResult" :rows="2" readonly class="font-mono text-xs" />
