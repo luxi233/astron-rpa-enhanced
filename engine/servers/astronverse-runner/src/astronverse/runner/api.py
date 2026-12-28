@@ -28,6 +28,7 @@ from astronverse.runner.enterprise_ops import (
     search_execution_logs,
 )
 from astronverse.runner.shadow_finale_ops import ExecutionVideoRecorder, UrlProtocolSecurityGate
+from astronverse.runner.stuck_watchdog import ExecutionStuckWatchdog
 from astronverse.runner.event_triggers import EventTriggerManager
 from astronverse.runner.form_designer import compile_form_to_atomic_and_html, validate_form_submission
 from astronverse.runner.im_bot_triggers import IMBotTriggerManager
@@ -1904,6 +1905,94 @@ def create_local_api_router(
             frame_duration_ms=int(payload.get("frame_duration_ms", 400) or 400),
             max_width=int(payload.get("max_width", 960) or 960),
         )
+
+    databook_db = sys_root / "databook.sqlite3"
+    stuck_watchdog = ExecutionStuckWatchdog(dump_dir=sys_root / "stuck_dumps")
+
+    @router.get("/databook/sheets")
+    def databook_sheets() -> dict[str, Any]:
+        from astronverse.datatable.databook_ext import DataBookStore
+
+        sheets = DataBookStore(db_path=databook_db).list_sheets()
+        return {"ok": True, "count": len(sheets), "sheets": sheets}
+
+    @router.post("/databook/create")
+    def databook_create(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.datatable.databook_ext import DataBookStore
+
+        return DataBookStore(db_path=databook_db).create_sheet(
+            sheet_name=str(payload.get("sheet_name") or "Sheet1"),
+            headers=payload.get("headers"),
+            overwrite=bool(payload.get("overwrite", False)),
+        )
+
+    @router.post("/databook/append")
+    def databook_append(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.datatable.databook_ext import DataBookStore
+
+        return DataBookStore(db_path=databook_db).append_row(
+            sheet_name=str(payload.get("sheet_name") or "Sheet1"),
+            values=payload.get("values") or [],
+        )
+
+    @router.post("/databook/read")
+    def databook_read(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.datatable.databook_ext import DataBookStore
+
+        return DataBookStore(db_path=databook_db).read_sheet(
+            sheet_name=str(payload.get("sheet_name") or "Sheet1"),
+            limit=int(payload.get("limit", 200) or 200),
+            offset=int(payload.get("offset", 0) or 0),
+        )
+
+    @router.post("/databook/export")
+    def databook_export(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.datatable.databook_ext import DataBookStore
+
+        sname = str(payload.get("sheet_name") or "Sheet1")
+        out_path = str(payload.get("output_path") or (sys_root / "databook_exports" / f"{sname}.csv"))
+        try:
+            return DataBookStore(db_path=databook_db).export_sheet(
+                sheet_name=sname,
+                output_path=out_path,
+                fmt=str(payload.get("fmt") or "auto"),
+            )
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+
+    @router.post("/watchdog/heartbeat")
+    def watchdog_heartbeat(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return stuck_watchdog.heartbeat(
+                execution_id=str(payload.get("execution_id") or ""),
+                step_name=str(payload.get("step_name") or ""),
+                threshold_sec=payload.get("threshold_sec"),
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/watchdog/scan")
+    def watchdog_scan(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        return stuck_watchdog.scan_stuck(save_dump=bool(payload.get("save_dump", True)))
+
+    @router.get("/watchdog/status")
+    def watchdog_status() -> dict[str, Any]:
+        return stuck_watchdog.status()
+
+    @router.post("/copilot/spec")
+    def copilot_spec(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.local_mcp.copilot_workflows import generate_rpa_spec
+
+        try:
+            return generate_rpa_spec(str(payload.get("requirement_text") or ""), catalog=catalog)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/copilot/explain")
+    def copilot_explain(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.local_mcp.copilot_workflows import explain_flow_spec
+
+        return explain_flow_spec(dict(payload.get("flow_spec") or {}), catalog=catalog)
 
     if mcp_server is not None:
         gateway = LocalRobotAgentGateway(mcp_server=mcp_server, manager=manager, repo=repo, sandbox=sandbox)

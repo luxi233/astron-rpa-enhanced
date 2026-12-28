@@ -859,3 +859,28 @@ atomic:
     comment: 直接按无障碍快照编号（如 e12）执行点击、输入、下拉选择、悬停或提取文本
     icon: click-element-web
     path: *id001
+  CefBridgeExt.discover_cef_targets:
+    title: 探测内嵌 CEF/Electron 调试端口
+    comment: 扫描本机 CDP 调试端口并发现千牛/微信/企微/钉钉/飞书/Electron 客户端内嵌网页目标
+    icon: open-web-page
+    path: *id001
+  CefBridgeExt.build_cef_launch_args:
+    title: 生成 CEF/Electron 远程调试启动参数
+    comment: 为 CEF、Electron 或 WebView2 桌面客户端构造带远程调试端口的标准启动参数与环境变量
+    icon: open-web-page
+    path: *id001
+  CefBridgeExt.attach_cef_page:
+    title: 附着接管内嵌 CEF/Electron 页面
+    comment: 按 URL 或标题关键词匹配并附着接管桌面客户端内嵌 Chromium 网页，返回 CDP 连接信息
+    icon: open-web-page
+    path: *id001
+  SmartDatePickerExt.plan_calendar_navigation:
+    title: 规划网页日历跨月翻页步骤
+    comment: 根据当前年月与目标日期计算 AntD/ElementUI/Layui/Flatpickr 精确翻年翻月点击步骤
+    icon: click-element-web
+    path: *id001
+  SmartDatePickerExt.select_smart_date:
+    title: 统一智能网页日期/区间选择
+    comment: 生成适配多前端框架的单日期或日期区间 React/Vue 响应式注入脚本与日历点击执行计划
+    icon: click-element-web
+    path: *id001

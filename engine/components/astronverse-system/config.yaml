@@ -547,3 +547,13 @@ atomic:
     comment: 写入或更新多环境强类型全局资产（str/int/float/bool/json/secret），密文自动 AES-256-GCM 落盘加密
     icon: cmd-command
     path: *id001
+  DataTrimExt.safe_truncate:
+    title: 大对象日志安全截断与脱敏
+    comment: 递归裁剪超长字符串、超大列表与深层嵌套字典并自动脱敏密码/Token，避免日志与大模型上下文溢出
+    icon: cmd-command
+    path: *id001
+  DataTrimExt.batch_normalize_records:
+    title: 批量清洗标准化结构化记录
+    comment: 一键对记录列表执行空白清理、日期 ISO 标准化、手机号脱敏与严格去重
+    icon: cmd-command
+    path: *id001

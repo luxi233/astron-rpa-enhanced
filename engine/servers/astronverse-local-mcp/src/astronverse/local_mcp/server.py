@@ -811,6 +811,32 @@ def _tool_defs() -> list[dict[str, Any]]:
                 "required": ["action"],
             },
         },
+        {
+            "name": "astron_databook_manage",
+            "description": "Operate the built-in multi-sheet SQLite DataBook (create/list/append/read/export) without Office/WPS.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["create", "list", "append", "read", "export"], "default": "list"},
+                    "sheet_name": {"type": "string", "default": "Sheet1"},
+                    "headers": {"type": "array", "items": {"type": "string"}},
+                    "values": {},
+                    "output_path": {"type": "string", "default": ""},
+                    "db_path": {"type": "string", "default": ""},
+                },
+                "required": ["action"],
+            },
+        },
+        {
+            "name": "astron_watchdog_stack_dump",
+            "description": "Capture a live all-thread Python call-stack snapshot to diagnose hung/stuck RPA executions.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "max_frames": {"type": "integer", "default": 40},
+                },
+            },
+        },
     ]
 
 
@@ -1539,6 +1565,29 @@ class LocalMCPServer:
                 exe = str(args.get("executable_path") or r"C:\Program Files\AstronRPA\AstronRPA.exe")
                 return {"ok": True, "reg_script": gate.render_windows_reg_script(exe)}
             raise ValueError(f"Unsupported url link action: {act}")
+        if name == "astron_databook_manage":
+            from astronverse.datatable.databook_ext import DataBookStore
+
+            store = DataBookStore(db_path=str(args.get("db_path") or "") or None)
+            act = str(args.get("action") or "list").strip().lower()
+            sname = str(args.get("sheet_name") or "Sheet1")
+            if act == "list":
+                sheets = store.list_sheets()
+                return {"ok": True, "count": len(sheets), "sheets": sheets}
+            if act == "create":
+                return store.create_sheet(sheet_name=sname, headers=args.get("headers"))
+            if act == "append":
+                return store.append_row(sheet_name=sname, values=args.get("values") or [])
+            if act == "read":
+                return store.read_sheet(sheet_name=sname)
+            if act == "export":
+                return store.export_sheet(sheet_name=sname, output_path=str(args.get("output_path") or ""))
+            raise ValueError(f"Unsupported databook action: {act}")
+        if name == "astron_watchdog_stack_dump":
+            from astronverse.runner.stuck_watchdog import capture_all_thread_stacks
+
+            stacks = capture_all_thread_stacks(max_frames=int(args.get("max_frames", 40)))
+            return {"ok": True, "thread_count": len(stacks), "threads": stacks}
         raise ValueError(f"Unknown tool: {name}")
 
     def handle_jsonrpc(self, message: dict[str, Any]) -> dict[str, Any] | None:

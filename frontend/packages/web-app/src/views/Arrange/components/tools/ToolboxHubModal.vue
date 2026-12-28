@@ -108,6 +108,12 @@ const newAssetType = ref('str')
 const newAssetValue = ref('')
 const deepLinkUrl = ref('')
 const videoExecId = ref('demo_exec')
+const copilotSpecReq = ref('')
+const copilotSpecOutput = ref('')
+const databookSheets = ref<any[]>([])
+const newSheetName = ref('Orders')
+const newSheetRowJson = ref('["ORD-001", 199.0]')
+const watchdogInfo = ref<any>(null)
 
 // Tab 5: Built-in Browser & Mobile Visual Element Picker
 const browserInfo = ref<any>(null)
@@ -199,6 +205,36 @@ async function handleRunFlowReview() {
   }
   finally {
     loading.value = false
+  }
+}
+
+async function handleCopilotSpec() {
+  if (!copilotSpecReq.value.trim()) {
+    message.warning('请输入业务自动化需求描述')
+    return
+  }
+  try {
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/copilot/spec'), {
+      requirement_text: copilotSpecReq.value.trim(),
+    })
+    copilotSpecOutput.value = res.data?.markdown || JSON.stringify(res.data, null, 2)
+    message.success('已生成结构化 RPA 需求规格书（/spec）')
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '生成需求规格失败')
+  }
+}
+
+async function handleCopilotExplain() {
+  try {
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/copilot/explain'), {
+      flow_spec: { name: currentPid() || '当前流程', steps: [] },
+    })
+    copilotSpecOutput.value = res.data?.markdown || JSON.stringify(res.data, null, 2)
+    message.success('已生成流程业务说明书（/explain）')
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '流程解释失败')
   }
 }
 
@@ -735,7 +771,7 @@ async function exportBuiltinSkills() {
 // --- Tab 4: History, HITL, UV/MCP, Ops ---
 async function loadHistoryAndOps() {
   try {
-    const [hRes, uvRes, arRes, lkRes, wsRes, qRes, htRes] = await Promise.allSettled([
+    const [hRes, uvRes, arRes, lkRes, wsRes, qRes, htRes, dbRes, wdRes] = await Promise.allSettled([
       axios.post(apiUrl('/scheduler/local-api/v1/executions/history'), { limit: 30 }),
       axios.get(apiUrl('/scheduler/local-api/v1/runtime/uv/status')),
       axios.get(apiUrl('/scheduler/local-api/v1/system/autorun/status')),
@@ -743,6 +779,8 @@ async function loadHistoryAndOps() {
       axios.get(apiUrl('/scheduler/local-api/v1/settings/workspace')),
       axios.get(apiUrl('/scheduler/local-api/v1/queues/list')),
       axios.get(apiUrl('/scheduler/local-api/v1/system/health/telemetry')),
+      axios.get(apiUrl('/scheduler/local-api/v1/databook/sheets')),
+      axios.get(apiUrl('/scheduler/local-api/v1/watchdog/status')),
     ])
     if (hRes.status === 'fulfilled')
       execHistory.value = hRes.value.data?.executions || []
@@ -760,6 +798,10 @@ async function loadHistoryAndOps() {
       workQueues.value = qRes.value.data?.queues || []
     if (htRes.status === 'fulfilled')
       healthTelemetry.value = htRes.value.data || null
+    if (dbRes.status === 'fulfilled')
+      databookSheets.value = dbRes.value.data?.sheets || []
+    if (wdRes.status === 'fulfilled')
+      watchdogInfo.value = wdRes.value.data || null
   }
   catch {
     // ignore
@@ -1204,6 +1246,59 @@ async function handleVideoReplayAction(exportGif: boolean) {
   }
 }
 
+async function handleDataBookAction(action: 'create' | 'append' | 'read' | 'export') {
+  const sname = newSheetName.value.trim() || 'Orders'
+  try {
+    let res: any
+    if (action === 'create') {
+      res = await axios.post(apiUrl('/scheduler/local-api/v1/databook/create'), {
+        sheet_name: sname,
+        headers: ['OrderNo', 'Amount'],
+      })
+    }
+    else if (action === 'append') {
+      res = await axios.post(apiUrl('/scheduler/local-api/v1/databook/append'), {
+        sheet_name: sname,
+        values: JSON.parse(newSheetRowJson.value || '[]'),
+      })
+    }
+    else if (action === 'read') {
+      res = await axios.post(apiUrl('/scheduler/local-api/v1/databook/read'), { sheet_name: sname, limit: 50 })
+    }
+    else {
+      res = await axios.post(apiUrl('/scheduler/local-api/v1/databook/export'), { sheet_name: sname, fmt: 'csv' })
+    }
+    opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+    await loadHistoryAndOps()
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || e?.message || 'DataBook 操作失败')
+  }
+}
+
+async function handleWatchdogAction(scan: boolean) {
+  try {
+    if (!scan) {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/watchdog/heartbeat'), {
+        execution_id: videoExecId.value.trim() || 'demo_exec',
+        step_name: 'HeartbeatCheck',
+        threshold_sec: 120,
+      })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+      message.success('已上报执行心跳')
+    }
+    else {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/watchdog/scan'), { save_dump: true })
+      opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+      message.info(`卡死巡检完成：命中 ${res.data?.stuck_count || 0} 个挂起任务`)
+    }
+    await loadHistoryAndOps()
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '看门狗操作失败')
+  }
+}
+
 async function handleBrowserUseSnapshot() {
   try {
     const res = await axios.post(apiUrl('/scheduler/local-api/v1/browser/use/snapshot'), { max_elements: 100 })
@@ -1425,10 +1520,22 @@ watch(open, (v) => {
           <a-divider class="my-2" />
           <div class="flex items-center justify-between">
             <span class="text-xs font-medium">一键流程质量与安全体检（FlowChecker / AppReview + Flow Schema）</span>
-            <a-button size="small" :loading="loading" @click="handleRunFlowReview">
-              运行体检
+            <div class="flex gap-1">
+              <a-button size="small" @click="handleCopilotExplain">
+                流程解释 /explain
+              </a-button>
+              <a-button size="small" :loading="loading" @click="handleRunFlowReview">
+                运行体检
+              </a-button>
+            </div>
+          </div>
+          <div class="flex gap-1.5">
+            <a-input v-model:value="copilotSpecReq" size="small" placeholder="输入业务需求拆解为 RPA 规格书（/spec），例如：每日抓取千牛订单写入数据表并发邮件" />
+            <a-button size="small" type="primary" @click="handleCopilotSpec">
+              需求梳理 /spec
             </a-button>
           </div>
+          <a-textarea v-if="copilotSpecOutput" :value="copilotSpecOutput" :rows="5" readonly class="font-mono text-xs" />
           <a-textarea v-if="reviewReport" :value="reviewReport" :rows="6" readonly class="font-mono text-xs" />
           <a-textarea v-if="flowSchemaJson" :value="flowSchemaJson" :rows="3" readonly class="font-mono text-xs" />
 
@@ -2077,6 +2184,45 @@ watch(open, (v) => {
                 </a-button>
                 <a-button size="small" type="primary" @click="handleVideoReplayAction(true)">
                   导出回放 GIF
+                </a-button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="p-2 border rounded flex flex-col gap-1.5">
+              <div class="font-medium">
+                内置多 Sheet 数据表格（DataBook · {{ databookSheets.length }} 张表）
+              </div>
+              <div class="flex gap-1">
+                <a-input v-model:value="newSheetName" size="small" style="width: 100px" placeholder="表名" />
+                <a-input v-model:value="newSheetRowJson" size="small" placeholder="行数据 JSON" />
+              </div>
+              <div class="flex gap-1">
+                <a-button size="small" @click="handleDataBookAction('create')">
+                  建表
+                </a-button>
+                <a-button size="small" type="primary" @click="handleDataBookAction('append')">
+                  追加行
+                </a-button>
+                <a-button size="small" @click="handleDataBookAction('read')">
+                  读取
+                </a-button>
+                <a-button size="small" @click="handleDataBookAction('export')">
+                  导出 CSV
+                </a-button>
+              </div>
+            </div>
+            <div class="p-2 border rounded flex flex-col gap-1.5">
+              <div class="font-medium">
+                卡死看门狗与全线程栈抓取（监控中 {{ watchdogInfo?.tracked?.length ?? 0 }} / 告警 {{ watchdogInfo?.recent_incidents?.length ?? 0 }}）
+              </div>
+              <div class="flex gap-1">
+                <a-button size="small" @click="handleWatchdogAction(false)">
+                  上报心跳
+                </a-button>
+                <a-button size="small" type="primary" @click="handleWatchdogAction(true)">
+                  执行卡死巡检 & 抓栈
                 </a-button>
               </div>
             </div>

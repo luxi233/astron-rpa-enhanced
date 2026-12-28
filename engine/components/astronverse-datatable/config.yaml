@@ -195,3 +195,45 @@ atomic:
     icon: add-table
     path:
     - /atomicTree/datatable
+  DataBookExt.create_sheet:
+    title: 数据表格新建工作表(DataBook)
+    comment: 在流程内置多 Sheet 结构化数据表格中创建或初始化工作表（无需安装 Office/WPS）
+    icon: add-table
+    path:
+    - /atomicTree/datatable
+  DataBookExt.list_sheets:
+    title: 获取数据表格工作表列表(DataBook)
+    comment: 列出当前内置 DataBook 全部工作表名称、列头与行数
+    icon: add-table
+    path:
+    - /atomicTree/datatable
+  DataBookExt.append_row:
+    title: 数据表格追加一行(DataBook)
+    comment: 向内置 DataBook 指定工作表末尾追加列表或按列名映射的字典行
+    icon: add-table
+    path:
+    - /atomicTree/datatable
+  DataBookExt.set_cell:
+    title: 写入数据表格单元格(DataBook)
+    comment: 按行号与列字母/列名写入内置 DataBook 指定单元格的值
+    icon: excel-write-file
+    path:
+    - /atomicTree/datatable
+  DataBookExt.get_cell:
+    title: 读取数据表格单元格(DataBook)
+    comment: 按行号与列字母/列名读取内置 DataBook 指定单元格的值
+    icon: excel-read-content
+    path:
+    - /atomicTree/datatable
+  DataBookExt.read_sheet:
+    title: 读取数据表格区域(DataBook)
+    comment: 分页读取内置 DataBook 指定工作表的列头与全部行数据
+    icon: excel-read-content
+    path:
+    - /atomicTree/datatable
+  DataBookExt.export_sheet:
+    title: 导出数据表格为文件(DataBook)
+    comment: 将内置 DataBook 工作表一键导出为 CSV、JSON 或 Excel (.xlsx) 文件
+    icon: excel-write-file
+    path:
+    - /atomicTree/datatable

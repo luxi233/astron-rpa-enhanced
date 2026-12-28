@@ -67,3 +67,21 @@ atomic:
     icon: receive-email
     path:
     - /atomicTree/network/email
+  EmailEnterpriseExt.discover_email_settings:
+    title: 邮箱服务器自动发现(IMAP/SMTP)
+    comment: 根据邮箱地址或 MX 记录自动匹配 QQ/企微/163/阿里/飞书/Gmail/Outlook 等 IMAP/SMTP 服务器与端口
+    icon: receive-email
+    path:
+    - /atomicTree/network/email
+  EmailEnterpriseExt.ews_list_messages:
+    title: 读取企业 Exchange 邮件(EWS)
+    comment: 通过标准 Exchange Web Services (EWS) SOAP 协议免插件拉取企业内网邮箱收件箱邮件
+    icon: receive-email
+    path:
+    - /atomicTree/network/email
+  EmailEnterpriseExt.ews_send_email:
+    title: 发送企业 Exchange 邮件(EWS)
+    comment: 通过标准 Exchange Web Services (EWS) SOAP 协议发送纯文本或 HTML 企业邮件
+    icon: send-email
+    path:
+    - /atomicTree/network/email
