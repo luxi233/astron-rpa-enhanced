@@ -1,3 +1,4 @@
+import ctypes
 import os
 import subprocess
 import sys
@@ -5,21 +6,34 @@ import sys
 from astronverse.scheduler.utils.utils import EmitType, emit_to_front
 
 
+def _has_vc_runtime_x64() -> bool:
+    """Return True if MSVC 2015-2022 x64 runtime (vcruntime140_1.dll) is loadable."""
+    if sys.platform != "win32":
+        return True
+    try:
+        ctypes.WinDLL("vcruntime140_1.dll")
+        return True
+    except OSError:
+        return False
+
+
 def win_env_check(svc):
     if sys.platform != "win32":
         return
 
+    if _has_vc_runtime_x64():
+        return
+
+    resource_dir = os.path.dirname(svc.config.conf_file)
+    vc_redist_exe = os.path.join(resource_dir, "VC_redist.x64.exe")
+    if not os.path.exists(vc_redist_exe):
+        return
+
+    emit_to_front(EmitType.ALERT, msg={"msg": "系统运行库缺失，正在自动修复...", "type": "normal"})
     try:
+        subprocess.run([vc_redist_exe, "/install", "/quiet", "/norestart"], check=True)
+    except Exception:
         pass
-    except Exception as e:
-        emit_to_front(EmitType.ALERT, msg={"msg": "系统依赖缺失，执行修复中...", "type": "normal"})
-        resource_dir = os.path.dirname(svc.config.conf_file)
-        try:
-            vc_redist_exe = os.path.join(resource_dir, "VC_redist.x64.exe")
-            if os.path.exists(vc_redist_exe):
-                subprocess.run([vc_redist_exe, "-quiet"], check=True)
-        except Exception as e:
-            pass
 
 
 def linux_env_check():
@@ -81,5 +95,5 @@ def linux_env_check():
                     encoding="utf-8",
                     errors="replace",
                 )
-    except subprocess.CalledProcessError as e:
+    except subprocess.CalledProcessError:
         pass

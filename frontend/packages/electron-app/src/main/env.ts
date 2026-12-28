@@ -1,10 +1,8 @@
+// Only local loopback origins are static defaults; remote origins are derived dynamically from conf.yaml remote_addr.
 const REQUEST_WHITE_URL = [
   'http://127.0.0.1:1420/*',
   'http://127.0.0.1:8003/*',
   'http://127.0.0.1:8006/*',
-  'http://dev.iflyrpa.private:31680/*',
-  'http://test.iflyrpa.private:32680/*',
-  'https://newapi.iflyrpa.com/*',
 ]
 
 export const envJson = {

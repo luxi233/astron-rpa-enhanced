@@ -4,7 +4,6 @@ import path, { join } from 'node:path'
 
 import { BrowserWindow } from 'electron'
 import { clipboard, dialog, globalShortcut, ipcMain, screen, shell } from 'electron'
-import throttle from 'lodash/throttle'
 import { IPluginConfig } from '@rpa/shared'
 import { to } from 'await-to-js'
 
@@ -51,14 +50,24 @@ function validateReadableFilePath(filePath: unknown): string {
 
 type MainToRender = (channel: string, msg: string, _win?: BrowserWindow, encode?: boolean) => void
 
-export const mainToRender: MainToRender = throttle<MainToRender>(
+function throttleLeading<T extends (...args: any[]) => void>(fn: T, waitMs: number): T {
+  let lastInvoke = 0
+  return ((...args: Parameters<T>) => {
+    const now = Date.now()
+    if (now - lastInvoke >= waitMs) {
+      lastInvoke = now
+      fn(...args)
+    }
+  }) as T
+}
+
+export const mainToRender: MainToRender = throttleLeading<MainToRender>(
   (channel, msg, _win, encode) => {
     const win = _win || getMainWindow()
     const message = encode ? Buffer.from(msg).toString('base64') : msg
     win?.webContents.send(channel, message)
   },
   1000,
-  { leading: true, trailing: false },
 )
 
 export function listenRender() {

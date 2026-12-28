@@ -2,7 +2,6 @@ import path from 'node:path'
 
 import { app, BrowserWindow, screen } from 'electron'
 import type { CreateWindowOptions } from '@rpa/shared/platform'
-import { isUndefined } from 'lodash'
 
 import { APP_ICON_PATH, MAIN_WINDOW_LABEL } from './config'
 import { resourcePath } from './path'
@@ -135,7 +134,7 @@ export function createSubWindow(options: CreateWindowOptions) {
 
   const subWindowOptions: Electron.BrowserWindowConstructorOptions = {
     ...restOptions,
-    ...(isUndefined(x) && isUndefined(y) ? { center: true } : { x, y }),
+    ...(x === undefined && y === undefined ? { center: true } : { x, y }),
     width,
     height,
     webPreferences: {

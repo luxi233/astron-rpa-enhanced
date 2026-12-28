@@ -1,4 +1,5 @@
 import os
+import shutil
 import subprocess
 import sys
 import threading
@@ -6,6 +7,21 @@ import time
 from datetime import datetime, timedelta
 
 from astronverse.executor.logger import logger
+
+
+def resolve_ffmpeg_executable(resource_dir: str | None = None) -> str | None:
+    """Resolve ffmpeg binary: env ASTRON_FFMPEG_EXE -> bundled resource_dir -> system PATH."""
+    env_path = os.environ.get("ASTRON_FFMPEG_EXE", "").strip()
+    if env_path and os.path.isfile(env_path):
+        return env_path
+
+    if resource_dir:
+        exe_name = "ffmpeg.exe" if sys.platform == "win32" else "ffmpeg"
+        bundled = os.path.join(os.path.abspath(resource_dir), exe_name)
+        if os.path.isfile(bundled):
+            return bundled
+
+    return shutil.which("ffmpeg")
 
 
 def folder_empty(folder_path) -> bool:
@@ -53,8 +69,8 @@ class RecordingTool:
         try:
             if not self.config.get("open"):
                 return
-            url = os.path.join(os.path.abspath(self.svc.conf.resource_dir), "ffmpeg.exe")
-            if not os.path.exists(url):
+            url = resolve_ffmpeg_executable(getattr(self.svc.conf, "resource_dir", None))
+            if not url:
                 return
 
             self.start_time = int(time.time())

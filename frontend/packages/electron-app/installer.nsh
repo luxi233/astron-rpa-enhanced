@@ -16,6 +16,18 @@
         WriteRegStr HKCU "Software\Classes\astronrpa\Application" "ApplicationName" "星辰RPA"
         WriteRegStr HKCU "Software\Classes\astronrpa\shell\open\command" "" '"$INSTDIR\${APP_EXECUTABLE_FILENAME}" -- "%1"'
     ${EndIf}
+
+    ; 检测 Visual C++ 2015-2022 x64 运行库，仅在缺失时静默安装并清理安装器残留（释放 ~24 MB）
+    SetRegView 64
+    ReadRegDWORD $0 HKLM "SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64" "Installed"
+    ${If} $0 != 1
+        IfFileExists "$INSTDIR\resources\VC_redist.x64.exe" 0 vc_done
+        nsExec::Exec '"$INSTDIR\resources\VC_redist.x64.exe" /install /quiet /norestart'
+        Pop $1
+    ${EndIf}
+    vc_done:
+    IfFileExists "$INSTDIR\resources\VC_redist.x64.exe" 0 +2
+        Delete "$INSTDIR\resources\VC_redist.x64.exe"
 !macroend
 
 !macro customUnInstall

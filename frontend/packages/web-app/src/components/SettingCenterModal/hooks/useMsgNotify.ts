@@ -26,7 +26,7 @@ function initPhoneData(): RPA.PhoneFormMap {
   return {
     is_enable: false, // 是否启用, 默认不启用
     receiver: '', // 收件人手机号
-    phone_msg_url: 'https://pretest.xfpaas.com/dripsms/smssafe',
+    phone_msg_url: '',
   }
 }
 

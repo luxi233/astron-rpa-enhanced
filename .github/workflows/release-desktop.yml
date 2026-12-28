@@ -167,6 +167,44 @@ jobs:
           swig -version
           msbuild -version
 
+      - name: Refresh bundled native utilities (64-bit 7zr >= 24.09 & ffmpeg essentials)
+        shell: pwsh
+        run: |
+          # Upgrade bundled 32-bit 7zr.exe (24.08) to latest official 64-bit 7zr.exe (>= 24.09, mitigates CVE-2024-11477 / CVE-2025-0411)
+          $sevenZrTmp = Join-Path $env:RUNNER_TEMP "7zr-latest.exe"
+          try {
+            & curl.exe --fail --location --retry 3 --retry-delay 2 --output $sevenZrTmp "https://www.7-zip.org/a/7zr.exe"
+            if ($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $sevenZrTmp)) {
+              $bytes = [System.IO.File]::ReadAllBytes($sevenZrTmp)
+              if ($bytes.Count -gt 200000 -and $bytes[0] -eq 0x4D -and $bytes[1] -eq 0x5A) {
+                Copy-Item -LiteralPath $sevenZrTmp -Destination "resources/7zr.exe" -Force
+                Write-Host "Updated resources/7zr.exe from official 7-zip.org ($([math]::Round($bytes.Count / 1KB, 1)) KB)"
+              }
+            }
+          } catch {
+            Write-Warning "Could not refresh 7zr.exe from 7-zip.org; keeping repository copy: $_"
+          }
+
+          # Replace legacy 2023 32-bit 72MB ffmpeg.exe with modern 64-bit ffmpeg-release-essentials when reachable
+          if ($env:SKIP_FFMPEG_REFRESH -ne 'true') {
+            $ffmpegZip = Join-Path $env:RUNNER_TEMP "ffmpeg-essentials.zip"
+            $ffmpegDir = Join-Path $env:RUNNER_TEMP "ffmpeg-essentials"
+            try {
+              & curl.exe --fail --location --retry 2 --retry-delay 2 --max-time 120 --output $ffmpegZip "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"
+              if ($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $ffmpegZip)) {
+                New-Item -ItemType Directory -Path $ffmpegDir -Force | Out-Null
+                & $env:SEVENZ_EXE x $ffmpegZip "-o$ffmpegDir" -y | Out-Null
+                $newFfmpeg = Get-ChildItem -LiteralPath $ffmpegDir -Filter 'ffmpeg.exe' -File -Recurse | Select-Object -First 1
+                if ($null -ne $newFfmpeg -and $newFfmpeg.Length -gt 10000000) {
+                  Copy-Item -LiteralPath $newFfmpeg.FullName -Destination "resources/ffmpeg.exe" -Force
+                  Write-Host "Updated resources/ffmpeg.exe to 64-bit essentials ($([math]::Round($newFfmpeg.Length / 1MB, 2)) MB)"
+                }
+              }
+            } catch {
+              Write-Warning "Could not refresh ffmpeg.exe; keeping repository copy: $_"
+            }
+          }
+
       - name: Build engine (build.bat --skip-frontend)
         shell: pwsh
         env:

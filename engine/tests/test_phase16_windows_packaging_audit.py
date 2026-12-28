@@ -224,3 +224,56 @@ def test_electron_packaging_and_security_hardening_invariants():
     installer_nsh = (ELECTRON_APP_DIR / "installer.nsh").read_text(encoding="utf-8")
     assert "astron_flow_host.exe" in installer_nsh
     assert "astronverse.scheduler" in installer_nsh
+
+
+def test_phase17_native_tooling_staging_url_and_dep_cleanup(tmp_path: Path, monkeypatch):
+    """Phase 17: VC++ NSIS check, internal URL removal, dead Electron dep cleanup, and ffmpeg resolver."""
+    # 1. VC++ Runtime check moved to NSIS + dead try:pass removed from init.py
+    installer_nsh = (ELECTRON_APP_DIR / "installer.nsh").read_text(encoding="utf-8")
+    assert r"SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64" in installer_nsh
+    assert "/install /quiet /norestart" in installer_nsh
+    assert 'Delete "$INSTDIR\\resources\\VC_redist.x64.exe"' in installer_nsh
+
+    init_py = (
+        ENGINE_DIR / "servers" / "astronverse-scheduler" / "src" / "astronverse" / "scheduler" / "core" / "schduler" / "init.py"
+    ).read_text(encoding="utf-8")
+    assert "_has_vc_runtime_x64" in init_py
+    assert "try:\n        pass" not in init_py
+
+    # 2. Internal staging/pretest URLs removed
+    env_ts = (ELECTRON_APP_DIR / "src" / "main" / "env.ts").read_text(encoding="utf-8")
+    assert "iflyrpa.private" not in env_ts
+    assert "newapi.iflyrpa.com" not in env_ts
+
+    notify_ts = (
+        REPO_ROOT / "frontend" / "packages" / "web-app" / "src" / "components" / "SettingCenterModal" / "hooks" / "useMsgNotify.ts"
+    ).read_text(encoding="utf-8")
+    assert "pretest.xfpaas.com" not in notify_ts
+
+    # 3. Dead/redundant Electron dependencies removed, version still 1.1.8
+    pkg = json.loads((ELECTRON_APP_DIR / "package.json").read_text(encoding="utf-8"))
+    assert pkg["version"] == "1.1.8"
+    for removed_dep in ("axios", "builder-util-runtime", "crypto-js", "tree-kill", "lodash"):
+        assert removed_dep not in pkg["dependencies"], f"Dead dependency still listed: {removed_dep}"
+
+    # 4. RecordingTool ffmpeg resolver supports ASTRON_FFMPEG_EXE env + resource_dir + PATH
+    from astronverse.executor.debug.recording import resolve_ffmpeg_executable
+
+    custom_ff = tmp_path / "custom_ffmpeg"
+    custom_ff.write_bytes(b"bin")
+    monkeypatch.setenv("ASTRON_FFMPEG_EXE", str(custom_ff))
+    assert resolve_ffmpeg_executable(str(tmp_path)) == str(custom_ff)
+
+    monkeypatch.delenv("ASTRON_FFMPEG_EXE", raising=False)
+    res_dir = tmp_path / "res"
+    res_dir.mkdir()
+    exe_name = "ffmpeg.exe" if __import__("sys").platform == "win32" else "ffmpeg"
+    bundled_ff = res_dir / exe_name
+    bundled_ff.write_bytes(b"bin")
+    assert resolve_ffmpeg_executable(str(res_dir)) == str(bundled_ff)
+
+    # 5. CI workflow refreshes 7zr.exe and ffmpeg.exe
+    workflow = (REPO_ROOT / ".github" / "workflows" / "release-desktop.yml").read_text(encoding="utf-8")
+    assert "https://www.7-zip.org/a/7zr.exe" in workflow
+    assert "ffmpeg-release-essentials.zip" in workflow
+

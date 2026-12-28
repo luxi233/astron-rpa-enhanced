@@ -124,11 +124,13 @@ function sessionHanlder() {
   )
   session.defaultSession.webRequest.onBeforeSendHeaders(
     {
-      urls: envJson.REQUEST_WHITE_URL,
+      urls: whiteUrls,
     },
     (details, callback) => {
       const headers = details.requestHeaders
-      headers.Cookie = `jwt=${jsessionIdValue};`
+      if (jsessionIdValue) {
+        headers.Cookie = `jwt=${jsessionIdValue};`
+      }
       callback({ cancel: false, requestHeaders: headers })
     },
   )
