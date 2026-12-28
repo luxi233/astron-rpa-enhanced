@@ -95,6 +95,12 @@ const lockOwnerInput = ref('flow_main')
 const mustRunSchedId = ref('daily_finance_0800')
 const subflowTargetId = ref('')
 const thinkingMsg = ref('')
+const workQueues = ref<any[]>([])
+const newQueueName = ref('finance_invoices')
+const newQueuePayload = ref('{"invoice_no":"INV-2026-001"}')
+const logSearchQuery = ref('')
+const healthTelemetry = ref<any>(null)
+const browserSnapshotOutput = ref('')
 
 // Tab 5: Built-in Browser & Mobile Visual Element Picker
 const browserInfo = ref<any>(null)
@@ -676,12 +682,14 @@ async function exportBuiltinSkills() {
 // --- Tab 4: History, HITL, UV/MCP, Ops ---
 async function loadHistoryAndOps() {
   try {
-    const [hRes, uvRes, arRes, lkRes, wsRes] = await Promise.allSettled([
+    const [hRes, uvRes, arRes, lkRes, wsRes, qRes, htRes] = await Promise.allSettled([
       axios.post(apiUrl('/scheduler/local-api/v1/executions/history'), { limit: 30 }),
       axios.get(apiUrl('/scheduler/local-api/v1/runtime/uv/status')),
       axios.get(apiUrl('/scheduler/local-api/v1/system/autorun/status')),
       axios.get(apiUrl('/scheduler/local-api/v1/locks/list')),
       axios.get(apiUrl('/scheduler/local-api/v1/settings/workspace')),
+      axios.get(apiUrl('/scheduler/local-api/v1/queues/list')),
+      axios.get(apiUrl('/scheduler/local-api/v1/system/health/telemetry')),
     ])
     if (hRes.status === 'fulfilled')
       execHistory.value = hRes.value.data?.executions || []
@@ -695,6 +703,10 @@ async function loadHistoryAndOps() {
       activeLocks.value = lkRes.value.data?.locks || []
     if (wsRes.status === 'fulfilled' && wsRes.value.data?.settings)
       wsSettings.value = wsRes.value.data.settings
+    if (qRes.status === 'fulfilled')
+      workQueues.value = qRes.value.data?.queues || []
+    if (htRes.status === 'fulfilled')
+      healthTelemetry.value = htRes.value.data || null
   }
   catch {
     // ignore
@@ -1015,6 +1027,99 @@ async function handleResourceTxDemo(doRollback: boolean) {
   }
   catch (e: any) {
     message.error(e?.response?.data?.detail || '资源事务演练失败')
+  }
+}
+
+async function handleQueueAction(act: 'enqueue' | 'dequeue' | 'reenqueue') {
+  const qn = newQueueName.value.trim() || 'default'
+  try {
+    let res: any
+    if (act === 'enqueue') {
+      res = await axios.post(apiUrl('/scheduler/local-api/v1/queues/enqueue'), {
+        queue_name: qn,
+        payload: JSON.parse(newQueuePayload.value || '{}'),
+      })
+    }
+    else if (act === 'dequeue') {
+      res = await axios.post(apiUrl('/scheduler/local-api/v1/queues/dequeue'), { queue_name: qn })
+    }
+    else {
+      res = await axios.post(apiUrl('/scheduler/local-api/v1/queues/reenqueue'), { queue_name: qn })
+    }
+    opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+    await loadHistoryAndOps()
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || e?.message || '队列操作失败')
+  }
+}
+
+async function handleSearchLogs() {
+  if (!logSearchQuery.value.trim())
+    return
+  try {
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/apps/log/search'), {
+      query: logSearchQuery.value.trim(),
+      max_hits: 50,
+    })
+    opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '日志检索失败')
+  }
+}
+
+async function handleExportPddDocx() {
+  try {
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/capture/export-docx'), {
+      title: `PDD_${currentPid() || 'demo'}`,
+      events: [{ action: 'open_url', title: '打开业务系统', url: 'https://example.com' }],
+    })
+    opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+    message.success(`已导出 Word PDD：${res.data?.output_path || ''}`)
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '导出 Word PDD 失败')
+  }
+}
+
+async function handleExportCrashBundle() {
+  try {
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/system/diagnostics/crash-bundle'), {
+      error_message: 'manual_health_snapshot',
+    })
+    opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+    message.success(`诊断快照已生成：${res.data?.bundle_path || ''}`)
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '生成诊断快照失败')
+  }
+}
+
+async function handleBrowserUseSnapshot() {
+  try {
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/browser/use/snapshot'), { max_elements: 100 })
+    browserSnapshotOutput.value = JSON.stringify(res.data, null, 2)
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '获取无障碍快照失败')
+  }
+}
+
+async function handleMobileTapNode(node: any) {
+  if (!selectedSerial.value || !node?.center)
+    return
+  try {
+    await axios.post(apiUrl('/scheduler/local-api/v1/mobile/control'), {
+      serial: selectedSerial.value,
+      action: 'tap',
+      x: node.center.x,
+      y: node.center.y,
+    })
+    message.success(`已发送点击 (${node.center.x}, ${node.center.y})`)
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '手机触控发送失败')
   }
 }
 
@@ -1732,6 +1837,48 @@ watch(open, (v) => {
               </a-button>
             </div>
           </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="p-2 border rounded flex flex-col gap-1.5">
+              <div class="font-medium">
+                企业任务工作队列（Work Queue · {{ workQueues.length }} 个队列）
+              </div>
+              <div class="flex gap-1">
+                <a-input v-model:value="newQueueName" size="small" style="width: 120px" placeholder="队列名" />
+                <a-input v-model:value="newQueuePayload" size="small" placeholder="任务 JSON" />
+              </div>
+              <div class="flex gap-1">
+                <a-button size="small" type="primary" @click="handleQueueAction('enqueue')">
+                  入队
+                </a-button>
+                <a-button size="small" @click="handleQueueAction('dequeue')">
+                  出队消费
+                </a-button>
+                <a-button size="small" @click="handleQueueAction('reenqueue')">
+                  死信重入队
+                </a-button>
+              </div>
+            </div>
+            <div class="p-2 border rounded flex flex-col gap-1.5">
+              <div class="font-medium">
+                7×24 健康遥测（RSS {{ healthTelemetry?.process_rss_mb ?? '-' }} MB / 磁盘 {{ healthTelemetry?.disk_free_gb ?? '-' }} GB）
+              </div>
+              <div class="flex gap-1">
+                <a-input v-model:value="logSearchQuery" size="small" placeholder="全局检索日志关键词" />
+                <a-button size="small" @click="handleSearchLogs">
+                  搜日志
+                </a-button>
+              </div>
+              <div class="flex gap-1">
+                <a-button size="small" @click="handleExportPddDocx">
+                  导出 Word PDD
+                </a-button>
+                <a-button size="small" @click="handleExportCrashBundle">
+                  生成崩溃诊断包
+                </a-button>
+              </div>
+            </div>
+          </div>
         </div>
       </a-tab-pane>
 
@@ -1747,6 +1894,12 @@ watch(open, (v) => {
             <div class="text-gray-500">
               内置扩展：{{ browserInfo?.extension_ready ? `✅ ${browserInfo.extension_dir}` : '⚠️ 未检测到扩展目录' }}
             </div>
+            <div class="flex gap-2 mt-1.5">
+              <a-button size="small" @click="handleBrowserUseSnapshot">
+                获取 Browser-Use 无障碍快照 ([e1]...)
+              </a-button>
+            </div>
+            <a-textarea v-if="browserSnapshotOutput" :value="browserSnapshotOutput" :rows="3" readonly class="font-mono text-xs mt-1.5" />
           </div>
 
           <div class="flex items-center gap-2">
@@ -1790,9 +1943,14 @@ watch(open, (v) => {
           </div>
           <div v-if="pickedNode" class="p-2 border rounded bg-blue-50/50 flex items-center justify-between">
             <span class="truncate">已选控件 XPath：{{ pickedNode.xpath }}（中心点：{{ pickedNode.center?.x }}, {{ pickedNode.center?.y }}）</span>
-            <a-button size="small" type="link" @click="copyText(pickedNode.xpath, 'XPath')">
-              复制 XPath
-            </a-button>
+            <div class="flex gap-1">
+              <a-button size="small" type="link" @click="handleMobileTapNode(pickedNode)">
+                远程点击
+              </a-button>
+              <a-button size="small" type="link" @click="copyText(pickedNode.xpath, 'XPath')">
+                复制 XPath
+              </a-button>
+            </div>
           </div>
         </div>
       </a-tab-pane>

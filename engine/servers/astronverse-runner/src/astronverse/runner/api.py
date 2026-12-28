@@ -20,6 +20,13 @@ from astronverse.local_mcp.server import LocalMCPServer, create_mcp_router
 from astronverse.runner.action_recorder import ActionRecorderManager
 from astronverse.runner.console_html import CONSOLE_HTML
 from astronverse.runner.copilot_closed_loop import ClosedLoopCopilot
+from astronverse.runner.enterprise_ops import (
+    WorkQueueService,
+    collect_robot_health_telemetry,
+    create_crash_diagnostic_bundle,
+    dispatch_mobile_touch,
+    search_execution_logs,
+)
 from astronverse.runner.event_triggers import EventTriggerManager
 from astronverse.runner.form_designer import compile_form_to_atomic_and_html, validate_form_submission
 from astronverse.runner.im_bot_triggers import IMBotTriggerManager
@@ -1592,6 +1599,110 @@ def create_local_api_router(
     def ai_sessions_delete(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         deleted = ai_sessions.delete(str(payload.get("session_id") or ""))
         return {"ok": True, "deleted": deleted}
+
+    work_queue_svc = WorkQueueService(sys_root / "work_queues.sqlite3")
+
+    @router.get("/queues/list")
+    def queues_list() -> dict[str, Any]:
+        items = work_queue_svc.list_queues()
+        return {"ok": True, "count": len(items), "queues": items}
+
+    @router.post("/queues/enqueue")
+    def queues_enqueue(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        return {
+            "ok": True,
+            **work_queue_svc.enqueue(
+                queue_name=str(payload.get("queue_name") or "default"),
+                payload=payload.get("payload", {}),
+                priority=int(payload.get("priority", 0) or 0),
+                dedupe_key=str(payload.get("dedupe_key") or ""),
+                max_retries=int(payload.get("max_retries", 3) or 3),
+            ),
+        }
+
+    @router.post("/queues/dequeue")
+    def queues_dequeue(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        return {
+            "ok": True,
+            **work_queue_svc.dequeue(
+                queue_name=str(payload.get("queue_name") or "default"),
+                worker_id=str(payload.get("worker_id") or "worker"),
+            ),
+        }
+
+    @router.post("/queues/reenqueue")
+    def queues_reenqueue(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        return work_queue_svc.reenqueue(
+            queue_name=str(payload.get("queue_name") or ""),
+            item_ids=payload.get("item_ids"),
+        )
+
+    @router.post("/apps/log/search")
+    def apps_log_search(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        log_root = getattr(manager, "log_dir", None) or (sys_root / "executions")
+        return {
+            "ok": True,
+            **search_execution_logs(
+                log_dir=log_root,
+                query=str(payload.get("query") or ""),
+                max_hits=int(payload.get("max_hits", 100) or 100),
+                use_regex=bool(payload.get("use_regex", False)),
+            ),
+        }
+
+    @router.post("/capture/export-docx")
+    def capture_export_docx(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        title = str(payload.get("title") or "AstronRPA_PDD").strip()
+        events = list(payload.get("events") or payload.get("steps") or [])
+        out_path = str(payload.get("output_path") or (sys_root / "pdd_exports" / f"{title}.docx"))
+        res = TaskCaptureExporter.generate_sop_docx(
+            title=title,
+            events=events,
+            output_docx_path=out_path,
+            author=str(payload.get("author") or "AstronRPA"),
+            description=str(payload.get("description") or ""),
+        )
+        return {"ok": True, **res}
+
+    @router.get("/system/health/telemetry")
+    def system_health_telemetry(warn_mem_mb: float = 1500.0) -> dict[str, Any]:
+        return {"ok": True, **collect_robot_health_telemetry(warn_mem_mb=warn_mem_mb)}
+
+    @router.post("/system/diagnostics/crash-bundle")
+    def system_diagnostics_crash_bundle(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        log_root = getattr(manager, "log_dir", None) or (sys_root / "executions")
+        return create_crash_diagnostic_bundle(
+            output_dir=str(payload.get("output_dir") or (sys_root / "diagnostics")),
+            error_message=str(payload.get("error_message") or ""),
+            traceback_text=str(payload.get("traceback") or ""),
+            log_dir=log_root,
+        )
+
+    @router.post("/mobile/control")
+    def mobile_control(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return dispatch_mobile_touch(
+                serial=str(payload.get("serial") or ""),
+                action=str(payload.get("action") or "tap"),
+                x=int(payload.get("x", 0) or 0),
+                y=int(payload.get("y", 0) or 0),
+                x2=int(payload.get("x2", 0) or 0),
+                y2=int(payload.get("y2", 0) or 0),
+                text=str(payload.get("text") or ""),
+                duration_ms=int(payload.get("duration_ms", 300) or 300),
+                dry_run=bool(payload.get("dry_run", False)),
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/browser/use/snapshot")
+    def browser_use_snapshot(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.browser.browser_use_snapshot import BrowserUseBridge
+
+        return BrowserUseBridge.capture_accessibility_snapshot(
+            session_id=str(payload.get("session_id") or ""),
+            max_elements=int(payload.get("max_elements", 150) or 150),
+        )
 
     @router.get("/pip/status")
     def pip_status() -> dict[str, Any]:

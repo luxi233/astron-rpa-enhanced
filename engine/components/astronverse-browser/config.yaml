@@ -849,3 +849,13 @@ atomic:
     comment: 原选择器因页面改版失效时，依据历史元素指纹对候选元素加权打分并自动修复定位
     icon: click-element-web
     path: *id001
+  BrowserUseBridge.capture_accessibility_snapshot:
+    title: 获取 Browser-Use 无障碍编号快照
+    comment: 将当前网页压缩为带 [e1]/[e2] 编号引用的精简无障碍交互树，大幅节省大模型 Token
+    icon: open-web-page
+    path: *id001
+  BrowserUseBridge.act_on_element_ref:
+    title: 按 Browser-Use 编号执行网页操作
+    comment: 直接按无障碍快照编号（如 e12）执行点击、输入、下拉选择、悬停或提取文本
+    icon: click-element-web
+    path: *id001

@@ -743,6 +743,41 @@ def _tool_defs() -> list[dict[str, Any]]:
                 "required": ["action"],
             },
         },
+        {
+            "name": "astron_browser_use_snapshot",
+            "description": "Capture a compact numbered Browser-Use accessibility tree ([e1], [e2]...) from a live CDP browser page to save 90%+ tokens vs raw HTML.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "session_id": {"type": "string", "default": ""},
+                    "max_elements": {"type": "integer", "default": 150},
+                },
+            },
+        },
+        {
+            "name": "astron_browser_use_act",
+            "description": "Perform click/fill/select/hover/get_text on a numbered Browser-Use snapshot ref (e.g. e12).",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "ref_id": {"type": "string"},
+                    "action": {"type": "string", "enum": ["click", "fill", "select", "hover", "get_text"], "default": "click"},
+                    "value": {"type": "string", "default": ""},
+                    "session_id": {"type": "string", "default": ""},
+                },
+                "required": ["ref_id"],
+            },
+        },
+        {
+            "name": "astron_robot_health",
+            "description": "Inspect 7x24 robot host telemetry (CPU, process RSS MB, RAM/swap %, threads, open files, disk free GB) for leak monitoring.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "warn_mem_mb": {"type": "number", "default": 1500.0},
+                },
+            },
+        },
     ]
 
 
@@ -1402,6 +1437,32 @@ class LocalMCPServer:
             if act == "rollback":
                 return txm.rollback(transaction_id=str(args["transaction_id"]))
             raise ValueError(f"Unsupported resource tx action: {act}")
+        if name == "astron_browser_use_snapshot":
+            from astronverse.browser.browser_use_snapshot import BrowserUseBridge
+
+            sid = str(args.get("session_id") or "")
+            page_eval = self._browser_manager.get(sid).page if (sid and self._browser_manager is not None) else None
+            return BrowserUseBridge.capture_accessibility_snapshot(
+                session_id="" if page_eval is not None else sid,
+                max_elements=int(args.get("max_elements", 150)),
+                page_or_evaluator=page_eval,
+            )
+        if name == "astron_browser_use_act":
+            from astronverse.browser.browser_use_snapshot import BrowserUseBridge
+
+            sid = str(args.get("session_id") or "")
+            page_eval = self._browser_manager.get(sid).page if (sid and self._browser_manager is not None) else None
+            return BrowserUseBridge.act_on_element_ref(
+                ref_id=str(args["ref_id"]),
+                action=str(args.get("action") or "click"),
+                value=str(args.get("value") or ""),
+                session_id="" if page_eval is not None else sid,
+                page_or_evaluator=page_eval,
+            )
+        if name == "astron_robot_health":
+            from astronverse.runner.enterprise_ops import collect_robot_health_telemetry
+
+            return collect_robot_health_telemetry(warn_mem_mb=float(args.get("warn_mem_mb", 1500.0)))
         raise ValueError(f"Unknown tool: {name}")
 
     def handle_jsonrpc(self, message: dict[str, Any]) -> dict[str, Any] | None:

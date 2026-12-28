@@ -326,3 +326,15 @@ atomic:
     icon: click-image
     path:
     - /atomicTree/cv
+  CvAnchorExt.locate_anchor_with_offset:
+    comment: "在远程桌面/Citrix 截图中通过图像模板匹配定位锚点并计算相对偏移点击坐标"
+    title: CV 锚点相对偏移定位
+    icon: click-image
+    path:
+    - /atomicTree/cv
+  CvAnchorExt.find_all_template_anchors:
+    comment: "使用非极大值抑制（NMS）批量查找截图中所有匹配指定图像模板的坐标位置"
+    title: 批量图像模板锚点匹配
+    icon: click-image
+    path:
+    - /atomicTree/cv

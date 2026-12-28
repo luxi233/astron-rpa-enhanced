@@ -522,3 +522,18 @@ atomic:
     comment: 自动识别 Windows、银河麒麟、统信 UOS、CPU 架构、显示协议与 WPS/LibreOffice 环境
     icon: file-info
     path: *id001
+  ComSerialExt.com_invoke:
+    title: 通用 COM/ActiveX 动态调用
+    comment: 按 ProgID 动态实例化或附着 Windows COM 对象并调用方法或读写属性（适用金蝶/用友/AutoCAD/Outlook）
+    icon: cmd-command
+    path: *id001
+  ComSerialExt.list_serial_ports:
+    title: 枚举工业串口设备列表
+    comment: 列出本机可用的 RS-232 / USB-COM 串行端口及硬件描述信息
+    icon: cmd-command
+    path: *id001
+  ComSerialExt.serial_exchange:
+    title: 工业串口（RS-232）指令读写
+    comment: 向串口设备（扫码枪、电子秤、PLC、传感器）发送文本或十六进制指令并读取响应数据
+    icon: cmd-command
+    path: *id001
