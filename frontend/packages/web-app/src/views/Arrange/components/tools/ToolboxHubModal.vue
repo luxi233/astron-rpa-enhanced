@@ -20,6 +20,12 @@ const magicCode = ref('')
 const magicSafe = ref<boolean | null>(null)
 const reviewReport = ref('')
 const flowSchemaJson = ref('')
+const customInstrName = ref('normalize_cn_phone')
+const customInstrTitle = ref('规范化中国手机号')
+const customInstrBody = ref('return str(text).strip().replace("-", "").replace(" ", "")')
+const customInstructions = ref<any[]>([])
+const pendingPerm = ref<any>(null)
+const phase7Output = ref('')
 
 // Tab 2: Triggers (IM Long-Connection, File Watch, Email Arrival, Webhook) & PiP
 const webhooks = ref<any[]>([])
@@ -78,6 +84,12 @@ const dtPreviewData = ref<any>(null)
 const dtEditRow = ref(0)
 const dtEditCol = ref(0)
 const dtEditVal = ref('')
+const activeLocks = ref<any[]>([])
+const lockKeyInput = ref('excel_daily_report')
+const lockOwnerInput = ref('flow_main')
+const mustRunSchedId = ref('daily_finance_0800')
+const subflowTargetId = ref('')
+const thinkingMsg = ref('')
 
 // Tab 5: Built-in Browser & Mobile Visual Element Picker
 const browserInfo = ref<any>(null)
@@ -145,9 +157,10 @@ async function handleGenerateMagic() {
 async function handleRunFlowReview() {
   loading.value = true
   try {
-    const [revRes, schemaRes] = await Promise.allSettled([
+    const [revRes, schemaRes, ciRes] = await Promise.allSettled([
       axios.post(apiUrl('/scheduler/local-api/v1/copilot/review'), { project_id: currentPid() }),
       axios.post(apiUrl('/scheduler/local-api/v1/flows/schema'), {}),
+      axios.get(apiUrl('/scheduler/local-api/v1/custom-instructions/list')),
     ])
     if (revRes.status === 'fulfilled') {
       reviewReport.value = JSON.stringify(revRes.value.data, null, 2)
@@ -155,12 +168,91 @@ async function handleRunFlowReview() {
     if (schemaRes.status === 'fulfilled') {
       flowSchemaJson.value = JSON.stringify(schemaRes.value.data?.schema || schemaRes.value.data, null, 2).slice(0, 600)
     }
+    if (ciRes.status === 'fulfilled') {
+      customInstructions.value = ciRes.value.data?.instructions || []
+    }
   }
   catch (e: any) {
     reviewReport.value = e?.response?.data?.detail || '体检服务暂未就绪'
   }
   finally {
     loading.value = false
+  }
+}
+
+async function handleCreateCustomInstruction() {
+  try {
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/custom-instructions/create'), {
+      name: customInstrName.value.trim(),
+      title: customInstrTitle.value.trim() || customInstrName.value.trim(),
+      description: customInstrTitle.value.trim(),
+      params: [{ name: 'text', type: 'Str', required: true }],
+      body_code: customInstrBody.value,
+    })
+    phase7Output.value = JSON.stringify(res.data?.instruction || res.data, null, 2)
+    message.success('自定义 Python 原子指令已通过 AST 审计并热注册')
+    const listRes = await axios.get(apiUrl('/scheduler/local-api/v1/custom-instructions/list'))
+    customInstructions.value = listRes.data?.instructions || []
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '生成自定义指令失败')
+  }
+}
+
+async function handleDemoPermissionAndCompact() {
+  try {
+    const reqRes = await axios.post(apiUrl('/scheduler/local-api/v1/agent/permission/request'), {
+      session_id: 'studio_ui',
+      tool_name: 'astron_local_run',
+      action: 'execute',
+      risk_level: 'high',
+      description: '运行高风险财务提交脚本',
+    })
+    pendingPerm.value = reqRes.data
+    const compRes = await axios.post(apiUrl('/scheduler/local-api/v1/agent/history/compact'), {
+      messages: [
+        { role: 'user', content: '执行 invoice_flow 处理 {{order_list}}' },
+        { role: 'assistant', content: '已完成初始化' },
+      ],
+      keep_recent: 1,
+    })
+    phase7Output.value = JSON.stringify({ permission: reqRes.data, compacted: compRes.data }, null, 2)
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '权限/摘要演练失败')
+  }
+}
+
+async function handleDecidePermission(decision: string) {
+  if (!pendingPerm.value?.permission_id) return
+  try {
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/agent/permission/decide'), {
+      permission_id: pendingPerm.value.permission_id,
+      decision,
+    })
+    pendingPerm.value = null
+    phase7Output.value = JSON.stringify(res.data, null, 2)
+    message.success(`已执行审批决策：${decision}`)
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '审批提交失败')
+  }
+}
+
+async function handleTestElementHeal() {
+  try {
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/elements/heal'), {
+      element_info: { tag: 'button', text: '提交订单', role: 'button', classes: 'btn-primary' },
+      candidates: [
+        { tag: 'button', text: '取消', role: 'button', css_selector: '#cancel' },
+        { tag: 'button', text: '提交订单', role: 'button', classes: 'btn-primary new-v2', css_selector: '#submit-v2' },
+      ],
+    })
+    phase7Output.value = JSON.stringify(res.data, null, 2)
+    message.success(`元素自愈匹配：${res.data?.healed_selector || '未命中'} (${res.data?.best_score})`)
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '元素自愈测试失败')
   }
 }
 
@@ -511,10 +603,11 @@ async function exportBuiltinSkills() {
 // --- Tab 4: History, HITL, UV/MCP, Ops ---
 async function loadHistoryAndOps() {
   try {
-    const [hRes, uvRes, arRes] = await Promise.allSettled([
+    const [hRes, uvRes, arRes, lkRes] = await Promise.allSettled([
       axios.post(apiUrl('/scheduler/local-api/v1/executions/history'), { limit: 30 }),
       axios.get(apiUrl('/scheduler/local-api/v1/runtime/uv/status')),
       axios.get(apiUrl('/scheduler/local-api/v1/system/autorun/status')),
+      axios.get(apiUrl('/scheduler/local-api/v1/locks/list')),
     ])
     if (hRes.status === 'fulfilled') execHistory.value = hRes.value.data?.executions || []
     if (uvRes.status === 'fulfilled') uvStatus.value = uvRes.value.data?.runtime || uvRes.value.data || null
@@ -522,6 +615,7 @@ async function loadHistoryAndOps() {
       autorunStatus.value = arRes.value.data || null
       autorunBootFlows.value = (arRes.value.data?.boot_flows || []).join(',')
     }
+    if (lkRes.status === 'fulfilled') activeLocks.value = lkRes.value.data?.locks || []
   }
   catch {
     // ignore
@@ -751,6 +845,63 @@ async function handlePreviewOrEditTable(doSave: boolean) {
   }
 }
 
+async function handleLockAction(acquireFlag: boolean) {
+  const ep = acquireFlag ? '/scheduler/local-api/v1/locks/acquire' : '/scheduler/local-api/v1/locks/unlock'
+  try {
+    const res = await axios.post(apiUrl(ep), {
+      resource_key: lockKeyInput.value.trim(),
+      owner_id: lockOwnerInput.value.trim() || 'studio',
+      ttl_seconds: 120,
+    })
+    opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+    await loadHistoryAndOps()
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '资源锁操作失败')
+  }
+}
+
+async function handleMustRunCatchup() {
+  const pid = currentPid() || 'demo_flow'
+  try {
+    await axios.post(apiUrl('/scheduler/local-api/v1/schedules/must-run/upsert'), {
+      schedule_id: mustRunSchedId.value.trim() || 'must_run_default',
+      flow_id: pid,
+      must_run: true,
+      next_due_at: Math.floor(Date.now() / 1000) - 120,
+    })
+    const evalRes = await axios.post(apiUrl('/scheduler/local-api/v1/schedules/must-run/evaluate'), {
+      mark_dispatched: false,
+    })
+    opsDiagnosticOutput.value = JSON.stringify(evalRes.data, null, 2)
+    message.success(`检出 ${evalRes.data?.catchup_count || 0} 条错过必跑任务`)
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '错过必跑评估失败')
+  }
+}
+
+async function handleSubWorkflowAndThinking() {
+  const target = subflowTargetId.value.trim() || currentPid() || 'demo_subflow'
+  try {
+    const [wfRes, _push] = await Promise.all([
+      axios.post(apiUrl('/scheduler/local-api/v1/workflows/call'), { flow_id: target, dry_run: true }),
+      axios.post(apiUrl('/scheduler/local-api/v1/executions/thinking/push'), {
+        execution_id: target,
+        stage: 'subflow',
+        message: thinkingMsg.value.trim() || `调用子流程 ${target}`,
+        progress_pct: 80,
+      }),
+    ])
+    const readRes = await axios.post(apiUrl('/scheduler/local-api/v1/executions/thinking/read'), { execution_id: target })
+    opsDiagnosticOutput.value = JSON.stringify({ workflow_call: wfRes.data, thinking: readRes.data }, null, 2)
+    message.success('子流程预演与实时思考流已更新')
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '子流程调用失败')
+  }
+}
+
 // --- Tab 5: Browser & Mobile ---
 async function loadBrowserAndMobile() {
   try {
@@ -947,6 +1098,26 @@ watch(open, (v) => {
           </div>
           <a-textarea v-if="reviewReport" :value="reviewReport" :rows="6" readonly class="font-mono text-xs" />
           <a-textarea v-if="flowSchemaJson" :value="flowSchemaJson" :rows="3" readonly class="font-mono text-xs" />
+
+          <a-divider class="my-1" />
+          <div class="p-2 border rounded flex flex-col gap-1.5 text-xs">
+            <div class="font-medium">AI 自定义指令热注册 / 分级权限审批 / 元素指纹自愈（已注册 {{ customInstructions.length }} 条）</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <a-input v-model:value="customInstrName" size="small" placeholder="函数名 snake_case" />
+              <a-input v-model:value="customInstrTitle" size="small" placeholder="中文指令标题" />
+              <a-button size="small" type="primary" @click="handleCreateCustomInstruction">生成并热注册指令</a-button>
+            </div>
+            <a-input v-model:value="customInstrBody" size="small" placeholder="Python 函数体（经 AST 安全审计）" />
+            <div class="flex gap-1.5">
+              <a-button size="small" @click="handleDemoPermissionAndCompact">权限审批 & 对话压缩演练</a-button>
+              <a-button size="small" @click="handleTestElementHeal">测试元素指纹自愈</a-button>
+              <template v-if="pendingPerm?.permission_id">
+                <a-button size="small" type="primary" @click="handleDecidePermission('allow_session')">本会话放行</a-button>
+                <a-button size="small" danger @click="handleDecidePermission('deny')">拒绝</a-button>
+              </template>
+            </div>
+            <a-textarea v-if="phase7Output" :value="phase7Output" :rows="3" readonly class="font-mono text-xs" />
+          </div>
         </div>
       </a-tab-pane>
 
@@ -1220,6 +1391,27 @@ watch(open, (v) => {
               </div>
               <div class="text-gray-500">
                 表头：{{ (dtPreviewData.headers || []).join(' | ') }}（共 {{ dtPreviewData.total_rows }} 行）
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="p-2 border rounded flex flex-col gap-1.5">
+              <div class="font-medium">并发独占资源互斥锁（活跃锁 {{ activeLocks.length }} 个）</div>
+              <div class="flex gap-1">
+                <a-input v-model:value="lockKeyInput" size="small" placeholder="资源键 (如 excel_report)" />
+                <a-input v-model:value="lockOwnerInput" size="small" style="width: 90px" placeholder="持有者" />
+                <a-button size="small" type="primary" @click="handleLockAction(true)">加锁</a-button>
+                <a-button size="small" @click="handleLockAction(false)">解锁</a-button>
+              </div>
+            </div>
+            <div class="p-2 border rounded flex flex-col gap-1.5">
+              <div class="font-medium">错过必跑补跑 / 子流程调用 & 思考流</div>
+              <div class="flex gap-1">
+                <a-input v-model:value="mustRunSchedId" size="small" placeholder="计划 ID" />
+                <a-button size="small" @click="handleMustRunCatchup">补跑巡检</a-button>
+                <a-input v-model:value="subflowTargetId" size="small" placeholder="子流程 ID" />
+                <a-button size="small" type="primary" @click="handleSubWorkflowAndThinking">子流程/思考流</a-button>
               </div>
             </div>
           </div>

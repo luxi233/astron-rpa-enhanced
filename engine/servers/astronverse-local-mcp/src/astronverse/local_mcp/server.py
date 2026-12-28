@@ -10,6 +10,10 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from astronverse.local_mcp.agent_governance import (
+    compact_conversation_history,
+    create_custom_python_instruction,
+)
 from astronverse.local_mcp.approval_policy import (
     ApprovalDecision,
     BoundedOutputCapture,
@@ -656,6 +660,62 @@ def _tool_defs() -> list[dict[str, Any]]:
                 "required": ["prev_run", "curr_run"],
             },
         },
+        {
+            "name": "astron_element_heal",
+            "description": "Compute a multi-attribute UI element fingerprint or self-heal a broken selector by scoring candidate DOM/desktop nodes.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "element_info": {"type": "object"},
+                    "fingerprint": {"type": "object"},
+                    "candidates": {"type": "array", "items": {"type": "object"}},
+                    "min_score": {"type": "number", "default": 0.55},
+                },
+            },
+        },
+        {
+            "name": "astron_custom_instruction_create",
+            "description": "AST-audit, scaffold, and hot-register a custom Python @atomicMg.atomic instruction in the local workspace.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string"},
+                    "title": {"type": "string"},
+                    "description": {"type": "string"},
+                    "params": {"type": "array", "items": {"type": "object"}},
+                    "body_code": {"type": "string"},
+                    "output_name": {"type": "string", "default": "result"},
+                    "workspace_dir": {"type": "string"},
+                },
+                "required": ["name", "title", "description", "body_code"],
+            },
+        },
+        {
+            "name": "astron_history_compact",
+            "description": "Compact long AI conversation history into a fact-preserving summary (flow IDs, variables, errors) while keeping recent turns.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "messages": {"type": "array", "items": {"type": "object"}},
+                    "keep_recent": {"type": "integer", "default": 6},
+                    "max_summary_chars": {"type": "integer", "default": 2000},
+                },
+                "required": ["messages"],
+            },
+        },
+        {
+            "name": "astron_resource_lock",
+            "description": "Acquire, release, or list SQLite-backed named resource mutex locks to prevent concurrent RPA collisions.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["acquire", "unlock", "list"], "default": "list"},
+                    "resource_key": {"type": "string"},
+                    "owner_id": {"type": "string"},
+                    "ttl_seconds": {"type": "number", "default": 60.0},
+                },
+            },
+        },
     ]
 
 
@@ -1228,6 +1288,61 @@ class LocalMCPServer:
                 prev_run=dict(args.get("prev_run") or {}),
                 curr_run=dict(args.get("curr_run") or {}),
             )
+        if name == "astron_element_heal":
+            from astronverse.browser.element_healer import ElementHealer
+
+            if args.get("candidates") is not None:
+                fp = args.get("fingerprint") or ElementHealer.make_element_fingerprint(
+                    element_info=dict(args.get("element_info") or {})
+                )
+                return ElementHealer.heal_element_selector(
+                    fingerprint=dict(fp),
+                    candidates=list(args.get("candidates") or []),
+                    min_score=float(args.get("min_score", 0.55)),
+                )
+            return ElementHealer.make_element_fingerprint(element_info=dict(args.get("element_info") or {}))
+        if name == "astron_custom_instruction_create":
+            ws = args.get("workspace_dir") or (
+                str(self._flow_repo.root_dir.parent) if self._flow_repo is not None else str(Path.home() / ".astron-rpa")
+            )
+            return create_custom_python_instruction(
+                workspace_dir=ws,
+                name=str(args["name"]),
+                title=str(args["title"]),
+                description=str(args["description"]),
+                params=list(args.get("params") or []),
+                body_code=str(args["body_code"]),
+                output_name=str(args.get("output_name") or "result"),
+            )
+        if name == "astron_history_compact":
+            return compact_conversation_history(
+                messages=list(args.get("messages") or []),
+                keep_recent=int(args.get("keep_recent", 6)),
+                max_summary_chars=int(args.get("max_summary_chars", 2000)),
+            )
+        if name == "astron_resource_lock":
+            from astronverse.runner.orchestration_ops import ResourceMutexManager
+
+            ws_root = (
+                self._flow_repo.root_dir.parent
+                if self._flow_repo is not None
+                else (Path.home() / ".astron-rpa")
+            )
+            mgr = ResourceMutexManager(ws_root / "resource_locks.sqlite3")
+            act = str(args.get("action") or "list").strip().lower()
+            if act == "acquire":
+                return mgr.acquire(
+                    resource_key=str(args.get("resource_key") or ""),
+                    owner_id=str(args.get("owner_id") or "mcp_agent"),
+                    ttl_seconds=float(args.get("ttl_seconds", 60.0)),
+                )
+            if act == "unlock":
+                return mgr.unlock(
+                    resource_key=str(args.get("resource_key") or ""),
+                    owner_id=str(args.get("owner_id") or ""),
+                )
+            locks = mgr.list_locks()
+            return {"count": len(locks), "locks": locks}
         raise ValueError(f"Unknown tool: {name}")
 
     def handle_jsonrpc(self, message: dict[str, Any]) -> dict[str, Any] | None:

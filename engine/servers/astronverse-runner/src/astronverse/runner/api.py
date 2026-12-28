@@ -8,6 +8,12 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Annotated, Any
 
+from astronverse.local_mcp.agent_governance import (
+    SessionPermissionManager,
+    compact_conversation_history,
+    create_custom_python_instruction,
+    list_custom_python_instructions,
+)
 from astronverse.local_mcp.catalog import AtomicCatalog, AtomicCatalogBuilder
 from astronverse.local_mcp.flow_schema import FlowSpec
 from astronverse.local_mcp.server import LocalMCPServer, create_mcp_router
@@ -27,6 +33,12 @@ from astronverse.runner.offline_store import (
     OfflineWorkspaceStore,
     extract_mapped_params,
     verify_webhook_signature,
+)
+from astronverse.runner.orchestration_ops import (
+    MissedScheduleCatchupEngine,
+    ResourceMutexManager,
+    SubWorkflowCaller,
+    ThinkingLogStream,
 )
 from astronverse.runner.packager import (
     build_standalone_exe_bundle,
@@ -1271,6 +1283,210 @@ def create_local_api_router(
             )
         except (FileNotFoundError, ValueError) as exc:
             raise HTTPException(status_code=400, detail=str(exc))
+
+    mutex_mgr = ResourceMutexManager(sys_root / "resource_locks.sqlite3")
+    catchup_engine = MissedScheduleCatchupEngine(sys_root / "must_run_schedules.sqlite3")
+    thinking_stream = ThinkingLogStream()
+    permission_mgr = SessionPermissionManager()
+
+    def _run_subworkflow(fid: str, params: dict[str, Any]) -> dict[str, Any]:
+        rec = manager.start(
+            flow_id=fid,
+            init_params=params,
+            wait=True,
+            timeout_seconds=120.0,
+            trigger_type="workflow_call",
+            trigger_name=fid,
+        )
+        return rec.to_dict()
+
+    subworkflow_caller = SubWorkflowCaller(_run_subworkflow)
+
+    @router.post("/locks/acquire")
+    def locks_acquire(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return mutex_mgr.acquire(
+                resource_key=str(payload.get("resource_key") or ""),
+                owner_id=str(payload.get("owner_id") or ""),
+                ttl_seconds=float(payload.get("ttl_seconds", 60.0) or 60.0),
+                metadata=payload.get("metadata"),
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/locks/unlock")
+    def locks_unlock(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        return mutex_mgr.unlock(
+            resource_key=str(payload.get("resource_key") or ""),
+            owner_id=str(payload.get("owner_id") or ""),
+            force=bool(payload.get("force", False)),
+        )
+
+    @router.get("/locks/list")
+    def locks_list() -> dict[str, Any]:
+        items = mutex_mgr.list_locks()
+        return {"ok": True, "count": len(items), "locks": items}
+
+    @router.post("/schedules/must-run/upsert")
+    def schedules_must_run_upsert(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        import time as _time
+
+        try:
+            sched = catchup_engine.upsert_schedule(
+                schedule_id=str(payload.get("schedule_id") or ""),
+                flow_id=str(payload.get("flow_id") or ""),
+                next_due_at=float(payload.get("next_due_at") or _time.time()),
+                interval_minutes=int(payload.get("interval_minutes", 60) or 60),
+                must_run=bool(payload.get("must_run", True)),
+                catchup_window_minutes=int(payload.get("catchup_window_minutes", 720) or 720),
+                name=str(payload.get("name") or ""),
+                enabled=bool(payload.get("enabled", True)),
+            )
+            return {"ok": True, "schedule": sched}
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/schedules/must-run/evaluate")
+    def schedules_must_run_evaluate(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        return {
+            "ok": True,
+            **catchup_engine.evaluate_missed_runs(
+                now=payload.get("now"),
+                mark_dispatched=bool(payload.get("mark_dispatched", True)),
+            ),
+        }
+
+    @router.post("/workflows/call")
+    def workflows_call(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            if bool(payload.get("dry_run", False)):
+                dry_caller = SubWorkflowCaller(lambda fid, p: {"flow_id": fid, "echo": p})
+                return dry_caller.call(
+                    flow_id=str(payload.get("flow_id") or ""),
+                    init_params=payload.get("init_params"),
+                    return_params=payload.get("return_params"),
+                    call_stack=payload.get("call_stack"),
+                )
+            return subworkflow_caller.call(
+                flow_id=str(payload.get("flow_id") or ""),
+                init_params=payload.get("init_params"),
+                return_params=payload.get("return_params"),
+                call_stack=payload.get("call_stack"),
+            )
+        except (ValueError, FileNotFoundError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/executions/thinking/push")
+    def executions_thinking_push(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        ev = thinking_stream.push(
+            execution_id=str(payload.get("execution_id") or "default"),
+            stage=str(payload.get("stage") or "step"),
+            message=str(payload.get("message") or ""),
+            progress_pct=payload.get("progress_pct"),
+            metadata=payload.get("metadata"),
+        )
+        return {"ok": True, "event": ev}
+
+    @router.post("/executions/thinking/read")
+    def executions_thinking_read(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        return {
+            "ok": True,
+            **thinking_stream.read(
+                execution_id=str(payload.get("execution_id") or "default"),
+                since_seq=int(payload.get("since_seq", 0) or 0),
+            ),
+        }
+
+    @router.post("/custom-instructions/create")
+    def custom_instructions_create(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return create_custom_python_instruction(
+                workspace_dir=sys_root,
+                name=str(payload.get("name") or ""),
+                title=str(payload.get("title") or ""),
+                description=str(payload.get("description") or ""),
+                params=list(payload.get("params") or []),
+                body_code=str(payload.get("body_code") or "return None"),
+                output_name=str(payload.get("output_name") or "result"),
+                overwrite=bool(payload.get("overwrite", True)),
+            )
+        except (ValueError, FileExistsError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.get("/custom-instructions/list")
+    def custom_instructions_list() -> dict[str, Any]:
+        items = list_custom_python_instructions(sys_root)
+        return {"ok": True, "count": len(items), "instructions": items}
+
+    @router.post("/agent/permission/request")
+    def agent_permission_request(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        if payload.get("set_auto_approve") is not None:
+            return {
+                "ok": True,
+                **permission_mgr.set_auto_approve(
+                    session_id=str(payload.get("session_id") or "default"),
+                    enabled=bool(payload.get("set_auto_approve")),
+                ),
+            }
+        return {
+            "ok": True,
+            **permission_mgr.request_permission(
+                session_id=str(payload.get("session_id") or "default"),
+                tool_name=str(payload.get("tool_name") or ""),
+                action=str(payload.get("action") or "execute"),
+                risk_level=str(payload.get("risk_level") or "medium"),
+                path_or_scope=str(payload.get("path_or_scope") or ""),
+                params=payload.get("params"),
+                description=str(payload.get("description") or ""),
+            ),
+        }
+
+    @router.post("/agent/permission/decide")
+    def agent_permission_decide(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return {
+                "ok": True,
+                **permission_mgr.decide(
+                    permission_id=str(payload.get("permission_id") or ""),
+                    decision=str(payload.get("decision") or ""),
+                ),
+            }
+        except (KeyError, ValueError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/agent/history/compact")
+    def agent_history_compact(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        return {
+            "ok": True,
+            **compact_conversation_history(
+                messages=list(payload.get("messages") or []),
+                keep_recent=int(payload.get("keep_recent", 6) or 6),
+                max_summary_chars=int(payload.get("max_summary_chars", 2000) or 2000),
+            ),
+        }
+
+    @router.post("/elements/heal")
+    def elements_heal(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.browser.element_healer import ElementHealer
+
+        if payload.get("candidates") is not None:
+            fp = payload.get("fingerprint") or ElementHealer.make_element_fingerprint(
+                element_info=dict(payload.get("element_info") or {})
+            )
+            return {
+                "ok": True,
+                **ElementHealer.heal_element_selector(
+                    fingerprint=dict(fp),
+                    candidates=list(payload.get("candidates") or []),
+                    min_score=float(payload.get("min_score", 0.55) or 0.55),
+                ),
+            }
+        return {
+            "ok": True,
+            "fingerprint": ElementHealer.make_element_fingerprint(
+                element_info=dict(payload.get("element_info") or {})
+            ),
+        }
 
     @router.get("/pip/status")
     def pip_status() -> dict[str, Any]:

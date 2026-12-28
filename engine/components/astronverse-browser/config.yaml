@@ -839,3 +839,13 @@ atomic:
     comment: 遍历当前网页的全部同源及跨域嵌套 iframe，返回层级深度与来源信息辅助精准定位
     icon: click-element-web
     path: *id001
+  ElementHealer.make_element_fingerprint:
+    title: 生成 UI 元素多维特征指纹
+    comment: 提取网页或桌面元素的标签、ID、名称、文本、邻近标签与位置生成抗改版结构指纹
+    icon: click-element-web
+    path: *id001
+  ElementHealer.heal_element_selector:
+    title: 元素选择器相似度自愈匹配
+    comment: 原选择器因页面改版失效时，依据历史元素指纹对候选元素加权打分并自动修复定位
+    icon: click-element-web
+    path: *id001
