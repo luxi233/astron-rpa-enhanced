@@ -91,6 +91,19 @@ class ErrorEnvelope:
             details={"exception_type": name},
         )
 
+    @classmethod
+    def from_exception_friendly(cls, exc: Exception, *, lang: str = "zh_CN") -> dict[str, Any]:
+        """Build an ErrorEnvelope enriched with plain-language diagnosis via ErrorTranslator."""
+        from astronverse.runner.error_translator import ErrorTranslator
+
+        base = cls.from_exception(exc)
+        tr = ErrorTranslator.translate(f"{exc.__class__.__name__}: {exc}", lang=lang)
+        base["friendly_message"] = tr["friendly_message"]
+        if tr["matched"]:
+            base["remediation"] = tr["remediation"]
+            base["retryable"] = bool(base["retryable"] or tr["retryable"])
+        return base
+
 
 class CanonicalTurnLedger:
     """Immutable SQLite-backed Agent/Flow turn ledger supporting reasoning timelines and cancellation."""

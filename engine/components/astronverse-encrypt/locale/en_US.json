@@ -203,5 +203,14 @@
   },
   "UrlCodecExt.url_decode": {
     "title": "URL Decode"
+  },
+  "GmCryptoExt.sm2_generate_keypair": {
+    "title": "Generate SM2 Keypair (GB/T 32918)"
+  },
+  "GmCryptoExt.sm2_sign": {
+    "title": "Sign Message with SM2 (SM3)"
+  },
+  "GmCryptoExt.sm2_verify": {
+    "title": "Verify SM2 Signature"
   }
 }

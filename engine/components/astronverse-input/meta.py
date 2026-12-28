@@ -9,6 +9,7 @@ from astronverse.baseline.config.config import load_config
 from astronverse.input.gui_key import GuiKeyBoard
 from astronverse.input.gui_mouse import GuiMouse
 from astronverse.input.human_motion_ext import HumanMotionExt
+from astronverse.input.input_method_ext import InputMethodExt
 from astronverse.input.slider_ext import SliderExt
 
 LANGS = ("zh_CN", "en_US")
@@ -21,6 +22,7 @@ if __name__ == "__main__":
     atomicMg.register(GuiMouse, group_key="Gui", version=version)
     atomicMg.register(SliderExt, version=version)
     atomicMg.register(HumanMotionExt, version=version)
+    atomicMg.register(InputMethodExt, version=version)
     atomicMg.meta()
 
     base_meta: dict = json.loads(pathlib.Path("meta.json").read_text(encoding="utf-8"))

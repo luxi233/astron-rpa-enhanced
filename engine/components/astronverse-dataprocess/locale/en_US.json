@@ -1913,5 +1913,17 @@
   },
   "OoxmlValidatorExt.repair_ooxml_archive": {
     "title": "Repair OOXML Dangling Relationships"
+  },
+  "TradingCalendarExt.is_trading_day": {
+    "title": "Check Financial/Securities Trading Day"
+  },
+  "TradingCalendarExt.get_offset_trading_day": {
+    "title": "Get T+N / T-N Offset Trading Day"
+  },
+  "TradingCalendarExt.count_trading_days": {
+    "title": "Count Trading Days in Date Range"
+  },
+  "TradingCalendarExt.get_n_special_days_later": {
+    "title": "Get N-th Custom Special Day"
   }
 }

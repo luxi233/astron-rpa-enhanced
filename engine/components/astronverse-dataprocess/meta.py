@@ -23,6 +23,7 @@ from astronverse.dataprocess.query_ini_cron_ext import DataToolsExt
 from astronverse.dataprocess.string import StringProcess
 from astronverse.dataprocess.text_ext import TextExt
 from astronverse.dataprocess.time import TimeProcess
+from astronverse.dataprocess.trading_calendar_ext import TradingCalendarExt
 from astronverse.dataprocess.translate_ext import TranslateExt
 
 LANGS = ("zh_CN", "en_US")
@@ -40,6 +41,7 @@ if __name__ == "__main__":
     atomicMg.register(TimeProcess, version=version)
     atomicMg.register(DataFrameExt, version=version)
     atomicMg.register(DateTimeExt, version=version)
+    atomicMg.register(TradingCalendarExt, version=version)
     atomicMg.register(DictExt, version=version)
     atomicMg.register(ListExt, version=version)
     atomicMg.register(TextExt, version=version)

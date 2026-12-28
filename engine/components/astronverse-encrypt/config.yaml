@@ -55,3 +55,21 @@ atomic:
     icon: symmetric-decrypt
     path:
     - /atomicTree/os/encrypt
+  GmCryptoExt.sm2_generate_keypair:
+    title: 生成国密 SM2 密钥对
+    comment: 按 GB/T 32918 标准生成 sm2p256v1 椭圆曲线十六进制公钥与私钥
+    icon: symmetric-encrypt
+    path:
+    - /atomicTree/os/encrypt
+  GmCryptoExt.sm2_sign:
+    title: 国密 SM2 数字签名
+    comment: 使用国密 SM2 私钥结合 SM3 ZA 预处理对消息生成 128 位十六进制签名
+    icon: sha-encrypt
+    path:
+    - /atomicTree/os/encrypt
+  GmCryptoExt.sm2_verify:
+    title: 国密 SM2 签名验签
+    comment: 使用国密 SM2 公钥校验消息与十六进制数字签名是否合法一致
+    icon: sha-encrypt
+    path:
+    - /atomicTree/os/encrypt

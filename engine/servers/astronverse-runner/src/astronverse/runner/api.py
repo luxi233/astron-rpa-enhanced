@@ -3354,6 +3354,104 @@ def create_local_api_router(
         except Exception as exc:
             raise HTTPException(status_code=400, detail=str(exc))
 
+    # ── Phase 26: Financial Trading Calendar, SM2 Crypto, Input Method Switcher, Error Translator & OSD Banner ──
+    @router.post("/finance/trading-calendar")
+    def finance_trading_calendar(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.dataprocess.trading_calendar_ext import TradingCalendarExt
+
+        action = str(payload.get("action") or "is_trading_day").strip().lower()
+        try:
+            if action == "offset":
+                return TradingCalendarExt.get_offset_trading_day(
+                    date_value=str(payload.get("date_value") or ""),
+                    offset_days=int(payload.get("offset_days", 1)),
+                    market=str(payload.get("market") or "CN_A"),
+                    extra_holidays=payload.get("extra_holidays"),
+                    extra_workdays=payload.get("extra_workdays"),
+                )
+            if action == "count":
+                return TradingCalendarExt.count_trading_days(
+                    start_date=str(payload.get("start_date") or ""),
+                    end_date=str(payload.get("end_date") or ""),
+                    market=str(payload.get("market") or "CN_A"),
+                    extra_holidays=payload.get("extra_holidays"),
+                    extra_workdays=payload.get("extra_workdays"),
+                )
+            if action == "special":
+                return TradingCalendarExt.get_n_special_days_later(
+                    date_value=str(payload.get("date_value") or ""),
+                    special_days=payload.get("special_days") or [],
+                    n=int(payload.get("n", 1)),
+                )
+            return TradingCalendarExt.is_trading_day(
+                date_value=str(payload.get("date_value") or ""),
+                market=str(payload.get("market") or "CN_A"),
+                extra_holidays=payload.get("extra_holidays"),
+                extra_workdays=payload.get("extra_workdays"),
+            )
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/crypto/sm2")
+    def crypto_sm2_ops(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.encrypt.gm_crypto_ext import GmCryptoExt
+
+        action = str(payload.get("action") or "keygen").strip().lower()
+        try:
+            if action == "sign":
+                return GmCryptoExt.sm2_sign(
+                    message=str(payload.get("message") or ""),
+                    private_key_hex=str(payload.get("private_key_hex") or ""),
+                    user_id=str(payload.get("user_id") or "1234567812345678"),
+                )
+            if action == "verify":
+                return GmCryptoExt.sm2_verify(
+                    message=str(payload.get("message") or ""),
+                    signature_hex=str(payload.get("signature_hex") or ""),
+                    public_key_hex=str(payload.get("public_key_hex") or ""),
+                    user_id=str(payload.get("user_id") or "1234567812345678"),
+                )
+            return GmCryptoExt.sm2_generate_keypair()
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/input/ime")
+    def input_ime_ops(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.input.input_method_ext import InputMethodExt
+
+        action = str(payload.get("action") or "current").strip().lower()
+        if action == "list":
+            return InputMethodExt.list_input_methods()
+        if action == "switch_english":
+            return InputMethodExt.switch_to_english_ime(layout_id=str(payload.get("layout_id") or "00000409"))
+        return InputMethodExt.get_current_input_method()
+
+    @router.post("/diagnostics/translate-error")
+    def diagnostics_translate_error(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.runner.error_translator import ErrorTranslator
+
+        return ErrorTranslator.translate(
+            str(payload.get("error_text") or ""),
+            lang=str(payload.get("lang") or "zh_CN"),
+        )
+
+    @router.post("/runtime/status-banner")
+    def runtime_status_banner(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        from astronverse.runner.error_translator import StatusBannerState
+
+        action = str(payload.get("action") or "get").strip().lower()
+        if action == "update":
+            return StatusBannerState.update(
+                title=str(payload.get("title") or ""),
+                subtitle=str(payload.get("subtitle") or ""),
+                level=str(payload.get("level") or "info"),
+                progress_pct=payload.get("progress_pct"),
+                visible=bool(payload.get("visible", True)),
+            )
+        if action == "clear":
+            return StatusBannerState.clear()
+        return StatusBannerState.get()
+
     if mcp_server is not None:
         gateway = LocalRobotAgentGateway(mcp_server=mcp_server, manager=manager, repo=repo, sandbox=sandbox)
         router.include_router(create_robot_agent_router(gateway), prefix="/agent", tags=["robot-agent"])

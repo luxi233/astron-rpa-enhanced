@@ -1913,5 +1913,17 @@
   },
   "OoxmlValidatorExt.repair_ooxml_archive": {
     "title": "OOXML 文档悬空关系自动修复"
+  },
+  "TradingCalendarExt.is_trading_day": {
+    "title": "判断是否金融/证券交易日"
+  },
+  "TradingCalendarExt.get_offset_trading_day": {
+    "title": "推算前后第 N 个交易日(T+N/T-N)"
+  },
+  "TradingCalendarExt.count_trading_days": {
+    "title": "统计区间有效交易日数"
+  },
+  "TradingCalendarExt.get_n_special_days_later": {
+    "title": "推算第 N 个自定义特殊日"
   }
 }

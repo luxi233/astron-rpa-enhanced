@@ -2256,6 +2256,44 @@ async function handlePhase24Action(action: 'kb_search' | 'kb_list' | 'turns_list
   }
 }
 
+// --- Phase 26: Financial Trading Calendar, SM2 Crypto, IME Switcher, Error Translator & OSD Banner ---
+const phase26TradeDate = ref('2026-02-14')
+const phase26ErrText = ref('')
+
+async function handlePhase26Action(action: 'trade_check' | 'sm2_keygen' | 'ime_current' | 'translate_err' | 'banner_get') {
+  try {
+    if (action === 'trade_check') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/finance/trading-calendar'), {
+        action: 'is_trading_day',
+        date_value: phase26TradeDate.value.trim(),
+        market: 'CN_A',
+      })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'sm2_keygen') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/crypto/sm2'), { action: 'keygen' })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'ime_current') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/input/ime'), { action: 'current' })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'translate_err') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/diagnostics/translate-error'), {
+        error_text: phase26ErrText.value.trim() || 'PermissionError: [WinError 5] Access is denied',
+      })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/runtime/status-banner'), { action: 'get' })
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '金融交易日/国密/输入法/异常翻译调用失败')
+  }
+}
+
 async function handleBrowserUseSnapshot() {
   try {
     const res = await axios.post(apiUrl('/scheduler/local-api/v1/browser/use/snapshot'), { max_elements: 100 })
@@ -3801,6 +3839,33 @@ watch(open, (v) => {
               <a-input v-model:value="phase25PdfPath" size="small" placeholder="PDF 文件路径（物理脱敏预检）" />
               <a-button size="small" @click="handlePhase24Action('pdf_audit')">
                 PDF 敏感信息预检
+              </a-button>
+            </div>
+          </div>
+
+          <div class="p-3 border rounded flex flex-col gap-2">
+            <div class="font-medium">
+              金融证券交易日历 · 国密 SM2 · 输入法切换 · 异常人话翻译与字幕条
+            </div>
+            <div class="flex flex-wrap gap-2 items-center">
+              <a-input v-model:value="phase26TradeDate" size="small" placeholder="日期 YYYY-MM-DD" style="max-width: 140px" />
+              <a-button size="small" @click="handlePhase26Action('trade_check')">
+                查 A 股交易日
+              </a-button>
+              <a-button size="small" @click="handlePhase26Action('sm2_keygen')">
+                生成国密 SM2 密钥
+              </a-button>
+              <a-button size="small" @click="handlePhase26Action('ime_current')">
+                查当前输入法
+              </a-button>
+              <a-button size="small" @click="handlePhase26Action('banner_get')">
+                运行态字幕状态
+              </a-button>
+            </div>
+            <div class="flex gap-2">
+              <a-input v-model:value="phase26ErrText" size="small" placeholder="粘贴底层异常报错文本（自动翻译成中文排障建议）" />
+              <a-button size="small" @click="handlePhase26Action('translate_err')">
+                异常人话翻译
               </a-button>
             </div>
           </div>

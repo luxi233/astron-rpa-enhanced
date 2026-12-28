@@ -244,5 +244,14 @@
     "comment": "Slider Drag",
     "inputList": {},
     "outputList": {}
+  },
+  "InputMethodExt.get_current_input_method": {
+    "title": "Get Current Input Method (IME)"
+  },
+  "InputMethodExt.list_input_methods": {
+    "title": "List Installed Input Methods"
+  },
+  "InputMethodExt.switch_to_english_ime": {
+    "title": "Force Switch to English Keyboard"
   }
 }

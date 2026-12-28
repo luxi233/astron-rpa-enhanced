@@ -866,3 +866,23 @@ atomic:
     comment: 清理 @{input_path} 中损坏/悬空的内部关系并重打包输出至 @{output_path}
     icon: create-new-dict
     path: *id002
+  TradingCalendarExt.is_trading_day:
+    title: 判断是否金融/证券交易日
+    comment: 精准判断 @{date_value} 在 @{market}（A股/银行工作日）下是否开市交易
+    icon: create-new-dict
+    path: *id002
+  TradingCalendarExt.get_offset_trading_day:
+    title: 推算前后第 N 个交易日(T+N/T-N)
+    comment: 以 @{date_value} 为基准推算偏移 @{offset_days} 个交易日后的目标日期
+    icon: create-new-dict
+    path: *id002
+  TradingCalendarExt.count_trading_days:
+    title: 统计区间有效交易日数
+    comment: 统计 @{start_date} 至 @{end_date} 期间的有效交易日总数与日期清单
+    icon: create-new-dict
+    path: *id002
+  TradingCalendarExt.get_n_special_days_later:
+    title: 推算第 N 个自定义特殊日
+    comment: 从自定义特殊日列表（结息日/发薪日/月结日）中定位 @{date_value} 前后第 @{n} 个日期
+    icon: create-new-dict
+    path: *id002

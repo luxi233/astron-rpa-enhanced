@@ -1604,6 +1604,60 @@ def _tool_defs() -> list[dict[str, Any]]:
                 "required": ["pdf_path"],
             },
         },
+        {
+            "name": "astron_trading_calendar",
+            "description": "Chinese financial/securities trading calendar (A-share market vs bank workday): check trading day, compute T+N/T-N offset, count range, or locate custom special days.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["is_trading_day", "offset", "count", "special"], "default": "is_trading_day"},
+                    "date_value": {"type": "string", "default": ""},
+                    "offset_days": {"type": "integer", "default": 1},
+                    "start_date": {"type": "string", "default": ""},
+                    "end_date": {"type": "string", "default": ""},
+                    "market": {"type": "string", "enum": ["CN_A", "CN_BANK"], "default": "CN_A"},
+                    "special_days": {"type": "array", "items": {"type": "string"}},
+                    "n": {"type": "integer", "default": 1},
+                },
+            },
+        },
+        {
+            "name": "astron_sm2_crypto",
+            "description": "GB/T 32918 Chinese national cryptography SM2 operations: generate keypair, sign UTF-8 message with SM3 ZA preprocessing, or verify SM2 signature.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["keygen", "sign", "verify"], "default": "keygen"},
+                    "message": {"type": "string", "default": ""},
+                    "private_key_hex": {"type": "string", "default": ""},
+                    "public_key_hex": {"type": "string", "default": ""},
+                    "signature_hex": {"type": "string", "default": ""},
+                },
+            },
+        },
+        {
+            "name": "astron_input_method",
+            "description": "Inspect active OS keyboard layout / input method, list installed layouts, or force English keyboard layout to avoid IME hotkey/password issues.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "action": {"type": "string", "enum": ["current", "list", "switch_english"], "default": "current"},
+                    "layout_id": {"type": "string", "default": "00000409"},
+                },
+            },
+        },
+        {
+            "name": "astron_translate_error",
+            "description": "Translate raw Python/Playwright/Office COM/HTTP runtime errors into plain-language Chinese & English diagnoses with actionable remediation steps.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "error_text": {"type": "string"},
+                    "lang": {"type": "string", "default": "zh_CN"},
+                },
+                "required": ["error_text"],
+            },
+        },
     ]
 
 
@@ -3168,6 +3222,64 @@ class LocalMCPServer:
                 pdf_path=str(args.get("pdf_path") or ""),
                 preset_rules=args.get("preset_rules") or "cn_id,cn_phone,email,bank_card",
                 keywords=args.get("keywords") or "",
+            )
+        if name == "astron_trading_calendar":
+            from astronverse.dataprocess.trading_calendar_ext import TradingCalendarExt
+
+            act = str(args.get("action") or "is_trading_day").lower()
+            if act == "offset":
+                return TradingCalendarExt.get_offset_trading_day(
+                    date_value=str(args.get("date_value") or ""),
+                    offset_days=int(args.get("offset_days", 1)),
+                    market=str(args.get("market") or "CN_A"),
+                )
+            if act == "count":
+                return TradingCalendarExt.count_trading_days(
+                    start_date=str(args.get("start_date") or ""),
+                    end_date=str(args.get("end_date") or ""),
+                    market=str(args.get("market") or "CN_A"),
+                )
+            if act == "special":
+                return TradingCalendarExt.get_n_special_days_later(
+                    date_value=str(args.get("date_value") or ""),
+                    special_days=args.get("special_days") or [],
+                    n=int(args.get("n", 1)),
+                )
+            return TradingCalendarExt.is_trading_day(
+                date_value=str(args.get("date_value") or ""),
+                market=str(args.get("market") or "CN_A"),
+            )
+        if name == "astron_sm2_crypto":
+            from astronverse.encrypt.gm_crypto_ext import GmCryptoExt
+
+            act = str(args.get("action") or "keygen").lower()
+            if act == "sign":
+                return GmCryptoExt.sm2_sign(
+                    message=str(args.get("message") or ""),
+                    private_key_hex=str(args.get("private_key_hex") or ""),
+                )
+            if act == "verify":
+                return GmCryptoExt.sm2_verify(
+                    message=str(args.get("message") or ""),
+                    signature_hex=str(args.get("signature_hex") or ""),
+                    public_key_hex=str(args.get("public_key_hex") or ""),
+                )
+            return GmCryptoExt.sm2_generate_keypair()
+        if name == "astron_input_method":
+            from astronverse.input.input_method_ext import InputMethodExt
+
+            act = str(args.get("action") or "current").lower()
+            if act == "list":
+                return InputMethodExt.list_input_methods()
+            if act == "switch_english":
+                return InputMethodExt.switch_to_english_ime(layout_id=str(args.get("layout_id") or "00000409"))
+            return InputMethodExt.get_current_input_method()
+        if name == "astron_translate_error":
+            from astronverse.runner.error_translator import ErrorTranslator
+
+            return ErrorTranslator.translate(
+                str(args.get("error_text") or ""),
+                lang=str(args.get("lang") or "zh_CN"),
             )
         raise ValueError(f"Unknown tool: {name}")
 

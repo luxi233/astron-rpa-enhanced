@@ -64,3 +64,21 @@ atomic:
     icon: keyboard-input
     path:
     - /atomicTree/keyboard
+  InputMethodExt.get_current_input_method:
+    title: 获取当前系统输入法
+    comment: 读取当前前台窗口激活的键盘布局与输入法状态（识别中/英文输入法）
+    icon: keyboard-input
+    path:
+    - /atomicTree/keyboard
+  InputMethodExt.list_input_methods:
+    title: 获取已安装输入法列表
+    comment: 列出当前操作系统已启用的键盘布局与输入法清单
+    icon: keyboard-input
+    path:
+    - /atomicTree/keyboard
+  InputMethodExt.switch_to_english_ime:
+    title: 强制切换至英文输入法
+    comment: 将当前窗口切换为英文键盘布局，防止中文输入法拦截快捷键或输错账号密码
+    icon: keyboard-input
+    path:
+    - /atomicTree/keyboard

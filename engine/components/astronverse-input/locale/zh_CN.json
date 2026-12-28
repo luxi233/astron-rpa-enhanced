@@ -244,5 +244,14 @@
     "comment": "按拟人化加速/减速/贝塞尔/回弹轨迹执行滑块拖动操作",
     "inputList": {},
     "outputList": {}
+  },
+  "InputMethodExt.get_current_input_method": {
+    "title": "获取当前系统输入法"
+  },
+  "InputMethodExt.list_input_methods": {
+    "title": "获取已安装输入法列表"
+  },
+  "InputMethodExt.switch_to_english_ime": {
+    "title": "强制切换至英文输入法"
   }
 }

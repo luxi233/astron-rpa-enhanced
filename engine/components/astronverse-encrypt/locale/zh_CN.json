@@ -203,5 +203,14 @@
   },
   "UrlCodecExt.url_decode": {
     "title": "URL 解码"
+  },
+  "GmCryptoExt.sm2_generate_keypair": {
+    "title": "生成国密 SM2 密钥对"
+  },
+  "GmCryptoExt.sm2_sign": {
+    "title": "国密 SM2 数字签名"
+  },
+  "GmCryptoExt.sm2_verify": {
+    "title": "国密 SM2 签名验签"
   }
 }
