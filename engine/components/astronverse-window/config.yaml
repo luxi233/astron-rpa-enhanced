@@ -112,3 +112,27 @@ atomic:
     icon: check-window-exists
     path:
     - /atomicTree/desktop/desktop.window
+  WinLegacyExt.inspect_msaa_tree:
+    title: MSAA 降级探测老旧桌面控件树
+    comment: 针对 UIA 不可见的传统 Win32/MFC/Delphi/老 ERP 客户端，通过 MSAA 通道遍历窗口控件树
+    icon: check-window-exists
+    path:
+    - /atomicTree/desktop/desktop.window
+  WinLegacyExt.match_element_by_msaa:
+    title: MSAA 降级匹配桌面元素
+    comment: 按控件角色、无障碍名称与层级路径片段在老旧桌面窗口中精准匹配元素（UIA 兜底引擎）
+    icon: check-window-exists
+    path:
+    - /atomicTree/desktop/desktop.window
+  WinLegacyExt.build_hdrop_payload:
+    title: 构造文件拖拽 HDROP 数据包
+    comment: 将本地文件路径列表打包为标准 Win32 Unicode DROPFILES 二进制结构
+    icon: check-window-exists
+    path:
+    - /atomicTree/desktop/desktop.window
+  WinLegacyExt.drop_files_to_window:
+    title: 程序化拖拽文件到目标窗口
+    comment: 通过 Win32 WM_DROPFILES 消息将本地文件直接拖拽投递到目标桌面应用（适用微信/钉钉/老旧客户端）
+    icon: check-window-exists
+    path:
+    - /atomicTree/desktop/desktop.window

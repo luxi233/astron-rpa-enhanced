@@ -30,6 +30,13 @@ from astronverse.local_mcp.flow_navigator import (
     validate_desktop_window_selector,
 )
 from astronverse.local_mcp.flow_schema import FlowBuilder, FlowSpec, FlowValidator
+from astronverse.local_mcp.runtime_intel import (
+    annotate_screenshot_with_grid,
+    build_execution_diff_view,
+    coerce_tool_arguments,
+    compact_tools_for_intent,
+    probe_runtime_capabilities,
+)
 from astronverse.local_mcp.ui_designer import DialogUIDesigner, inspect_desktop_windows
 from astronverse.local_mcp.wiki_store import LocalWikiStore
 from fastapi import APIRouter, FastAPI, Request
@@ -593,6 +600,62 @@ def _tool_defs() -> list[dict[str, Any]]:
                 "required": ["x", "y"],
             },
         },
+        {
+            "name": "astron_runtime_capabilities",
+            "description": "Probe local machine runtime capabilities (OS, Office/WPS, browsers, Python RPA libraries, disk/CPU) before authoring flows.",
+            "inputSchema": {"type": "object", "properties": {}},
+        },
+        {
+            "name": "astron_tools_compact",
+            "description": "Dynamically filter and compact MCP tool definitions by user intent to save 60%+ prompt tokens.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "intent": {"type": "string", "default": ""},
+                    "max_tools": {"type": "integer", "default": 12},
+                    "max_desc_chars": {"type": "integer", "default": 90},
+                },
+            },
+        },
+        {
+            "name": "astron_args_coerce",
+            "description": "Normalize common LLM argument mistakes (stringified bool/int/JSON arrays) against a target MCP tool schema.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "tool_name": {"type": "string"},
+                    "arguments": {"type": "object"},
+                },
+                "required": ["tool_name", "arguments"],
+            },
+        },
+        {
+            "name": "astron_image_annotate_grid",
+            "description": "Overlay a labeled coordinate grid and optional Set-of-Marks boxes onto a screenshot for vision-LLM targeting.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "image_path": {"type": "string"},
+                    "output_path": {"type": "string", "default": ""},
+                    "grid_step": {"type": "integer", "default": 100},
+                    "markers": {"type": "array", "items": {"type": "object"}},
+                    "max_width": {"type": "integer", "default": 1280},
+                },
+                "required": ["image_path"],
+            },
+        },
+        {
+            "name": "astron_execution_diff",
+            "description": "Compare two execution records to summarize status transitions, duration delta, error diff, and changed outputs.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "prev_run": {"type": "object"},
+                    "curr_run": {"type": "object"},
+                },
+                "required": ["prev_run", "curr_run"],
+            },
+        },
     ]
 
 
@@ -1133,6 +1196,37 @@ class LocalMCPServer:
                 y=float(args["y"]),
                 session_id="" if page_eval is not None else sid,
                 page_or_evaluator=page_eval,
+            )
+        if name == "astron_runtime_capabilities":
+            return probe_runtime_capabilities()
+        if name == "astron_tools_compact":
+            return compact_tools_for_intent(
+                tools=_tool_defs(),
+                intent=str(args.get("intent") or ""),
+                max_tools=int(args.get("max_tools", 12)),
+                max_desc_chars=int(args.get("max_desc_chars", 90)),
+            )
+        if name == "astron_args_coerce":
+            target_name = str(args["tool_name"])
+            target_def = next((t for t in _tool_defs() if t.get("name") == target_name), None)
+            if target_def is None:
+                raise ValueError(f"Unknown target tool: {target_name}")
+            return coerce_tool_arguments(
+                schema=target_def.get("inputSchema") or {},
+                raw_args=dict(args.get("arguments") or {}),
+            )
+        if name == "astron_image_annotate_grid":
+            return annotate_screenshot_with_grid(
+                image_path=str(args["image_path"]),
+                output_path=str(args.get("output_path") or ""),
+                grid_step=int(args.get("grid_step", 100)),
+                markers=args.get("markers"),
+                max_width=int(args.get("max_width", 1280)),
+            )
+        if name == "astron_execution_diff":
+            return build_execution_diff_view(
+                prev_run=dict(args.get("prev_run") or {}),
+                curr_run=dict(args.get("curr_run") or {}),
             )
         raise ValueError(f"Unknown tool: {name}")
 

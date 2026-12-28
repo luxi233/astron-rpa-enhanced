@@ -48,6 +48,12 @@ from astronverse.runner.runtime_ops import (
     verify_runtime_output,
 )
 from astronverse.runner.skills_manager import SkillsManager, validate_skill_dir
+from astronverse.runner.system_ops import (
+    AutoRunManager,
+    GlobalHotkeyManager,
+    ProjectDependencyManager,
+    preview_or_edit_datatable,
+)
 from astronverse.runner.task_capture import TaskCaptureExporter, TaskCaptureExportRequest
 from astronverse.runner.updater import StandaloneAutoUpdater
 from astronverse.runner.uv_runtime import UvRuntimeManager
@@ -1158,6 +1164,113 @@ def create_local_api_router(
             tail_lines=int(payload.get("tail_lines", 100) or 100),
             export_path=str(payload.get("export_path") or ""),
         )
+
+    sys_root = Path(bundle_root).resolve() if bundle_root is not None else (Path.home() / ".astron-rpa")
+    hotkey_mgr = GlobalHotkeyManager(sys_root / "global_hotkeys.sqlite3")
+    autorun_mgr = AutoRunManager(sys_root / "autorun_state.json")
+    dep_mgr = ProjectDependencyManager(sys_root / "dep_cache.sqlite3")
+
+    @router.get("/triggers/hotkeys/list")
+    def hotkeys_list() -> dict[str, Any]:
+        items = hotkey_mgr.list_hotkeys()
+        return {"ok": True, "count": len(items), "hotkeys": items}
+
+    @router.post("/triggers/hotkeys/bind")
+    def hotkeys_bind(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            binding = hotkey_mgr.bind_hotkey(
+                hotkey=str(payload.get("hotkey") or ""),
+                flow_id=str(payload.get("flow_id") or ""),
+                name=str(payload.get("name") or ""),
+                action=str(payload.get("action") or "run_flow"),
+                init_params=payload.get("init_params"),
+                enabled=bool(payload.get("enabled", True)),
+                overwrite=bool(payload.get("overwrite", False)),
+            )
+            return {"ok": True, "binding": binding}
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/triggers/hotkeys/delete")
+    def hotkeys_delete(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            deleted = hotkey_mgr.delete_hotkey(str(payload.get("hotkey") or ""))
+            return {"ok": True, "deleted": deleted}
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.post("/triggers/hotkeys/trigger")
+    def hotkeys_trigger(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            res = hotkey_mgr.resolve_trigger(str(payload.get("hotkey") or ""))
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+        if not res["matched"]:
+            return {"ok": True, **res, "execution": None}
+        binding = res["binding"]
+        if bool(payload.get("dry_run", False)) or binding.get("action") != "run_flow":
+            return {"ok": True, **res, "execution": None}
+        try:
+            rec = manager.start(
+                flow_id=str(binding["flow_id"]),
+                init_params=dict(binding.get("init_params") or {}),
+                wait=False,
+                trigger_type="hotkey",
+                trigger_name=str(binding["hotkey"]),
+            )
+            return {"ok": True, **res, "execution": rec.to_dict()}
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @router.get("/system/autorun/status")
+    def system_autorun_status() -> dict[str, Any]:
+        return {"ok": True, **autorun_mgr.get_status()}
+
+    @router.post("/system/autorun/configure")
+    def system_autorun_configure(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        res = autorun_mgr.configure(
+            enabled=bool(payload.get("enabled", False)),
+            boot_flows=payload.get("boot_flows"),
+            executable=str(payload.get("executable") or ""),
+            apply_os_registration=bool(payload.get("apply_os_registration", False)),
+            autostart_dir=payload.get("autostart_dir"),
+        )
+        return {"ok": True, **res}
+
+    @router.post("/project/deps/analyze")
+    def project_deps_analyze(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return {
+                "ok": True,
+                **dep_mgr.analyze_project(
+                    project_dir=str(payload.get("project_dir") or ""),
+                    force_refresh=bool(payload.get("force_refresh", False)),
+                ),
+            }
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+
+    @router.post("/project/deps/validate-requirements")
+    def project_deps_validate_requirements(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        return {
+            "ok": True,
+            **dep_mgr.validate_requirements(
+                requirements_text=str(payload.get("requirements_text") or ""),
+                mirror=str(payload.get("mirror") or "tsinghua"),
+            ),
+        }
+
+    @router.post("/datatable/preview-edit")
+    def datatable_preview_edit(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        try:
+            return preview_or_edit_datatable(
+                file_path=str(payload.get("file_path") or ""),
+                edits=payload.get("edits"),
+                max_rows=int(payload.get("max_rows", 50) or 50),
+                save=bool(payload.get("save", False)),
+            )
+        except (FileNotFoundError, ValueError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
 
     @router.get("/pip/status")
     def pip_status() -> dict[str, Any]:

@@ -434,40 +434,126 @@ def render_standalone_api_doc_html(app_name: str, default_port: int) -> str:
   <meta charset="UTF-8" />
   <title>{app_name} — 星辰 RPA 独立 EXE 本地 API 文档</title>
   <style>
-    body {{ font-family: -apple-system, BlinkMacSystemFont, "Microsoft YaHei", sans-serif; max-width: 960px; margin: 32px auto; padding: 0 20px; color: #1f2937; line-height: 1.65; }}
+    body {{ font-family: -apple-system, BlinkMacSystemFont, "Microsoft YaHei", sans-serif; max-width: 980px; margin: 32px auto; padding: 0 20px; color: #1f2937; line-height: 1.65; background: #f8fafc; }}
     h1 {{ color: #165dff; border-bottom: 2px solid #e5e7eb; padding-bottom: 10px; }}
-    h2 {{ margin-top: 28px; color: #111827; }}
-    code {{ background: #f3f4f6; padding: 2px 6px; border-radius: 4px; font-family: Consolas, monospace; }}
-    pre {{ background: #0f172a; color: #e2e8f0; padding: 14px 16px; border-radius: 8px; overflow-x: auto; }}
-    .card {{ border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px 20px; margin: 14px 0; background: #fff; }}
+    h2 {{ margin-top: 8px; color: #111827; font-size: 18px; }}
+    code {{ background: #eef2ff; padding: 2px 6px; border-radius: 4px; font-family: Consolas, monospace; }}
+    pre {{ background: #0f172a; color: #e2e8f0; padding: 14px 16px; border-radius: 8px; overflow-x: auto; position: relative; margin: 8px 0 0; }}
+    pre code {{ background: transparent; padding: 0; color: inherit; }}
+    .card {{ border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px 20px; margin: 16px 0; background: #fff; box-shadow: 0 1px 2px rgba(15,23,42,.04); }}
+    .lang-tabs {{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }}
+    .lang-tab {{ border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; }}
+    .lang-tab.active {{ background: #165dff; color: #fff; border-color: #165dff; }}
+    .copy-btn {{ margin-left: auto; border: 1px solid #165dff; background: #fff; color: #165dff; padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; }}
+    .code-panel {{ display: none; }}
+    .code-panel.active {{ display: block; }}
   </style>
 </head>
 <body>
   <h1>{app_name} — 星辰 RPA 独立 EXE 接口文档</h1>
   <p>Base URL：<code>http://127.0.0.1:{default_port}</code>（启用 <code>--token</code> 时请在请求体 <code>token</code> 或 Header <code>X-Astron-Token</code> 中传入）</p>
-  <div class="card">
+
+  <div class="card" data-endpoint="run">
     <h2>1. 执行应用：<code>POST /script/run</code></h2>
     <p>参数：<code>initparam</code>（注参）、<code>mutirun</code>（多开隔离浏览器）、<code>queuemodle</code>（FIFO 串行排队）、<code>timeout</code>（超时秒数自动停止）、<code>waitfinish</code>（同步等待）、<code>retparam</code>（回传变量名列表）、<code>callbackurl</code>（完成回调 URL）。</p>
-    <pre><code>curl -X POST http://127.0.0.1:{default_port}/script/run \\
-  -H "Content-Type: application/json" \\
-  -d '{{"initparam": [{{"input_file": "C:\\\\data.xlsx"}}], "waitfinish": true, "retparam": ["_run_result"]}}'</code></pre>
   </div>
-  <div class="card">
+  <div class="card" data-endpoint="upload">
     <h2>2. 上传文件：<code>POST /file/upload</code></h2>
     <p>支持 <code>multipart/form-data</code>（字段 <code>file</code>、<code>exist_action=error|overwrite|rename</code>、<code>token</code>），返回可直接传给 <code>initparam</code> 的绝对路径。</p>
   </div>
-  <div class="card">
+  <div class="card" data-endpoint="delete">
     <h2>3. 删除上传文件：<code>POST /file/delete</code></h2>
     <p>JSON 请求体：<code>{{"filename": "data.xlsx"}}</code></p>
   </div>
-  <div class="card">
+  <div class="card" data-endpoint="status">
     <h2>4. 查询执行状态：<code>POST /script/status</code></h2>
-    <p>JSON 请求体：<code>{{"identify": "运行标识"}}</code>（status_code: 0=运行中, 1=成功, 2=失败, 3=已停止, 4=已暂停）</p>
+    <p>JSON 请求体：<code>{{"identify": "运行标识"}}</code>（status_code: 0=运行中, 1=成功, 2=失败, 3=已停止, 4=已暂停, 5=排队中）</p>
   </div>
-  <div class="card">
+  <div class="card" data-endpoint="set">
     <h2>5. 控制执行状态：<code>POST /script/set</code></h2>
     <p>JSON 请求体：<code>{{"identify": "运行标识", "action": "stop|pause|resume"}}</code></p>
   </div>
+
+  <script>
+  (function() {{
+    const BASE = "http://127.0.0.1:{default_port}";
+    const LANGS = [["curl","cURL"],["python","Python"],["javascript","JavaScript"],["java","Java"],["csharp","C#"],["php","PHP"],["go","Go"]];
+    const SPECS = {{
+      run: {{ path: "/script/run", json: {{ initparam: [{{ input_file: "C:\\\\data.xlsx" }}], queuemodle: true, timeout: 120, waitfinish: true, retparam: ["_run_result"], token: "YOUR_TOKEN" }} }},
+      upload: {{ path: "/file/upload", multipart: true, fields: {{ exist_action: "rename", token: "YOUR_TOKEN" }} }},
+      delete: {{ path: "/file/delete", json: {{ filename: "data.xlsx", token: "YOUR_TOKEN" }} }},
+      status: {{ path: "/script/status", json: {{ identify: "RUN_ID", token: "YOUR_TOKEN" }} }},
+      set: {{ path: "/script/set", json: {{ identify: "RUN_ID", action: "stop", token: "YOUR_TOKEN" }} }}
+    }};
+    function genJson(spec) {{
+      const u = BASE + spec.path;
+      const p = JSON.stringify(spec.json, null, 2);
+      const c = JSON.stringify(spec.json);
+      const esc = c.replace(/\\\\/g, "\\\\\\\\").replace(/"/g, '\\\\"');
+      return {{
+        curl: `curl -X POST "${{u}}" \\\\\\n  -H "Content-Type: application/json" \\\\\\n  -d '${{p}}'`,
+        python: `import requests\\nresp = requests.post("${{u}}", json=${{p}}, timeout=120)\\nprint(resp.json())`,
+        javascript: `const res = await fetch("${{u}}", {{\\n  method: "POST",\\n  headers: {{ "Content-Type": "application/json" }},\\n  body: JSON.stringify(${{p}})\\n}});\\nconsole.log(await res.json());`,
+        java: `var req = java.net.http.HttpRequest.newBuilder(java.net.URI.create("${{u}}"))\\n  .header("Content-Type", "application/json")\\n  .POST(java.net.http.HttpRequest.BodyPublishers.ofString("${{esc}}")).build();\\nvar res = java.net.http.HttpClient.newHttpClient().send(req, java.net.http.HttpResponse.BodyHandlers.ofString());\\nSystem.out.println(res.body());`,
+        csharp: `using var client = new System.Net.Http.HttpClient();\\nvar content = new System.Net.Http.StringContent(@"${{p.replace(/"/g, '""')}}", System.Text.Encoding.UTF8, "application/json");\\nvar res = await client.PostAsync("${{u}}", content);\\nConsole.WriteLine(await res.Content.ReadAsStringAsync());`,
+        php: `<?php\\n$ch = curl_init("${{u}}");\\ncurl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_HTTPHEADER => ["Content-Type: application/json"], CURLOPT_POSTFIELDS => '${{c}}', CURLOPT_RETURNTRANSFER => true]);\\necho curl_exec($ch);`,
+        go: `body := []byte(${{JSON.stringify(c)}})\\nresp, _ := http.Post("${{u}}", "application/json", bytes.NewReader(body))\\ndefer resp.Body.Close()`
+      }};
+    }}
+    function genMultipart(spec) {{
+      const u = BASE + spec.path;
+      return {{
+        curl: `curl -X POST "${{u}}" -F "file=@data.xlsx" -F "exist_action=rename" -F "token=YOUR_TOKEN"`,
+        python: `import requests\\nwith open("data.xlsx", "rb") as f:\\n    r = requests.post("${{u}}", files={{"file": f}}, data={{"exist_action": "rename", "token": "YOUR_TOKEN"}})\\nprint(r.json())`,
+        javascript: `const fd = new FormData();\\nfd.append("file", fileBlob, "data.xlsx");\\nfd.append("exist_action", "rename");\\nfd.append("token", "YOUR_TOKEN");\\nconst res = await fetch("${{u}}", {{ method: "POST", body: fd }});`,
+        java: `// OkHttp multipart upload to ${{u}} with file=data.xlsx, exist_action=rename`,
+        csharp: `using var form = new System.Net.Http.MultipartFormDataContent();\\nform.Add(new System.Net.Http.StreamContent(File.OpenRead("data.xlsx")), "file", "data.xlsx");`,
+        php: `<?php\\n$ch = curl_init("${{u}}");\\ncurl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => ["file" => new CURLFile("data.xlsx"), "exist_action" => "rename"], CURLOPT_RETURNTRANSFER => true]);\\necho curl_exec($ch);`,
+        go: `// mime/multipart POST to ${{u}} with form file field "file"`
+      }};
+    }}
+    document.querySelectorAll(".card[data-endpoint]").forEach((card) => {{
+      const spec = SPECS[card.dataset.endpoint];
+      if (!spec) return;
+      const snippets = spec.multipart ? genMultipart(spec) : genJson(spec);
+      const bar = document.createElement("div");
+      bar.className = "lang-tabs";
+      const copyBtn = document.createElement("button");
+      copyBtn.className = "copy-btn";
+      copyBtn.textContent = "复制代码";
+      let activeLang = "curl";
+      LANGS.forEach(([key, label], i) => {{
+        const btn = document.createElement("button");
+        btn.className = "lang-tab" + (i === 0 ? " active" : "");
+        btn.textContent = label;
+        btn.onclick = () => {{
+          activeLang = key;
+          bar.querySelectorAll(".lang-tab").forEach((b) => b.classList.toggle("active", b === btn));
+          card.querySelectorAll(".code-panel").forEach((p) => p.classList.toggle("active", p.dataset.lang === key));
+        }};
+        bar.appendChild(btn);
+      }});
+      copyBtn.onclick = () => {{
+        navigator.clipboard && navigator.clipboard.writeText(snippets[activeLang] || "");
+        copyBtn.textContent = "已复制";
+        setTimeout(() => (copyBtn.textContent = "复制代码"), 1200);
+      }};
+      bar.appendChild(copyBtn);
+      card.appendChild(bar);
+      LANGS.forEach(([key], i) => {{
+        const panel = document.createElement("div");
+        panel.className = "code-panel" + (i === 0 ? " active" : "");
+        panel.dataset.lang = key;
+        const pre = document.createElement("pre");
+        const code = document.createElement("code");
+        code.textContent = snippets[key];
+        pre.appendChild(code);
+        panel.appendChild(pre);
+        card.appendChild(panel);
+      }});
+    }});
+  }})();
+  </script>
 </body>
 </html>
 """

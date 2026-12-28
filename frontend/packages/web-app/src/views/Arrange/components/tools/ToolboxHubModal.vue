@@ -37,6 +37,9 @@ const newFileWatchDir = ref('')
 const newFilePattern = ref('*')
 const newEmailSender = ref('')
 const newEmailSubject = ref('')
+const hotkeys = ref<any[]>([])
+const newHotkeyCombo = ref('Ctrl+Shift+F9')
+const newHotkeyName = ref('')
 
 // Tab 3: iPaaS Credential Vault & Agent Skills
 const connectors = ref<any[]>([])
@@ -65,6 +68,16 @@ const opsArtifactPath = ref('')
 const opsLogExecId = ref('')
 const opsVerifyJson = ref('{"actual":{"status":"ok","rows":10},"assertions":[{"op":"equals","field":"status","expected":"ok"}]}')
 const opsDiagnosticOutput = ref('')
+const autorunStatus = ref<any>(null)
+const autorunBootFlows = ref('')
+const depsProjectDir = ref('')
+const depsReqText = ref('openpyxl>=3.1.0\nrequests>=2.31.0')
+const depsMirror = ref('tsinghua')
+const dtFilePath = ref('')
+const dtPreviewData = ref<any>(null)
+const dtEditRow = ref(0)
+const dtEditCol = ref(0)
+const dtEditVal = ref('')
 
 // Tab 5: Built-in Browser & Mobile Visual Element Picker
 const browserInfo = ref<any>(null)
@@ -154,18 +167,20 @@ async function handleRunFlowReview() {
 // --- Tab 2 ---
 async function loadWebhooksAndPip() {
   try {
-    const [whRes, audRes, pipRes, imRes, trigRes] = await Promise.allSettled([
+    const [whRes, audRes, pipRes, imRes, trigRes, hkRes] = await Promise.allSettled([
       axios.post(apiUrl('/scheduler/local-api/v1/webhooks/list'), {}),
       axios.post(apiUrl('/scheduler/local-api/v1/webhooks/audits'), { limit: 20 }),
       axios.get(apiUrl('/scheduler/local-api/v1/pip/status')),
       axios.get(apiUrl('/scheduler/local-api/v1/triggers/im-bots/list')),
       axios.get(apiUrl('/scheduler/local-api/v1/triggers/list')),
+      axios.get(apiUrl('/scheduler/local-api/v1/triggers/hotkeys/list')),
     ])
     if (whRes.status === 'fulfilled') webhooks.value = whRes.value.data?.webhooks || []
     if (audRes.status === 'fulfilled') webhookAudits.value = audRes.value.data?.audits || []
     if (pipRes.status === 'fulfilled') pipStatus.value = pipRes.value.data || null
     if (imRes.status === 'fulfilled') imBots.value = imRes.value.data?.bots || []
     if (trigRes.status === 'fulfilled') eventTriggers.value = trigRes.value.data?.triggers || []
+    if (hkRes.status === 'fulfilled') hotkeys.value = hkRes.value.data?.hotkeys || []
   }
   catch {
     // ignore
@@ -351,6 +366,52 @@ async function deleteEventTrigger(triggerId: string) {
   }
 }
 
+async function bindGlobalHotkey() {
+  const pid = currentPid() || 'demo_flow'
+  if (!newHotkeyCombo.value.trim()) {
+    message.warning('请输入全局快捷键组合，例如 Ctrl+Shift+F9')
+    return
+  }
+  try {
+    await axios.post(apiUrl('/scheduler/local-api/v1/triggers/hotkeys/bind'), {
+      hotkey: newHotkeyCombo.value.trim(),
+      flow_id: pid,
+      name: newHotkeyName.value.trim() || `${pid}_hotkey`,
+      overwrite: true,
+    })
+    newHotkeyName.value = ''
+    message.success('全局热键已绑定')
+    await loadWebhooksAndPip()
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '绑定热键失败')
+  }
+}
+
+async function testGlobalHotkey(hotkey: string) {
+  try {
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/triggers/hotkeys/trigger'), {
+      hotkey,
+      dry_run: true,
+    })
+    message.success(`热键命中：${res.data?.binding?.flow_id || hotkey}`)
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '触发测试失败')
+  }
+}
+
+async function deleteGlobalHotkey(hotkey: string) {
+  try {
+    await axios.post(apiUrl('/scheduler/local-api/v1/triggers/hotkeys/delete'), { hotkey })
+    message.success('已解绑全局热键')
+    await loadWebhooksAndPip()
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '解绑失败')
+  }
+}
+
 async function runInPip() {
   const pid = currentPid()
   if (!pid) {
@@ -450,12 +511,17 @@ async function exportBuiltinSkills() {
 // --- Tab 4: History, HITL, UV/MCP, Ops ---
 async function loadHistoryAndOps() {
   try {
-    const [hRes, uvRes] = await Promise.allSettled([
+    const [hRes, uvRes, arRes] = await Promise.allSettled([
       axios.post(apiUrl('/scheduler/local-api/v1/executions/history'), { limit: 30 }),
       axios.get(apiUrl('/scheduler/local-api/v1/runtime/uv/status')),
+      axios.get(apiUrl('/scheduler/local-api/v1/system/autorun/status')),
     ])
     if (hRes.status === 'fulfilled') execHistory.value = hRes.value.data?.executions || []
     if (uvRes.status === 'fulfilled') uvStatus.value = uvRes.value.data?.runtime || uvRes.value.data || null
+    if (arRes.status === 'fulfilled') {
+      autorunStatus.value = arRes.value.data || null
+      autorunBootFlows.value = (arRes.value.data?.boot_flows || []).join(',')
+    }
   }
   catch {
     // ignore
@@ -614,6 +680,74 @@ async function handleReadExecutionLogs() {
   }
   catch (e: any) {
     message.error(e?.response?.data?.detail || '读取执行日志失败')
+  }
+}
+
+async function handleSaveAutoRun(enableFlag: boolean) {
+  try {
+    const flows = autorunBootFlows.value.split(',').map(s => s.trim()).filter(Boolean)
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/system/autorun/configure'), {
+      enabled: enableFlag,
+      boot_flows: flows,
+      apply_os_registration: false,
+    })
+    autorunStatus.value = res.data
+    message.success(enableFlag ? '已启用开机自启与断电重启自恢复队列' : '已关闭开机自启')
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '保存开机自启配置失败')
+  }
+}
+
+async function handleAnalyzeProjectDeps() {
+  if (!depsProjectDir.value.trim()) {
+    message.warning('请输入本地工程目录路径')
+    return
+  }
+  try {
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/project/deps/analyze'), {
+      project_dir: depsProjectDir.value.trim(),
+    })
+    opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+    message.success(`依赖分析完成（缓存命中: ${res.data?.cache_hit ? '是' : '否'}）`)
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '工程依赖分析失败')
+  }
+}
+
+async function handleValidateRequirements() {
+  try {
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/project/deps/validate-requirements'), {
+      requirements_text: depsReqText.value,
+      mirror: depsMirror.value,
+    })
+    opsDiagnosticOutput.value = JSON.stringify(res.data, null, 2)
+    message.success(res.data?.valid ? 'requirements.txt 校验通过' : '发现冲突或非法依赖行')
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '依赖校验失败')
+  }
+}
+
+async function handlePreviewOrEditTable(doSave: boolean) {
+  if (!dtFilePath.value.trim()) {
+    message.warning('请输入 CSV / JSON / Excel 表格文件路径')
+    return
+  }
+  try {
+    const edits = doSave ? [{ row: Number(dtEditRow.value), col: Number(dtEditCol.value), value: dtEditVal.value }] : []
+    const res = await axios.post(apiUrl('/scheduler/local-api/v1/datatable/preview-edit'), {
+      file_path: dtFilePath.value.trim(),
+      edits,
+      save: doSave,
+      max_rows: 30,
+    })
+    dtPreviewData.value = res.data
+    message.success(doSave ? '已保存单元格修改' : `已加载 ${res.data?.total_rows || 0} 行数据`)
+  }
+  catch (e: any) {
+    message.error(e?.response?.data?.detail || '数据表加载/编辑失败')
   }
 }
 
@@ -888,6 +1022,24 @@ watch(open, (v) => {
             </div>
           </div>
 
+          <div class="p-2 border rounded flex flex-col gap-1.5">
+            <div class="font-medium">全局快捷键触发器（任意界面按组合键一键启动流程）</div>
+            <div class="flex gap-1.5">
+              <a-input v-model:value="newHotkeyCombo" size="small" style="width: 160px" placeholder="Ctrl+Shift+F9" />
+              <a-input v-model:value="newHotkeyName" size="small" placeholder="快捷键备注名" />
+              <a-button size="small" type="primary" @click="bindGlobalHotkey">绑定当前流程</a-button>
+            </div>
+            <div v-if="hotkeys.length" class="border-t pt-1" style="max-height: 80px; overflow: auto">
+              <div v-for="hk in hotkeys" :key="hk.hotkey" class="flex items-center justify-between py-0.5 border-b">
+                <span><code>{{ hk.hotkey }}</code> → <b>{{ hk.name }}</b> ({{ hk.flow_id }})</span>
+                <div class="flex gap-1">
+                  <a-button size="small" type="link" @click="testGlobalHotkey(hk.hotkey)">测试</a-button>
+                  <a-button size="small" type="link" danger @click="deleteGlobalHotkey(hk.hotkey)">解绑</a-button>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="flex gap-2">
             <a-input v-model:value="newWebhookName" size="small" placeholder="输入 Webhook 触发器名称" />
             <a-button size="small" type="primary" @click="createWebhook">创建 Webhook</a-button>
@@ -1021,6 +1173,55 @@ watch(open, (v) => {
               <a-button size="small" type="primary" @click="handleVerifyRuntime">运行断言校验</a-button>
             </div>
             <a-textarea v-if="opsDiagnosticOutput" :value="opsDiagnosticOutput" :rows="4" readonly class="font-mono text-xs" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="p-2 border rounded flex flex-col gap-1.5">
+              <div class="font-medium">
+                开机自启与断电重启自恢复
+                <span class="text-gray-500 ml-1">({{ autorunStatus?.enabled ? '✅ 已开启' : '未开启' }})</span>
+              </div>
+              <a-input v-model:value="autorunBootFlows" size="small" placeholder="开机自启流程 ID 列表（逗号分隔）" />
+              <div class="flex gap-1">
+                <a-button size="small" type="primary" @click="handleSaveAutoRun(true)">开启自启</a-button>
+                <a-button size="small" @click="handleSaveAutoRun(false)">关闭自启</a-button>
+              </div>
+            </div>
+            <div class="p-2 border rounded flex flex-col gap-1.5">
+              <div class="font-medium">工程依赖增量缓存与镜像校验</div>
+              <div class="flex gap-1">
+                <a-input v-model:value="depsProjectDir" size="small" placeholder="工程目录路径" />
+                <a-button size="small" @click="handleAnalyzeProjectDeps">增量扫描</a-button>
+              </div>
+              <div class="flex gap-1">
+                <a-select v-model:value="depsMirror" size="small" style="width: 110px">
+                  <a-select-option value="tsinghua">清华源</a-select-option>
+                  <a-select-option value="aliyun">阿里源</a-select-option>
+                  <a-select-option value="tencent">腾讯源</a-select-option>
+                  <a-select-option value="official">PyPI官方</a-select-option>
+                </a-select>
+                <a-button size="small" type="primary" @click="handleValidateRequirements">校验 requirements</a-button>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-2 border rounded flex flex-col gap-1.5">
+            <div class="font-medium">内置轻量数据表预览/调试器（CSV / JSON / Excel）</div>
+            <div class="flex gap-1">
+              <a-input v-model:value="dtFilePath" size="small" placeholder="本地表格文件路径 (.csv / .json / .xlsx)" />
+              <a-button size="small" type="primary" @click="handlePreviewOrEditTable(false)">加载预览</a-button>
+            </div>
+            <div v-if="dtPreviewData" class="flex flex-col gap-1">
+              <div class="flex gap-1 items-center">
+                <span>行:</span><a-input-number v-model:value="dtEditRow" size="small" :min="0" style="width: 60px" />
+                <span>列:</span><a-input-number v-model:value="dtEditCol" size="small" :min="0" style="width: 60px" />
+                <a-input v-model:value="dtEditVal" size="small" placeholder="新单元格值" />
+                <a-button size="small" @click="handlePreviewOrEditTable(true)">修改并保存</a-button>
+              </div>
+              <div class="text-gray-500">
+                表头：{{ (dtPreviewData.headers || []).join(' | ') }}（共 {{ dtPreviewData.total_rows }} 行）
+              </div>
+            </div>
           </div>
         </div>
       </a-tab-pane>
