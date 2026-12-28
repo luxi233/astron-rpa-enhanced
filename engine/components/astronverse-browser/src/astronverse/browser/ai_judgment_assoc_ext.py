@@ -3,11 +3,54 @@
 from __future__ import annotations
 
 import json
+import os
 import re
+import urllib.request
 from collections.abc import Callable
 from typing import Any
 
 from astronverse.actionlib.atomic import atomicMg
+
+
+def _call_llm_judgment(condition: str, context: str, *, api_base: str = "", api_key: str = "", model: str = "") -> dict[str, Any] | None:
+    """Call an OpenAI-compatible chat completion endpoint for structured boolean condition judgment."""
+    base = (api_base or os.environ.get("ASTRON_LLM_BASE_URL") or os.environ.get("OPENAI_BASE_URL") or "").strip().rstrip("/")
+    key = (api_key or os.environ.get("ASTRON_LLM_API_KEY") or os.environ.get("OPENAI_API_KEY") or "").strip()
+    if not base or not key:
+        return None
+    mdl = (model or os.environ.get("ASTRON_LLM_MODEL") or "gpt-4o-mini").strip()
+    prompt = (
+        "You are a strict RPA condition evaluator. Return ONLY valid JSON with keys: "
+        '{"decision": true|false, "confidence": 0.0..1.0, "reason": "short explanation", "matched_evidence": ["..."]}.\n'
+        f"Condition: {condition}\n"
+        f"Context:\n{context[:6000]}"
+    )
+    payload = {
+        "model": mdl,
+        "temperature": 0,
+        "messages": [{"role": "user", "content": prompt}],
+    }
+    req = urllib.request.Request(
+        f"{base}/chat/completions",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30.0) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+        content = str(body["choices"][0]["message"]["content"]).strip()
+        m = re.search(r"\{.*\}", content, re.S)
+        parsed = json.loads(m.group(0) if m else content)
+        return {
+            "decision": bool(parsed.get("decision")),
+            "confidence": float(parsed.get("confidence", 0.9)),
+            "reason": str(parsed.get("reason") or "llm_api"),
+            "matched_evidence": list(parsed.get("matched_evidence") or []),
+            "mode": "llm_api",
+        }
+    except Exception:
+        return None
 
 _NUM_CMP_RE = re.compile(r"(>=|<=|>|<|==|!=|大于等于|小于等于|大于|小于|等于)\s*(-?\d+(?:\.\d+)?)")
 _NUM_VAL_RE = re.compile(r"-?\d+(?:,\d{3})*(?:\.\d+)?")
@@ -44,9 +87,13 @@ class AiJudgmentAssocExt:
         data_context: dict[str, Any] | None = None,
         positive_keywords: list[str] | None = None,
         negative_keywords: list[str] | None = None,
+        use_llm: bool = True,
+        api_base: str = "",
+        api_key: str = "",
+        model: str = "",
         _llm_judge: Callable[[str, str], dict[str, Any]] | None = None,
     ) -> dict[str, Any]:
-        """Evaluate a natural-language business condition against page text or structured context."""
+        """Evaluate a natural-language business condition using configured LLM API or deterministic rule engine."""
         cond = str(condition or "").strip()
         if not cond:
             raise ValueError("condition is required")
@@ -58,12 +105,26 @@ class AiJudgmentAssocExt:
             res = _llm_judge(cond, ctx_str)
             return {
                 "ok": True,
+                "mode": "llm_callback",
                 "condition": cond,
                 "decision": bool(res.get("decision")),
                 "confidence": float(res.get("confidence", 0.9)),
                 "matched_evidence": list(res.get("matched_evidence") or []),
                 "reason": str(res.get("reason") or "llm_evaluator"),
             }
+
+        if use_llm:
+            llm_res = _call_llm_judgment(cond, ctx_str, api_base=api_base, api_key=api_key, model=model)
+            if llm_res is not None:
+                return {
+                    "ok": True,
+                    "mode": "llm_api",
+                    "condition": cond,
+                    "decision": bool(llm_res["decision"]),
+                    "confidence": float(llm_res["confidence"]),
+                    "matched_evidence": list(llm_res["matched_evidence"]),
+                    "reason": str(llm_res["reason"]),
+                }
 
         low_ctx = ctx_str.lower()
         evidence: list[str] = []
@@ -134,6 +195,7 @@ class AiJudgmentAssocExt:
         evidence.extend(matched)
         return {
             "ok": True,
+            "mode": "deterministic_rule",
             "condition": cond,
             "decision": decision,
             "confidence": 0.85 if matched else 0.7,
@@ -150,6 +212,7 @@ class AiJudgmentAssocExt:
             atomicMg.param("target_tag", types="Str", required=False),
             atomicMg.param("anchor_tag", types="Str", required=False),
             atomicMg.param("index", types="Int", required=False),
+            atomicMg.param("session_id", types="Str", required=False),
         ],
         outputList=[atomicMg.param("associated_locator", types="Dict")],
     )
@@ -159,8 +222,9 @@ class AiJudgmentAssocExt:
         target_tag: str = "input",
         anchor_tag: str = "*",
         index: int = 1,
+        session_id: str = "",
     ) -> dict[str, Any]:
-        """Build a resilient relative-anchor XPath & spatial query spec from a stable label text."""
+        """Build a resilient relative-anchor XPath & optionally probe it live on a ControlledBrowser CDP session."""
         text = str(anchor_text or "").strip()
         if not text:
             raise ValueError("anchor_text is required")
@@ -183,15 +247,36 @@ class AiJudgmentAssocExt:
             axis = "following-sibling" if rel == "following_sibling" else "following"
             target_xp = f"({anchor_xp}/{axis}::{t_tag})[{idx}]"
 
-        return {
+        fallbacks = [
+            f"(//*[normalize-space(text())={lit}]/following::{t_tag})[{idx}]",
+            f"(//label[contains(normalize-space(.), {lit})]/..//{t_tag})[{idx}]",
+        ]
+        live_probe: dict[str, Any] | None = None
+        sid = str(session_id or "").strip()
+        if sid:
+            try:
+                from astronverse.browser.core.cdp_backend import _DEFAULT_MANAGER
+
+                sess = _DEFAULT_MANAGER.get(sid)
+                for candidate_xp in [target_xp, *fallbacks]:
+                    cnt = sess.page.locator(f"xpath={candidate_xp}").count()
+                    if cnt > 0:
+                        live_probe = {"live": True, "matched_xpath": candidate_xp, "matched_count": cnt}
+                        break
+                if live_probe is None:
+                    live_probe = {"live": True, "matched_xpath": "", "matched_count": 0}
+            except Exception as exc:
+                live_probe = {"live": False, "error": str(exc)}
+
+        result: dict[str, Any] = {
             "ok": True,
             "anchor_text": text,
             "relation": rel,
             "anchor_xpath": anchor_xp,
             "target_xpath": target_xp,
-            "fallback_xpaths": [
-                f"(//*[normalize-space(text())={lit}]/following::{t_tag})[{idx}]",
-                f"(//label[contains(normalize-space(.), {lit})]/..//{t_tag})[{idx}]",
-            ],
+            "fallback_xpaths": fallbacks,
             "spatial_hint": {"direction": rel, "max_distance_px": 480},
         }
+        if live_probe is not None:
+            result["live_probe"] = live_probe
+        return result

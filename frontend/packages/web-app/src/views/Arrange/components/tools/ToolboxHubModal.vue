@@ -623,7 +623,11 @@ async function bindGlobalHotkey() {
       overwrite: true,
     })
     newHotkeyName.value = ''
-    message.success('全局热键已绑定')
+    try {
+      await (window as any).electron?.ipcRenderer?.invoke('global-hotkey-sync')
+    }
+    catch {}
+    message.success('全局热键已绑定并同步至系统快捷键')
     await loadWebhooksAndPip()
   }
   catch (e: any) {
@@ -647,7 +651,11 @@ async function testGlobalHotkey(hotkey: string) {
 async function deleteGlobalHotkey(hotkey: string) {
   try {
     await axios.post(apiUrl('/scheduler/local-api/v1/triggers/hotkeys/delete'), { hotkey })
-    message.success('已解绑全局热键')
+    try {
+      await (window as any).electron?.ipcRenderer?.invoke('global-hotkey-sync')
+    }
+    catch {}
+    message.success('已解绑全局热键并同步至系统')
     await loadWebhooksAndPip()
   }
   catch (e: any) {
@@ -2260,9 +2268,17 @@ async function handlePhase24Action(action: 'kb_search' | 'kb_list' | 'turns_list
 const phase26TradeDate = ref('2026-02-14')
 const phase26ErrText = ref('')
 
-async function handlePhase26Action(action: 'trade_check' | 'sm2_keygen' | 'ime_current' | 'translate_err' | 'banner_get' | 'ent_web_locks') {
+async function handlePhase26Action(action: 'trade_check' | 'sm2_keygen' | 'ime_current' | 'translate_err' | 'banner_get' | 'ent_web_locks' | 'daemon_status' | 'daemon_tick') {
   try {
-    if (action === 'ent_web_locks') {
+    if (action === 'daemon_status') {
+      const res = await axios.get(apiUrl('/scheduler/local-api/v1/daemon/scheduler/status'))
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'daemon_tick') {
+      const res = await axios.post(apiUrl('/scheduler/local-api/v1/daemon/scheduler/tick'), {})
+      coworkOutput.value = JSON.stringify(res.data, null, 2)
+    }
+    else if (action === 'ent_web_locks') {
       const res = await axios.post(apiUrl('/scheduler/local-api/v1/browser/enterprise-web'), {
         action: 'tab_lock',
         lock_action: 'status',
@@ -2293,6 +2309,10 @@ async function handlePhase26Action(action: 'trade_check' | 'sm2_keygen' | 'ime_c
     }
     else {
       const res = await axios.post(apiUrl('/scheduler/local-api/v1/runtime/status-banner'), { action: 'get' })
+      try {
+        await (window as any).electron?.ipcRenderer?.invoke('osd-banner-update', res.data)
+      }
+      catch {}
       coworkOutput.value = JSON.stringify(res.data, null, 2)
     }
   }

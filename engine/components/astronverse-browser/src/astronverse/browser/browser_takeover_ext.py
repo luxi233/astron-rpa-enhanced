@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import fnmatch
 import hashlib
+import json
 import threading
 import time
 from pathlib import Path
@@ -17,6 +18,51 @@ INCOMPLETE_DOWNLOAD_SUFFIXES = frozenset({".crdownload", ".part", ".tmp", ".down
 _TAKEOVER_LOCK = threading.Lock()
 _TAKEOVER_SESSIONS: dict[str, dict[str, Any]] = {}
 _TAKEOVER_EVENTS: dict[str, threading.Event] = {}
+
+
+def _sync_live_browser_takeover_overlay(session_id: str, *, active: bool, reason: str = "") -> bool:
+    """Inject or remove a live top-of-page takeover banner in an active ControlledBrowser CDP session."""
+    try:
+        from astronverse.browser.core.cdp_backend import _DEFAULT_MANAGER
+
+        sess = _DEFAULT_MANAGER.get(session_id)
+    except Exception:
+        return False
+    try:
+        if active:
+            try:
+                sess.page.bring_to_front()
+            except Exception:
+                pass
+            msg_json = json.dumps(f"AstronRPA 等待人工接管 ({session_id}): {reason}", ensure_ascii=False)
+            sess.page.evaluate(
+                f"""(() => {{
+                  let el = document.getElementById('astron-takeover-overlay');
+                  if (!el) {{
+                    el = document.createElement('div');
+                    el.id = 'astron-takeover-overlay';
+                    el.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#d97706;color:#fff;padding:8px 16px;font:600 13px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.25);';
+                    document.documentElement.appendChild(el);
+                  }}
+                  el.textContent = {msg_json};
+                }})()"""
+            )
+        else:
+            sess.page.evaluate(
+                "(() => { const el = document.getElementById('astron-takeover-overlay'); if (el) el.remove(); })()"
+            )
+        return True
+    except Exception:
+        return False
+
+
+def _sync_status_banner(title: str, subtitle: str, level: str) -> None:
+    try:
+        from astronverse.runner.error_translator import StatusBannerState
+
+        StatusBannerState.update(title=title, subtitle=subtitle, level=level, visible=True)
+    except Exception:
+        pass
 
 
 def list_takeover_sessions() -> list[dict[str, Any]]:
@@ -49,13 +95,17 @@ class BrowserTakeoverExt:
         if not sid:
             raise ValueError("session_id is required")
         now = time.time()
+        reason_text = str(reason or "等待人工操作")
         ev = threading.Event()
+        browser_attached = _sync_live_browser_takeover_overlay(sid, active=True, reason=reason_text)
+        _sync_status_banner(f"等待人工接管浏览器: {sid}", reason_text, "warning")
         with _TAKEOVER_LOCK:
             _TAKEOVER_EVENTS[sid] = ev
             state = {
                 "session_id": sid,
                 "status": "human_control",
-                "reason": str(reason or "等待人工操作"),
+                "reason": reason_text,
+                "browser_overlay_injected": browser_attached,
                 "requested_at": now,
                 "resumed_at": None,
                 "resume_note": "",
@@ -87,12 +137,15 @@ class BrowserTakeoverExt:
         sid = str(session_id or "").strip()
         if not sid:
             raise ValueError("session_id is required")
+        overlay_cleared = _sync_live_browser_takeover_overlay(sid, active=False)
+        _sync_status_banner(f"已恢复机器人控制: {sid}", str(note or "人工接管结束"), "running")
         with _TAKEOVER_LOCK:
             state = _TAKEOVER_SESSIONS.get(sid)
             if state is None:
                 state = {"session_id": sid, "reason": "", "requested_at": None}
                 _TAKEOVER_SESSIONS[sid] = state
             state["status"] = "agent_control"
+            state["browser_overlay_cleared"] = overlay_cleared
             state["resumed_at"] = time.time()
             state["resume_note"] = str(note or "")
             ev = _TAKEOVER_EVENTS.get(sid)

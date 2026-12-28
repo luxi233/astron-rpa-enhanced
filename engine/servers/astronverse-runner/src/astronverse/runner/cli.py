@@ -54,13 +54,21 @@ def run_cli(argv: list[str] | None = None, workspace_dir: Path | str | None = No
     doc_parser.add_argument("--scenario", default="current")
     doc_parser.add_argument("--since-minutes", type=int, default=30)
 
-    d_parser = sub.add_parser("daemon", help="Manage headless daemon launcher state (init / status / stop)")
+    d_parser = sub.add_parser("daemon", help="Manage headless daemon launcher (start / init / status / stop)")
     d_sub = d_parser.add_subparsers(dest="daemon_action", required=True)
+    d_start = d_sub.add_parser("start", help="Spawn a detached background Local Runner daemon process")
+    d_start.add_argument("--host", default="127.0.0.1")
+    d_start.add_argument("--port", type=int, default=18080)
     d_init = d_sub.add_parser("init", help="Initialize daemon launcher state")
     d_init.add_argument("--port", type=int, default=18080)
     d_sub.add_parser("status", help="Inspect daemon state & loopback port health")
     d_stop = d_sub.add_parser("stop", help="Stop daemon state and optionally terminate supervisor PID")
     d_stop.add_argument("--terminate", action="store_true")
+
+    s_parser = sub.add_parser("serve", help="Run the standalone AstronRPA Local Runner + MCP HTTP server")
+    s_parser.add_argument("--host", default="127.0.0.1")
+    s_parser.add_argument("--port", type=int, default=18080)
+    s_parser.add_argument("--api-token", default="")
 
     args = parser.parse_args(argv)
     ws = Path(args.workspace).expanduser().resolve()
@@ -71,10 +79,19 @@ def run_cli(argv: list[str] | None = None, workspace_dir: Path | str | None = No
         from astronverse.runner.doctor_service import AstronDoctorService
 
         return AstronDoctorService(workspace_dir=ws).run_diagnosis(scenario=args.scenario, since_minutes=args.since_minutes)
+    if args.command == "serve":
+        import uvicorn
+        from astronverse.runner.api import create_standalone_app
+
+        app = create_standalone_app(workspace_dir=ws, api_token=args.api_token)
+        uvicorn.run(app, host=args.host, port=args.port)
+        return {"ok": True, "host": args.host, "port": args.port}
     if args.command == "daemon":
         from astronverse.runner.work_scope import DaemonLauncherState
 
         st = DaemonLauncherState(ws)
+        if args.daemon_action == "start":
+            return st.start_daemon(host=args.host, port=args.port)
         if args.daemon_action == "init":
             return st.init_state(route_port=args.port)
         if args.daemon_action == "status":

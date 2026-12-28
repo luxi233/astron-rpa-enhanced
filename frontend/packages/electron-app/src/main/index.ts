@@ -7,6 +7,7 @@ import { config, isEngineStartSkipped } from './config'
 import logger from './log'
 import { envJson } from './env'
 import { listenRender } from './event'
+import { destroyOsdBanner, startOsdBannerPoller, syncGlobalHotkeysFromBackend } from './osdBanner'
 import { checkPythonRpaProcess, closeSubProcess, startBackend } from './server'
 import { changeTray, createTray } from './tray'
 import { createSubWindow, createMainWindow as createWindow, electronInfo, getWindowFromLabel, getMainWindow, WindowStack } from './window'
@@ -245,6 +246,8 @@ else {
     }
     powerMonitor.on('resume', () => notifyPowerResume('resume'))
     powerMonitor.on('unlock-screen', () => notifyPowerResume('unlock-screen'))
+    startOsdBannerPoller()
+    syncGlobalHotkeysFromBackend().catch(() => {})
   }).catch((err) => {
     logger.error('app ready error', err.toString())
   })
@@ -259,6 +262,7 @@ app.on('before-quit', async (e) => {
   if (isQuitting) return
   e.preventDefault()
   isQuitting = true
+  destroyOsdBanner()
   if (isEngineStartSkipped()) {
     logger.info('Skipping Engine cleanup because Engine start is disabled')
     app.exit()

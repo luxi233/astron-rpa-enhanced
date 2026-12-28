@@ -29,6 +29,57 @@ SUPPORTED_BATCH_ACTIONS = frozenset(
 )
 
 
+def _build_builtin_cdp_driver(session_id: str = "") -> Callable[[str, dict[str, Any]], Any] | None:
+    """Attach to a live ControlledBrowser (Playwright/CDP) session for ``builtin`` backend."""
+    try:
+        from astronverse.browser.core.cdp_backend import _DEFAULT_MANAGER
+    except Exception:
+        return None
+
+    sid = str(session_id or "").strip()
+    if not sid:
+        active = _DEFAULT_MANAGER.list_sessions()
+        if not active:
+            return None
+        sid = str(active[-1].get("session_id") or "")
+    if not sid:
+        return None
+    try:
+        sess = _DEFAULT_MANAGER.get(sid)
+    except Exception:
+        return None
+
+    def _cdp_driver(_backend: str, step: dict[str, Any]) -> Any:
+        page = sess.page
+        action = str(step.get("action") or "").strip().lower()
+        sel = str(step.get("selector") or "")
+        if action == "navigate":
+            page.goto(str(step["url"]), wait_until=str(step.get("wait_until") or "domcontentloaded"))
+            return {"url": page.url, "title": page.title()}
+        if action == "click":
+            page.locator(sel).first.click()
+            return {"clicked": sel}
+        if action == "fill":
+            val = str(step.get("value") or "")
+            page.locator(sel).first.fill(val)
+            return {"filled": sel, "length": len(val)}
+        if action == "select":
+            val = str(step.get("value") or "")
+            page.locator(sel).first.select_option(val)
+            return {"selected": sel, "value": val}
+        if action == "extract_text":
+            return page.locator(sel).first.inner_text()
+        if action == "assert_contains":
+            return page.locator(sel).first.inner_text() if sel else page.content()
+        if action == "screenshot":
+            out_path = str(step.get("output_path") or f"batch_{sid[:8]}.png")
+            page.screenshot(path=out_path, full_page=bool(step.get("full_page", False)))
+            return {"screenshot": out_path}
+        raise ValueError(f"Unsupported CDP batch action: {action}")
+
+    return _cdp_driver
+
+
 class UnifiedBrowserBatchExt:
     """Declarative multi-step browser batch validation and execution."""
 
@@ -84,6 +135,7 @@ class UnifiedBrowserBatchExt:
             atomicMg.param("backend", types="Str"),
             atomicMg.param("steps", types="Any"),
             atomicMg.param("stop_on_error", types="Bool", required=False, level=AtomicLevel.NORMAL),
+            atomicMg.param("session_id", types="Str", required=False, level=AtomicLevel.NORMAL),
         ],
         outputList=[atomicMg.param("batch_result", types="Dict")],
     )
@@ -92,10 +144,13 @@ class UnifiedBrowserBatchExt:
         steps: list[dict[str, Any]] | str,
         stop_on_error: bool = True,
         driver: Callable[[str, dict[str, Any]], Any] | None = None,
+        session_id: str = "",
     ) -> dict[str, Any]:
         """Execute a validated batch of browser actions against the explicitly selected backend.
 
-        Never silently switches from ``plugin`` to ``builtin`` or vice versa on failure.
+        When ``backend == 'builtin'`` and ``driver`` is omitted, automatically binds to the live
+        ``ControlledBrowser`` (Playwright/CDP) session. Never silently switches between
+        ``plugin`` and ``builtin`` on failure.
         """
         validation = UnifiedBrowserBatchExt.validate_browser_batch_plan(backend=backend, steps=steps)
         if not validation["valid"]:
@@ -103,6 +158,9 @@ class UnifiedBrowserBatchExt:
 
         norm_backend = validation["backend"]
         parsed_steps = json.loads(steps) if isinstance(steps, str) else list(steps)
+
+        if driver is None and norm_backend == "builtin":
+            driver = _build_builtin_cdp_driver(session_id=session_id)
 
         if driver is None:
             raise RuntimeError(

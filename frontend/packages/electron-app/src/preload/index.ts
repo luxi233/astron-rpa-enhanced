@@ -9,7 +9,9 @@ const ALLOWED_IPC_CHANNELS = new Set<string>([
   'get-app-config',
   'get-plugin-list',
   'get-workarea',
+  'global-hotkey-sync',
   'global-shortcut-register',
+  'global-shortcut-triggered',
   'global-shortcut-unregister',
   'global-shortcut-unregister-all',
   'ipcCreateWindow',
@@ -17,6 +19,8 @@ const ALLOWED_IPC_CHANNELS = new Set<string>([
   'open-dialog',
   'open-in-browser',
   'open-path',
+  'osd-banner-hide',
+  'osd-banner-update',
   'path-join',
   'power-resume',
   'quit-and-install-updates',
@@ -24,6 +28,7 @@ const ALLOWED_IPC_CHANNELS = new Set<string>([
   'save-file',
   'scheduler-event',
   'stop_task',
+  'takeover-resume',
   'tray_change',
   'update-downloaded',
   'w2w',
@@ -85,10 +90,22 @@ contextBridge.exposeInMainWorld('electron', {
   },
   globalShortcut: {
     register: (shortcut: string, callback: () => void) => {
+      const listener = (_event: unknown, triggered: string) => {
+        if (triggered === shortcut) {
+          callback()
+        }
+      }
+      ipcRenderer.on('global-shortcut-triggered', listener)
       return ipcRenderer
-        .invoke('global-shortcut-register', shortcut, callback)
-        .then(() => true)
+        .invoke('global-shortcut-register', shortcut)
+        .then((ok: boolean) => {
+          if (!ok) {
+            ipcRenderer.off('global-shortcut-triggered', listener)
+          }
+          return Boolean(ok)
+        })
         .catch((err: Error) => {
+          ipcRenderer.off('global-shortcut-triggered', listener)
           console.error('Failed to register global shortcut:', err)
           return false
         })

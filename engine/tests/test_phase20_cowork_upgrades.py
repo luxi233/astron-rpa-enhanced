@@ -144,9 +144,16 @@ def test_ie_browser_batch_document_ai_image_ai_and_ooxml_atomics(tmp_path: Path)
     assert len(DocumentWriteExt.sentence_reduce(text="这是一段非常长的测试文本。" * 20, max_chars=40)) <= 40
     assert "# 星辰RPA规划" in DocumentWriteExt.theme_expand(theme="星辰RPA规划", sections=3)
 
-    # 4. ImageAiExt offline generation & metadata inspection
+    # 4. ImageAiExt requires API key by default; explicit opt-in offline placeholder works cleanly
     img_path = tmp_path / "card.png"
-    gen = ImageAiExt.generate_image(prompt="dashboard icon", output_path=str(img_path), size="256x128")
+    with pytest.raises(RuntimeError, match="API key"):
+        ImageAiExt.generate_image(prompt="dashboard icon", output_path=str(img_path), size="256x128")
+    gen = ImageAiExt.generate_image(
+        prompt="dashboard icon",
+        output_path=str(img_path),
+        size="256x128",
+        allow_offline_placeholder=True,
+    )
     assert Path(gen["output_path"]).is_file()
     und = ImageAiExt.understand_image(image_path=str(img_path))
     assert und["metadata"]["width"] == 256 and und["metadata"]["height"] == 128

@@ -13,6 +13,8 @@ import { getMainWindow, getWindowFromLabel } from './window'
 import { checkForUpdates, quitAndInstallUpdates } from './updater'
 import { config } from './config'
 import { loadExtensions } from './extension'
+import { hideOsdBanner, syncGlobalHotkeysFromBackend, updateOsdBanner } from './osdBanner'
+import type { OsdBannerPayload } from './osdBanner'
 
 const ALLOWED_EXTERNAL_PROTOCOLS = new Set(['http:', 'https:', 'mailto:'])
 const BLOCKED_SENSITIVE_PATH_PATTERNS = [
@@ -282,10 +284,14 @@ export function listenRender() {
     })
   })
 
-  ipcMain.handle('global-shortcut-register', (_event, shortcut, callback) => {
+  ipcMain.handle('global-shortcut-register', (event, shortcut: string) => {
     return new Promise((resolve, reject) => {
       try {
-        const success = globalShortcut.register(shortcut, callback)
+        const success = globalShortcut.register(shortcut, () => {
+          if (!event.sender.isDestroyed()) {
+            event.sender.send('global-shortcut-triggered', shortcut)
+          }
+        })
         if (success) {
           resolve(true)
         }
@@ -299,6 +305,34 @@ export function listenRender() {
         reject(err)
       }
     })
+  })
+
+  ipcMain.handle('global-hotkey-sync', async (_event, apiBase?: string) => {
+    return await syncGlobalHotkeysFromBackend(apiBase)
+  })
+
+  ipcMain.handle('osd-banner-update', (_event, payload: OsdBannerPayload, apiBase?: string) => {
+    return updateOsdBanner(payload || {}, apiBase)
+  })
+
+  ipcMain.handle('osd-banner-hide', () => {
+    hideOsdBanner()
+    return true
+  })
+
+  ipcMain.handle('takeover-resume', async (_event, sessionId: string, note: string = '', apiBase: string = 'http://127.0.0.1:18080') => {
+    try {
+      const resp = await fetch(`${apiBase}/local-api/v1/browser/takeover/resume`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session_id: sessionId, note }),
+      })
+      return await resp.json()
+    }
+    catch (err) {
+      logger.error('Failed to resume browser takeover:', err)
+      return { ok: false, error: String(err) }
+    }
   })
 
   ipcMain.handle('global-shortcut-unregister', (_event, shortcut) => {

@@ -18,12 +18,17 @@ from typing import Any
 
 from astronverse.local_mcp.catalog import AtomicCatalog, AtomicCatalogBuilder
 from astronverse.local_mcp.flow_schema import FlowBuilder, FlowSpec
+from astronverse.runner.error_translator import ErrorTranslator, StatusBannerState
+from astronverse.runner.execution_control_ops import ExecutionPauseController
 from astronverse.runner.hitl_form import (
     FormCancelledError,
     HitlFormChannel,
     PendingFormSpec,
     set_current_hitl_channel,
 )
+from astronverse.runner.stuck_watchdog import ExecutionStuckWatchdog
+from astronverse.runner.studio_governance import RuntimeDiagnosticsEngine
+from astronverse.runner.turn_ledger import CanonicalTurnLedger, ErrorEnvelope
 
 logger = logging.getLogger(__name__)
 
@@ -111,6 +116,8 @@ class ExecutionRecord:
     queued: bool = False
     callback_status: str | None = None
     pending_form: dict[str, Any] | None = None
+    turn_id: str = ""
+    friendly_error: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
@@ -327,6 +334,10 @@ class LocalExecutionManager:
         log_dir: Path | str | None = None,
         http_post: Any = None,
         max_log_records: int = 30,
+        pause_controller: ExecutionPauseController | None = None,
+        stuck_watchdog: ExecutionStuckWatchdog | None = None,
+        turn_ledger: CanonicalTurnLedger | None = None,
+        diagnostics_engine: RuntimeDiagnosticsEngine | None = None,
     ):
         self.repo = repo
         self.catalog = catalog if catalog is not None else AtomicCatalogBuilder().build()
@@ -335,6 +346,22 @@ class LocalExecutionManager:
         self.log_dir.mkdir(parents=True, exist_ok=True)
         self.max_log_records = max(1, int(max_log_records))
         self._http_post = http_post
+        self.pause_controller = pause_controller if pause_controller is not None else ExecutionPauseController()
+        self.stuck_watchdog = (
+            stuck_watchdog
+            if stuck_watchdog is not None
+            else ExecutionStuckWatchdog(dump_dir=self.log_dir / "stuck_dumps")
+        )
+        self.turn_ledger = (
+            turn_ledger
+            if turn_ledger is not None
+            else CanonicalTurnLedger(self.log_dir / "turn_ledger.sqlite3")
+        )
+        self.diagnostics_engine = (
+            diagnostics_engine
+            if diagnostics_engine is not None
+            else RuntimeDiagnosticsEngine(self.log_dir / "diagnostics.sqlite3")
+        )
         self._lock = threading.Lock()
         self._flow_locks: dict[str, threading.Lock] = {}
         self._records: dict[str, ExecutionRecord] = {}
@@ -444,23 +471,71 @@ class LocalExecutionManager:
             if flow_lock is not None:
                 flow_lock.acquire()
             set_current_hitl_channel(form_channel)
+            turn_id = ""
+            try:
+                turn_info = self.turn_ledger.start_turn(
+                    session_id=flow_id,
+                    prompt=f"flow:{flow_id} ({trigger_type})",
+                    turn_id=f"turn_{exec_id[:12]}",
+                )
+                turn_id = turn_info["turn_id"]
+            except Exception:
+                logger.debug("Turn ledger start_turn failed for %s", exec_id, exc_info=True)
             try:
                 with self._lock:
                     record.state = ExecutionState.RUNNING
+                    record.turn_id = turn_id
+                try:
+                    self.stuck_watchdog.heartbeat(execution_id=exec_id, step_name="init")
+                except Exception:
+                    pass
+                StatusBannerState.update(
+                    title=f"正在运行: {flow_id}",
+                    subtitle="初始化执行环境...",
+                    level="running",
+                    progress_pct=0,
+                    visible=True,
+                )
 
                 def _step_hook(step_id: str, atomic_id: str) -> None:
                     with self._lock:
-                        if gate.is_paused:
+                        if gate.is_paused or self.pause_controller.is_paused(exec_id):
                             record.state = ExecutionState.PAUSED
+                    gate.checkpoint()
+                    while self.pause_controller.is_paused(exec_id):
+                        if gate.is_stopped:
+                            raise ExecutionStoppedError("Execution stopped by user request.")
+                        self.pause_controller.wait_if_paused(exec_id, timeout=0.1)
                     gate.checkpoint()
                     with self._lock:
                         record.state = ExecutionState.RUNNING
                         record.current_step = step_id
                         record.current_atomic = atomic_id
                         record.steps_completed += 1
+                        step_no = record.steps_completed
                         record.logs.append(
                             {"ts": time.time(), "step_id": step_id, "atomic_id": atomic_id, "event": "step"}
                         )
+                    try:
+                        self.stuck_watchdog.heartbeat(execution_id=exec_id, step_name=f"{step_id}:{atomic_id}")
+                    except Exception:
+                        pass
+                    if turn_id:
+                        try:
+                            self.turn_ledger.append_event(
+                                turn_id,
+                                event_type="step",
+                                title=f"{step_id} ({atomic_id})",
+                                payload={"step_id": step_id, "atomic_id": atomic_id, "step_no": step_no},
+                            )
+                        except Exception:
+                            pass
+                    StatusBannerState.update(
+                        title=f"正在运行: {flow_id}",
+                        subtitle=f"步骤 {step_no}: {atomic_id or step_id}",
+                        level="running",
+                        visible=True,
+                    )
 
                 mod_name = f"_astron_local_flow_{exec_id}"
                 spec = importlib.util.spec_from_file_location(mod_name, str(entry_script))
@@ -481,18 +556,75 @@ class LocalExecutionManager:
                     record.result = result_dict
                     record.state = ExecutionState.SUCCEEDED
                     record.finished_at = time.time()
+                    done_steps = record.steps_completed
+                if turn_id:
+                    try:
+                        self.turn_ledger.finish_turn(turn_id, status="completed")
+                    except Exception:
+                        pass
+                StatusBannerState.update(
+                    title=f"执行完成: {flow_id}",
+                    subtitle=f"共完成 {done_steps} 步",
+                    level="success",
+                    progress_pct=100,
+                    visible=True,
+                )
             except (ExecutionStoppedError, FormCancelledError) as exc:
                 with self._lock:
                     record.state = ExecutionState.STOPPED
                     record.error = str(exc)
                     record.finished_at = time.time()
+                if turn_id:
+                    try:
+                        self.turn_ledger.cancel_turn(turn_id, reason=str(exc))
+                    except Exception:
+                        pass
+                StatusBannerState.update(
+                    title=f"已停止: {flow_id}",
+                    subtitle=str(exc),
+                    level="warning",
+                    visible=True,
+                )
             except Exception as exc:
                 logger.exception("Local flow execution %s failed", exec_id)
+                translated = ErrorTranslator.translate(f"{exc.__class__.__name__}: {exc}")
+                envelope = ErrorEnvelope.from_exception_friendly(exc)
                 with self._lock:
                     record.state = ExecutionState.FAILED
                     record.error = str(exc)
+                    record.friendly_error = translated
                     record.finished_at = time.time()
+                    cur_step = record.current_step
+                try:
+                    self.diagnostics_engine.capture_error_snapshot(
+                        execution_id=exec_id,
+                        flow_id=flow_id,
+                        step_id=cur_step,
+                        error_message=f"{exc.__class__.__name__}: {exc}",
+                        variables=dict(init_params or {}),
+                    )
+                except Exception:
+                    pass
+                if turn_id:
+                    try:
+                        self.turn_ledger.finish_turn(turn_id, status="failed", error_envelope=envelope)
+                    except Exception:
+                        pass
+                StatusBannerState.update(
+                    title=f"执行失败: {flow_id}",
+                    subtitle=str(translated.get("friendly_message") or exc)[:120],
+                    level="error",
+                    visible=True,
+                )
             finally:
+                try:
+                    self.stuck_watchdog.finish(exec_id)
+                except Exception:
+                    pass
+                try:
+                    self.pause_controller.resume(exec_id)
+                except Exception:
+                    pass
                 set_current_hitl_channel(None)
                 if flow_lock is not None:
                     flow_lock.release()
@@ -589,12 +721,15 @@ class LocalExecutionManager:
                 return rec
             if action == ControlAction.PAUSE:
                 gate.pause()
+                self.pause_controller.pause(execution_id, reason="execution_control")
                 rec.state = ExecutionState.PAUSED
             elif action == ControlAction.RESUME:
                 gate.resume()
+                self.pause_controller.resume(execution_id)
                 rec.state = ExecutionState.RUNNING
             elif action == ControlAction.STOP:
                 gate.stop()
+                self.pause_controller.resume(execution_id)
                 if channel is not None:
                     channel.cancel("Execution stopped by user request.")
                 rec.state = ExecutionState.STOPPED

@@ -240,6 +240,7 @@ class ImageAiExt:
             atomicMg.param("size", types="Str", required=False),
             atomicMg.param("api_base", types="Str", required=False, level=AtomicLevel.ADVANCED),
             atomicMg.param("api_key", types="Str", required=False, level=AtomicLevel.ADVANCED),
+            atomicMg.param("allow_offline_placeholder", types="Bool", required=False, level=AtomicLevel.ADVANCED),
         ],
         outputList=[atomicMg.param("generation_result", types="Dict")],
     )
@@ -249,8 +250,13 @@ class ImageAiExt:
         size: str = "1024x1024",
         api_base: str = "",
         api_key: str = "",
+        allow_offline_placeholder: bool = False,
     ) -> dict[str, Any]:
-        """Generate an image via OpenAI-compatible /images/generations API (with offline placeholder fallback)."""
+        """Generate an image via OpenAI-compatible /images/generations API.
+
+        Raises ``RuntimeError`` when no API key is configured unless ``allow_offline_placeholder=True``
+        is explicitly requested for local wireframe/test scaffolding.
+        """
         out = Path(output_path)
         out.parent.mkdir(parents=True, exist_ok=True)
         base = (api_base or os.environ.get("ASTRON_LLM_BASE_URL") or os.environ.get("OPENAI_BASE_URL") or "").strip().rstrip("/")
@@ -270,7 +276,14 @@ class ImageAiExt:
                 out.write_bytes(base64.b64decode(b64))
                 return {"output_path": str(out), "mode": "remote_api", "size": size, "bytes": out.stat().st_size}
 
-        # Deterministic offline fallback: generate a clean PIL PNG or SVG card
+        if not allow_offline_placeholder:
+            raise RuntimeError(
+                "ImageAiExt.generate_image requires an OpenAI-compatible API key "
+                "(set ASTRON_LLM_BASE_URL + ASTRON_LLM_API_KEY or pass api_base/api_key). "
+                "Pass allow_offline_placeholder=True only when an explicit local wireframe stub is desired."
+            )
+
+        # Explicit opt-in wireframe placeholder card
         w, h = 512, 320
         m = re.match(r"^(\d+)x(\d+)$", size.strip())
         if m:

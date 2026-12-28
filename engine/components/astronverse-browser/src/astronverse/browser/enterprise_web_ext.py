@@ -348,3 +348,45 @@ class EnterpriseWebExt:
         if act == "status":
             return TabEntrancyGuard.status(tab_id)
         return TabEntrancyGuard.acquire(tab_id, owner=owner, ttl_seconds=ttl_seconds)
+
+    @staticmethod
+    @atomicMg.atomic(
+        "EnterpriseWebExt",
+        inputList=[
+            atomicMg.param("session_id", types="Str"),
+            atomicMg.param("selector_chain", types="Any"),
+            atomicMg.param("action", types="Str", required=False),
+            atomicMg.param("value", types="Str", required=False),
+            atomicMg.param("owner", types="Str", required=False, level=AtomicLevel.ADVANCED),
+        ],
+        outputList=[atomicMg.param("exec_result", types="Dict")],
+    )
+    def execute_shadow_piercing_action(
+        session_id: str,
+        selector_chain: list[str] | str,
+        action: str = "query",
+        value: str = "",
+        owner: str = "rpa",
+    ) -> dict[str, Any]:
+        """Execute a Shadow DOM piercing action directly on a live ControlledBrowser CDP session with TabEntrancyGuard locking."""
+        sid = str(session_id or "").strip()
+        if not sid:
+            raise ValueError("session_id is required to execute live Shadow DOM piercing")
+        bundle = EnterpriseWebExt.build_shadow_piercing_js(selector_chain=selector_chain, action=action, value=value)
+        lock_res = TabEntrancyGuard.acquire(sid, owner=owner, ttl_seconds=30.0)
+        if not lock_res.get("acquired", False):
+            raise RuntimeError(f"Tab '{sid}' is currently locked by another owner: {lock_res.get('holder')}")
+        try:
+            from astronverse.browser.core.cdp_backend import ControlledBrowser
+
+            eval_res = ControlledBrowser.execute_js(session_id=sid, script=bundle["js_code"])
+            return {
+                "ok": True,
+                "live": True,
+                "session_id": sid,
+                "action": bundle["action"],
+                "depth": bundle["depth"],
+                "result": eval_res,
+            }
+        finally:
+            TabEntrancyGuard.release(sid, owner=owner)

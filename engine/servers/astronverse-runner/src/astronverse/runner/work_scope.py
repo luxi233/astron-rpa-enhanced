@@ -8,6 +8,8 @@ import json
 import os
 import signal
 import socket
+import subprocess
+import sys
 import time
 from pathlib import Path
 from typing import Any
@@ -191,6 +193,54 @@ class DaemonLauncherState:
         tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
         tmp.replace(self.state_path)
         return payload
+
+    def start_daemon(
+        self,
+        *,
+        host: str = "127.0.0.1",
+        port: int = 18080,
+        python_executable: str = "",
+        extra_args: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Spawn a real detached background AstronRPA Local Runner daemon process and record its PID."""
+        self.workspace_dir.mkdir(parents=True, exist_ok=True)
+        py = python_executable or sys.executable
+        log_path = self.workspace_dir / "astron-daemon.log"
+        cmd = [
+            py,
+            "-m",
+            "astronverse.runner.cli",
+            "serve",
+            "--workspace",
+            str(self.workspace_dir),
+            "--host",
+            str(host),
+            "--port",
+            str(int(port)),
+            *(extra_args or []),
+        ]
+        log_f = log_path.open("ab")
+        try:
+            proc = subprocess.Popen(
+                cmd,
+                stdout=log_f,
+                stderr=subprocess.STDOUT,
+                stdin=subprocess.DEVNULL,
+                start_new_session=(sys.platform != "win32"),
+                creationflags=(getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) | getattr(subprocess, "DETACHED_PROCESS", 0))
+                if sys.platform == "win32"
+                else 0,
+            )
+        finally:
+            log_f.close()
+        state = self.init_state(route_port=int(port), supervisor_pid=proc.pid)
+        state["status"] = "spawned"
+        state["log_path"] = str(log_path)
+        state["command"] = cmd
+        tmp = self.state_path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+        tmp.replace(self.state_path)
+        return state
 
     def status(self) -> dict[str, Any]:
         if not self.state_path.is_file():

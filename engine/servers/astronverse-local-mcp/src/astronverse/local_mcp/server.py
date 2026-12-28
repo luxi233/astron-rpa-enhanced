@@ -1696,6 +1696,10 @@ class LocalMCPServer:
         desktop_provider: Callable[[], list[dict[str, Any]]] | None = None,
         max_response_bytes: int = 256_000,
         slow_request_ms: float = 2000.0,
+        dynamic_flow_registry_path: Path | str | None = None,
+        work_scope: Any = None,
+        http_scope: Any = None,
+        hard_deny_guard: Any = None,
     ):
         self.catalog = catalog if catalog is not None else AtomicCatalogBuilder(components_dir).build()
         self.validator = FlowValidator(self.catalog)
@@ -1719,6 +1723,15 @@ class LocalMCPServer:
         self.max_response_bytes = max(1024, int(max_response_bytes))
         self.output_capture = BoundedOutputCapture(max_bytes=self.max_response_bytes, max_lines=4000)
         self.slow_request_ms = float(slow_request_ms)
+        if dynamic_flow_registry_path is not None:
+            self._dynamic_flow_registry_path = Path(dynamic_flow_registry_path)
+        elif experience_db is not None:
+            self._dynamic_flow_registry_path = Path(experience_db).parent / "mcp_flow_tools.json"
+        else:
+            self._dynamic_flow_registry_path = None
+        self.work_scope = work_scope
+        self.http_scope = http_scope
+        self.hard_deny_guard = hard_deny_guard
 
     def _ensure_wiki_synced(self) -> None:
         if not self._wiki_synced:
@@ -1850,11 +1863,93 @@ class LocalMCPServer:
             return {"contents": [{"uri": uri, "mimeType": "text/markdown", "text": self.dsl.guide()}]}
         raise KeyError(f"Unknown resource URI: {uri}")
 
+    def _list_dynamic_flow_tools(self) -> list[dict[str, Any]]:
+        if self._dynamic_flow_registry_path is None or not self._dynamic_flow_registry_path.is_file():
+            return []
+        try:
+            from astronverse.runner.integration_hub import DynamicMcpFlowRegistry
+
+            reg = DynamicMcpFlowRegistry(self._dynamic_flow_registry_path)
+            return reg.list_tools()
+        except Exception:
+            logger.debug("Failed to read dynamic MCP flow registry", exc_info=True)
+            return []
+
+    def list_tools(self) -> list[dict[str, Any]]:
+        """Return built-in MCP tools merged with dynamically registered local RPA flow tools."""
+        tools = list(_tool_defs())
+        seen = {t["name"] for t in tools}
+        for item in self._list_dynamic_flow_tools():
+            tname = str(item.get("tool_name") or "").strip()
+            if not tname or tname in seen:
+                continue
+            seen.add(tname)
+            tools.append(
+                {
+                    "name": tname,
+                    "description": str(item.get("description") or f"Execute RPA flow '{item.get('flow_id')}'"),
+                    "inputSchema": item.get("inputSchema")
+                    or {"type": "object", "properties": {}, "additionalProperties": True},
+                }
+            )
+        return tools
+
+    def _enforce_runtime_guardrails(self, name: str, args: dict[str, Any]) -> dict[str, Any] | None:
+        """Enforce AgentHardDenyGuard, WorkScope, and HttpScope before executing any MCP tool."""
+        if name not in {"astron_agent_guard", "astron_work_scope_check"}:
+            cmd_val = args.get("command") or args.get("shell_command") or args.get("cmd")
+            if isinstance(cmd_val, str) and cmd_val.strip():
+                guard = self.hard_deny_guard
+                if guard is None:
+                    try:
+                        from astronverse.runner.agent_guard_journal import AgentHardDenyGuard
+
+                        guard = AgentHardDenyGuard()
+                    except Exception:
+                        guard = None
+                if guard is not None:
+                    res = guard.evaluate_command(cmd_val)
+                    if res.get("decision") in {"deny", "hard_deny"}:
+                        return {"error": f"Blocked by AgentHardDenyGuard: {res.get('reason')}", "guard": res}
+
+            if self.work_scope is not None:
+                for pkey in (
+                    "path",
+                    "file_path",
+                    "target_path",
+                    "output_path",
+                    "pdf_path",
+                    "workbook_path",
+                    "pptx_path",
+                    "image_path",
+                ):
+                    pval = args.get(pkey)
+                    if isinstance(pval, str) and pval.strip():
+                        chk = self.work_scope.check_path(pval, mode="write" if "output" in pkey else "read")
+                        if not chk.get("allowed", False):
+                            return {"error": f"Blocked by WorkScope ({pkey}): {chk.get('reason')}", "scope": chk}
+
+            if self.http_scope is not None:
+                for ukey in ("url", "target_url", "endpoint", "manifest_url", "callback_url"):
+                    uval = args.get(ukey)
+                    if isinstance(uval, str) and uval.strip():
+                        chk = self.http_scope.check_url(uval)
+                        if not chk.get("allowed", False):
+                            return {"error": f"Blocked by HttpScope ({ukey}): {chk.get('reason')}", "scope": chk}
+        return None
+
     def call_tool(self, name: str, arguments: dict[str, Any] | None = None) -> dict[str, Any]:
         args = dict(arguments or {})
         approved = bool(args.pop("_approved", False))
         t0 = time.perf_counter()
         try:
+            guard_block = self._enforce_runtime_guardrails(name, args)
+            if guard_block is not None:
+                return {
+                    "isError": True,
+                    "content": [{"type": "text", "text": json.dumps(guard_block, ensure_ascii=False)}],
+                    "structuredContent": guard_block,
+                }
             policy_eval = self.approval_policy.evaluate(name, args, approved=approved)
             if policy_eval.decision != ApprovalDecision.ALLOW:
                 blocked = {
@@ -3320,6 +3415,18 @@ class LocalMCPServer:
                 tab_id=str(args.get("tab_id") or ""),
                 action=str(args.get("lock_action") or "status"),
             )
+        for item in self._list_dynamic_flow_tools():
+            if str(item.get("tool_name") or "") == name:
+                if self._execution_manager is None:
+                    raise RuntimeError(f"Dynamic flow tool '{name}' requires an attached LocalExecutionManager.")
+                rec = self._execution_manager.start(
+                    flow_id=str(item["flow_id"]),
+                    init_params=args,
+                    wait=True,
+                    trigger_type="mcp",
+                    trigger_name=name,
+                )
+                return {"ok": rec.state.value == "succeeded", "tool_name": name, "execution": rec.to_dict()}
         raise ValueError(f"Unknown tool: {name}")
 
     def handle_jsonrpc(self, message: dict[str, Any]) -> dict[str, Any] | None:
@@ -3341,7 +3448,7 @@ class LocalMCPServer:
             elif method == "ping":
                 result = {}
             elif method == "tools/list":
-                result = {"tools": _tool_defs()}
+                result = {"tools": self.list_tools()}
             elif method == "tools/call":
                 result = self.call_tool(str(params.get("name", "")), params.get("arguments"))
             elif method == "resources/list":

@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
 import json
+import logging
 import secrets
+import threading
+import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Annotated, Any
@@ -103,8 +107,95 @@ from astronverse.runner.task_capture import TaskCaptureExporter, TaskCaptureExpo
 from astronverse.runner.updater import StandaloneAutoUpdater
 from astronverse.runner.uv_runtime import UvRuntimeManager
 from fastapi import APIRouter, Body, Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
+
+logger = logging.getLogger(__name__)
+
+
+class BackgroundRunnerDaemon:
+    """In-process background daemon polling file triggers, missed schedules, and stuck watchdog."""
+
+    def __init__(
+        self,
+        *,
+        event_triggers: EventTriggerManager,
+        catchup_engine: MissedScheduleCatchupEngine,
+        stuck_watchdog: ExecutionStuckWatchdog,
+        execution_manager: LocalExecutionManager,
+        poll_interval_seconds: float = 5.0,
+    ) -> None:
+        self.event_triggers = event_triggers
+        self.catchup_engine = catchup_engine
+        self.stuck_watchdog = stuck_watchdog
+        self.execution_manager = execution_manager
+        self.poll_interval_seconds = max(0.2, float(poll_interval_seconds))
+        self._stop_event = threading.Event()
+        self._thread: threading.Thread | None = None
+        self._ticks = 0
+        self._last_tick_at: float | None = None
+        self._last_summary: dict[str, Any] = {}
+
+    def tick_once(self) -> dict[str, Any]:
+        file_fired = self.event_triggers.poll_file_triggers()
+        missed = self.catchup_engine.evaluate_missed_runs(mark_dispatched=True)
+        dispatched_missed: list[str] = []
+        for item in missed.get("due_schedules", []):
+            fid = str(item.get("flow_id") or "").strip()
+            if not fid:
+                continue
+            try:
+                self.execution_manager.start(
+                    flow_id=fid,
+                    init_params=dict(item.get("init_params") or {}),
+                    wait=False,
+                    trigger_type="missed_schedule_catchup",
+                    trigger_name=str(item.get("name") or item.get("schedule_id") or fid),
+                )
+                dispatched_missed.append(fid)
+            except Exception as exc:
+                logger.warning("Missed schedule catchup failed for flow %s: %s", fid, exc)
+        stuck = self.stuck_watchdog.scan_stuck(save_dump=True)
+        self._ticks += 1
+        self._last_tick_at = time.time()
+        self._last_summary = {
+            "ticks": self._ticks,
+            "last_tick_at": self._last_tick_at,
+            "file_triggers_fired": len(file_fired),
+            "missed_schedules_dispatched": len(dispatched_missed),
+            "stuck_detected": int(stuck.get("stuck_count", 0)),
+        }
+        return dict(self._last_summary)
+
+    def start(self) -> None:
+        if self._thread is not None and self._thread.is_alive():
+            return
+        self._stop_event.clear()
+
+        def _loop() -> None:
+            while not self._stop_event.is_set():
+                try:
+                    self.tick_once()
+                except Exception:
+                    logger.debug("BackgroundRunnerDaemon tick error", exc_info=True)
+                self._stop_event.wait(timeout=self.poll_interval_seconds)
+
+        self._thread = threading.Thread(target=_loop, name="astron-bg-daemon", daemon=True)
+        self._thread.start()
+
+    def stop(self) -> None:
+        self._stop_event.set()
+        if self._thread is not None and self._thread.is_alive():
+            self._thread.join(timeout=2.0)
+
+    def status(self) -> dict[str, Any]:
+        return {
+            "running": bool(self._thread is not None and self._thread.is_alive()),
+            "poll_interval_seconds": self.poll_interval_seconds,
+            "ticks": self._ticks,
+            "last_tick_at": self._last_tick_at,
+            "last_summary": dict(self._last_summary),
+        }
 
 
 class RunFlowRequest(BaseModel):
@@ -1924,7 +2015,9 @@ def create_local_api_router(
         )
 
     databook_db = sys_root / "databook.sqlite3"
-    stuck_watchdog = ExecutionStuckWatchdog(dump_dir=sys_root / "stuck_dumps")
+    stuck_watchdog = getattr(manager, "stuck_watchdog", None) or ExecutionStuckWatchdog(
+        dump_dir=sys_root / "stuck_dumps"
+    )
 
     @router.get("/databook/sheets")
     def databook_sheets() -> dict[str, Any]:
@@ -2011,7 +2104,9 @@ def create_local_api_router(
 
         return explain_flow_spec(dict(payload.get("flow_spec") or {}), catalog=catalog)
 
-    diag_engine = RuntimeDiagnosticsEngine(sys_root / "diagnostics.sqlite3")
+    diag_engine = getattr(manager, "diagnostics_engine", None) or RuntimeDiagnosticsEngine(
+        sys_root / "diagnostics.sqlite3"
+    )
     version_store = FlowVersionStore(sys_root / "flow_versions.sqlite3")
 
     @router.post("/diagnostics/capture")
@@ -2113,7 +2208,7 @@ def create_local_api_router(
 
     kb_db = sys_root / "local_kb.sqlite3"
     roi_db = sys_root / "business_roi.sqlite3"
-    pause_ctrl = ExecutionPauseController()
+    pause_ctrl = getattr(manager, "pause_controller", None) or ExecutionPauseController()
     win_triggers = WindowEventTriggerRegistry()
 
     @router.post("/kb/ingest")
@@ -3225,8 +3320,10 @@ def create_local_api_router(
     def agent_turn_ledger_ops(payload: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
         from astronverse.runner.turn_ledger import CanonicalTurnLedger, ErrorEnvelope
 
-        base = Path(bundle_root) if bundle_root else (Path.home() / ".astron-rpa")
-        ledger = CanonicalTurnLedger(base / "turn_ledger.sqlite3")
+        ledger = getattr(manager, "turn_ledger", None)
+        if ledger is None:
+            base = Path(bundle_root) if bundle_root else (Path.home() / ".astron-rpa")
+            ledger = CanonicalTurnLedger(base / "turn_ledger.sqlite3")
         action = str(payload.get("action") or "list").strip().lower()
         try:
             if action == "start":
@@ -3473,6 +3570,14 @@ def create_local_api_router(
                     action=str(payload.get("op") or "query"),
                     value=str(payload.get("value") or ""),
                 )
+            if action == "shadow_exec":
+                return EnterpriseWebExt.execute_shadow_piercing_action(
+                    session_id=str(payload.get("session_id") or ""),
+                    selector_chain=payload.get("selector_chain") or "",
+                    action=str(payload.get("op") or "query"),
+                    value=str(payload.get("value") or ""),
+                    owner=str(payload.get("owner") or "rpa"),
+                )
             if action == "enterprise_selector":
                 return EnterpriseWebExt.build_enterprise_selector(
                     framework=str(payload.get("framework") or "sap_fiori"),
@@ -3504,6 +3609,15 @@ def create_local_api_router(
             tags=["offline-designer"],
         )
 
+    router._astron_services = {  # type: ignore[attr-defined]
+        "event_triggers": event_triggers,
+        "catchup_engine": catchup_engine,
+        "stuck_watchdog": stuck_watchdog,
+        "api_key_mgr": api_key_mgr,
+        "hotkey_mgr": hotkey_mgr,
+        "mcp_flow_reg": mcp_flow_reg,
+        "agent_guard": agent_guard,
+    }
     return router
 
 
@@ -3512,8 +3626,13 @@ def create_standalone_app(
     components_dir: Path | str | None = None,
     api_token: str = "",
     catalog: AtomicCatalog | None = None,
+    require_api_key: bool = False,
+    enable_background_daemon: bool = True,
+    daemon_poll_interval: float = 5.0,
+    work_scope: Any = None,
+    http_scope: Any = None,
 ) -> FastAPI:
-    """Create a complete standalone FastAPI app bundling Local OpenAPI + Local MCP."""
+    """Create a complete standalone FastAPI app bundling Local OpenAPI + Local MCP + background daemon."""
     root = Path(workspace_dir).resolve()
     repo = LocalFlowRepository(root / "flows")
     sandbox = LocalFileSandbox(root / "uploads")
@@ -3524,28 +3643,76 @@ def create_standalone_app(
         experience_db=root / "experience.sqlite3",
         execution_manager=manager,
         flow_repo=repo,
+        dynamic_flow_registry_path=root / "mcp_flow_tools.json",
+        work_scope=work_scope,
+        http_scope=http_scope,
     )
 
     token_fn = (lambda: api_token) if api_token else None
-
-    app = FastAPI(title="AstronRPA Local Runner & MCP", version="1.0.1")
     offline_store = OfflineWorkspaceStore(root / "astron_local.sqlite3")
-    app.state.offline_store = offline_store
-    app.include_router(
-        create_local_api_router(
-            manager,
-            repo,
-            sandbox,
-            token_provider=token_fn,
-            offline_store=offline_store,
-            bundle_root=root,
-            catalog=active_catalog,
-            mcp_server=mcp_server,
-        ),
-        prefix="/local-api/v1",
-        tags=["local-api"],
+    local_router = create_local_api_router(
+        manager,
+        repo,
+        sandbox,
+        token_provider=token_fn,
+        offline_store=offline_store,
+        bundle_root=root,
+        catalog=active_catalog,
+        mcp_server=mcp_server,
     )
+    services = getattr(local_router, "_astron_services", {})
+    bg_daemon = BackgroundRunnerDaemon(
+        event_triggers=services["event_triggers"],
+        catchup_engine=services["catchup_engine"],
+        stuck_watchdog=services["stuck_watchdog"],
+        execution_manager=manager,
+        poll_interval_seconds=daemon_poll_interval,
+    )
+
+    @asynccontextmanager
+    async def _lifespan(_app: FastAPI):
+        if enable_background_daemon:
+            bg_daemon.start()
+        try:
+            yield
+        finally:
+            bg_daemon.stop()
+
+    app = FastAPI(title="AstronRPA Local Runner & MCP", version="1.0.1", lifespan=_lifespan)
+    app.state.offline_store = offline_store
+    app.state.background_daemon = bg_daemon
+    app.state.api_key_mgr = services["api_key_mgr"]
+
+    @app.middleware("http")
+    async def _api_key_auth_middleware(request: Request, call_next: Callable[..., Any]):
+        path = request.url.path
+        if path.startswith("/local-api/v1/") and not path.startswith("/local-api/v1/integrations/api-keys/"):
+            auth_header = (request.headers.get("authorization") or "").strip()
+            if auth_header.lower().startswith("bearer "):
+                raw_key = auth_header[7:].strip()
+                if raw_key.startswith("astk_") or require_api_key:
+                    ver = services["api_key_mgr"].verify_key(raw_key)
+                    if not ver.get("valid", False):
+                        return JSONResponse(
+                            status_code=401,
+                            content={"detail": f"Invalid or revoked API key: {ver.get('reason', 'unauthorized')}"},
+                        )
+            elif require_api_key:
+                hdr_tok = request.headers.get("x-astron-token") or request.headers.get("x-scheduler-token") or ""
+                if not (api_token and secrets.compare_digest(hdr_tok, api_token)):
+                    return JSONResponse(status_code=401, content={"detail": "Missing Authorization Bearer API key."})
+        return await call_next(request)
+
+    app.include_router(local_router, prefix="/local-api/v1", tags=["local-api"])
     app.include_router(create_mcp_router(mcp_server), prefix="/mcp", tags=["local-mcp"])
+
+    @app.get("/local-api/v1/daemon/scheduler/status")
+    def daemon_scheduler_status() -> dict[str, Any]:
+        return {"ok": True, **bg_daemon.status()}
+
+    @app.post("/local-api/v1/daemon/scheduler/tick")
+    def daemon_scheduler_tick() -> dict[str, Any]:
+        return {"ok": True, "summary": bg_daemon.tick_once()}
 
     @app.get("/console", response_class=HTMLResponse)
     def local_console() -> HTMLResponse:
@@ -3560,6 +3727,7 @@ def create_standalone_app(
             "running": len(manager.list_running()),
             "schedules": len(offline_store.list_schedules()),
             "atomics": active_catalog.total_count,
+            "daemon_running": bg_daemon.status()["running"],
         }
 
     return app
