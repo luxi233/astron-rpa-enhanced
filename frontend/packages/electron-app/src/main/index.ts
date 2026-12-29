@@ -57,6 +57,12 @@ function createMainWindow() {
     })
   }
 
+  mainWindow.webContents.on('console-message', (_event, level, message, line, sourceId) => {
+    if (level >= 3) {
+      logger.error(`[renderer] ${message} (${sourceId}:${line})`)
+    }
+  })
+
   loadMainWindow()
   mainWindow.once('ready-to-show', () => {
     WindowStack.set('main', mainWindow)
@@ -117,7 +123,7 @@ function sessionHanlder() {
       if (!hasAcao) {
         responseHeaders['Access-Control-Allow-Origin'] = [app.isPackaged ? 'rpa://localhost' : 'http://localhost:1420']
         responseHeaders['Access-Control-Allow-Credentials'] = ['true']
-        responseHeaders['Access-Control-Allow-Headers'] = ['*']
+        responseHeaders['Access-Control-Allow-Headers'] = ['Content-Type, Authorization, X-Requested-With, Accept, Origin, Cache-Control, Pragma, X-Astron-Token, terminal_id']
         responseHeaders['Access-Control-Allow-Methods'] = ['GET,POST,PUT,DELETE,PATCH,OPTIONS']
       }
       callback({ responseHeaders })

@@ -6,7 +6,7 @@
  *  3、尽量使用BUS进行触发，减少导入
  */
 import { message } from 'ant-design-vue'
-import { h } from 'vue'
+import { h, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 
 import i18next from '@/plugins/i18next'
@@ -271,7 +271,7 @@ function alertHandle(msg) {
   }
 }
 
-window.onload = () => {
+onMounted(() => {
   taskNotify({ event: 'login' })
   http.init()
   http.resolveReadyPromise()
@@ -281,7 +281,7 @@ window.onload = () => {
     // 在浏览器中，默认引擎已经启动，可以发送 http 请求了
     http.resolveReadyPromise()
   })
-}
+})
 </script>
 
 <template>
