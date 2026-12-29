@@ -134,12 +134,28 @@ class WEBPicker:
     def get_element(
         cls, root_control, route_port, strategy_svc, left_top_point: Point, **kwargs
     ) -> Optional[WEBElement]:
-        web_info = Browser.send_browser_extension(
-            browser_type=strategy_svc.app.value,
-            data={"x": strategy_svc.last_point.x - left_top_point.x, "y": strategy_svc.last_point.y - left_top_point.y},
-            key="getElement",
-            gate_way_port=route_port,
-        )
+        rel_x = strategy_svc.last_point.x - left_top_point.x
+        rel_y = strategy_svc.last_point.y - left_top_point.y
+        web_info = None
+        try:
+            web_info = Browser.send_browser_extension(
+                browser_type=strategy_svc.app.value,
+                data={"x": rel_x, "y": rel_y},
+                key="getElement",
+                gate_way_port=route_port,
+            )
+        except Exception:
+            web_info = None
+
+        # 当扩展未返回结果（或内置浏览器遇到封闭 Shadow DOM / 跨域 iframe）时，自动回退 CDP 深度穿透拾取
+        if not web_info:
+            try:
+                from astronverse.locator.core.cdp_dom_bridge import cdp_pick_element_at_point
+
+                web_info = cdp_pick_element_at_point(rel_x, rel_y)
+            except Exception:
+                web_info = None
+
         if not web_info:
             return None
 

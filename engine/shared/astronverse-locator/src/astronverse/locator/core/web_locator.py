@@ -49,11 +49,40 @@ class WebFactory:
         menu_height, menu_left = cls.__get_web_top__(ele, app=app)
         window_dpi_scale = get_monitor_dpi_scale()
 
-        # 通过插件获取元素位置信息
-        rect_res = cls.__get_rect_from_browser_plugin__(
-            ele, app=app, scroll_into_view=scroll_into_view, scroll_into_center=scroll_into_center
+        # 优先使用 CDP 穿透定位（若元素标记为 cdpPierced / shadowRoot / iframePierced），否则先走浏览器插件并在失败时自动回退 CDP
+        path_data = ele.get("path") if isinstance(ele.get("path"), dict) else {}
+        prefer_cdp = bool(
+            path_data.get("cdpPierced") or path_data.get("shadowRoot") or path_data.get("iframePierced")
         )
+        rect_res = None
+        plugin_error = None
+
+        if prefer_cdp:
+            try:
+                from astronverse.locator.core.cdp_dom_bridge import cdp_locate_element
+
+                rect_res = cdp_locate_element(ele, scroll_into_view=scroll_into_view)
+            except Exception as cdp_exc:
+                logger.debug(f"[CDP] 优先穿透定位未命中，回退浏览器插件: {cdp_exc}")
+
         if not rect_res:
+            try:
+                rect_res = cls.__get_rect_from_browser_plugin__(
+                    ele, app=app, scroll_into_view=scroll_into_view, scroll_into_center=scroll_into_center
+                )
+            except Exception as exc:
+                plugin_error = exc
+                if not prefer_cdp:
+                    try:
+                        from astronverse.locator.core.cdp_dom_bridge import cdp_locate_element
+
+                        rect_res = cdp_locate_element(ele, scroll_into_view=scroll_into_view)
+                    except Exception as cdp_exc:
+                        logger.debug(f"[CDP] 兜底穿透定位失败: {cdp_exc}")
+
+        if not rect_res:
+            if plugin_error is not None:
+                raise plugin_error
             return None
         browser_dpr = kwargs.get("browser_dpr")
         rect = calibrate_web_rect(rect_res[0], menu_left, menu_height, window_dpi_scale=window_dpi_scale, browser_dpr=browser_dpr)
