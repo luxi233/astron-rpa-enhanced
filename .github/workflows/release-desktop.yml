@@ -220,11 +220,15 @@ jobs:
             Write-Error "resources/astron_flow_host.exe was not generated"
             exit 1
           }
-          if (-not (Test-Path resources/builtin_browser/chrome.exe)) {
-            Write-Error "resources/builtin_browser/chrome.exe was not bundled"
+          $browserExe = if (Test-Path resources/builtin_browser/AstronBrowser.exe) {
+            "resources/builtin_browser/AstronBrowser.exe"
+          } elseif (Test-Path resources/builtin_browser/chrome.exe) {
+            "resources/builtin_browser/chrome.exe"
+          } else {
+            Write-Error "resources/builtin_browser/AstronBrowser.exe (or chrome.exe) was not bundled"
             exit 1
           }
-          Get-Item resources/python_core.7z, resources/astron_flow_host.exe, resources/builtin_browser/chrome.exe | Format-Table Name, Length
+          Get-Item resources/python_core.7z, resources/astron_flow_host.exe, $browserExe | Format-Table Name, Length
 
       # ------------------------------------------------------------------
       # Run frontend build steps explicitly so electron-builder receives --publish never.
