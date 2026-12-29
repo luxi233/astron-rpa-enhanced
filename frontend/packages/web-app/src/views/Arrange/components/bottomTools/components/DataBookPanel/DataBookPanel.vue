@@ -198,7 +198,7 @@ onMounted(() => {
         />
         <span
           v-if="activeSheet"
-          class="px-2 py-0.5 rounded-md text-[11px] bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 font-medium"
+          class="px-2 py-0.5 rounded-md text-[11px] bg-red-500/[0.08] text-[#d92d20] dark:text-red-300 font-medium"
         >
           {{ rows.length }} 行 × {{ headers.length || rows[0]?.length || 0 }} 列
         </span>

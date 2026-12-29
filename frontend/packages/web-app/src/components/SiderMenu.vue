@@ -68,17 +68,17 @@ function menuClick(key: string) {
   }
 
   :deep(.ant-menu-item) {
-    border-radius: 10px;
+    border-radius: 8px;
     margin-block: 3px;
-    transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+    transition: background-color 0.15s ease, color 0.15s ease;
   }
 
   :deep(.ant-menu-item-selected) {
     position: relative;
-    color: var(--color-primary, #4f4bff);
+    color: #e53935;
     font-weight: 600;
-    background: rgba(79, 75, 255, 0.1) !important;
-    box-shadow: inset 0 0 0 1px rgba(79, 75, 255, 0.14);
+    background: rgba(229, 57, 53, 0.08) !important;
+    box-shadow: inset 0 0 0 1px rgba(229, 57, 53, 0.14);
 
     &::before {
       content: '';
@@ -88,7 +88,7 @@ function menuClick(key: string) {
       bottom: 22%;
       width: 3px;
       border-radius: 0 3px 3px 0;
-      background: linear-gradient(180deg, #4f4bff 0%, #38bdf8 100%);
+      background: #e53935;
     }
   }
 }
@@ -102,9 +102,9 @@ function menuClick(key: string) {
   }
 
   :deep(.ant-menu-item-selected) {
-    color: #c7d2fe;
-    background: rgba(99, 102, 241, 0.18) !important;
-    box-shadow: inset 0 0 0 1px rgba(129, 140, 248, 0.22);
+    color: #fca5a5;
+    background: rgba(240, 82, 82, 0.16) !important;
+    box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.24);
   }
 }
 </style>

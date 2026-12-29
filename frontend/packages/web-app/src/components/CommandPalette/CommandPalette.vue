@@ -294,7 +294,7 @@ onBeforeUnmount(() => {
       >
         <div class="cmd-dialog w-full max-w-[580px] rounded-2xl overflow-hidden flex flex-col">
           <div class="cmd-header flex items-center gap-2.5 px-4 py-3 border-b border-slate-200/80 dark:border-white/10">
-            <span class="text-indigo-500 text-base select-none">⌘</span>
+            <span class="text-[#e53935] text-base select-none">⌘</span>
             <input
               ref="inputRef"
               v-model="query"
@@ -331,7 +331,7 @@ onBeforeUnmount(() => {
                 </div>
                 <span
                   v-if="entry.cmd.badge"
-                  class="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-500/12 text-indigo-600 dark:text-indigo-300"
+                  class="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-red-500/10 text-[#d92d20] dark:text-red-300"
                 >
                   {{ entry.cmd.badge }}
                 </span>
@@ -372,11 +372,11 @@ onBeforeUnmount(() => {
 }
 
 .cmd-item-active {
-  background: rgba(79, 75, 255, 0.1);
+  background: rgba(229, 57, 53, 0.08);
 }
 
 :global(.dark) .cmd-item-active {
-  background: rgba(99, 102, 241, 0.2);
+  background: rgba(240, 82, 82, 0.18);
 }
 
 .cmd-kbd {

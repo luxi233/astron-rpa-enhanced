@@ -289,40 +289,40 @@ const [DefineTool, ReuseTool] = createReusableTemplate<{ item: ReturnType<typeof
 }
 
 .studio-pill-ai {
-  background: linear-gradient(135deg, rgba(79, 75, 255, 0.12) 0%, rgba(139, 92, 246, 0.12) 100%);
-  color: #4338ca;
-  border-color: rgba(79, 75, 255, 0.22);
+  background: rgba(229, 57, 53, 0.08);
+  color: #d92d20;
+  border-color: rgba(229, 57, 53, 0.22);
   &:hover {
-    background: linear-gradient(135deg, rgba(79, 75, 255, 0.18) 0%, rgba(139, 92, 246, 0.2) 100%);
+    background: rgba(229, 57, 53, 0.14);
     transform: translateY(-0.5px);
   }
 }
 
 .studio-pill-neutral {
-  background: rgba(15, 23, 42, 0.04);
-  color: rgba(15, 23, 42, 0.78);
-  border-color: rgba(15, 23, 42, 0.08);
+  background: #f4f5f7;
+  color: #374151;
+  border-color: #e2e5ec;
   &:hover {
-    background: rgba(15, 23, 42, 0.08);
-    color: rgba(15, 23, 42, 0.95);
+    background: #ebedf2;
+    color: #111827;
   }
 }
 
 .studio-pill-exe {
-  background: rgba(16, 185, 129, 0.1);
-  color: #047857;
-  border-color: rgba(16, 185, 129, 0.24);
+  background: rgba(22, 163, 74, 0.09);
+  color: #15803d;
+  border-color: rgba(22, 163, 74, 0.24);
   &:hover {
-    background: rgba(16, 185, 129, 0.18);
+    background: rgba(22, 163, 74, 0.16);
     transform: translateY(-0.5px);
   }
 }
 
 :global(.dark) {
   .studio-pill-ai {
-    background: linear-gradient(135deg, rgba(99, 102, 241, 0.24) 0%, rgba(168, 85, 247, 0.22) 100%);
-    color: #c7d2fe;
-    border-color: rgba(129, 140, 248, 0.34);
+    background: rgba(240, 82, 82, 0.16);
+    color: #fca5a5;
+    border-color: rgba(248, 113, 113, 0.32);
   }
   .studio-pill-neutral {
     background: rgba(255, 255, 255, 0.07);
@@ -333,9 +333,9 @@ const [DefineTool, ReuseTool] = createReusableTemplate<{ item: ReturnType<typeof
     }
   }
   .studio-pill-exe {
-    background: rgba(16, 185, 129, 0.16);
-    color: #6ee7b7;
-    border-color: rgba(16, 185, 129, 0.32);
+    background: rgba(22, 163, 74, 0.16);
+    color: #86efac;
+    border-color: rgba(34, 197, 94, 0.3);
   }
 }
 </style>

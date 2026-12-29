@@ -21,12 +21,12 @@ interface AssistantCardItem {
 }
 
 const AVATAR_GRADIENTS = [
-  'linear-gradient(135deg, #4f4bff 0%, #3b82f6 100%)',
-  'linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%)',
-  'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-  'linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%)',
-  'linear-gradient(135deg, #f59e0b 0%, #ea580c 100%)',
-  'linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%)',
+  'linear-gradient(135deg, #e53935 0%, #f97316 100%)',
+  'linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%)',
+  'linear-gradient(135deg, #16a34a 0%, #10b981 100%)',
+  'linear-gradient(135deg, #ea580c 0%, #f59e0b 100%)',
+  'linear-gradient(135deg, #db2777 0%, #e11d48 100%)',
+  'linear-gradient(135deg, #475569 0%, #1e293b 100%)',
 ]
 
 const loading = ref(false)
@@ -265,13 +265,13 @@ onBeforeUnmount(() => {
       <!-- 全局运行中实时控制胶囊 -->
       <div
         v-if="runningExecs.length > 0"
-        class="flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs bg-indigo-50/90 dark:bg-indigo-500/15 border border-indigo-200/80 dark:border-indigo-400/30"
+        class="flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs bg-emerald-50/90 dark:bg-emerald-500/15 border border-emerald-200/80 dark:border-emerald-400/30"
       >
         <span
           class="inline-block w-2 h-2 rounded-full"
-          :class="runningExecs[0].state === 'paused' ? 'bg-amber-500' : 'bg-indigo-500 animate-pulse'"
+          :class="runningExecs[0].state === 'paused' ? 'bg-amber-500' : 'bg-emerald-500 animate-pulse'"
         />
-        <span class="font-medium text-indigo-950 dark:text-indigo-100 max-w-[200px] truncate">
+        <span class="font-medium text-emerald-950 dark:text-emerald-100 max-w-[200px] truncate">
           {{ runningExecs[0].flow_id }} · {{ runningExecs[0].state === 'paused' ? '已暂停' : '执行中' }}
         </span>
         <a-button
@@ -332,7 +332,7 @@ onBeforeUnmount(() => {
                   </div>
                   <span
                     v-if="item.version"
-                    class="shrink-0 px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300"
+                    class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300"
                   >
                     {{ item.version }}
                   </span>
@@ -347,7 +347,7 @@ onBeforeUnmount(() => {
             <div class="flex items-center flex-wrap gap-1.5 mt-3">
               <span
                 v-if="item.hotkey"
-                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-violet-500/10 text-violet-700 dark:text-violet-300 border border-violet-500/15"
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-red-50 text-[#d92d20] dark:bg-red-500/15 dark:text-red-300 border border-red-200/70 dark:border-red-500/25"
               >
                 ⌨ {{ item.hotkey }}
               </span>
@@ -423,8 +423,8 @@ onBeforeUnmount(() => {
 
 .filter-chip-active {
   background: #ffffff;
-  color: #4338ca;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+  color: #e53935;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
 }
 
 :global(.dark) .filter-chip {
@@ -432,29 +432,29 @@ onBeforeUnmount(() => {
 }
 
 :global(.dark) .filter-chip-active {
-  background: rgba(99, 102, 241, 0.25);
-  color: #e0e7ff;
+  background: rgba(240, 82, 82, 0.2);
+  color: #fecaca;
 }
 
 .assistant-card {
   &:hover {
     transform: translateY(-2px);
-    border-color: rgba(79, 75, 255, 0.35);
-    box-shadow: 0 12px 26px -10px rgba(79, 75, 255, 0.18), 0 2px 6px rgba(15, 23, 42, 0.04);
+    border-color: rgba(229, 57, 53, 0.35);
+    box-shadow: 0 10px 24px -10px rgba(229, 57, 53, 0.16), 0 2px 6px rgba(15, 23, 42, 0.04);
   }
 }
 
 .assistant-card-running {
-  border-color: rgba(56, 189, 248, 0.55) !important;
-  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.15), 0 10px 24px -10px rgba(56, 189, 248, 0.3);
+  border-color: rgba(22, 163, 74, 0.55) !important;
+  box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.12), 0 8px 20px -10px rgba(22, 163, 74, 0.25);
 }
 
 .run-cta-btn {
   border: none;
-  background: linear-gradient(135deg, #4f4bff 0%, #3b82f6 100%);
-  box-shadow: 0 4px 12px -4px rgba(79, 75, 255, 0.45);
+  background: #16a34a;
+  box-shadow: 0 2px 8px -2px rgba(22, 163, 74, 0.42);
   &:hover {
-    filter: brightness(1.06);
+    background: #15803d !important;
   }
 }
 </style>

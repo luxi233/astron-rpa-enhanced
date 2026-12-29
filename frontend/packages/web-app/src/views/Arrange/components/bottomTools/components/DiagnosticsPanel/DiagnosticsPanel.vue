@@ -206,7 +206,7 @@ onMounted(() => {
           :key="rec.record_id"
           class="relative pl-3 pr-2.5 py-2 rounded-lg cursor-pointer border text-xs transition-all"
           :class="selectedId === rec.record_id
-            ? 'border-indigo-400/70 bg-indigo-50/80 dark:bg-indigo-500/15 shadow-xs'
+            ? 'border-red-400/60 bg-red-50/75 dark:bg-red-500/15 shadow-xs'
             : 'border-transparent bg-white/80 dark:bg-white/[0.03] hover:border-slate-300/70 dark:hover:border-white/15'"
           @click="selectRecord(rec)"
         >
@@ -264,9 +264,9 @@ onMounted(() => {
           </div>
         </div>
 
-        <div v-if="repairResult" class="rounded-xl bg-indigo-50/85 dark:bg-indigo-500/10 border border-indigo-200/80 dark:border-indigo-500/30 p-2.5">
+        <div v-if="repairResult" class="rounded-xl bg-emerald-50/85 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/30 p-2.5">
           <div class="flex items-center justify-between mb-1.5">
-            <span class="font-semibold text-indigo-800 dark:text-indigo-300">✨ AI 闭环修复方案</span>
+            <span class="font-semibold text-emerald-800 dark:text-emerald-300">✨ AI 闭环修复方案</span>
             <a-button size="small" type="link" @click="copyRepairText">
               复制方案
             </a-button>

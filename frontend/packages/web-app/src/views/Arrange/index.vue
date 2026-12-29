@@ -42,7 +42,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="flex flex-col w-full h-full bg-[#ecedf4] dark:bg-[#141414]">
+  <div class="flex flex-col w-full h-full bg-[#f4f5f7] dark:bg-[#141519]">
     <Header>
       <template #headControl>
         <HeaderControl :user-info="false" />

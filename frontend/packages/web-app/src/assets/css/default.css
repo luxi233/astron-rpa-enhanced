@@ -7,27 +7,28 @@
 
 @layer components {
   .n-table-container {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, #ffffff 36%, #ffffff 100%);
-    box-shadow: 0 8px 30px -12px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
-    backdrop-filter: blur(12px);
+    background: #ffffff;
+    border-color: #e6e8ee !important;
+    box-shadow: 0 2px 12px -4px rgba(15, 23, 42, 0.06);
   }
 
   .n-table-container__dark {
-    background: linear-gradient(180deg, rgba(28, 30, 38, 0.92) 0%, rgba(20, 22, 28, 0.96) 100%);
-    box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    background: #1b1d24;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.5);
   }
 
   .astron-glass-card {
-    background: rgba(255, 255, 255, 0.85);
-    border: 1px solid rgba(15, 23, 42, 0.08);
-    box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.05);
-    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    background: #ffffff;
+    border: 1px solid #e6e8ee;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease;
   }
 
   .dark .astron-glass-card {
-    background: rgba(255, 255, 255, 0.04);
+    background: #1e2028;
     border-color: rgba(255, 255, 255, 0.09);
-    box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
   }
 }
 
@@ -53,7 +54,7 @@ button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 2px solid rgba(79, 75, 255, 0.45);
+  outline: 2px solid rgba(229, 57, 53, 0.42);
   outline-offset: 1px;
 }
 
@@ -97,16 +98,37 @@ h6 {
 
 :root,
 :host {
+  --color-primary: #e53935;
+  --color-primary-hover: #ef4444;
+  --color-primary-active: #c62828;
+  --color-primary-bg: rgba(229, 57, 53, 0.08);
+  --color-primary-border: rgba(229, 57, 53, 0.28);
+  --color-link: #e53935;
+  --color-link-hover: #ef4444;
   --headerZindex: 9;
-  --headerBgColor: transparent;
-  --headerFontColor: #000;
-  --headerTitleColor: #000;
-  --headerFontColorHover: #4e68f6;
-  --headerHeight: 40px;
-  --menuItemFontColor: #2c69ff;
+  --headerBgColor: #ffffff;
+  --headerFontColor: #1f2329;
+  --headerTitleColor: #1f2329;
+  --headerFontColorHover: #e53935;
+  --headerHeight: 42px;
+  --menuItemFontColor: #e53935;
   --bottomToolbarHeight: 30px;
   --processListHeight: 35px;
   --flowToolbarHeight: 32px;
+}
+
+.dark,
+.dark :host {
+  --color-primary: #f05252;
+  --color-primary-hover: #f87171;
+  --color-primary-active: #dc2626;
+  --color-primary-bg: rgba(240, 82, 82, 0.16);
+  --color-primary-border: rgba(240, 82, 82, 0.34);
+  --color-link: #f05252;
+  --color-link-hover: #f87171;
+  --headerBgColor: #181a20;
+  --headerFontColor: #f1f5f9;
+  --headerTitleColor: #f8fafc;
 }
 
 .fade-in {

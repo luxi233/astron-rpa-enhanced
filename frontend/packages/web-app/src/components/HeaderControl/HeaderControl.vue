@@ -57,7 +57,7 @@ function openCommandPalette() {
   <Tooltip title="快捷命令与全局搜索 (Ctrl+K / ⌘K)">
     <button
       type="button"
-      class="cmd-trigger-pill mr-1.5 inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg text-xs text-slate-500 dark:text-slate-300 bg-slate-900/[0.045] dark:bg-white/[0.07] hover:bg-indigo-500/10 hover:text-indigo-600 dark:hover:text-indigo-300 border border-slate-900/[0.07] dark:border-white/[0.1] transition-colors cursor-pointer"
+      class="cmd-trigger-pill mr-1.5 inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md text-xs text-slate-500 dark:text-slate-300 bg-[#f4f5f7] dark:bg-white/[0.07] hover:bg-red-500/[0.08] hover:text-[#e53935] dark:hover:text-red-300 border border-[#e5e7eb] dark:border-white/[0.1] transition-colors cursor-pointer"
       @click="openCommandPalette"
     >
       <span class="opacity-80">快捷命令</span>

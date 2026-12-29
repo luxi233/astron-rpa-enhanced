@@ -50,7 +50,7 @@ taskNotify({ event: 'login' })
 <template>
   <BgIllustration v-if="illustration" :illustration="illustration" />
 
-  <div class="w-full h-full flex flex-col bg-[#f6f8ff] dark:bg-[#141414]">
+  <div class="w-full h-full flex flex-col bg-[#f4f5f7] dark:bg-[#141519]">
     <Header>
       <template #headMenu>
         <HeaderMenu />
