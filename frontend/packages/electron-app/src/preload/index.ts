@@ -76,19 +76,19 @@ contextBridge.exposeInMainWorld('electron', {
     },
     send: (channel: string, ...args: unknown[]) => {
       assertAllowedChannel(channel)
-      return ipcRenderer.send(channel, ...args)
+      ipcRenderer.send(channel, ...args)
     },
     sendTo: (webContentsId: number, channel: string, ...args: unknown[]) => {
       assertAllowedChannel(channel)
-      return ipcRenderer.sendTo(webContentsId, channel, ...args)
+      ipcRenderer.sendTo(webContentsId, channel, ...args)
     },
     on: (channel: string, listener: Parameters<typeof ipcRenderer.on>[1]) => {
       assertAllowedChannel(channel)
-      return ipcRenderer.on(channel, listener)
+      ipcRenderer.on(channel, listener)
     },
     off: (channel: string, listener: Parameters<typeof ipcRenderer.off>[1]) => {
       assertAllowedChannel(channel)
-      return ipcRenderer.off(channel, listener)
+      ipcRenderer.off(channel, listener)
     },
   },
   globalShortcut: {

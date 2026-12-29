@@ -87,17 +87,22 @@ function loginSuccess(userInfo: any) {
   location.replace(`/index.html`)
 }
 
-onMounted(() => {
-  loginWindowStep()
-})
-
-window.onload = async () => {
+let bootInitialized = false
+async function initMainWindowBoot() {
+  if (bootInitialized)
+    return
+  bootInitialized = true
   loginAuto()
   const [err] = await to(utilsManager.invoke('main_window_onload'))
   if (err) {
     console.error('main_window_onload 调用失败: ', err)
   }
 }
+
+onMounted(() => {
+  loginWindowStep()
+  initMainWindowBoot()
+})
 
 onUnmounted(() => {
   BUS.$off('launch-progress', launchProgressCallback)

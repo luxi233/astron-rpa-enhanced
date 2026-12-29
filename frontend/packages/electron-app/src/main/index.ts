@@ -291,6 +291,7 @@ ipcMain.handle('w2w', (_event, arg: W2WType) => {
 })
 
 ipcMain.handle('main_window_onload', (_event) => {
+  logger.info(`main_window_onload invoked (alreadyLoaded=${globalThis.MainWindowLoaded})`)
   if (globalThis.MainWindowLoaded)
     return true
   startBackend()
