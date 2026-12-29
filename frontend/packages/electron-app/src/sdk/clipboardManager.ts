@@ -1,6 +1,6 @@
 import type { ClipboardManager as ClipboardManagerType } from '@rpa/shared/platform'
 
-const { clipboard } = window.electron
+const clipboard = window.electron?.clipboard
 
 function readClipboardText() {
   return new Promise<string>((resolve) => {

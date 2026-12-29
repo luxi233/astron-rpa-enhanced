@@ -4,7 +4,7 @@ import type { DialogObj } from '../types'
 
 import ClipboardManager from './clipboardManager'
 
-const { ipcRenderer } = window.electron
+const ipcRenderer = window.electron?.ipcRenderer
 
 function getAppEnv(): AppEnv {
   return 'electron'

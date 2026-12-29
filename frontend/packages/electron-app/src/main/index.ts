@@ -57,10 +57,22 @@ function createMainWindow() {
     })
   }
 
+  mainWindow.webContents.on('preload-error', (_event, preloadPath, error) => {
+    logger.error(`[preload-error] ${preloadPath}: ${error?.stack || error?.message || String(error)}`)
+  })
   mainWindow.webContents.on('console-message', (_event, level, message, line, sourceId) => {
-    if (level >= 3) {
-      logger.error(`[renderer] ${message} (${sourceId}:${line})`)
+    if (level >= 2) {
+      logger.warn(`[renderer:${level}] ${message} (${sourceId}:${line})`)
     }
+  })
+  mainWindow.webContents.once('did-finish-load', () => {
+    setTimeout(() => {
+      if (!globalThis.MainWindowLoaded) {
+        logger.warn('main_window_onload did not fire within 1500ms after did-finish-load; starting backend from main process fallback')
+        globalThis.MainWindowLoaded = true
+        startBackend()
+      }
+    }, 1500)
   })
 
   loadMainWindow()

@@ -2,7 +2,7 @@ import type { WindowManager } from '@rpa/shared/platform'
 import { noop } from 'lodash-es'
 import { to } from 'await-to-js'
 
-const { ipcRenderer } = window.electron
+const ipcRenderer = window.electron?.ipcRenderer
 
 const loginWinState = {
   width: 1280,
