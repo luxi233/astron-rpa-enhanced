@@ -68,12 +68,8 @@ class Process:
         """
         运行cmd命令或执行.exe文件
         """
-        # 在Windows上，如果命令包含路径，需要正确处理
-        if os.path.isfile(command):
-            # 如果是文件路径，使用引号包围路径
-            command = f'"{command}"'
-        elif " " in command and not command.startswith('"'):
-            # 如果命令包含空格且没有引号，添加引号
+        # 仅当 command 本身指向存在的可执行/脚本文件且含空格时才加引号，避免把带参数的完整命令行错误整体包裹
+        if os.path.isfile(command) and " " in command and not command.startswith('"'):
             command = f'"{command}"'
 
         if params:
@@ -89,7 +85,15 @@ class Process:
             if run_type == RunType.CONTINUE:
                 return True
             elif run_type == RunType.COMPLETE:
-                process.wait(wait_time)
+                try:
+                    process.wait(wait_time)
+                except Exception:
+                    try:
+                        process.kill()
+                        process.wait(timeout=2)
+                    except Exception:
+                        pass
+                    raise
             else:
                 raise NotImplementedError()
         except Exception as e:
@@ -197,19 +201,27 @@ class Process:
         process_name: str = "",
         time_out: int = 5,
     ):
+        import psutil
+
         termination_process = False
         if termination_type == TerminationType.PID:
             if isinstance(pid, list):
                 for p in pid:
-                    ProcessCore.terminate_pid(p, wait_time=time_out)
-            elif isinstance(pid, int):
-                ProcessCore.terminate_pid(pid, wait_time=time_out)
+                    ProcessCore.terminate_pid(int(p), wait_time=time_out)
+            elif isinstance(pid, (int, str)) and str(pid).strip().isdigit():
+                ProcessCore.terminate_pid(int(str(pid).strip()), wait_time=time_out)
             else:
                 raise NotImplementedError("输入PID值错误，请检查输入类型")
             termination_process = True
         elif termination_type == TerminationType.NAME:
+            target_name = process_name.lower() if sys.platform == "win32" else process_name
             for proc in ProcessCore.get_pid_list():
-                if proc.info["name"] == process_name:
-                    ProcessCore.terminate_pid(proc.pid, wait_time=time_out)
+                try:
+                    proc_name = proc.info.get("name") or ""
+                    cmp_name = proc_name.lower() if sys.platform == "win32" else proc_name
+                    if cmp_name == target_name:
+                        ProcessCore.terminate_pid(proc.pid, wait_time=time_out)
+                except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
+                    continue
             termination_process = True
         return termination_process

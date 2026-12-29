@@ -8,6 +8,10 @@ from astronverse.system.error import *
 from astronverse.system.utils import *
 
 
+def _is_same_path(path_a: str, path_b: str) -> bool:
+    return os.path.normcase(os.path.abspath(path_a)) == os.path.normcase(os.path.abspath(path_b))
+
+
 class File:
     @staticmethod
     @atomicMg.atomic(
@@ -216,18 +220,22 @@ class File:
                 )
 
         file_copy_path = os.path.join(target_path, file_name)
+        same_target = _is_same_path(file_path, file_copy_path)
 
         if os.path.isfile(file_copy_path):
             if copy_options == OptionType.OVERWRITE:
+                if same_target:
+                    return file_copy_path
                 os.remove(file_copy_path)
             elif copy_options == OptionType.SKIP:
                 return file_copy_path
             elif copy_options == OptionType.GENERATE:
                 file_copy_path = generate_copy(target_path, file_name)
+                same_target = _is_same_path(file_path, file_copy_path)
             else:
                 raise NotImplementedError()
 
-        if file_path != file_copy_path:
+        if not same_target:
             import shutil
 
             shutil.copyfile(file_path, file_copy_path)
@@ -272,6 +280,9 @@ class File:
         SUPPORT_FORMAT = [".txt", ".docx", ".md", ".py", ".json", ".csv", ".html"]
         if not os.path.isfile(file_path):
             if file_option == StateType.CREATE:
+                parent_dir = os.path.dirname(os.path.abspath(file_path))
+                if parent_dir:
+                    os.makedirs(parent_dir, exist_ok=True)
                 with open(file_path, "w", encoding="utf-8") as file:
                     pass
             elif file_option == StateType.ERROR:
@@ -282,7 +293,7 @@ class File:
             else:
                 raise NotImplementedError()
 
-        file_ext = os.path.splitext(file_path)[1]
+        file_ext = os.path.splitext(file_path)[1].lower()
         if file_ext not in SUPPORT_FORMAT:
             raise BaseException(
                 READ_TYPE_ERROR_FORMAT.format(file_path, SUPPORT_FORMAT),
@@ -372,11 +383,11 @@ class File:
         """
         读取文件内容
         """
-        SUPPORT_FORMAT = [".txt", ".docx", ".md", ".py", ".json", ".csv"]
+        SUPPORT_FORMAT = [".txt", ".docx", ".md", ".py", ".json", ".csv", ".html"]
         if not os.path.isfile(file_path):
             raise BaseException(FILE_PATH_ERROR_FORMAT.format(file_path), "文件不存在，请检查路径信息！")
 
-        file_ext = os.path.splitext(file_path)[1]
+        file_ext = os.path.splitext(file_path)[1].lower()
         if not file_ext or file_ext not in SUPPORT_FORMAT:
             raise BaseException(
                 READ_TYPE_ERROR_FORMAT.format(file_path, SUPPORT_FORMAT),
@@ -490,20 +501,24 @@ class File:
                 )
 
         target_path = os.path.join(target_folder, file_name)
+        same_target = _is_same_path(file_path, target_path)
 
         if os.path.isfile(target_path):
             if exist_options == OptionType.SKIP:
                 return target_path
             elif exist_options == OptionType.GENERATE:
                 target_path = generate_copy(target_folder, file_name)
+                same_target = _is_same_path(file_path, target_path)
             elif exist_options == OptionType.OVERWRITE:
-                pass
+                if same_target:
+                    return target_path
             else:
                 raise NotImplementedError()
 
-        import shutil
+        if not same_target:
+            import shutil
 
-        shutil.move(file_path, target_path)
+            shutil.move(file_path, target_path)
         return target_path
 
     @staticmethod
@@ -559,7 +574,10 @@ class File:
         rename_file_path = os.path.join(file_dir, new_name)
 
         if os.path.isfile(rename_file_path):
-            if exist_options == OptionType.SKIP:
+            if _is_same_path(file_path, rename_file_path):
+                # 仅大小写变更（如 Windows 大小写不敏感文件系统），不要删除源文件
+                pass
+            elif exist_options == OptionType.SKIP:
                 return file_path
             elif exist_options == OptionType.GENERATE:
                 rename_file_path = generate_copy(file_dir, new_name)

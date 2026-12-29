@@ -21,6 +21,18 @@ else:
     open_folder = linux_open_folder
 
 
+def _is_same_or_subpath(parent_path: str, candidate_path: str) -> tuple[bool, bool]:
+    """Return (is_same, is_strict_subpath) using normalized absolute paths."""
+    p = os.path.normcase(os.path.abspath(parent_path))
+    c = os.path.normcase(os.path.abspath(candidate_path))
+    if p == c:
+        return True, False
+    try:
+        return False, os.path.commonpath([p, c]) == p
+    except ValueError:
+        return False, False
+
+
 class Folder:
     @staticmethod
     @atomicMg.atomic(
@@ -228,20 +240,35 @@ class Folder:
             else:
                 raise NotImplementedError()
         if not folder_name:
-            path = source_path.rstrip(os.sep)
+            path = source_path.rstrip("/\\")
             folder_name = os.path.basename(path)
 
         copy_folder_path = os.path.join(target_path, folder_name)
+        is_same, is_sub = _is_same_or_subpath(source_path, copy_folder_path)
+        if is_sub:
+            raise BaseException(
+                FOLDER_PATH_ERROR_FORMAT.format(copy_folder_path),
+                "目标文件夹不能位于源文件夹内部！",
+            )
         if folder_is_exists(copy_folder_path):
             if exist_options == OptionType.OVERWRITE:
+                if is_same:
+                    return copy_folder_path
                 shutil.rmtree(copy_folder_path)
             elif exist_options == OptionType.SKIP:
                 return copy_folder_path
             elif exist_options == OptionType.GENERATE:
                 copy_folder_path = generate_copy(target_path, folder_name)
+                is_same, is_sub = _is_same_or_subpath(source_path, copy_folder_path)
+                if is_sub:
+                    raise BaseException(
+                        FOLDER_PATH_ERROR_FORMAT.format(copy_folder_path),
+                        "目标文件夹不能位于源文件夹内部！",
+                    )
             else:
                 raise NotImplementedError()
-        shutil.copytree(source_path, copy_folder_path)
+        if not is_same:
+            shutil.copytree(source_path, copy_folder_path)
         return copy_folder_path
 
     @staticmethod
@@ -304,20 +331,36 @@ class Folder:
                 raise NotImplementedError()
 
         if not folder_name:
-            path = folder_path.rstrip(os.sep)
+            path = folder_path.rstrip("/\\")
             folder_name = os.path.basename(path)
         target_path = os.path.join(target_folder, folder_name)
+        is_same, is_sub = _is_same_or_subpath(folder_path, target_path)
+        if is_sub:
+            raise BaseException(
+                FOLDER_PATH_ERROR_FORMAT.format(target_path),
+                "不能将文件夹移动到自身子目录中！",
+            )
 
         if folder_is_exists(target_path):
             if exist_options == OptionType.OVERWRITE:
+                if is_same:
+                    return target_path
                 shutil.rmtree(target_path)
             elif exist_options == OptionType.SKIP:
                 return target_path
             elif exist_options == OptionType.GENERATE:
                 target_path = generate_copy(target_folder, folder_name)
+                is_same, is_sub = _is_same_or_subpath(folder_path, target_path)
+                if is_sub:
+                    raise BaseException(
+                        FOLDER_PATH_ERROR_FORMAT.format(target_path),
+                        "不能将文件夹移动到自身子目录中！",
+                    )
             else:
                 raise NotImplementedError()
 
+        if is_same:
+            return target_path
         folder_move_path = shutil.move(folder_path, target_path)
         return folder_move_path
 
@@ -360,17 +403,21 @@ class Folder:
                 "文件夹不存在，请检查路径信息",
             )
 
-        path = folder_path.rstrip(os.sep)
+        path = folder_path.rstrip("/\\")
         if new_name == os.path.basename(path):
             raise BaseException(
                 RENAME_ERROR_FORMAT.format(new_name),
                 "重命名名称与原名称一致，请检查输入内容",
             )
-        folder_dir = os.path.dirname(folder_path)
+        folder_dir = os.path.dirname(path)
         rename_folder_path = os.path.join(folder_dir, new_name)
+        is_same, _ = _is_same_or_subpath(path, rename_folder_path)
 
         if folder_is_exists(rename_folder_path):
-            if exist_options == OptionType.SKIP:
+            if is_same:
+                # 仅大小写变更时不可 rmtree 源目录
+                pass
+            elif exist_options == OptionType.SKIP:
                 return rename_folder_path
             elif exist_options == OptionType.GENERATE:
                 rename_folder_path = generate_copy(folder_dir, new_name)
@@ -379,7 +426,7 @@ class Folder:
             else:
                 raise NotImplementedError()
 
-        os.rename(folder_path, rename_folder_path)
+        os.rename(path, rename_folder_path)
         return rename_folder_path
 
     @staticmethod

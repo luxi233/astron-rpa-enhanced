@@ -24,18 +24,19 @@ def _load_driver(module: str, package: str, database: str):
 class DatabaseCore(IDatabaseCore):
     @staticmethod
     def connect(db_info_dict: dict, db_type: DatabaseType = DatabaseType.MySQL):
+        timeout = int(db_info_dict.get("timeout", 30) or 30)
         if db_type == DatabaseType.MySQL:
             import pymysql
 
-            if db_info_dict.get("PORT", ""):
-                db_info_dict["port"] = int(db_info_dict.get("PORT", 3306))
+            port = int(db_info_dict.get("port", db_info_dict.get("PORT", 3306)) or 3306)
             db_conn = pymysql.connect(
                 host=db_info_dict["host"],
-                port=int(db_info_dict.get("port", 3306)),
+                port=port,
                 user=db_info_dict["user"],
                 password=db_info_dict["password"],
                 database=db_info_dict["database"],
                 charset=db_info_dict.get("charset", "utf8").replace("-", ""),
+                connect_timeout=timeout,
             )
         elif db_type == DatabaseType.SQLServer:
             pyodbc = _load_driver("pyodbc", "pyodbc", "SQL Server")
@@ -50,7 +51,7 @@ class DatabaseCore(IDatabaseCore):
                 rf"PWD={db_info_dict.get('password', '')};"
             )
             # 连接数据库
-            db_conn = pyodbc.connect(conn_str)
+            db_conn = pyodbc.connect(conn_str, timeout=timeout)
         elif db_type == DatabaseType.Oracle:
             cx_Oracle = _load_driver("cx_Oracle", "cx_Oracle", "Oracle")
 
@@ -72,14 +73,18 @@ class DatabaseCore(IDatabaseCore):
                 password=db_info_dict.get("password", ""),
                 host=db_info_dict.get("host", ""),
                 port=int(db_info_dict.get("port", 5432)),
+                connect_timeout=timeout,
             )
         elif db_type == DatabaseType.SQLite:
-            if db_info_dict.get("read_only") is True:
-                from pathlib import Path
+            from pathlib import Path
 
-                db_conn = sqlite3.connect(Path(db_info_dict["sqlite_path"]).resolve().as_uri() + "?mode=ro", uri=True)
+            sqlite_path = str(db_info_dict.get("sqlite_path", "") or ":memory:")
+            if db_info_dict.get("read_only") is True and sqlite_path != ":memory:":
+                db_conn = sqlite3.connect(Path(sqlite_path).resolve().as_uri() + "?mode=ro", uri=True, timeout=timeout)
             else:
-                db_conn = sqlite3.connect(f"{db_info_dict.get('sqlite_path', '')}")
+                if sqlite_path != ":memory:":
+                    Path(sqlite_path).expanduser().resolve().parent.mkdir(parents=True, exist_ok=True)
+                db_conn = sqlite3.connect(sqlite_path, timeout=timeout)
         elif db_type == DatabaseType.Access:
             pyodbc = _load_driver("pyodbc", "pyodbc", "Access")
 
@@ -117,20 +122,27 @@ class DatabaseCore(IDatabaseCore):
         db_conn.close()
 
     @staticmethod
-    def execute(db_conn: object, sql_str: str) -> bool:
+    def execute(db_conn: object, sql_str: str, params=None) -> bool:
         cursor = db_conn.cursor()
         try:
-            cursor.execute(sql_str)
+            if params is not None:
+                cursor.execute(sql_str, params)
+            else:
+                cursor.execute(sql_str)
             db_conn.commit()
-        except:
-            db_conn.rollback()
+        except Exception:
+            try:
+                db_conn.rollback()
+            except Exception:
+                pass
             return False
         finally:
             cursor.close()
         return True
 
     @staticmethod
-    def query(db_conn: object, sql_str: str) -> str:
+    def query(db_conn: object, sql_str: str, params=None) -> str:
+        import base64
         import datetime
         import json
         from decimal import Decimal
@@ -139,33 +151,34 @@ class DatabaseCore(IDatabaseCore):
         res_list = []
 
         try:
-            cursor.execute(sql_str)
+            if params is not None:
+                cursor.execute(sql_str, params)
+            else:
+                cursor.execute(sql_str)
             key_info = cursor.description
+            if not key_info:
+                return json.dumps([], ensure_ascii=False)
             key_tup = [key[0] for key in key_info]
 
             result_arr = cursor.fetchall()
 
             for results in result_arr:
                 new_result = []
-                # 对查询结果的类型进行转换
                 for result in results:
                     if isinstance(result, datetime.datetime):
                         new_result.append(result.strftime("%Y-%m-%d %H:%M:%S"))
                     elif isinstance(result, datetime.date):
                         new_result.append(result.strftime("%Y-%m-%d"))
+                    elif isinstance(result, datetime.time):
+                        new_result.append(result.strftime("%H:%M:%S"))
                     elif isinstance(result, Decimal):
-                        # 这个用字符串，用float会造成精度丢失
                         new_result.append(str(result))
+                    elif isinstance(result, (bytes, bytearray, memoryview)):
+                        new_result.append(base64.b64encode(bytes(result)).decode("ascii"))
                     else:
                         new_result.append(result)
                 row_data = dict(zip(key_tup, new_result))
-
                 res_list.append(row_data)
-            try:
-                res_list = json.dumps(res_list, ensure_ascii=False)
-            except Exception as e:
-                pass
-            # 若是序列化报错，则返回原数据
-            return res_list
+            return json.dumps(res_list, ensure_ascii=False, default=str)
         finally:
             cursor.close()

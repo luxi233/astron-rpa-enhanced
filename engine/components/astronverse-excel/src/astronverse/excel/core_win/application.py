@@ -20,16 +20,17 @@ def get_default_excel_application():
         ApplicationType: 默认的Excel应用类型，如果无法确定则返回ApplicationType.EXCEL
     """
     try:
-        key = winreg.OpenKey(winreg.HKEY_CLASSES_ROOT, r"Excel.Sheet.12\shell\open\command")
-        default_value, _ = winreg.QueryValueEx(key, None)
-        winreg.CloseKey(key)
+        with winreg.OpenKey(winreg.HKEY_CLASSES_ROOT, r"Excel.Sheet.12\shell\open\command") as key:
+            default_value, _ = winreg.QueryValueEx(key, None)
 
-        if "et.exe" in default_value.lower():
+        val = str(default_value or "").lower()
+        if "et.exe" in val:
             return ApplicationType.WPS
-        elif "excel.exe" in default_value.lower():
+        if "excel.exe" in val:
             return ApplicationType.EXCEL
-    except FileNotFoundError:
-        return ApplicationType.EXCEL
+    except OSError:
+        pass
+    return ApplicationType.EXCEL
 
 
 def _create_app(params: str, retry: int = 0, retry_delay: float = 0.5):
@@ -116,6 +117,7 @@ class Application:
         """初始化 Excel 应用"""
 
         application = None
+        created_new = False
         keys = _get_key(default_application=default_application)
         if os.environ.get("ASTRON_RPA_MANAGED_FILES") == "1":
             prefer_existing = False
@@ -131,6 +133,7 @@ class Application:
             for key in keys:
                 application = _create_app(key, retry=retry, retry_delay=retry_delay)
                 if application:
+                    created_new = True
                     break
 
         if not application:
@@ -154,6 +157,7 @@ class Application:
                 for key in keys:
                     application = _create_app(key, retry=retry, retry_delay=retry_delay)
                     if application:
+                        created_new = True
                         break
 
         # 异常报错
@@ -167,7 +171,12 @@ class Application:
             # 这样可以自动处理文件覆盖、删除工作表等操作，提高脚本稳定性
             application.DisplayAlerts = False
         except Exception as e:
-            raise Exception("Excel/WPS应用程序操作失败，可能正在被占用，无法设置属性")
+            if created_new:
+                try:
+                    application.Quit()
+                except Exception:
+                    pass
+            raise Exception(f"Excel/WPS应用程序操作失败，可能正在被占用，无法设置属性: {e}")
         return application
 
     @staticmethod
@@ -195,6 +204,9 @@ class Application:
         """创建新工作簿"""
         workbook = application.Workbooks.Add()
         if file_path:
+            parent = os.path.dirname(os.path.abspath(file_path))
+            if parent:
+                os.makedirs(parent, exist_ok=True)
             workbook.SaveAs(Filename=file_path, ReadOnlyRecommended=False, ConflictResolution=2, Password=password)
         return ExcelObj(obj=workbook, path=file_path or "")
 
@@ -223,6 +235,9 @@ class Application:
     def save_workbook(excel_obj: ExcelObj, file_path: str = "", password: str = ""):
         workbook = excel_obj.obj
         if file_path:
+            parent = os.path.dirname(os.path.abspath(file_path))
+            if parent:
+                os.makedirs(parent, exist_ok=True)
             workbook.SaveAs(Filename=file_path, ReadOnlyRecommended=False, ConflictResolution=2, Password=password)
         else:
             workbook.Save()

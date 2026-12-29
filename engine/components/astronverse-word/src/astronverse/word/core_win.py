@@ -46,23 +46,31 @@ class WordDocumentCore(IDocumentCore):
     @staticmethod
     def _is_word_application_running():
         is_word_running, is_wps_running = False, False
-        process_ids = psutil.pids()
-        for process_id in process_ids:
-            process = psutil.Process(process_id)
-            if process.name() == "WINWORD.EXE":
+        for proc in psutil.process_iter(["name"]):
+            try:
+                name = (proc.info.get("name") or "").lower()
+            except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
+                continue
+            if name == "winword.exe":
                 is_word_running = True
-            if process.name() == "wps.exe":
+            elif name == "wps.exe":
                 is_wps_running = True
         return is_word_running, is_wps_running
 
     @staticmethod
     def _save_document(doc, file_path, file_name, save_type, exist_handle_type):
         if save_type == SaveType.SAVE_AS and file_path:
-            document_extension = "." + doc.Name.split(".")[-1]  # 获取文件后缀，防止文件名中有点号
+            os.makedirs(file_path, exist_ok=True)
+            doc_stem, doc_ext = os.path.splitext(doc.Name or "")
+            document_extension = doc_ext if doc_ext else ".docx"
             if not file_name:
-                file_name = doc.Name.split(document_extension)[0]
+                file_name = doc_stem or "Document"
+            elif os.path.splitext(file_name)[1].lower() == document_extension.lower():
+                file_name = os.path.splitext(file_name)[0]
             destination_file_path = os.path.join(file_path, file_name + document_extension)
             new_file_path = handle_existence(destination_file_path, exist_handle_type)
+            if not new_file_path:
+                return ""
             doc.SaveAs(FileName=new_file_path)
             return new_file_path
         if save_type == SaveType.SAVE:
@@ -148,17 +156,21 @@ class WordDocumentCore(IDocumentCore):
         if is_visible:
             cls.word_application_instance.Visible = True
         if document_path:
-            cls.ScreenUpdating = True
+            cls.word_application_instance.ScreenUpdating = True
             cls.word_application_instance.DisplayAlerts = False
-            document = cls.word_application_instance.Documents.Open(
-                FileName=document_path,
-                PasswordDocument=open_password,
-                WritePasswordDocument=write_password,
-                Encoding=text_encoding,
-                Visible=is_visible,
-            )
-            cls.word_application_instance.DisplayAlerts = True
-            print(document.Name)
+            try:
+                document = cls.word_application_instance.Documents.Open(
+                    FileName=document_path,
+                    PasswordDocument=open_password,
+                    WritePasswordDocument=write_password,
+                    Encoding=text_encoding,
+                    Visible=is_visible,
+                )
+            finally:
+                try:
+                    cls.word_application_instance.DisplayAlerts = True
+                except Exception:
+                    pass
         else:
             raise LookupError("没有输入路径，请检查输入的word路径是否正确!")
         return document
@@ -204,6 +216,7 @@ class WordDocumentCore(IDocumentCore):
         # 处理保存路径
         new_file_path = ""
         if file_path and file_name:
+            os.makedirs(file_path, exist_ok=True)
             tentative_path = os.path.join(file_path, file_name)
             new_file_path = IDocumentCore.handle_existence(tentative_path, exist_handle_type)
             if new_file_path:
@@ -256,13 +269,15 @@ class WordDocumentCore(IDocumentCore):
                 except Exception:
                     pass
             else:
-                cls.word_application_instance.Quit()
+                app = cls.word_application_instance or (getattr(doc, "Application", None) if doc is not None else None)
+                if app is not None:
+                    app.Quit()
             cls.word_application_instance = None
         else:
             cls._save_document(doc, file_path, file_name, save_type, exist_handle_type)
             try:
                 doc.Close(SaveChanges=0)
-                if managed and cls.word_application_instance.Documents.Count == 0:
+                if managed and cls.word_application_instance is not None and cls.word_application_instance.Documents.Count == 0:
                     cls.word_application_instance.Quit()
                     cls.word_application_instance = None
             except Exception as e:
@@ -563,46 +578,59 @@ class WordDocumentCore(IDocumentCore):
         if newline:
             s.TypeParagraph()
         if img_from == InsertImgType.CLIPBOARD:
-            # 检查剪贴板是否有图片数据
+            from PIL import Image
+
+            # 检查剪贴板是否有图片数据（始终确保关闭剪贴板句柄）
+            clipboard_file_path = None
+            raw_img_bytes = None
             win32clipboard.OpenClipboard()
-            if win32clipboard.IsClipboardFormatAvailable(win32clipboard.CF_HDROP):
-                file_paths = win32clipboard.GetClipboardData(win32clipboard.CF_HDROP)
-                for file_path in file_paths:
-                    if file_path.lower().endswith((".png", ".jpg", ".jpeg")):
-                        img_shape = s.InlineShapes.AddPicture(file_path)
-                        img_shape.ScaleWidth = scale
-                        img_shape.ScaleHeight = scale
-                        return
-            # 检查剪贴板中是否有位图数据
-            if win32clipboard.IsClipboardFormatAvailable(win32clipboard.CF_DIB):
-                img = win32clipboard.GetClipboardData(win32clipboard.CF_DIB)
-            elif win32clipboard.IsClipboardFormatAvailable(win32clipboard.CF_BITMAP):
-                img = win32clipboard.GetClipboardData(win32clipboard.CF_BITMAP)
-            elif win32clipboard.IsClipboardFormatAvailable(win32clipboard.CF_DIBV5):
-                img = win32clipboard.GetClipboardData(win32clipboard.CF_DIBV5)
-            else:
-                win32clipboard.CloseClipboard()
-                raise BaseException(CLIPBOARD_PASTE_ERROR.format("剪贴板没有图片数据"), "")
-            # 将字节数据转换为Image对象
-            image = Image.open(io.BytesIO(img))
-            if image.mode != "RGB":
-                image = image.convert("RGB")
-            with tempfile.NamedTemporaryFile(delete=False, suffix=".png") as temp_file:
-                temp_file_path = temp_file.name
-                print("临时文件路径:", temp_file_path)
-                # 将字节数据转换为Image对象
-                image.save(temp_file_path, "PNG")
-                img_shape = s.InlineShapes.AddPicture(temp_file_path)
+            try:
+                if win32clipboard.IsClipboardFormatAvailable(win32clipboard.CF_HDROP):
+                    file_paths = win32clipboard.GetClipboardData(win32clipboard.CF_HDROP)
+                    for file_path in file_paths:
+                        if file_path.lower().endswith((".png", ".jpg", ".jpeg")):
+                            clipboard_file_path = file_path
+                            break
+                if clipboard_file_path is None:
+                    if win32clipboard.IsClipboardFormatAvailable(win32clipboard.CF_DIB):
+                        raw_img_bytes = win32clipboard.GetClipboardData(win32clipboard.CF_DIB)
+                    elif win32clipboard.IsClipboardFormatAvailable(win32clipboard.CF_BITMAP):
+                        raw_img_bytes = win32clipboard.GetClipboardData(win32clipboard.CF_BITMAP)
+                    elif win32clipboard.IsClipboardFormatAvailable(win32clipboard.CF_DIBV5):
+                        raw_img_bytes = win32clipboard.GetClipboardData(win32clipboard.CF_DIBV5)
+                    else:
+                        raise BaseException(CLIPBOARD_PASTE_ERROR.format("剪贴板没有图片数据"), "")
+            finally:
+                try:
+                    win32clipboard.CloseClipboard()
+                except Exception:
+                    pass
+
+            if clipboard_file_path is not None:
+                img_shape = s.InlineShapes.AddPicture(clipboard_file_path)
                 img_shape.ScaleWidth = scale
                 img_shape.ScaleHeight = scale
+                return
 
-                os.remove(temp_file_path)
-            win32clipboard.CloseClipboard()
-
+            # 将字节数据转换为Image对象，关闭临时文件句柄后再写入与插入，避免 Windows WinError 32
+            fd, temp_file_path = tempfile.mkstemp(suffix=".png")
+            os.close(fd)
+            try:
+                with Image.open(io.BytesIO(raw_img_bytes)) as image:
+                    if image.mode != "RGB":
+                        image = image.convert("RGB")
+                    image.save(temp_file_path, "PNG")
+                img_shape = s.InlineShapes.AddPicture(temp_file_path)
+            finally:
+                try:
+                    if os.path.exists(temp_file_path):
+                        os.remove(temp_file_path)
+                except OSError:
+                    pass
         else:
-            img_shape = s.InlineShapes.AddPicture(img_path)
             if not os.path.isfile(img_path):
                 raise BaseException(DOCUMENT_PATH_ERROR_FORMAT.format(img_path), "图片路径错误")
+            img_shape = s.InlineShapes.AddPicture(img_path)
         img_shape.ScaleWidth = scale
         img_shape.ScaleHeight = scale
 
@@ -680,7 +708,7 @@ class WordDocumentCore(IDocumentCore):
                     run.Italic = font_italic
                     run.Underline = underline.value if underline else 0
                     if font_color:
-                        run.Color = RGBColor(*font_color).rgb
+                        run.Color = RGB(int(font_color[0]), int(font_color[1]), int(font_color[2]))
 
                     # 获取或添加 rPr 元素
                     # rPr = run._element.get_or_add_rPr()
@@ -811,6 +839,7 @@ class WordDocumentCore(IDocumentCore):
         output_name: str = "",
         save_type: SaveFileType = SaveFileType.WARN,
     ):
+        os.makedirs(output_path, exist_ok=True)
         filename = f"{output_name}.txt"
         if WordDocumentCore.check_file_in_path(output_path, filename):
             if save_type == SaveFileType.WARN:
@@ -825,12 +854,21 @@ class WordDocumentCore(IDocumentCore):
 
             elif save_type == SaveFileType.OVERWRITE:
                 fullpath = os.path.join(output_path, filename)
-                os.remove(fullpath)
-        oldfilepath = doc.FullName
-        pydoc = Document(oldfilepath)
+                if os.path.exists(fullpath):
+                    os.remove(fullpath)
         new_path = os.path.join(output_path, filename)
+        lines = []
+        if hasattr(doc, "Paragraphs"):
+            for paragraph in doc.Paragraphs:
+                lines.append(re.sub(r"\r", "", paragraph.Range.Text) + "\n")
+        else:
+            from docx import Document
+
+            pydoc = Document(doc.FullName)
+            lines = [para.text + "\n" for para in pydoc.paragraphs]
         with open(new_path, "w", encoding="utf-8") as txt_file:
-            txt_file.writelines(para.text + "\n" for para in pydoc.paragraphs)
+            txt_file.writelines(lines)
+        return new_path
 
     @classmethod
     def convert_to_pdf(
@@ -843,6 +881,7 @@ class WordDocumentCore(IDocumentCore):
         page_end: int = 1,
         save_type: SaveFileType = SaveFileType.WARN,
     ):
+        os.makedirs(output_path, exist_ok=True)
         filename = f"{output_name}.pdf"
         if WordDocumentCore.check_file_in_path(output_path, filename):
             if save_type == SaveFileType.WARN:
@@ -854,13 +893,18 @@ class WordDocumentCore(IDocumentCore):
                 while WordDocumentCore.check_file_in_path(output_path, filename):
                     filename = f"{oldfilename}_{counter}.pdf"
                     counter += 1
+            elif save_type == SaveFileType.OVERWRITE:
+                fullpath = os.path.join(output_path, filename)
+                if os.path.exists(fullpath):
+                    os.remove(fullpath)
 
         new_path = os.path.join(output_path, filename)
         doc.ExportAsFixedFormat(
             OutputFileName=new_path,
             ExportFormat=17,
-            OpenAfterExport=True,
+            OpenAfterExport=False,
             Range=page_type.value,
             From=page_start,
             To=page_end,
         )
+        return new_path

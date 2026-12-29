@@ -96,12 +96,15 @@ class ProcessCoreWin(IProcessCore):
     @staticmethod
     def terminate_pid(pid: int, wait_time: int = 1):
         try:
-            process = psutil.Process(pid)
+            process = psutil.Process(int(pid))
             process.terminate()
             try:
                 process.wait(timeout=wait_time)
-            except psutil.NoSuchProcess:
-                pass
+            except psutil.TimeoutExpired:
+                process.kill()
+                process.wait(timeout=2)
+        except psutil.NoSuchProcess:
+            return
         except psutil.AccessDenied:
             raise ValueError(f"无法终止进程 {pid}：访问被拒绝。")
         except psutil.TimeoutExpired:
@@ -123,14 +126,12 @@ class ProcessCoreLinux(IProcessCore):
             full_cmd = f"sudo {cmd}"
             process = subprocess.Popen(
                 full_cmd,
-                cwd=cwd,
+                cwd=cwd or None,
                 shell=True,
                 start_new_session=True,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True,
-                encoding=system_encoding,
-                errors="replace",
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
             )
             return process
         except Exception as e:
@@ -145,15 +146,16 @@ class ProcessCoreLinux(IProcessCore):
             raise ValueError("命令不能为空")
 
         try:
+            if isinstance(cmd, list):
+                cmd = " ".join(cmd)
             process = subprocess.Popen(
                 cmd,
-                cwd=cwd,
+                cwd=cwd or None,
+                shell=True,
                 start_new_session=True,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True,
-                encoding=system_encoding,
-                errors="replace",
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
             )
             return process
         except Exception as e:
@@ -169,12 +171,15 @@ class ProcessCoreLinux(IProcessCore):
     @staticmethod
     def terminate_pid(pid: int, wait_time: int = 1):
         try:
-            process = psutil.Process(pid)
+            process = psutil.Process(int(pid))
             process.terminate()
             try:
                 process.wait(timeout=wait_time)
-            except psutil.NoSuchProcess:
-                pass
+            except psutil.TimeoutExpired:
+                process.kill()
+                process.wait(timeout=2)
+        except psutil.NoSuchProcess:
+            return
         except psutil.AccessDenied:
             raise ValueError(f"无法终止进程 {pid}：访问被拒绝。")
         except psutil.TimeoutExpired:

@@ -170,7 +170,7 @@ class Worksheet:
         """安全获取已使用区域"""
         used_range = worksheet.UsedRange
         if used_range is None:
-            return 1, 1, 0, 0
+            return 1, 1, 0, 0, ""
         return (
             used_range.Row,
             used_range.Column,
@@ -269,8 +269,8 @@ class Worksheet:
         if pic_scale != 1.0:
             from PIL import Image
 
-            image = Image.open(image_path)
-            width, height = image.size
+            with Image.open(image_path) as image:
+                width, height = image.size
             picture.Width = width * pic_scale
             picture.Height = height * pic_scale
         else:
