@@ -275,7 +275,7 @@ if errorlevel 1 (
 )
 uv pip install --link-mode=copy --python "%PYTHON_CORE_DIR%\python.exe" rapidocr-onnxruntime ddddocr photoshop-python-api -i https://pypi.tuna.tsinghua.edu.cn/simple 2>nul
 if errorlevel 1 (
-    echo Warning: Optional ecosystem packages (rapidocr-onnxruntime/ddddocr/photoshop-python-api) skipped for this Python ABI
+    echo Warning: Optional ecosystem packages [rapidocr-onnxruntime, ddddocr, photoshop-python-api] skipped for this Python ABI
 )
 
 @REM ===========================================
