@@ -22,7 +22,7 @@ if sys.platform == "win32":
 elif platform.system() == "Linux":
     from astronverse.software.core_unix import SoftwareCore
 else:
-    raise NotImplementedError(f"Your platform ({platform.system()}) is not supported by (clipboard).")
+    raise NotImplementedError(f"Your platform ({platform.system()}) is not supported by (software).")
 
 SoftwareCore: ISoftwareCore = SoftwareCore()
 system_encoding = locale.getpreferredencoding()
@@ -46,12 +46,8 @@ class Software:
     )
     def open(app_absolute_path: str = "", app_arguments: str = "") -> str:
         """
-        打开软件
-        :param app_absolute_path: 地址
-        :param app_arguments: 参数
-        :return:
+        打开软件（Windows 下按非 POSIX 规则拆分参数，避免吞掉路径反斜杠）
         """
-
         if not os.path.exists(app_absolute_path):
             raise SoftwareBaseException(
                 INVALID_APP_PATH_ERROR_CODE.format(app_absolute_path),
@@ -59,16 +55,18 @@ class Software:
             )
 
         warnings.filterwarnings("ignore", category=ResourceWarning)
+        args = shlex.split(app_arguments, posix=(sys.platform != "win32")) if app_arguments else []
         process = subprocess.Popen(
-            [app_absolute_path] + shlex.split(app_arguments),
+            [app_absolute_path] + args,
             start_new_session=True,
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             close_fds=True,
         )
-        while not process.pid:
-            time.sleep(0.3)
+        deadline = time.monotonic() + 3.0
+        while not process.pid and time.monotonic() < deadline:
+            time.sleep(0.1)
         return app_absolute_path
 
     @staticmethod
@@ -85,12 +83,7 @@ class Software:
         ],
     )
     def close(app_absolute_path: str):
-        """
-        关闭软件
-        :param app_absolute_path: 地址
-        :return:
-        """
-
+        """关闭软件"""
         if not os.path.exists(app_absolute_path):
             raise SoftwareBaseException(
                 INVALID_APP_PATH_ERROR_CODE.format(app_absolute_path),
@@ -100,22 +93,14 @@ class Software:
         exe_name = os.path.split(app_absolute_path)[1]
         try:
             if sys.platform == "win32":
-                # 特殊处理
-                if exe_name == "ThunderStart.exe":
-                    subprocess.run(
-                        ["taskkill", "/F", "/IM", "Thunder.exe"],
-                        check=False,
-                        stdin=subprocess.DEVNULL,
-                        stdout=subprocess.DEVNULL,
-                        stderr=subprocess.DEVNULL,
-                    )
-                    return
+                target_exe = "Thunder.exe" if exe_name.lower() == "thunderstart.exe" else exe_name
                 subprocess.run(
-                    ["taskkill", "/F", "/IM", exe_name],
+                    ["taskkill", "/F", "/IM", target_exe],
                     check=False,
                     stdin=subprocess.DEVNULL,
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
+                    timeout=15,
                 )
             else:
                 subprocess.run(
@@ -124,6 +109,7 @@ class Software:
                     stdin=subprocess.DEVNULL,
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
+                    timeout=15,
                 )
         except (subprocess.SubprocessError, OSError) as error:
             logger.error(f"error: Software close {error}")
@@ -131,33 +117,28 @@ class Software:
 
     @staticmethod
     def exists(app_name: str = "", parent_name: str = "") -> bool:
-        """
-        exists 软件是否存在
-        :param app_name: 软件名称
-        :param parent_name: 软件的父级名称
-        :return:
-        """
-
+        """exists 软件是否存在"""
         return Software.pid(app_name, parent_name) >= 0
 
     @staticmethod
     def pid(app_name: str = "", parent_name: str = "") -> int:
-        """
-        pid 获取正在执行的软件pid
-        :param app_name: 软件名称
-        :param parent_name: 软件的父级名称
-        :return:
-        """
+        """pid 获取正在执行的软件 pid（Windows 下进程名大小写不敏感匹配）"""
+        case_insensitive = sys.platform == "win32"
+        target_app = app_name.lower() if case_insensitive else app_name
+        target_parent = parent_name.lower() if case_insensitive else parent_name
+
         for process in psutil.process_iter():
             try:
-                if process.name() != app_name:
+                pname = process.name()
+                if (pname.lower() if case_insensitive else pname) != target_app:
                     continue
 
                 if not parent_name:
                     return process.pid
 
                 for parent in process.parents():
-                    if parent.name() == parent_name:
+                    par_name = parent.name()
+                    if (par_name.lower() if case_insensitive else par_name) == target_parent:
                         return process.pid
             except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
                 pass
@@ -165,14 +146,13 @@ class Software:
 
     @staticmethod
     def get_app_path(app_name: str = "") -> str:
-        """
-        获取软件地址
-        """
+        """获取软件地址"""
         return SoftwareCore.get_app_path(app_name)
 
     @staticmethod
     @atomicMg.atomic("Software", outputList=[atomicMg.param("exec_cmd", types="Dict")])
-    def cmd(cmd: str) -> dict:
+    def cmd(cmd: str, timeout: int = 300) -> dict:
+        timeout = timeout or 300
         with subprocess.Popen(
             cmd,
             shell=True,
@@ -182,7 +162,16 @@ class Software:
             encoding=system_encoding,
             errors="replace",
         ) as process:
-            stdout, stderr = process.communicate()
+            try:
+                stdout, stderr = process.communicate(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                stdout, stderr = process.communicate()
+                return {
+                    "status": -1,
+                    "stdout": stdout,
+                    "stderr": (stderr or "") + f"\n命令执行超时（>{timeout}s）",
+                }
             return {
                 "status": process.returncode,
                 "stdout": stdout,

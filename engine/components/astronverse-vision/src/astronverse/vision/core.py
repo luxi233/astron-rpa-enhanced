@@ -18,7 +18,14 @@ class CvCore:
 
     @staticmethod
     def get_img(img_path):
-        return cv2.imread(img_path)
+        """兼容 Windows 中文路径读取图片（cv2.imread 对非 ASCII 路径会返回 None）"""
+        if not img_path or not os.path.exists(img_path):
+            return None
+        try:
+            buf = np.fromfile(img_path, dtype=np.uint8)
+            return cv2.imdecode(buf, cv2.IMREAD_COLOR)
+        except Exception:
+            return cv2.imread(img_path)
 
     @staticmethod
     def get_gray_img(img):
@@ -31,7 +38,6 @@ class CvCore:
             raise ValueError("input_data cannot be None")
         data = input_data.get("elementData")
 
-        # data = input_data
         target_img = CvCore.base64_to_image(data["img"]["self"])
         center_coords_aim = f"{data['pos']['self_x']},{data['pos']['self_y']}"
 
@@ -44,9 +50,14 @@ class CvCore:
 
         match_img = pyautogui.screenshot(region=None)
         if os.environ.get("ASTRON_RPA_MANAGED_DESKTOP") != "1":
-            match_img.save(desktop_filepath_match)
-        ratio_w = match_img.width / data["sr"]["screen_w"]
-        ratio_h = match_img.height / data["sr"]["screen_h"]
+            try:
+                match_img.save(desktop_filepath_match)
+            except OSError:
+                pass
+        sr_w = max(1, int(data.get("sr", {}).get("screen_w") or match_img.width))
+        sr_h = max(1, int(data.get("sr", {}).get("screen_h") or match_img.height))
+        ratio_w = match_img.width / sr_w
+        ratio_h = match_img.height / sr_h
         ratio = f"{ratio_w},{ratio_h}"
         match_img = np.array(match_img)
 
@@ -64,7 +75,10 @@ class CvCore:
             raise ValueError("match.process_image did not return a valid (out_img, match_box) tuple")
         out_img, match_box = result
         if os.environ.get("ASTRON_RPA_MANAGED_DESKTOP") != "1":
-            cv2.imwrite(desktop_filepath, out_img)
+            try:
+                cv2.imwrite(desktop_filepath, out_img)
+            except Exception:
+                pass
         return match_box
 
     @staticmethod
@@ -72,9 +86,10 @@ class CvCore:
         if not base64_str:
             return None
         try:
-            # 解码 base64 字符串
-            image_data = base64.b64decode(base64_str)
-            # 将字节数据转换为图像
+            raw = str(base64_str).strip()
+            if "base64," in raw:
+                raw = raw.split("base64,", 1)[1]
+            image_data = base64.b64decode(raw)
             image = Image.open(io.BytesIO(image_data))
             return image
         except Exception as e:

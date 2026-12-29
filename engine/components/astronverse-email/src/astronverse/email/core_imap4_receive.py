@@ -46,20 +46,15 @@ def encode_imap_utf7(folder_name: str) -> bytes:
 
 
 def decode_imap_utf7(encoded: str) -> str:
-    """
-    将 IMAP 修改版 UTF-7 字符串解码为 Unicode（RFC 3501），方便日志可读。
-    """
-    import re as _re
-
+    """将 IMAP 修改版 UTF-7 字符串解码为 Unicode（RFC 3501），方便日志可读。"""
     result = []
-    for part in _re.split(r"(&[^-]*-)", encoded):
+    for part in re.split(r"(&[^-]*-)", encoded):
         if part.startswith("&") and part.endswith("-"):
             inner = part[1:-1]
             if inner == "":
                 result.append("&")
             else:
                 b64 = inner.replace(",", "/")
-                # 补齐 base64 padding
                 b64 += "=" * (-len(b64) % 4)
                 try:
                     result.append(base64.b64decode(b64).decode("utf-16-be"))
@@ -76,7 +71,6 @@ def decode_folder_list(raw_list) -> list:
     for item in raw_list or []:
         try:
             text = item.decode("ascii") if isinstance(item, bytes) else str(item)
-            # 提取引号内的文件夹名，例如 () "/" "&XfJT0ZAB-"
             match = re.search(r'"([^"]*)"\s*$', text) or re.search(r'"([^"]+)"[^"]*$', text)
             if match:
                 raw_name = match.group(1)
@@ -84,33 +78,49 @@ def decode_folder_list(raw_list) -> list:
                 folders.append(f"{decoded!r}  (raw: {raw_name})")
             else:
                 folders.append(text)
-        except Exception as e:
+        except Exception:
             folders.append(repr(item))
     return folders
 
 
 def decode_data(b, added_encode=None):
-    """
-    字节解码
-    """
+    """安全字节解码（支持 None 保护与多编码回退）"""
+    if b is None:
+        return None
+    if isinstance(b, str):
+        return b
 
     def _decode(bs, encoding):
-        """
-        内部解码函数
-        """
         try:
             return str(bs, encoding=encoding)
-        except Exception as e:
+        except Exception:
             return None
 
-    encodes = ["GB2312", "UTF-8", "GBK"]
+    encodes = ["UTF-8", "GB18030", "GBK", "GB2312"]
     if added_encode:
         encodes = [added_encode] + encodes
     for encoding in encodes:
         str_data = _decode(b, encoding)
         if str_data is not None:
             return str_data
-    return None
+    return b.decode("utf-8", errors="replace")
+
+
+def _decode_mime_header(raw_header) -> str:
+    """完整解码可能包含多段 RFC 2047 编码的邮件头（主题、姓名、附件名）"""
+    if not raw_header:
+        return ""
+    try:
+        chunks = email.header.decode_header(str(raw_header))
+    except Exception:
+        return str(raw_header)
+    parts: list[str] = []
+    for content, charset in chunks:
+        if isinstance(content, bytes):
+            parts.append(decode_data(content, charset) or "")
+        else:
+            parts.append(str(content))
+    return "".join(parts)
 
 
 class EmailImap4Receive:
@@ -122,22 +132,23 @@ class EmailImap4Receive:
     def __init__(self):
         self.mail_handler: IMAP4_SSL | None = None
 
-    def login(self, server, port: int, user, password):
-        """登录邮箱服务器"""
-        self.mail_handler = imaplib.IMAP4_SSL(server, port)
+    def login(self, server, port: int, user, password, timeout: int = 30):
+        """登录邮箱服务器（带超时保护，ID 扩展失败不阻断登录）"""
+        self.mail_handler = imaplib.IMAP4_SSL(server, port, timeout=timeout)
         self.mail_handler.login(user, password)
-        self.__build_header__(user)
+        try:
+            self.__build_header__(user)
+        except Exception as exc:
+            logger.debug(f"IMAP ID extension skipped: {exc}")
 
     def __build_header__(self, user):
-        """
-        构建网易客户端id
-        """
+        """构建网易等邮箱要求的客户端 ID"""
         imaplib.Commands["ID"] = ("AUTH",)
         args = (
             "name",
-            user.split("@")[0],
+            str(user).split("@")[0],
             "contact",
-            user,
+            str(user),
             "version",
             "1.0.0",
             "vendor",
@@ -146,10 +157,7 @@ class EmailImap4Receive:
         self.mail_handler._simple_command("ID", '("' + '" "'.join(args) + '")')
 
     def showFolders(self):
-        """
-        返回所有文件夹
-
-        """
+        """返回所有文件夹"""
         return self.mail_handler.list()
 
     def logout(self):
@@ -161,12 +169,9 @@ class EmailImap4Receive:
                 self.mail_handler = None
 
     def select(self, selector, readonly=False):
-        """
-        选择收件箱（如“INBOX”，如果不知道可以调用showFolders）。
-        若 selector 包含非 ASCII 字符（如中文），自动编码为 IMAP 修改版 UTF-7。
-        """
+        """选择邮箱文件夹，中文名称自动编码为 IMAP 修改版 UTF-7。"""
         status, folder_data = self.showFolders()
-        logger.info(f"available folders:\n" + "\n".join(decode_folder_list(folder_data)))
+        logger.info("available folders:\n" + "\n".join(decode_folder_list(folder_data)))
         if isinstance(selector, str):
             encoded_selector = encode_imap_utf7(selector)
             logger.info(f"selecting folder: {selector!r} -> encoded: {encoded_selector}")
@@ -177,15 +182,7 @@ class EmailImap4Receive:
         return result
 
     def search(self, charset="utf-8", *criteria):
-        """
-        查找邮件 搜索邮件(参照RFC文档http://tools.ietf.org/html/rfc3501#page-49)
-
-        :param charset:
-        :param criteria:
-            1. support `FROM`、`TO`、`BODY`、`SUBJECT` to filter by keyword
-            2. support `Unseen`、`All`、`Seen`、`(SINCE "01-Jan-2017")` to filter by mail's state
-        :return:
-        """
+        """查找邮件"""
         try:
             return self.mail_handler.search(charset, *criteria)
         except Exception:
@@ -193,21 +190,16 @@ class EmailImap4Receive:
             return self.mail_handler.search(charset, *criteria)
 
     def __get_email_format__(self, num):
-        """
-        以RFC822协议格式返回邮件详情的email对象
-
-        :param num:
-        :return: msg
-        """
+        """以 RFC822 二进制安全方式解析邮件对象（避免多编码/二进制附件被破坏）"""
         data = self.mail_handler.fetch(num, "(BODY.PEEK[])")
         if data[0] == "OK" and data[1] and data[1][0] and len(data[1][0]) > 1:
-            decoded = decode_data(data[1][0][1])
-            if decoded is not None:
-                return email.message_from_string(decoded)
-            else:
-                return "decode error"
-        else:
-            return "fetch error"
+            raw_payload = data[1][0][1]
+            if isinstance(raw_payload, bytes):
+                return email.message_from_bytes(raw_payload)
+            if isinstance(raw_payload, str):
+                return email.message_from_string(raw_payload)
+            return "decode error"
+        return "fetch error"
 
     @staticmethod
     def __parse_attachment__(message_part):
@@ -216,98 +208,87 @@ class EmailImap4Receive:
             return None
 
         dispositions = content_disposition.strip().split(";")
-        if not bool(content_disposition and dispositions[0].lower() == "attachment"):
+        if dispositions[0].strip().lower() != "attachment":
             return None
 
-        attachment = {}
+        raw_filename = message_part.get_filename()
         file_data = message_part.get_payload(decode=True)
-        attachment["content_type"] = message_part.get_content_type()
-        attachment["size"] = len(file_data) if file_data else None
-        de_name = email.header.decode_header(message_part.get_filename())[0]
-        name = de_name[0]
-        if de_name[1] is not None:
-            name = de_name[0].decode(de_name[1])
-        attachment["name"] = name
-        attachment["data"] = file_data
-        return attachment
+        return {
+            "content_type": message_part.get_content_type(),
+            "size": len(file_data) if file_data else 0,
+            "name": _decode_mime_header(raw_filename) if raw_filename else "unnamed_attachment",
+            "data": file_data,
+        }
 
     @staticmethod
     def __get_sender_info__(msg):
         """返回发送者的信息——元组（邮件称呼，邮件地址）"""
-        name = email.utils.parseaddr(msg["from"])[0]
-        de_name = email.header.decode_header(name)[0]
-        if de_name[1] is not None:
-            name = decode_data(de_name[0], de_name[1])
-        address = email.utils.parseaddr(msg["from"])[1]
-        return name, address
+        raw_from = msg.get("from") or ""
+        raw_name, address = email.utils.parseaddr(raw_from)
+        return _decode_mime_header(raw_name), address
 
     @staticmethod
     def __get_receiver_info__(msg):
-        """返回接受者的信息——元组（邮件称呼，邮件地址）"""
-        name = email.utils.parseaddr(msg["to"])[0]
-        de_name = email.header.decode_header(name)[0]
-        if de_name[1] is not None:
-            name = decode_data(de_name[0], de_name[1])
-        address = email.utils.parseaddr(msg["to"])[1]
-        return name, address
+        """返回接收者的信息——元组（邮件称呼，邮件地址）"""
+        raw_to = msg.get("to") or ""
+        raw_name, address = email.utils.parseaddr(raw_to)
+        return _decode_mime_header(raw_name), address
 
     @staticmethod
     def __get_subject_content__(msg):
-        """返回邮件的主题（参数msg是email对象，可调用getEmailFormat获得）"""
-        try:
-            de_content = email.header.decode_header(msg["subject"])[0]
-        except Exception:
-            return msg["subject"]
-        if de_content[1] is not None:
-            return decode_data(de_content[0], de_content[1])
-        return de_content[0]
+        """返回完整解码后的邮件主题"""
+        return _decode_mime_header(msg.get("subject") or "")
 
     @staticmethod
     def __get_email_time__(msg):
-        date_tuple = email.utils.parsedate_tz(msg["Date"])
+        raw_date = msg.get("Date")
+        if not raw_date:
+            return None
+        date_tuple = email.utils.parsedate_tz(raw_date)
         if date_tuple:
             local_date = datetime.fromtimestamp(email.utils.mktime_tz(date_tuple))
-            formatted_time = local_date.strftime("%Y-%m-%d %H:%M:%S")
-        else:
-            formatted_time = None
-        return formatted_time
+            return local_date.strftime("%Y-%m-%d %H:%M:%S")
+        return None
 
     def get_entire_mail_info(self, num):
-        """
-        返回邮件的解析后信息部分
-        返回列表包含（主题，纯文本正文部分，html的正文部分，发件人元组，收件人元组，附件列表）
-        """
+        """返回邮件解析后的完整信息（过滤 None 附件并支持按分片字符集解码正文）"""
         msg = self.__get_email_format__(num)
-        attachments = []
-        body = None
-        html = None
+        if not isinstance(msg, email.message.Message):
+            raise ValueError(f"获取或解析邮件失败: {msg}")
 
-        for part in msg.walk():  # type: ignore
-            if part.get_content_type() == "text/plain":
-                if body is None:
-                    body = b""
-                payload = part.get_payload(decode=True)
-                if isinstance(payload, bytes):
-                    body += payload
-            elif part.get_content_type() == "text/html":
-                if html is None:
-                    html = b""
-                payload = part.get_payload(decode=True)
-                if isinstance(payload, bytes):
-                    html += payload
-            else:
-                attachment = self.__parse_attachment__(part)
+        attachments = []
+        body_parts: list[str] = []
+        html_parts: list[str] = []
+
+        for part in msg.walk():
+            if part.is_multipart():
+                continue
+            attachment = self.__parse_attachment__(part)
+            if attachment is not None:
                 attachments.append(attachment)
+                continue
+
+            ctype = part.get_content_type()
+            charset = part.get_content_charset()
+            payload = part.get_payload(decode=True)
+            if not isinstance(payload, bytes):
+                continue
+            decoded_text = decode_data(payload, charset) or ""
+            if ctype == "text/plain":
+                body_parts.append(decoded_text)
+            elif ctype == "text/html":
+                html_parts.append(decoded_text)
+
         return {
             "from": self.__get_sender_info__(msg),
             "to": self.__get_receiver_info__(msg),
             "subject": self.__get_subject_content__(msg),
-            "body": decode_data(body),
-            "html": decode_data(html),
+            "body": "\n".join(body_parts) if body_parts else None,
+            "html": "\n".join(html_parts) if html_parts else None,
             "time": self.__get_email_time__(msg),
             "attachments": attachments,
         }
 
     def mask_as_read(self, num):
-        """需要标注为已读"""
+        """标记邮件为已读"""
         self.mail_handler.store(num, "+FLAGS", "\\Seen")
