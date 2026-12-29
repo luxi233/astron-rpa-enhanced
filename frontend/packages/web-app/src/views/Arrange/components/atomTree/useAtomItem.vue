@@ -18,7 +18,7 @@ const idx = computed(() => toUpper(titleText.value).indexOf(toUpper(props.search
 </script>
 
 <template>
-  <div class="flex-1 flex items-center text-[12px] overflow-hidden gap-1">
+  <div class="flex-1 flex items-center text-[12.5px] leading-[22px] overflow-hidden gap-1.5">
     <template v-if="icon">
       <a-badge :dot="dot" class="dot inline-flex">
         <rpa-hint-icon :name="icon" :color="iconColor" />
@@ -27,7 +27,7 @@ const idx = computed(() => toUpper(titleText.value).indexOf(toUpper(props.search
     <template v-if="searchAtom && idx >= 0">
       <span class="text-ellipsis whitespace-nowrap overflow-hidden">
         <span>{{ titleText.substring(0, idx) }}</span>
-        <span class="text-primary font-bold">{{ titleText.substring(idx, idx + searchAtom.length) }}</span>
+        <span class="text-[#EF4B4B] font-semibold">{{ titleText.substring(idx, idx + searchAtom.length) }}</span>
         <span>{{ titleText.substring(idx + searchAtom.length) }}</span>
       </span>
     </template>

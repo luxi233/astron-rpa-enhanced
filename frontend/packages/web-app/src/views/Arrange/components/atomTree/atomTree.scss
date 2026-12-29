@@ -53,13 +53,18 @@
       background-color: transparent;
     }
 
+    :deep(.ant-tree-treenode) {
+      padding-bottom: 2px;
+    }
+
     :deep(.ant-tree-node-content-wrapper) {
       border-radius: 6px;
+      padding: 1px 4px;
       transition: background-color 0.14s ease, color 0.14s ease;
     }
 
     :deep(.ant-tree-node-content-wrapper:hover) {
-      background-color: rgba(229, 57, 53, 0.06);
+      background-color: rgba(239, 75, 75, 0.055);
     }
 
     :deep(.ant-tree-list-scrollbar) {

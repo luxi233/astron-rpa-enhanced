@@ -34,7 +34,7 @@ onBeforeUnmount(() => {
       <a-button
         v-else
         type="link"
-        class="group flex justify-between gap-1 !px-[10px] items-center enabled:hover:bg-[#D7D7FF]/[.4] dark:enabled:hover:bg-[#5D59FF]/[.35] disabled:!text-[#000000]/[.25] dark:disabled:!text-[#FFFFFF]/[.25]"
+        class="group flex justify-between gap-1 !px-[10px] items-center !text-[#1D2129] dark:!text-[#E5E7EB] rounded-md enabled:hover:bg-[#EF4B4B]/[.08] enabled:hover:!text-[#EF4B4B] dark:enabled:hover:bg-[#F26363]/[.18] dark:enabled:hover:!text-[#FCA5A5] disabled:!text-[#000000]/[.25] dark:disabled:!text-[#FFFFFF]/[.25]"
         :disabled="getDisabled(item, contextMenuInfo.atom) || false"
         @click="() => clickContextItem(item, contextMenuInfo.atom)"
       >

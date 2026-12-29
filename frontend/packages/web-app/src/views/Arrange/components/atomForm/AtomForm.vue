@@ -71,12 +71,22 @@ onMounted(() => {
 </script>
 
 <template>
-  <section class="atom-config h-full relative bg-[#fff] dark:bg-[#1d1d1d]" :class="sidebarWide ? 'w-[620px]' : 'w-80'">
-    <section v-if="atomTab.length > 0" class="relative atom-config-container h-full overflow-y-auto py-3 px-4">
-      <div v-if="isSmartComponentKey(flowStore.activeAtom.key)" class="flex items-center mb-4">
-        <rpa-icon name="magic-wand" size="20" class="text-primary" />
-        <span class="ml-1 mr-auto text-[16px] font-medium">{{ $t('smartComponent.smartComponent') }}</span>
-        <a-button type="primary" @click="editSmartComp">
+  <section class="atom-config h-full relative bg-[#fff] dark:bg-[#1B1D24]" :class="sidebarWide ? 'w-[620px]' : 'w-80'">
+    <section v-if="atomTab.length > 0" class="relative atom-config-container h-full overflow-y-auto py-3.5 px-4">
+      <!-- 选中原子能力标题栏（影刀右侧属性检查器风格） -->
+      <div
+        v-if="flowStore.activeAtom"
+        class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-[#F1F3F6] dark:border-white/[0.08]"
+      >
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-6 h-6 rounded-md bg-[#FFF1F0] dark:bg-[#EF4B4B]/[.16] text-[#EF4B4B] inline-flex items-center justify-center shrink-0">
+            <rpa-icon :name="flowStore.activeAtom.icon || 'magic-wand'" size="14" />
+          </span>
+          <span class="text-[13.5px] font-semibold text-[#1D2129] dark:text-[#F1F5F9] truncate" :title="flowStore.activeAtom.alias || flowStore.activeAtom.title">
+            {{ flowStore.activeAtom.alias || flowStore.activeAtom.title }}
+          </span>
+        </div>
+        <a-button v-if="isSmartComponentKey(flowStore.activeAtom.key)" size="small" type="primary" @click="editSmartComp">
           {{ $t('edit') }}
         </a-button>
       </div>
@@ -86,13 +96,14 @@ onMounted(() => {
             <span class="text-[12px]">{{ $t(title) }}</span>
           </template>
         </a-segmented>
-        <rpa-hint-icon :name="sidebarWide ? 'sidebar-wide' : 'sidebar-narrow'" :title="sidebarWide ? '切换到窄版' : '切换到宽版'" class="ml-[12px]" width="16px" height="16px" enable-hover-bg @click="() => sidebarWide = !sidebarWide" />
+        <rpa-hint-icon :name="sidebarWide ? 'sidebar-wide' : 'sidebar-narrow'" :title="sidebarWide ? '切换到窄版' : '切换到宽版'" class="ml-[10px]" width="16px" height="16px" enable-hover-bg @click="() => sidebarWide = !sidebarWide" />
       </div>
       <article
         v-for="item in atomTab[activeKey]?.params" :key="item.key"
-        class="tab-container text-[#333] dark:text-[rgba(255,255,255,0.45)]"
+        class="tab-container text-[#4E5969] dark:text-[rgba(255,255,255,0.55)]"
       >
-        <label v-if="item.name" class="tab-container-label dark:text-[rgba(255,255,255,0.85)] font-bold flex">
+        <label v-if="item.name" class="tab-container-label text-[#1D2129] dark:text-[rgba(255,255,255,0.88)] font-semibold flex items-center gap-1.5">
+          <span class="w-1 h-3 rounded-full bg-[#EF4B4B]/80 inline-block" />
           {{ item.name[i18next.language] }}
         </label>
         <AtomFormList :atom-form="item.formItems" />
@@ -108,11 +119,11 @@ onMounted(() => {
 
     .tab-container {
       font-size: 12px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
 
       .tab-container-label {
-        font-size: 14px;
-        margin-bottom: 12px;
+        font-size: 13px;
+        margin-bottom: 10px;
       }
     }
 

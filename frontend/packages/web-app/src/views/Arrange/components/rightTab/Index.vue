@@ -69,9 +69,9 @@ function beforeSelectChange(tab) {
 .custom-tabs {
   --tab-padding-main: 0px;
   --tab-padding-cross: 10px;
-  --text-color: rgba(0, 0, 0, 0.65);
-  --active-text-color: rgba(0, 0, 0, 0.85);
-  --divider-color: #ecedf4;
+  --text-color: #646a73;
+  --active-text-color: #ef4b4b;
+  --divider-color: #eceef2;
   --tab-bar-gap: 24px;
 
   width: 38px;
@@ -80,8 +80,8 @@ function beforeSelectChange(tab) {
 
   :deep(.tabs-header) {
     padding-top: 20px;
-    border-left: 2px solid #ecedf4;
-    border-radius: 0 6px 6px 0;
+    border-left: 1px solid #eceef2;
+    border-radius: 0 10px 10px 0;
     background-color: #ffffff;
 
     .tab-bar {
@@ -90,23 +90,25 @@ function beforeSelectChange(tab) {
   }
 
   :deep(.custom-tab-panel) {
-    box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
-    border-radius: 6px 0 0 6px;
+    box-shadow: -8px 0 24px -6px rgba(15, 23, 42, 0.08);
+    border-left: 1px solid #eceef2;
+    border-radius: 10px 0 0 10px;
     overflow: hidden;
   }
 }
 
 .dark.custom-tabs {
   --text-color: rgba(255, 255, 255, 0.65);
-  --active-text-color: rgba(255, 255, 255, 0.85);
-  --divider-color: #141414;
+  --active-text-color: #fca5a5;
+  --divider-color: rgba(255, 255, 255, 0.08);
 
   :deep(.tabs-header) {
-    background-color: rgba(#ffffff, 0.04);
-    border-left: 2px solid #141414;
+    background-color: #1b1d24;
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
   }
 
   :deep(.custom-tab-panel) {
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
   }
 }
 </style>

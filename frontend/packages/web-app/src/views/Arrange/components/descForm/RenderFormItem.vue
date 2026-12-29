@@ -66,20 +66,20 @@ const hasEditList = computed(() => editList.value.length > 0)
         :item-data="formItem"
         :can-edit="canEdit"
         :desc="desc"
-        class="text-primary"
+        class="inline-atom-chip inline-atom-chip-action"
       />
       <RenderFormTypeRemote
         v-else-if="item.type === ATOM_FORM_TYPE.REMOTEPARAMS"
         :id="id"
         :item-data="formItem"
         :can-edit="canEdit"
-        class="text-primary"
+        class="inline-atom-chip inline-atom-chip-action"
       />
       <RenderFormTypeRemoteFiles
         v-else-if="item.type === ATOM_FORM_TYPE.REMOTEFOLDERS"
         :id="id"
         :item-data="formItem"
-        class="text-primary"
+        class="inline-atom-chip inline-atom-chip-action"
       />
       <RenderFormTypeFile
         v-else-if="item.type === ATOM_FORM_TYPE.FILE"
@@ -88,7 +88,7 @@ const hasEditList = computed(() => editList.value.length > 0)
         :item-data="formItem"
         :can-edit="canEdit"
         :desc="desc"
-        class="text-primary"
+        class="inline-atom-chip inline-atom-chip-action"
       />
       <RenderFormTypePick
         v-else-if="PICK_TYPES.has(item.type)"
@@ -102,6 +102,51 @@ const hasEditList = computed(() => editList.value.length > 0)
   </span>
 
   <a-tooltip v-else :title="desc">
-    <span class="mx-1 px-1 whitespace-nowrap bg-[#726FFF]/[.1] rounded text-primary">{{ desc }}</span>
+    <span class="inline-atom-chip inline-atom-chip-var">{{ desc }}</span>
   </a-tooltip>
 </template>
+
+<style lang="scss" scoped>
+.inline-atom-chip {
+  display: inline-block;
+  margin: 0 3px;
+  padding: 0 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 20px;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.inline-atom-chip-var {
+  background: #f0f4fa;
+  color: #2b5aed;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.inline-atom-chip-action {
+  background: rgba(239, 75, 75, 0.07);
+  color: #dc3a3a;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(239, 75, 75, 0.14);
+  }
+}
+
+:global(.dark) {
+  .inline-atom-chip-var {
+    background: rgba(59, 130, 246, 0.16);
+    color: #93c5fd;
+  }
+
+  .inline-atom-chip-action {
+    background: rgba(242, 99, 99, 0.16);
+    color: #fca5a5;
+
+    &:hover {
+      background: rgba(242, 99, 99, 0.24);
+    }
+  }
+}
+</style>

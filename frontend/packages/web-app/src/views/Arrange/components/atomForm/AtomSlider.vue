@@ -23,7 +23,7 @@ function change(value: number) {
 
 <template>
   <section class="atom-slider">
-    <Slider v-model:value="(percent as number)" :track-style="{ backgroundColor: '#4e68f6' }" :marks="MATCH_DEGREE" @change="change">
+    <Slider v-model:value="(percent as number)" :track-style="{ backgroundColor: '#EF4B4B' }" :marks="MATCH_DEGREE" @change="change">
       <template #mark="{ label, point }">
         <template v-if="point === 100">
           <strong>{{ label }}</strong>

@@ -104,7 +104,7 @@ function addPresetItem(op: string) {
         </a-dropdown>
       </div>
       <div class="preset-result">
-        <Tag v-for="item in presetData" :key="item" color="#2c69ff" style="border-radius: 12px; margin-bottom: 3px;" closable @close="handlePresetItemDelete(item)">
+        <Tag v-for="item in presetData" :key="item" color="#EF4B4B" style="border-radius: 6px; margin-bottom: 4px;" closable @close="handlePresetItemDelete(item)">
           {{ item }}
         </Tag>
       </div>

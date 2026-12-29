@@ -23,30 +23,30 @@ const showLabel = computed(() => {
   <div class="form-container">
     <label
       v-if="showLabel"
-      class="form-container-label flex items-center gap-1 text-[rgba(0,0,0,0.45)] dark:text-[rgba(255,255,255,0.45)]"
+      class="form-container-label flex items-center gap-1 text-[#86909C] dark:text-[rgba(255,255,255,0.45)]"
     >
-      <span v-if="atomFormItem.required" class="text-error">*</span>
+      <span v-if="atomFormItem.required" class="text-[#EF4B4B]">*</span>
       <span
         v-if="atomFormItem.title"
-        class="text-xs leading-[22px] text-[#000000]/[.65] dark:text-[#FFFFFF]/[.65]"
+        class="text-[12px] font-medium leading-[20px] text-[#4E5969] dark:text-[#CBD5E1]"
       >
         {{ atomFormItem.title }}
       </span>
-      <span v-if="atomFormItem.subTitle" class="text-[10px] leading-4">
+      <span v-if="atomFormItem.subTitle" class="text-[10.5px] leading-4">
         {{ atomFormItem.subTitle }}
       </span>
       <a-tooltip v-if="atomFormItem.tip" :title="atomFormItem.tip">
-        <rpa-hint-icon name="atom-form-tip" width="16px" height="16px" />
+        <rpa-hint-icon name="atom-form-tip" width="15px" height="15px" />
       </a-tooltip>
       <span
         v-if="atomFormItem.title === $t('common.selectPythonModule')"
-        class="text-xs text-primary ml-auto cursor-pointer"
+        class="text-xs text-[#EF4B4B] hover:underline ml-auto cursor-pointer"
         @click="NiceModal.show(ProcessModal, { type: 'module' })"
       >
         {{ $t('common.createPythonScript') }}
       </span>
     </label>
-    <AtomConfig :form-item="atomFormItem" class="mt-2" />
+    <AtomConfig :form-item="atomFormItem" class="mt-1.5" />
     <article
       v-if="useFormItemRequired(atomFormItem)"
       class="form-container-context-required"

@@ -141,7 +141,7 @@ function handleJumpBack(payload: MouseEvent) {
         <div class="addAtom-btn" @click.stop="showTriggerInput">
           <rpa-hint-icon name="python-package-plus" size="14" class="addAtom-btn-icon" />
         </div>
-        <div class="addAtom-line bg-primary" />
+        <div class="addAtom-line" />
       </div>
       <div class="row-content" :class="[colorTheme]">
         <ItemTitle :item="item" />
@@ -151,7 +151,7 @@ function handleJumpBack(payload: MouseEvent) {
       <template v-for="level in item.level">
         <div
           v-if="level > 1"
-          class="guideline absolute top-0 w-[2px] h-full bg-primary"
+          class="guideline absolute top-0 w-[1px] h-full bg-[#E4E7EE] dark:bg-white/[0.1]"
           :style="`left: ${(level - 1) * PAGE_LEVEL_INDENT}px`"
         />
       </template>
@@ -179,16 +179,19 @@ function handleJumpBack(payload: MouseEvent) {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    width: 20px;
-    height: 20px;
-    background: $color-primary;
-    border-radius: 10px;
+    width: 18px;
+    height: 18px;
+    background: var(--color-primary, #ef4b4b);
+    border-radius: 999px;
     color: #ffffff;
+    box-shadow: 0 2px 6px rgba(239, 75, 75, 0.35);
     cursor: pointer;
     pointer-events: auto;
     z-index: 1;
+    transition: transform 0.14s ease;
 
     &:hover {
+      transform: translateY(-50%) scale(1.08);
       & + .addAtom-line {
         display: block;
       }
@@ -198,6 +201,7 @@ function handleJumpBack(payload: MouseEvent) {
   &-line {
     display: none;
     position: absolute;
+    background: var(--color-primary, #ef4b4b);
     top: 50%;
     transform: translateY(-50%);
     width: 100%;

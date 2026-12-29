@@ -58,7 +58,7 @@ const renderList = computed(() => {
     <div
       v-if="!isEmpty(renderList.editList)"
       :style="{ width: `calc(100% - ${renderList.extraList.length * 40}px)` }"
-      class="same-container editor-container flex items-center  text-[rgba(0,0,0,0.85)] dark:text-[rgba(255,255,255,0.85)] bg-[#f3f3f7] dark:bg-[rgba(255,255,255,0.08)]"
+      class="same-container editor-container flex items-center text-[#1D2129] dark:text-[rgba(255,255,255,0.88)] bg-[#F7F8FA] dark:bg-[rgba(255,255,255,0.06)] border border-[#E8EAEE] dark:border-white/[0.1] transition-all"
       :class="[useFormItemRequired(formItem) || !useFormItemLimitLength(formItem) ? 'tip-required' : 'active-container']"
     >
       <RenderFormType
@@ -74,7 +74,7 @@ const renderList = computed(() => {
     <div
       v-if="!isEmpty(renderList.extraList)"
       class="w-full cursor-pointer flex items-center flex-1"
-      :class="[!isEmpty(renderList.editList) ? 'same-container extra-btn justify-center ml-3  text-[rgba(0,0,0,0.85)] dark:text-[rgba(255,255,255,0.85)] bg-[#f3f3f7] dark:bg-[rgba(255,255,255,0.08)]' : '']"
+      :class="[!isEmpty(renderList.editList) ? 'same-container extra-btn justify-center ml-2.5 text-[#4E5969] dark:text-[rgba(255,255,255,0.85)] bg-[#F7F8FA] dark:bg-[rgba(255,255,255,0.06)] border border-[#E8EAEE] dark:border-white/[0.1] hover:border-[#EF4B4B]/40 hover:text-[#EF4B4B] transition-colors' : '']"
     >
       <RenderFormType
         v-for="item in renderList.extraList"
@@ -92,24 +92,32 @@ const renderList = computed(() => {
 <style lang="scss" scoped>
 .form-item-container {
   .same-container {
-    border-radius: 8px;
+    border-radius: 7px;
   }
 
   .editor-container {
     position: relative;
-    padding: 5px 11px;
-    font-size: 14px;
+    padding: 4px 10px;
+    font-size: 13px;
     line-height: 22px;
   }
 
   .active-container {
     &:hover {
-      border-color: var(--menuItemFontColor);
+      border-color: #d2d7e2;
+      background-color: #ffffff;
+    }
+
+    &:focus-within {
+      background-color: #ffffff;
+      border-color: var(--color-primary, #ef4b4b);
+      box-shadow: 0 0 0 2px rgba(239, 75, 75, 0.12);
     }
   }
 
   .tip-required {
-    border-color: $color-error;
+    border-color: #ef4b4b;
+    background-color: rgba(239, 75, 75, 0.03);
   }
 
   .extra-btn {

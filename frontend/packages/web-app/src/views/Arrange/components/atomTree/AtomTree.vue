@@ -64,7 +64,7 @@ const fullTreeData = computed<AtomTreeNode[]>(() => {
           key: 'smart-component',
           title: t('smartComponent.smartComponent'),
           icon: 'magic-wand',
-          iconColor: '#726FFF',
+          iconColor: '#EF4B4B',
           atomics: [],
         },
         {
@@ -224,7 +224,7 @@ onBeforeMount(() => {
 </script>
 
 <template>
-  <section ref="panel" class="atom-tree relative bg-[#FFFFFF] dark:bg-[#FFFFFF]/[.04] rounded-md">
+  <section ref="panel" class="atom-tree relative bg-[#FFFFFF] dark:bg-[#1B1D24] rounded-xl border border-[#ECEEF2] dark:border-white/[0.07]">
     <section class="atom-tree-header" :class="{ '!px-2': !isShowTree }">
       <a-input
         v-show="isShowTree"
@@ -324,7 +324,7 @@ onBeforeMount(() => {
           >
             <template #item="">
               <div
-                class="tree-node flex items-center px-2 hover:bg-[#5D59FF]/[.35] rounded"
+                class="tree-node flex items-center px-2 py-[3px] hover:bg-[#EF4B4B]/[.07] hover:text-[#EF4B4B] rounded-md transition-colors"
                 :class="{ '!px-0': item.key === 'smart-component' }"
                 @dblclick="doubleItemClick(item)"
               >
@@ -409,12 +409,13 @@ onBeforeMount(() => {
   }
 
   &::-webkit-scrollbar-thumb {
-    background-color: #f3f3f7;
+    background-color: rgba(15, 23, 42, 0.14);
+    border-radius: 999px;
   }
 
   &.dark::-webkit-scrollbar-thumb {
-    background-color: rgba(#ffffff, 0.08);
-    border-radius: 20px;
+    background-color: rgba(#ffffff, 0.14);
+    border-radius: 999px;
   }
 }
 </style>
