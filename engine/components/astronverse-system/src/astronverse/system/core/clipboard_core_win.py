@@ -1,6 +1,8 @@
 import base64
+import os
 import re
 import subprocess
+import time
 
 import pyperclip
 from astronverse.baseline.logger.logger import logger
@@ -8,51 +10,76 @@ from astronverse.system.core.clipboard_core import IClipBoardCore
 from astronverse.system.error import *
 
 
+def _retry_clip(fn, *args, retries: int = 5, delay: float = 0.05):
+    last_exc = None
+    for attempt in range(retries):
+        try:
+            return fn(*args)
+        except Exception as exc:
+            last_exc = exc
+            if attempt < retries - 1:
+                time.sleep(delay * (attempt + 1))
+    raise last_exc
+
+
 class ClipBoardCore(IClipBoardCore):
     @staticmethod
     def copy_str_clip(data: str = ""):
-        return pyperclip.copy(data)
+        return _retry_clip(pyperclip.copy, "" if data is None else str(data))
 
     @staticmethod
     def paste_str_clip() -> str:
-        return pyperclip.paste()
+        return _retry_clip(pyperclip.paste)
 
     @staticmethod
     def clear_clip():
-        return pyperclip.copy("")
+        return _retry_clip(pyperclip.copy, "")
 
     @staticmethod
     def copy_file_clip(file_path: str = ""):
-        pyperclip.copy(file_path)
+        _retry_clip(pyperclip.copy, file_path)
+        # 使用单引号转义避免 PowerShell 对 $ / " 等特殊字符误解析
+        ps_literal = str(file_path).replace("'", "''")
         subprocess.run(
-            ["powershell", "-command", f'set-Clipboard -Path "{file_path}"'],
+            ["powershell", "-NoProfile", "-Command", f"Set-Clipboard -LiteralPath '{ps_literal}'"],
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
+            timeout=10,
         )
 
     @staticmethod
     def paste_file_clip() -> str:
         import win32clipboard as cp
 
-        cp.OpenClipboard()
+        _retry_clip(cp.OpenClipboard)
         try:
-            file_list = cp.GetClipboardData(cp.CF_HDROP)
-        except TypeError as e:
-            raise BaseException(
-                CONTENT_TYPE_ERROR_FORMAT,
-                "剪切板中内容为文本内容，请检查剪切板内容及获取类型设置是否正确",
-            )
-        file_path = file_list[0]
-        try:
-            cp.CloseClipboard()
-        except Exception as e:
-            raise e
-        return file_path
+            try:
+                file_list = cp.GetClipboardData(cp.CF_HDROP)
+            except TypeError:
+                raise BaseException(
+                    CONTENT_TYPE_ERROR_FORMAT,
+                    "剪切板中内容为文本内容，请检查剪切板内容及获取类型设置是否正确",
+                )
+            if not file_list:
+                raise BaseException(
+                    CONTENT_TYPE_ERROR_FORMAT,
+                    "剪切板中未包含有效文件路径",
+                )
+            return file_list[0]
+        finally:
+            try:
+                cp.CloseClipboard()
+            except Exception:
+                pass
 
     @staticmethod
     def __extract_html_fragment__(html_clipboard_data):
-        html_clipboard_str = html_clipboard_data.decode("utf-8")
+        html_clipboard_str = (
+            html_clipboard_data.decode("utf-8", errors="ignore")
+            if isinstance(html_clipboard_data, (bytes, bytearray))
+            else str(html_clipboard_data)
+        )
 
         start_marker = "<!--StartFragment-->"
         end_marker = "<!--EndFragment-->"
@@ -61,51 +88,49 @@ class ClipBoardCore(IClipBoardCore):
         end_index = html_clipboard_str.find(end_marker)
 
         if start_index == -1 or end_index == -1:
-            # 使用正则表达式进行匹配
-            # 一般小的複製會是這種形式
-            match_start = re.search(r"StartHTML:(\d+)\r", html_clipboard_str).group(1)
-            match_end = re.search(r"EndHTML:(\d+)\r", html_clipboard_str).group(1)
-            return html_clipboard_str[int(match_start) : int(match_end)]
+            m_start = re.search(r"StartHTML:(\d+)", html_clipboard_str)
+            m_end = re.search(r"EndHTML:(\d+)", html_clipboard_str)
+            if m_start and m_end:
+                return html_clipboard_str[int(m_start.group(1)) : int(m_end.group(1))]
+            return html_clipboard_str
 
         start_offset = start_index + len(start_marker)
         end_offset = end_index
-        # Extract the HTML fragment using the offsets
-        html_fragment = html_clipboard_str[start_offset:end_offset]
-        return html_fragment
+        return html_clipboard_str[start_offset:end_offset]
 
     @staticmethod
     def paste_html_clip() -> str:
         import win32clipboard as cp
 
         html_data = ""
-        cp.OpenClipboard()
+        _retry_clip(cp.OpenClipboard)
         try:
             html = cp.RegisterClipboardFormat("HTML Format")
             if cp.IsClipboardFormatAvailable(html):
                 html_data = cp.GetClipboardData(html)
-        except Exception as e:
+        except Exception:
             logger.debug("No HTML content found in clipboard.")
         finally:
-            cp.CloseClipboard()
+            try:
+                cp.CloseClipboard()
+            except Exception:
+                pass
 
         if html_data:
-            html_fragment = ClipBoardCoreWin.__extract_html_fragment__(html_data)
+            html_fragment = ClipBoardCore.__extract_html_fragment__(html_data)
             if html_fragment:
-                # 正则表达式模式，匹配 src=" 和 " 之间的内容
-                pattern = r'src="file:///(.*?\.(?:jpg|png|gif))"'
-                # 使用 re.findall 查找所有匹配项
-                matches = re.findall(pattern, html_fragment)
+                pattern = r'src="file:///(.*?\.(?:jpg|jpeg|png|gif|webp))"'
+                matches = re.findall(pattern, html_fragment, flags=re.IGNORECASE)
                 for match in matches:
+                    if not os.path.isfile(match):
+                        continue
                     with open(match, "rb") as file:
                         input_content = file.read()
-                    base64_encoded = base64.b64encode(input_content)
-                    base64_encode_result = base64_encoded.decode("utf-8")
-                    base64_encode_result = "data:image/png;base64," + base64_encode_result
-                    html_fragment = html_fragment.replace(r"file:///" + match, base64_encode_result)
+                    ext = os.path.splitext(match)[1].lstrip(".").lower() or "png"
+                    mime = "jpeg" if ext == "jpg" else ext
+                    base64_encode_result = f"data:image/{mime};base64," + base64.b64encode(input_content).decode("utf-8")
+                    html_fragment = html_fragment.replace("file:///" + match, base64_encode_result)
                 return html_fragment
-            else:
-                logger.debug("Failed to extract HTML fragment.")
-                return html_data
-        else:
-            # 非HTML格式返回文本
-            return ClipBoardCore.paste_str_clip()
+            logger.debug("Failed to extract HTML fragment.")
+            return html_data
+        return ClipBoardCore.paste_str_clip()

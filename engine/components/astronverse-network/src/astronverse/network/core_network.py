@@ -1,3 +1,4 @@
+from contextlib import ExitStack
 import json
 import os
 
@@ -14,40 +15,43 @@ class NetworkCore:
         files: str = "",
         timeout: int = 60,
     ):
-        file_arr = []
+        timeout = timeout or 60
         headers = json.loads(header) if header else {}
 
         json_body = None
+        data_body = None
         if body:
             if is_json(body):
                 json_body = json.loads(body)
-                body = ""
             else:
-                headers["Content-Type"] = "application/x-www-form-urlencoded"
-
-        if files:
-            files_dict = json.loads(files)
-            for key in files_dict:
-                value = files_dict[key]
-                basename = os.path.basename(value)
-                with open(value, "rb") as f:
-                    file_arr.append((key, (basename, f, "application/octet-stream")))
+                data_body = body
+                headers.setdefault("Content-Type", "application/x-www-form-urlencoded")
 
         try:
-            res = requests.post(
-                url=url,
-                headers=headers,
-                data=body,
-                json=json_body,
-                files=file_arr,
-                timeout=timeout,
-            )
-            return res.text
+            with ExitStack() as stack:
+                file_arr = []
+                if files:
+                    files_dict = json.loads(files)
+                    for key, value in files_dict.items():
+                        basename = os.path.basename(value)
+                        f = stack.enter_context(open(value, "rb"))
+                        file_arr.append((key, (basename, f, "application/octet-stream")))
+
+                res = requests.post(
+                    url=url,
+                    headers=headers,
+                    data=data_body,
+                    json=json_body,
+                    files=file_arr if file_arr else None,
+                    timeout=timeout,
+                )
+                return res.text
         except requests.RequestException as e:
             raise Exception(f"Request failed: {e}")
 
     @staticmethod
     def get_request(url: str = "", header: str = "", timeout: int = 60):
+        timeout = timeout or 60
         headers = json.loads(header) if header else {}
 
         try:
@@ -58,38 +62,25 @@ class NetworkCore:
 
     @staticmethod
     def connect_request(url: str = "", header: str = "", timeout: int = 60):
-        # 设置默认超时时间
         timeout = timeout or 60
-        # 处理请求头
         headers = json.loads(header) if header else {}
 
         try:
-            # 使用 requests.Session() 创建一个会话
             with requests.Session() as session:
-                # 准备请求
                 req = requests.Request("CONNECT", url, headers=headers)
                 prepped = session.prepare_request(req)
-
-                # 发送请求
                 response = session.send(prepped, timeout=timeout)
-
                 return response.text
         except requests.RequestException as e:
             raise Exception(f"Request failed: {e}")
 
     @staticmethod
     def head_request(url: str, header: str = "", timeout: int = 60):
-        # 设置默认超时时间
         timeout = timeout or 60
-
-        # 处理请求头
         headers = json.loads(header) if header else {}
 
         try:
-            # 发送 HEAD 请求
             response = requests.head(url, headers=headers, timeout=timeout)
-
-            # 返回响应头
             return dict(response.headers)
         except requests.RequestException as e:
             raise Exception(f"Request failed: {e}")
@@ -98,66 +89,50 @@ class NetworkCore:
     def put_request(url: str = "", header: str = "", body: str = "", timeout: int = 60):
         if timeout == "" or timeout is None:
             timeout = 60
-        header_dict = {}
-        if header:
-            header_dict = json.loads(header)
+        header_dict = json.loads(header) if header else {}
 
         json_body = None
+        data_body = None
         if body:
             if is_json(body):
                 json_body = json.loads(body)
             else:
-                header_dict["Content-Type"] = "application/x-www-form-urlencoded"
+                data_body = body
+                header_dict.setdefault("Content-Type", "application/x-www-form-urlencoded")
         try:
-            res = requests.put(url=url, headers=header_dict, data=body, json=json_body, timeout=timeout)
+            res = requests.put(url=url, headers=header_dict, data=data_body, json=json_body, timeout=timeout)
             return res.text
         except requests.RequestException as e:
             raise Exception(f"Request failed: {e}")
 
     @staticmethod
     def delete_request(url: str, header: str = "", timeout: int = 60):
-        # 设置默认超时时间
         timeout = timeout or 60
-
-        # 处理请求头
         headers = json.loads(header) if header else {}
 
         try:
-            # 发送 DELETE 请求
             response = requests.delete(url, headers=headers, timeout=timeout)
-
-            # 返回响应状态码和内容
             return response.text
         except requests.RequestException as e:
             raise Exception(f"Request failed: {e}")
 
     @staticmethod
     def options_request(url: str, header: str = "", timeout: int = 60):
-        # 设置默认超时时间
         timeout = timeout or 60
-
-        # 处理请求头
         headers = json.loads(header) if header else {}
 
         try:
-            # 发送 OPTIONS 请求
             response = requests.options(url, headers=headers, timeout=timeout)
-
-            # 返回支持的请求方法和其他相关信息
             return response.headers.get("Allow")
         except requests.RequestException as e:
             raise Exception(f"Request failed: {e}")
 
     @staticmethod
     def trace_request(url: str, header: str = "", timeout: int = 60):
-        # 设置默认超时时间
         timeout = timeout or 60
-
-        # 处理请求头
         headers = json.loads(header) if header else {}
 
         try:
-            # 发送 TRACE 请求
             response = requests.request("TRACE", url, headers=headers, timeout=timeout)
             return response.text
         except requests.RequestException as e:
@@ -165,30 +140,48 @@ class NetworkCore:
 
     @staticmethod
     def patch_request(url: str = "", header: str = "", body: str = "", timeout: int = 60):
-        # 设置默认超时时间
         timeout = timeout or 60
-
         headers = json.loads(header) if header else {}
 
         json_body = None
+        data_body = None
         if body:
             if is_json(body):
                 json_body = json.loads(body)
-                body = ""
             else:
-                headers["Content-Type"] = "application/x-www-form-urlencoded"
+                data_body = body
+                headers.setdefault("Content-Type", "application/x-www-form-urlencoded")
         try:
-            # 发送 PATCH 请求
-            response = requests.patch(url, data=body, headers=headers, json=json_body, timeout=timeout)
-            return response.json()
+            response = requests.patch(url, data=data_body, headers=headers, json=json_body, timeout=timeout)
+            if not response.content:
+                return ""
+            try:
+                return response.json()
+            except ValueError:
+                return response.text
         except requests.RequestException as e:
             raise Exception(f"Request failed: {e}")
 
     @staticmethod
-    def http_download(url: str = "", dst_path: str = ""):
-        with requests.get(url=url, stream=True) as response:
-            response.raise_for_status()
-            with open(dst_path, "wb") as f:
-                f.writelines(response.iter_content(chunk_size=8192))
-
-        return dst_path
+    def http_download(url: str = "", dst_path: str = "", timeout: int = 120):
+        timeout = timeout or 120
+        parent_dir = os.path.dirname(os.path.abspath(dst_path))
+        if parent_dir:
+            os.makedirs(parent_dir, exist_ok=True)
+        tmp_path = f"{dst_path}.part"
+        try:
+            with requests.get(url=url, stream=True, timeout=timeout) as response:
+                response.raise_for_status()
+                with open(tmp_path, "wb") as f:
+                    for chunk in response.iter_content(chunk_size=65536):
+                        if chunk:
+                            f.write(chunk)
+            os.replace(tmp_path, dst_path)
+            return dst_path
+        except Exception:
+            if os.path.exists(tmp_path):
+                try:
+                    os.remove(tmp_path)
+                except OSError:
+                    pass
+            raise
