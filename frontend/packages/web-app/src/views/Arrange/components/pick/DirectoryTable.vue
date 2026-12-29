@@ -230,7 +230,7 @@ watch(() => props.nodeSource, () => {
           :data-source="nodeSource"
           :pagination="false"
           :custom-row="customRowFn"
-          :scroll="{ y: nodeSource.length > 4 ? 170 : null }"
+          :scroll="{ y: 185 }"
           :row-class-name="rowClassNameFn"
         >
           <template #bodyCell="{ column, record, index }">
@@ -258,7 +258,7 @@ watch(() => props.nodeSource, () => {
         </a-table>
       </a-col>
       <a-col :span="17" class="nodeCol font-size-12">
-        <a-table id="attrTable" :key="currentKey" class="attr-table" table-layout="fixed" :columns="attrColumns" :data-source="nodeSource[currentNodeIndex]?.attrs" :pagination="false" :scroll="{ y: 136 }">
+        <a-table id="attrTable" :key="currentKey" class="attr-table" table-layout="fixed" :columns="attrColumns" :data-source="nodeSource[currentNodeIndex]?.attrs" :pagination="false" :scroll="{ y: 155 }">
           <template #bodyCell="{ column, record, index }">
             <template v-if="column.key === 'checked'">
               <a-checkbox v-model:checked="record.checked" :disabled="record._checkDisabled" />
@@ -308,12 +308,14 @@ watch(() => props.nodeSource, () => {
             </template>
           </template>
         </a-table>
-        <a-button type="text" class=" add-attr flex items-center justify-center font-size-12" size="small" :icon="h(PlusOutlined)" @click="addAttrNode">
-          {{ $t('addAttribute') }}
-        </a-button>
+        <div class="add-attr-bar">
+          <a-button type="text" class="add-attr flex items-center justify-center font-size-12" size="small" :icon="h(PlusOutlined)" @click="addAttrNode">
+            {{ $t('addAttribute') }}
+          </a-button>
+        </div>
       </a-col>
     </a-row>
-    <a-modal v-model:open="openAddNode" :width="400" :height="160" :title="$t('addNode')" :ok-text="$t('confirm')" :cancel-text="$t('cancel')" @ok="okAddNode" @cancel="cancelAddNode">
+    <a-modal v-model:open="openAddNode" :width="400" :title="$t('addNode')" :ok-text="$t('confirm')" :cancel-text="$t('cancel')" @ok="okAddNode" @cancel="cancelAddNode">
       <a-form ref="addNodeFormRef" :model="addNodeForm" :rules="rules">
         <a-form-item :label="$t('elementNode')" :label-col="{ span: 6 }" :wrapper-col="{ span: 18 }" name="name">
           <a-input v-model:value="addNodeForm.name" :placeholder="$t('enter')" :maxlength="64" />
@@ -353,13 +355,23 @@ watch(() => props.nodeSource, () => {
   font-size: 12px;
 }
 
+.directory-table :deep(.ant-table-body) {
+  padding-bottom: 12px;
+  box-sizing: border-box;
+}
+
 .nodeCol {
-  max-height: 228px;
-  height: 228px;
+  display: flex;
+  flex-direction: column;
+  max-height: 276px;
+  height: 276px;
   overflow: hidden;
 }
+.node-table,
 .attr-table {
-  height: 194px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .border-right {
@@ -414,10 +426,14 @@ watch(() => props.nodeSource, () => {
   }
 }
 
+.add-attr-bar {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-top: 1px solid $color-border;
+}
+
 .add-attr {
-  position: absolute;
-  bottom: 4px;
-  left: 10px;
+  padding: 0 4px;
 }
 
 :deep(.ant-table-wrapper .ant-table-thead > tr > th),

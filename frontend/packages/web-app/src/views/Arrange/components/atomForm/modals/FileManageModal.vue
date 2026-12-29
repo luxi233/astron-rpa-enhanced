@@ -26,7 +26,6 @@ function handleOk() {
     :title="$t('sharedFolderFiles')"
     class="fileManageModal"
     :width="800"
-    :scroll="{ y: 800 }"
     centered
     @ok="handleOk"
   >
@@ -38,7 +37,9 @@ function handleOk() {
 .fileManageModal {
   .ant-modal-body {
     height: 480px;
+    overflow-y: auto;
     padding-top: 10px;
+    padding-bottom: 12px;
   }
   .ant-table-wrapper .ant-table-tbody > tr.ant-table-row {
     &:hover > td,

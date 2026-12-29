@@ -29,7 +29,6 @@ const columns: ColumnsType = [{
     class="validateModal"
     :footer="null"
     :width="500"
-    :scroll="{ y: 300 }"
     centered
   >
     <a-table
@@ -37,6 +36,7 @@ const columns: ColumnsType = [{
       :columns="columns"
       :data-source="props.dataList"
       :pagination="false"
+      :scroll="{ y: 230 }"
       size="small"
     />
   </a-modal>
@@ -46,6 +46,8 @@ const columns: ColumnsType = [{
 .validateModal {
   .ant-modal-body {
     height: 300px;
+    overflow-y: auto;
+    padding-bottom: 12px;
   }
 }
 </style>

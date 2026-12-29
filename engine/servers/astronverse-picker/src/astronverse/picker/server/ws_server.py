@@ -257,14 +257,16 @@ class PickerRequestHandler:
                 res = LocatorManager().locator(input_data.data)
                 if isinstance(res, list):
                     rects = [item.rect() for item in res]
+                    match_count = len(rects)
                 else:
                     rects = res.rect()
+                    match_count = len(rects) if isinstance(rects, list) else (1 if rects else 0)
 
                 highlight_client.draw_wnd(rects, "", "validate")
 
                 time.sleep(3)
 
-                return OperationResult.success(data="校验成功").to_dict()
+                return OperationResult.success(data={"message": "校验成功", "count": match_count}).to_dict()
 
         except Exception as e:
             return OperationResult.error(str(e)).to_dict()

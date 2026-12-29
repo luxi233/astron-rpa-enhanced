@@ -322,9 +322,45 @@ const handleValidateElement = throttle(
     validationState.value = { status: 'idle' }
     usePick.startCheck(pickerType.value, element, (res: any) => {
       if (res?.success) {
-        const rects = res?.data?.rect
-        const matchCount = Array.isArray(rects) ? rects.length : 1
-        if (matchCount > 1) {
+        let payload: any = res?.data?.data ?? res?.data
+        if (typeof payload === 'string') {
+          try {
+            payload = JSON.parse(payload)
+          }
+          catch {
+            // keep raw string
+          }
+        }
+        let matchCount = 1
+        if (typeof payload?.count === 'number' && payload.count >= 0) {
+          matchCount = payload.count
+        }
+        else if (Array.isArray(payload?.rect)) {
+          matchCount = payload.rect.length
+        }
+        else if (Array.isArray(res?.data?.rect)) {
+          matchCount = res.data.rect.length
+        }
+
+        const isSimilarMode = pickerType.value === 'SIMILAR' || similarCount.value > 0
+        if (isSimilarMode) {
+          similarCount.value = matchCount
+          if (matchCount > 1) {
+            validationState.value = {
+              status: 'unique',
+              count: matchCount,
+              text: `校验通过（共匹配到 ${matchCount} 个相似元素）`,
+            }
+          }
+          else {
+            validationState.value = {
+              status: 'multiple',
+              count: matchCount,
+              text: '仅匹配到 1 个元素（当前为相似元素模式，可放宽条目属性或重新拾取相似元素）',
+            }
+          }
+        }
+        else if (matchCount > 1) {
           validationState.value = {
             status: 'multiple',
             count: matchCount,
@@ -514,7 +550,7 @@ watch(
     v-bind="NiceModal.antdModal(modal)"
     destroy-on-close
     centered
-    :width="730"
+    :width="780"
     :z-index="10"
     :title="$t('elementPicking')"
     class="pickModal"
@@ -556,7 +592,7 @@ watch(
       </a-button>
     </template>
     <div class="pickWrapper">
-      <a-row class="pickWrapper-option">
+      <a-row class="pickWrapper-option" :gutter="12">
         <a-col :span="5">
           <div
             class="pickWrapper-img border border-border mt-4 flex justify-center align-center"
@@ -568,7 +604,7 @@ watch(
             />
           </div>
         </a-col>
-        <a-col :span="6" class="pl-2">
+        <a-col :span="8" class="pl-2">
           <div class="pickWrapper-buttons mt-4">
             <a-button
               size="small"
@@ -606,7 +642,7 @@ watch(
               {{ $t("similarElementsPickup") }}
             </a-button>
           </div>
-          <div v-if="formOption.editXPathType === VISUALIZATION && !isShadow" class="pickWrapper-buttons mt-2 flex gap-1">
+          <div v-if="formOption.editXPathType === VISUALIZATION && !isShadow" class="pickWrapper-buttons mt-2 flex flex-wrap gap-1.5">
             <a-button
               size="small"
               :icon="h(ToolOutlined)"
@@ -643,7 +679,7 @@ watch(
             />{{ $t('pickTips.foundSimilarCount', { count: similarCount }) }}</span>
           </div>
         </a-col>
-        <a-col :span="13">
+        <a-col :span="11">
           <div class="pickWrapper-form mt-4">
             <PickForm ref="pickFormRef" :form-option="formOption" />
           </div>
@@ -701,7 +737,7 @@ watch(
           <a-button size="small" type="text" :icon="h(CopyOutlined)" class="font-size-12 px-1" @click="handleCopyPreview" />
         </a-tooltip>
       </div>
-      <div class="pickWrapper-table border-t border-b border-border mt-2">
+      <div class="pickWrapper-table border-t border-b border-border mt-2" :class="{ 'pickWrapper-table--custom': formOption.editXPathType === CUSTOMIZATION }">
         <div class="table-wapper">
           <div
             v-if="formOption.editXPathType === CUSTOMIZATION"
@@ -760,7 +796,11 @@ watch(
 }
 
 .pickWrapper-table {
-  height: 230px;
+  height: 280px;
+  overflow: hidden;
+}
+
+.pickWrapper-table--custom {
   overflow-y: auto;
 }
 
