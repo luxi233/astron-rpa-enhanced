@@ -8,27 +8,27 @@
 @layer components {
   .n-table-container {
     background: #ffffff;
-    border-color: #e6e8ee !important;
-    box-shadow: 0 2px 12px -4px rgba(15, 23, 42, 0.06);
+    border-color: #eef0f4 !important;
+    box-shadow: 0 2px 14px -6px rgba(15, 23, 42, 0.05);
   }
 
   .n-table-container__dark {
     background: #1b1d24;
-    border-color: rgba(255, 255, 255, 0.08) !important;
-    box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.5);
+    border-color: rgba(255, 255, 255, 0.07) !important;
+    box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.45);
   }
 
   .astron-glass-card {
     background: #ffffff;
-    border: 1px solid #e6e8ee;
-    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    border: 1px solid #eef0f4;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.025);
     transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease;
   }
 
   .dark .astron-glass-card {
     background: #1e2028;
-    border-color: rgba(255, 255, 255, 0.09);
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    border-color: rgba(255, 255, 255, 0.07);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
   }
 }
 
@@ -98,20 +98,20 @@ h6 {
 
 :root,
 :host {
-  --color-primary: #e53935;
-  --color-primary-hover: #ef4444;
-  --color-primary-active: #c62828;
-  --color-primary-bg: rgba(229, 57, 53, 0.08);
-  --color-primary-border: rgba(229, 57, 53, 0.28);
-  --color-link: #e53935;
-  --color-link-hover: #ef4444;
+  --color-primary: #ef4b4b;
+  --color-primary-hover: #f46464;
+  --color-primary-active: #dc3a3a;
+  --color-primary-bg: rgba(239, 75, 75, 0.065);
+  --color-primary-border: rgba(239, 75, 75, 0.22);
+  --color-link: #ef4b4b;
+  --color-link-hover: #f46464;
   --headerZindex: 9;
   --headerBgColor: #ffffff;
-  --headerFontColor: #1f2329;
-  --headerTitleColor: #1f2329;
-  --headerFontColorHover: #e53935;
+  --headerFontColor: #1d2129;
+  --headerTitleColor: #1d2129;
+  --headerFontColorHover: #ef4b4b;
   --headerHeight: 42px;
-  --menuItemFontColor: #e53935;
+  --menuItemFontColor: #ef4b4b;
   --bottomToolbarHeight: 30px;
   --processListHeight: 35px;
   --flowToolbarHeight: 32px;
@@ -119,13 +119,13 @@ h6 {
 
 .dark,
 .dark :host {
-  --color-primary: #f05252;
-  --color-primary-hover: #f87171;
-  --color-primary-active: #dc2626;
-  --color-primary-bg: rgba(240, 82, 82, 0.16);
-  --color-primary-border: rgba(240, 82, 82, 0.34);
-  --color-link: #f05252;
-  --color-link-hover: #f87171;
+  --color-primary: #f26363;
+  --color-primary-hover: #f77b7b;
+  --color-primary-active: #e04848;
+  --color-primary-bg: rgba(242, 99, 99, 0.15);
+  --color-primary-border: rgba(242, 99, 99, 0.32);
+  --color-link: #f26363;
+  --color-link-hover: #f77b7b;
   --headerBgColor: #181a20;
   --headerFontColor: #f1f5f9;
   --headerTitleColor: #f8fafc;

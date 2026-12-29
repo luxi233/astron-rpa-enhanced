@@ -193,8 +193,8 @@ onMounted(() => {
     </div>
 
     <div class="flex gap-2.5 overflow-hidden" :style="{ height: `${bodyHeight}px` }">
-      <!-- 左侧：失败快照列表 -->
-      <div class="w-[40%] h-full overflow-y-auto border border-slate-200/80 dark:border-white/10 rounded-xl p-1.5 flex flex-col gap-1.5 bg-slate-50/50 dark:bg-white/[0.02]">
+    <!-- 左侧：失败快照列表 -->
+      <div class="w-[40%] h-full overflow-y-auto rounded-lg p-1.5 flex flex-col gap-1.5 bg-[#f7f8fa] dark:bg-white/[0.025]">
         <div v-if="filteredRecords.length === 0" class="h-full flex flex-col items-center justify-center gap-1.5 text-slate-400 text-xs">
           <span>暂无匹配的运行失败诊断记录</span>
           <a-button size="small" type="link" @click="trySampleError">
@@ -229,7 +229,7 @@ onMounted(() => {
       </div>
 
       <!-- 右侧：中文诊断 + AI 修复建议 -->
-      <div class="flex-1 h-full overflow-y-auto border border-slate-200/80 dark:border-white/10 rounded-xl p-3 text-xs flex flex-col gap-2.5 bg-white/70 dark:bg-white/[0.02]">
+      <div class="flex-1 h-full overflow-y-auto rounded-lg p-3 text-xs flex flex-col gap-2.5 bg-[#fafbfc] dark:bg-white/[0.02]">
         <div v-if="selectedRecord" class="flex items-center justify-between border-b border-slate-100 dark:border-white/10 pb-2">
           <div class="truncate">
             <span class="font-semibold text-slate-900 dark:text-slate-100">步骤：{{ selectedRecord.step_id || '-' }}</span>

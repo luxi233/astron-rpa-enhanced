@@ -20,13 +20,13 @@ interface AssistantCardItem {
   hotkey?: string
 }
 
-const AVATAR_GRADIENTS = [
-  'linear-gradient(135deg, #e53935 0%, #f97316 100%)',
-  'linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%)',
-  'linear-gradient(135deg, #16a34a 0%, #10b981 100%)',
-  'linear-gradient(135deg, #ea580c 0%, #f59e0b 100%)',
-  'linear-gradient(135deg, #db2777 0%, #e11d48 100%)',
-  'linear-gradient(135deg, #475569 0%, #1e293b 100%)',
+const AVATAR_TONES = [
+  { bg: '#FFF1F0', fg: '#E04848' },
+  { bg: '#EFF6FF', fg: '#2563EB' },
+  { bg: '#ECFDF5', fg: '#059669' },
+  { bg: '#FFF7ED', fg: '#D97706' },
+  { bg: '#F5F3FF', fg: '#7C3AED' },
+  { bg: '#F1F5F9', fg: '#475569' },
 ]
 
 const loading = ref(false)
@@ -38,11 +38,11 @@ const runningExecs = ref<LocalExecutionSnapshot[]>([])
 const launchingId = ref('')
 let pollTimer: ReturnType<typeof setInterval> | null = null
 
-function getAvatarGradient(name: string) {
+function getAvatarTone(name: string) {
   let hash = 0
   for (let i = 0; i < name.length; i++)
     hash = (hash * 31 + name.charCodeAt(i)) >>> 0
-  return AVATAR_GRADIENTS[hash % AVATAR_GRADIENTS.length]
+  return AVATAR_TONES[hash % AVATAR_TONES.length]
 }
 
 function getAvatarInitial(name: string) {
@@ -310,18 +310,18 @@ onBeforeUnmount(() => {
         </a-button>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 pb-2">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pb-2">
         <div
           v-for="item in filteredItems"
           :key="item.id"
-          class="assistant-card astron-glass-card rounded-2xl p-4 flex flex-col justify-between gap-3.5"
+          class="assistant-card astron-glass-card rounded-xl p-4 flex flex-col justify-between gap-3.5"
           :class="findRunningExec(item.id) ? 'assistant-card-running' : ''"
         >
           <div>
             <div class="flex items-start gap-3">
               <div
-                class="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center text-white font-bold text-base shadow-sm select-none"
-                :style="{ background: getAvatarGradient(item.name) }"
+                class="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center font-semibold text-[15px] select-none"
+                :style="{ background: getAvatarTone(item.name).bg, color: getAvatarTone(item.name).fg }"
               >
                 {{ getAvatarInitial(item.name) }}
               </div>
@@ -347,7 +347,7 @@ onBeforeUnmount(() => {
             <div class="flex items-center flex-wrap gap-1.5 mt-3">
               <span
                 v-if="item.hotkey"
-                class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-red-50 text-[#d92d20] dark:bg-red-500/15 dark:text-red-300 border border-red-200/70 dark:border-red-500/25"
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-[#f5f6f8] text-[#4e5969] dark:bg-white/[0.08] dark:text-slate-300 border border-[#eceef2] dark:border-white/10"
               >
                 ⌨ {{ item.hotkey }}
               </span>
@@ -389,15 +389,14 @@ onBeforeUnmount(() => {
             </template>
             <template v-else>
               <a-button
-                type="primary"
                 class="flex-1 run-cta-btn !rounded-lg"
                 :loading="launchingId === item.id"
                 @click="onQuickRun(item, false)"
               >
-                ▶ 立即运行
+                ▶ 运行
               </a-button>
               <a-tooltip v-if="item.source === 'robot'" title="在画中画 / 独立虚拟桌面静默运行，不干扰当前键鼠">
-                <a-button class="!rounded-lg" @click="onQuickRun(item, true)">
+                <a-button class="!rounded-lg text-[#4e5969]" @click="onQuickRun(item, true)">
                   画中画
                 </a-button>
               </a-tooltip>
@@ -423,8 +422,9 @@ onBeforeUnmount(() => {
 
 .filter-chip-active {
   background: #ffffff;
-  color: #e53935;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  color: #1d2129;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.07);
 }
 
 :global(.dark) .filter-chip {
@@ -432,29 +432,44 @@ onBeforeUnmount(() => {
 }
 
 :global(.dark) .filter-chip-active {
-  background: rgba(240, 82, 82, 0.2);
-  color: #fecaca;
+  background: rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
 }
 
 .assistant-card {
   &:hover {
-    transform: translateY(-2px);
-    border-color: rgba(229, 57, 53, 0.35);
-    box-shadow: 0 10px 24px -10px rgba(229, 57, 53, 0.16), 0 2px 6px rgba(15, 23, 42, 0.04);
+    transform: translateY(-1.5px);
+    border-color: rgba(239, 75, 75, 0.28);
+    box-shadow: 0 10px 24px -12px rgba(15, 23, 42, 0.12);
+    .run-cta-btn {
+      background: #ef4b4b;
+      border-color: #ef4b4b;
+      color: #ffffff;
+    }
   }
 }
 
 .assistant-card-running {
-  border-color: rgba(22, 163, 74, 0.55) !important;
-  box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.12), 0 8px 20px -10px rgba(22, 163, 74, 0.25);
+  border-color: rgba(16, 185, 129, 0.45) !important;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.1), 0 8px 20px -10px rgba(16, 185, 129, 0.2);
 }
 
 .run-cta-btn {
-  border: none;
-  background: #16a34a;
-  box-shadow: 0 2px 8px -2px rgba(22, 163, 74, 0.42);
+  background: #f7f8fa;
+  border: 1px solid #e6e8ee;
+  color: #1d2129;
+  font-weight: 500;
+  transition: all 0.16s ease;
   &:hover {
-    background: #15803d !important;
+    background: #ef4b4b !important;
+    border-color: #ef4b4b !important;
+    color: #ffffff !important;
   }
+}
+
+:global(.dark) .run-cta-btn {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #f1f5f9;
 }
 </style>

@@ -17,11 +17,11 @@ export function getAntdvTheme(theme: BasicColorMode): ConfigProps['theme'] {
     return acc
   }, {} as Record<string, unknown>)
 
-  const brandPrimary = isLight ? '#E53935' : '#F05252'
-  const brandPrimaryHover = isLight ? '#EF4444' : '#F87171'
-  const brandPrimaryActive = isLight ? '#C62828' : '#DC2626'
-  const brandPrimaryBg = isLight ? 'rgba(229, 57, 53, 0.08)' : 'rgba(240, 82, 82, 0.16)'
-  const brandPrimaryBorder = isLight ? 'rgba(229, 57, 53, 0.28)' : 'rgba(240, 82, 82, 0.36)'
+  const brandPrimary = isLight ? '#EF4B4B' : '#F26363'
+  const brandPrimaryHover = isLight ? '#F46464' : '#F77B7B'
+  const brandPrimaryActive = isLight ? '#DC3A3A' : '#E04848'
+  const brandPrimaryBg = isLight ? 'rgba(239, 75, 75, 0.065)' : 'rgba(242, 99, 99, 0.15)'
+  const brandPrimaryBorder = isLight ? 'rgba(239, 75, 75, 0.22)' : 'rgba(242, 99, 99, 0.32)'
 
   return {
     token: {
@@ -30,7 +30,7 @@ export function getAntdvTheme(theme: BasicColorMode): ConfigProps['theme'] {
       colorPrimaryHover: brandPrimaryHover,
       colorPrimaryActive: brandPrimaryActive,
       colorPrimaryBg: brandPrimaryBg,
-      colorPrimaryBgHover: isLight ? 'rgba(229, 57, 53, 0.12)' : 'rgba(240, 82, 82, 0.22)',
+      colorPrimaryBgHover: isLight ? 'rgba(239, 75, 75, 0.1)' : 'rgba(242, 99, 99, 0.2)',
       colorPrimaryBorder: brandPrimaryBorder,
       colorPrimaryBorderHover: brandPrimary,
       colorPrimaryText: brandPrimary,
@@ -39,48 +39,48 @@ export function getAntdvTheme(theme: BasicColorMode): ConfigProps['theme'] {
       colorLink: brandPrimary,
       colorLinkHover: brandPrimaryHover,
       colorLinkActive: brandPrimaryActive,
-      colorSuccess: '#16A34A',
+      colorSuccess: '#10B981',
       colorWarning: '#F59E0B',
-      colorError: '#E53935',
-      borderRadius: 6,
+      colorError: '#EF4B4B',
+      borderRadius: 7,
       borderRadiusSM: 5,
       borderRadiusLG: 10,
-      colorBgLayout: isLight ? '#F4F5F7' : '#141519',
-      colorBorder: isLight ? '#E5E7EB' : 'rgba(255,255,255,0.12)',
-      colorBorderSecondary: isLight ? '#EEF0F4' : 'rgba(255,255,255,0.08)',
+      colorBgLayout: isLight ? '#F5F6F8' : '#141519',
+      colorBorder: isLight ? '#EAECEF' : 'rgba(255,255,255,0.1)',
+      colorBorderSecondary: isLight ? '#F1F3F6' : 'rgba(255,255,255,0.06)',
     },
     components: {
       Button: {
-        borderRadius: 6,
-        controlOutline: 'rgba(229, 57, 53, 0.22)',
+        borderRadius: 7,
+        controlOutline: 'rgba(239, 75, 75, 0.18)',
       },
       Input: {
-        colorBgContainer: isLight ? '#FFFFFF' : 'rgba(255,255,255,0.06)',
-        colorText: isLight ? '#1F2329' : 'rgba(255,255,255,0.88)',
+        colorBgContainer: isLight ? '#F7F8FA' : 'rgba(255,255,255,0.06)',
+        colorText: isLight ? '#1D2129' : 'rgba(255,255,255,0.88)',
         lineWidth: 1,
-        colorBorder: isLight ? '#E2E5EC' : 'rgba(255,255,255,0.12)',
-        colorPrimaryHover: isLight ? '#CBD2DF' : 'rgba(255,255,255,0.24)',
+        colorBorder: isLight ? '#ECEEF2' : 'rgba(255,255,255,0.1)',
+        colorPrimaryHover: isLight ? '#D9DEE7' : 'rgba(255,255,255,0.22)',
         colorPrimary: brandPrimary,
-        controlOutline: 'rgba(229, 57, 53, 0.14)',
+        controlOutline: 'rgba(239, 75, 75, 0.12)',
       },
       InputNumber: {
-        colorBgContainer: isLight ? '#FFFFFF' : 'rgba(255,255,255,0.06)',
+        colorBgContainer: isLight ? '#F7F8FA' : 'rgba(255,255,255,0.06)',
         lineWidth: 1,
-        colorBorder: isLight ? '#E2E5EC' : 'rgba(255,255,255,0.12)',
+        colorBorder: isLight ? '#ECEEF2' : 'rgba(255,255,255,0.1)',
         colorPrimary: brandPrimary,
       },
       Select: {
-        colorBgContainer: isLight ? '#FFFFFF' : 'rgba(255,255,255,0.06)',
+        colorBgContainer: isLight ? '#F7F8FA' : 'rgba(255,255,255,0.06)',
         lineWidth: 1,
-        colorBorder: isLight ? '#E2E5EC' : 'rgba(255,255,255,0.12)',
-        colorPrimaryHover: isLight ? '#CBD2DF' : 'rgba(255,255,255,0.24)',
+        colorBorder: isLight ? '#ECEEF2' : 'rgba(255,255,255,0.1)',
+        colorPrimaryHover: isLight ? '#D9DEE7' : 'rgba(255,255,255,0.22)',
         colorPrimary: brandPrimary,
         controlItemBgActive: brandPrimaryBg,
       },
       DatePicker: {
-        colorBgContainer: isLight ? '#FFFFFF' : 'rgba(255,255,255,0.06)',
+        colorBgContainer: isLight ? '#F7F8FA' : 'rgba(255,255,255,0.06)',
         lineWidth: 1,
-        colorBorder: isLight ? '#E2E5EC' : 'rgba(255,255,255,0.12)',
+        colorBorder: isLight ? '#ECEEF2' : 'rgba(255,255,255,0.1)',
         colorLink: brandPrimary,
       },
       Tabs: {
@@ -89,13 +89,13 @@ export function getAntdvTheme(theme: BasicColorMode): ConfigProps['theme'] {
         colorPrimaryActive: brandPrimaryActive,
       },
       Form: {
-        colorTextHeading: isLight ? '#374151' : 'rgba(255,255,255,0.75)',
+        colorTextHeading: isLight ? '#4E5969' : 'rgba(255,255,255,0.75)',
         fontSize: 12,
       },
       Segmented: {
-        colorBgLayout: isLight ? '#EEF0F4' : 'rgba(255,255,255,0.06)',
+        colorBgLayout: isLight ? '#F0F2F5' : 'rgba(255,255,255,0.06)',
         colorBgElevated: isLight ? '#FFFFFF' : 'rgba(255,255,255,0.14)',
-        colorText: brandPrimary,
+        colorText: '#1D2129',
       },
     },
   }

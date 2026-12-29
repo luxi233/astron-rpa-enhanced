@@ -166,17 +166,17 @@
 
       &.debugging {
         .row-content {
-          background: rgba(22, 163, 74, 0.09);
-          border-color: rgba(22, 163, 74, 0.65);
-          box-shadow: inset 3px 0 0 #16a34a;
+          background: rgba(16, 185, 129, 0.08);
+          border-color: rgba(16, 185, 129, 0.45);
+          box-shadow: inset 2.5px 0 0 #10b981;
         }
       }
 
       &.active {
         .row-content {
-          background: rgba(229, 57, 53, 0.065);
-          border-color: rgba(229, 57, 53, 0.42);
-          box-shadow: inset 3px 0 0 #e53935;
+          background: rgba(239, 75, 75, 0.055);
+          border-color: rgba(239, 75, 75, 0.32);
+          box-shadow: inset 2.5px 0 0 #ef4b4b;
         }
         .flow-list-item-action {
           display: inline-block;

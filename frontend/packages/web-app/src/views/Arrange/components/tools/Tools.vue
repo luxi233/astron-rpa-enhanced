@@ -289,53 +289,54 @@ const [DefineTool, ReuseTool] = createReusableTemplate<{ item: ReturnType<typeof
 }
 
 .studio-pill-ai {
-  background: rgba(229, 57, 53, 0.08);
-  color: #d92d20;
-  border-color: rgba(229, 57, 53, 0.22);
+  background: rgba(239, 75, 75, 0.065);
+  color: #e04848;
+  border-color: rgba(239, 75, 75, 0.18);
   &:hover {
-    background: rgba(229, 57, 53, 0.14);
+    background: rgba(239, 75, 75, 0.12);
     transform: translateY(-0.5px);
   }
 }
 
 .studio-pill-neutral {
-  background: #f4f5f7;
-  color: #374151;
-  border-color: #e2e5ec;
+  background: #f5f6f8;
+  color: #4e5969;
+  border-color: #eceef2;
   &:hover {
     background: #ebedf2;
-    color: #111827;
+    color: #1d2129;
   }
 }
 
 .studio-pill-exe {
-  background: rgba(22, 163, 74, 0.09);
-  color: #15803d;
-  border-color: rgba(22, 163, 74, 0.24);
+  background: #ffffff;
+  color: #4e5969;
+  border-color: #e2e5ec;
   &:hover {
-    background: rgba(22, 163, 74, 0.16);
-    transform: translateY(-0.5px);
+    background: #f5f6f8;
+    border-color: #cfd5e0;
+    color: #1d2129;
   }
 }
 
 :global(.dark) {
   .studio-pill-ai {
-    background: rgba(240, 82, 82, 0.16);
+    background: rgba(242, 99, 99, 0.14);
     color: #fca5a5;
-    border-color: rgba(248, 113, 113, 0.32);
+    border-color: rgba(242, 99, 99, 0.28);
   }
   .studio-pill-neutral {
-    background: rgba(255, 255, 255, 0.07);
-    color: rgba(255, 255, 255, 0.82);
-    border-color: rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.8);
+    border-color: rgba(255, 255, 255, 0.1);
     &:hover {
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.11);
     }
   }
   .studio-pill-exe {
-    background: rgba(22, 163, 74, 0.16);
-    color: #86efac;
-    border-color: rgba(34, 197, 94, 0.3);
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.82);
+    border-color: rgba(255, 255, 255, 0.12);
   }
 }
 </style>
