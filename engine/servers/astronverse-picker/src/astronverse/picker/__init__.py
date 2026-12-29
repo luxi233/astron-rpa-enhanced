@@ -308,8 +308,11 @@ class APP(Enum):
     @classmethod
     def init(cls, name: str):
         try:
-            if name == "msedge":
+            low = str(name or "").strip().lower()
+            if low == "msedge":
                 return APP.Edge
+            if low in ("astronbrowser", "chromium"):
+                return APP.Chromium
             return cls(name)
         except ValueError:
             return APP.Unknown

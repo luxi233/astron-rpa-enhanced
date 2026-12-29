@@ -15,6 +15,15 @@ class Strategy:
     def gen_svc(self, process_id, last_point, data, start_control=None, domain=PickerDomain.AUTO) -> StrategySvc:
         process_name = get_process_name(process_id)
         app = APP.init(process_name)
+        if app == APP.Chrome:
+            try:
+                import psutil
+
+                exe_path = psutil.Process(process_id).exe().lower()
+                if "builtin_browser" in exe_path or "ms-playwright" in exe_path:
+                    app = APP.Chromium
+            except Exception:
+                pass
 
         # 默认自动选择AUTO模式
 

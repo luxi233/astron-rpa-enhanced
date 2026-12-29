@@ -298,20 +298,30 @@ if not exist "%SCRIPT_DIR%\%ARCHIVE_DIST_DIR%\meta\en_US\meta.json" (
 echo build_meta.py executed successfully
 
 @REM ===========================================
-@REM Bundle pruned built-in Chromium browser (Lanyin-style extension-free browser)
+@REM Bundle pruned built-in AstronBrowser (standard open-source Chromium, no Chrome-for-Testing banner)
 @REM ===========================================
-echo Installing and pruning built-in Chromium browser...
+echo Installing and pruning built-in AstronBrowser (standard Chromium)...
+set "BUILTIN_BROWSER_DST=%SCRIPT_DIR%\%ARCHIVE_DIST_DIR%\builtin_browser"
+set "CHROMIUM_ZIP_TMP=%SCRIPT_DIR%\%BUILD_DIR%\chromium_win64.zip"
+set "CHROMIUM_EXTRACT_TMP=%SCRIPT_DIR%\%BUILD_DIR%\chromium_win64_extract"
+
+powershell -NoProfile -Command "$ErrorActionPreference = 'Stop'; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $base = 'https://www.googleapis.com/download/storage/v1/b/chromium-browser-snapshots/o/Win_x64'; $rev = (Invoke-RestMethod -Uri ($base + '%2FLAST_CHANGE?alt=media') -TimeoutSec 30).ToString().Trim(); Write-Host ('Downloading standard Chromium Win_x64 rev ' + $rev + '...'); $zipUrl = $base + '%2F' + $rev + '%2Fchrome-win.zip?alt=media'; Invoke-WebRequest -Uri $zipUrl -OutFile '%CHROMIUM_ZIP_TMP%' -UseBasicParsing -TimeoutSec 300; if (Test-Path -LiteralPath '%CHROMIUM_EXTRACT_TMP%') { Remove-Item -LiteralPath '%CHROMIUM_EXTRACT_TMP%' -Recurse -Force }; Expand-Archive -LiteralPath '%CHROMIUM_ZIP_TMP%' -DestinationPath '%CHROMIUM_EXTRACT_TMP%' -Force; $chromeExe = Get-ChildItem -LiteralPath '%CHROMIUM_EXTRACT_TMP%' -Filter 'chrome.exe' -File -Recurse | Select-Object -First 1; if ($null -eq $chromeExe) { throw 'chrome.exe not found in chromium snapshot zip' }; $dst = '%BUILTIN_BROWSER_DST%'; if (Test-Path -LiteralPath $dst) { Remove-Item -LiteralPath $dst -Recurse -Force }; Copy-Item -LiteralPath $chromeExe.DirectoryName -Destination $dst -Recurse -Force; Move-Item -LiteralPath (Join-Path $dst 'chrome.exe') -Destination (Join-Path $dst 'AstronBrowser.exe') -Force; $locales = Join-Path $dst 'locales'; if (Test-Path -LiteralPath $locales) { Get-ChildItem -LiteralPath $locales -Filter '*.pak' | Where-Object { $_.Name -notin @('zh-CN.pak', 'en-US.pak') } | Remove-Item -Force }; Remove-Item -LiteralPath '%CHROMIUM_ZIP_TMP%' -Force -ErrorAction SilentlyContinue; Remove-Item -LiteralPath '%CHROMIUM_EXTRACT_TMP%' -Recurse -Force -ErrorAction SilentlyContinue; Write-Host ('Bundled standard Chromium as AstronBrowser.exe to ' + $dst)"
+if not errorlevel 1 goto builtin_browser_ready
+
+echo Warning: Standard Chromium snapshot download failed, falling back to Playwright Chromium...
 set "PLAYWRIGHT_BROWSERS_PATH=%SCRIPT_DIR%\%BUILD_DIR%\pw_browsers"
 %PYTHON_CORE_DIR%\python.exe -m playwright install chromium
 if errorlevel 1 (
     echo Failed to install Playwright Chromium
     exit /b 1
 )
-powershell -NoProfile -Command "$srcRoot = '%SCRIPT_DIR%\%BUILD_DIR%\pw_browsers'; $dst = '%SCRIPT_DIR%\%ARCHIVE_DIST_DIR%\builtin_browser'; $chromeExe = Get-ChildItem -LiteralPath $srcRoot -Filter 'chrome.exe' -File -Recurse | Where-Object { $_.FullName -notmatch 'headless_shell' } | Select-Object -First 1; if ($null -eq $chromeExe) { Write-Error 'chrome.exe not found in Playwright cache'; exit 1 }; if (Test-Path -LiteralPath $dst) { Remove-Item -LiteralPath $dst -Recurse -Force }; Copy-Item -LiteralPath $chromeExe.DirectoryName -Destination $dst -Recurse -Force; $locales = Join-Path $dst 'locales'; if (Test-Path -LiteralPath $locales) { Get-ChildItem -LiteralPath $locales -Filter '*.pak' | Where-Object { $_.Name -notin @('zh-CN.pak', 'en-US.pak') } | Remove-Item -Force }; Write-Host ('Bundled pruned Chromium to ' + $dst)"
+powershell -NoProfile -Command "$srcRoot = '%SCRIPT_DIR%\%BUILD_DIR%\pw_browsers'; $dst = '%BUILTIN_BROWSER_DST%'; $chromeExe = Get-ChildItem -LiteralPath $srcRoot -Filter 'chrome.exe' -File -Recurse | Where-Object { $_.FullName -notmatch 'headless_shell' } | Select-Object -First 1; if ($null -eq $chromeExe) { Write-Error 'chrome.exe not found in Playwright cache'; exit 1 }; if (Test-Path -LiteralPath $dst) { Remove-Item -LiteralPath $dst -Recurse -Force }; Copy-Item -LiteralPath $chromeExe.DirectoryName -Destination $dst -Recurse -Force; Move-Item -LiteralPath (Join-Path $dst 'chrome.exe') -Destination (Join-Path $dst 'AstronBrowser.exe') -Force; $locales = Join-Path $dst 'locales'; if (Test-Path -LiteralPath $locales) { Get-ChildItem -LiteralPath $locales -Filter '*.pak' | Where-Object { $_.Name -notin @('zh-CN.pak', 'en-US.pak') } | Remove-Item -Force }; Write-Host ('Bundled fallback Playwright Chromium as AstronBrowser.exe to ' + $dst)"
 if errorlevel 1 (
     echo Failed to bundle built-in Chromium browser
     exit /b 1
 )
+
+:builtin_browser_ready
 
 @REM ===========================================
 @REM Build native prebuilt flow host EXE (astron_flow_host.exe) & PiP host (astron_pip_host.exe)

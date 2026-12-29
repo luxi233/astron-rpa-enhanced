@@ -25,8 +25,12 @@ logger = logging.getLogger(__name__)
 
 
 def find_builtin_chromium_exe() -> str | None:
-    """Locate the bundled AstronRPA built-in Chromium binary (Lanyin-style offline browser)."""
-    exe_names = ("chrome.exe", "chromium.exe") if sys.platform == "win32" else ("chrome", "chromium", "Chromium")
+    """Locate the bundled AstronRPA built-in Chromium binary (AstronBrowser)."""
+    exe_names = (
+        ("AstronBrowser.exe", "chromium.exe", "chrome.exe")
+        if sys.platform == "win32"
+        else ("AstronBrowser", "chromium", "chrome", "Chromium")
+    )
     candidates: list[Path] = []
 
     env_exe = os.environ.get("ASTRON_BUILTIN_BROWSER_EXE", "").strip()
@@ -141,10 +145,14 @@ def get_builtin_browser_profile_dir() -> str:
     return str(profile_dir)
 
 
+STEALTH_INIT_SCRIPT: str = (
+    "Object.defineProperty(navigator, 'webdriver', { get: () => undefined });"
+)
+
+
 UNATTENDED_CHROMIUM_FLAGS: tuple[str, ...] = (
     "--no-first-run",
     "--no-default-browser-check",
-    "--disable-blink-features=AutomationControlled",
     "--disable-background-timer-throttling",
     "--disable-backgrounding-occluded-windows",
     "--disable-renderer-backgrounding",
@@ -268,6 +276,7 @@ class ControlledBrowserManager:
         kwargs: dict[str, Any] = {
             "headless": headless,
             "args": launch_args,
+            "ignore_default_args": ["--enable-automation"],
         }
         if resolved_exe:
             kwargs["executable_path"] = resolved_exe
@@ -302,8 +311,10 @@ class ControlledBrowserManager:
             context.route(
                 "**/*", lambda route: route.abort() if route.request.resource_type == "image" else route.continue_()
             )
-        if init_script:
-            context.add_init_script(init_script)
+        if hasattr(context, "add_init_script"):
+            context.add_init_script(STEALTH_INIT_SCRIPT)
+            if init_script:
+                context.add_init_script(init_script)
 
         sid = uuid.uuid4().hex[:12]
         session = ControlledBrowserSession(

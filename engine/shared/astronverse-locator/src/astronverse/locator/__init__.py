@@ -206,7 +206,11 @@ BROWSER_UIA_WINDOW_CLASS = {
     BrowserType.CHROME_360_X.value: ("Chrome_WidgetWin_1", ["- 360极速浏览器X"], "in"),
     BrowserType.FIREFOX.value: ("MozillaWindowClass", ["Firefox"], "in"),
     BrowserType.INTERNET_EXPLORER.value: ("IEFrame", None, "ClassName"),
-    BrowserType.CHROMIUM.value: ("Chrome_WidgetWin_1", ["- Chromium"], "in"),
+    BrowserType.CHROMIUM.value: (
+        "Chrome_WidgetWin_1",
+        ["- AstronBrowser", "- Chromium", "- Chrome for Testing", "- Google Chrome"],
+        "in",
+    ),
 }
 
 BROWSER_UIA_POINT_CLASS = {

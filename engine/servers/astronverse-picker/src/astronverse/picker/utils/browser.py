@@ -107,7 +107,7 @@ class BrowserControlFinder:
         "360chromex": "360chromex.exe",
         "360se": "360se.exe",
         "360chrome": "360chrome.exe",
-        "chromium": "chromium.exe",
+        "chromium": ("AstronBrowser.exe", "chromium.exe", "chrome.exe"),
     }
 
     # 浏览器窗口ClassName映射
@@ -147,13 +147,18 @@ class BrowserControlFinder:
         return hwnds
 
     @classmethod
-    def _get_process_ids(cls, process_name: str) -> set[int]:
+    def _get_process_ids(cls, process_name: str | tuple[str, ...]) -> set[int]:
         """获取所有匹配的进程ID集合"""
+        names = (
+            {n.lower() for n in process_name}
+            if isinstance(process_name, (tuple, list, set))
+            else {str(process_name).lower()}
+        )
         pids = set()
         try:
             for proc in psutil.process_iter(["pid", "name"]):
                 try:
-                    if proc.info["name"] and proc.info["name"].lower() == process_name.lower():
+                    if proc.info["name"] and proc.info["name"].lower() in names:
                         pids.add(proc.info["pid"])
                 except (psutil.NoSuchProcess, psutil.AccessDenied):
                     continue

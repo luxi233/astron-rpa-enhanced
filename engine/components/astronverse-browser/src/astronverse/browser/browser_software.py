@@ -80,7 +80,11 @@ class BrowserSoftware:
             app_exe = os.path.basename(browser_abs_path)
             software_tag = BROWSER_SOFTWARE_TAG.get(browser_type.value, None)
             valid_match = bool(software_tag and software_tag.lower() in app_exe.lower())
-            if not valid_match and browser_type == CommonForBrowserType.BTChromium and "chrome" in app_exe.lower():
+            if (
+                not valid_match
+                and browser_type == CommonForBrowserType.BTChromium
+                and ("chrome" in app_exe.lower() or "astronbrowser" in app_exe.lower())
+            ):
                 valid_match = True
             if not valid_match:
                 raise BaseException(SELECT_MATCHING_APP_PATH.format(app_exe.lower()), "请选择跟浏览器匹配的应用路径")

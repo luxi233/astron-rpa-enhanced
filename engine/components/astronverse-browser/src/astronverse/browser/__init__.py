@@ -59,7 +59,7 @@ BROWSER_UIA_WINDOW_CLASS = {
     CommonForBrowserType.BTFirefox.value: ("MozillaWindowClass", ["Firefox"], "in"),
     CommonForBrowserType.BTChromium.value: (
         "Chrome_WidgetWin_1",
-        ["- Chromium", "- Chrome for Testing", "- Google Chrome"],
+        ["- AstronBrowser", "- Chromium", "- Chrome for Testing", "- Google Chrome"],
         "in",
     ),
 }
