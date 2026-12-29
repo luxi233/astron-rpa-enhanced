@@ -171,11 +171,13 @@ onMounted(() => {
   justify-content: center;
   height: 100%;
   width: 40px;
+  transition: background-color 0.15s ease, color 0.15s ease;
   &:hover {
     background-color: $color-fill-secondary;
   }
   &:last-child:hover {
-    background-color: red;
+    background-color: #e81123;
+    color: #ffffff;
   }
 }
 </style>

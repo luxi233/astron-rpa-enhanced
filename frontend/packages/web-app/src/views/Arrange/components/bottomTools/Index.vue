@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { reactiveComputed } from '@vueuse/core'
 import { sum } from 'lodash-es'
-import { computed, provide, ref, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { BOTTOM_BOOTLS_HEIGHT_SIZE_MIN } from '@/constants'
@@ -107,6 +107,22 @@ watch(() => processStore.activeProcessId, () => {
   const initTabKeys = initTabs.map(item => item.key)
   const otherTabs = tabs.value.filter(tab => !initTabKeys.includes(tab.key))
   tabs.value = [...initTabs, ...otherTabs]
+})
+
+function onStudioBottomAction(e: Event) {
+  const detail = (e as CustomEvent).detail || {}
+  if (detail.action === 'switch-bottom-tab' && detail.payload?.key) {
+    activeKey.value = String(detail.payload.key)
+    expand(false)
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('astron:studio-action', onStudioBottomAction)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('astron:studio-action', onStudioBottomAction)
 })
 </script>
 

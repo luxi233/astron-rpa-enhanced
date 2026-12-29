@@ -4,6 +4,7 @@ import { RouterView } from 'vue-router'
 
 import { getBaseURL } from '@/api/http/env'
 import BackendReaction from '@/components/BackendReaction/Index.vue'
+import CommandPalette from '@/components/CommandPalette/CommandPalette.vue'
 import ConfigProvider from '@/components/ConfigProvider/index.vue'
 import GlobalRegister from '@/components/GlobalRegister/Index.vue'
 import Loading from '@/components/Loading.vue'
@@ -40,5 +41,6 @@ onBeforeUnmount(() => {
     <RouterView />
     <Loading />
     <GlobalRegister />
+    <CommandPalette />
   </ConfigProvider>
 </template>

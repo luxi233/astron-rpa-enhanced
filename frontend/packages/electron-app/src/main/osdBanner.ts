@@ -64,44 +64,56 @@ function buildOsdHtml(): string {
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
   html, body { background: transparent; overflow: hidden; user-select: none; }
   .pill {
-    display: flex; align-items: center; gap: 10px;
-    background: rgba(15, 23, 42, 0.94); color: #f8fafc;
-    border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 12px;
-    padding: 10px 14px; min-height: 56px; width: 100%;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
-    backdrop-filter: blur(10px);
+    display: flex; align-items: center; gap: 11px;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(23, 30, 52, 0.95) 100%);
+    color: #f8fafc;
+    border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 14px;
+    padding: 10px 14px; min-height: 58px; width: 100%;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(12px);
     -webkit-app-region: drag;
   }
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.65); }
+    70% { box-shadow: 0 0 0 7px rgba(56, 189, 248, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+  }
   .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: #38bdf8; }
-  .dot.running { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
-  .dot.success { background: #22c55e; }
-  .dot.warning { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
-  .dot.error { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+  .dot.running { background: #38bdf8; animation: pulse-ring 1.8s infinite; }
+  .dot.success { background: #22c55e; box-shadow: 0 0 8px rgba(34, 197, 94, 0.55); }
+  .dot.warning { background: #f59e0b; box-shadow: 0 0 8px rgba(245, 158, 11, 0.6); }
+  .dot.error { background: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, 0.6); }
   .text { flex: 1; min-width: 0; }
-  .title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .title-row { display: flex; align-items: center; gap: 6px; }
+  .title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; }
+  .timer { display: none; font-size: 10px; font-variant-numeric: tabular-nums; color: #94a3b8; background: rgba(255,255,255,0.08); padding: 1px 6px; border-radius: 999px; flex-shrink: 0; }
   .sub { font-size: 11px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-  .bar { height: 3px; background: rgba(255,255,255,0.14); border-radius: 2px; margin-top: 5px; overflow: hidden; display: none; }
-  .bar-fill { height: 100%; background: #38bdf8; width: 0%; transition: width 0.2s ease; }
+  .bar { height: 3px; background: rgba(255,255,255,0.14); border-radius: 999px; margin-top: 5px; overflow: hidden; display: none; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, #38bdf8 0%, #818cf8 100%); width: 0%; transition: width 0.25s ease; }
   .actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; -webkit-app-region: no-drag; }
   .btn {
-    display: none; flex-shrink: 0; border: none; border-radius: 7px;
+    display: none; flex-shrink: 0; border: none; border-radius: 8px;
     background: #f59e0b; color: #0f172a; font-size: 11px; font-weight: 700;
-    padding: 5px 10px; cursor: pointer; transition: opacity 0.15s ease, background 0.15s ease;
+    padding: 5px 10px; cursor: pointer; transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
     -webkit-app-region: no-drag;
   }
-  .btn:hover { opacity: 0.9; }
-  .btn-pause { background: rgba(56, 189, 248, 0.2); color: #e0f2fe; border: 1px solid rgba(56, 189, 248, 0.45); }
-  .btn-pause:hover { background: rgba(56, 189, 248, 0.35); }
+  .btn:hover { opacity: 0.94; transform: translateY(-0.5px); }
+  .btn:active { transform: translateY(0); }
+  .btn-pause { background: rgba(56, 189, 248, 0.18); color: #e0f2fe; border: 1px solid rgba(56, 189, 248, 0.42); }
+  .btn-pause:hover { background: rgba(56, 189, 248, 0.32); }
   .btn-resume-exec { background: #22c55e; color: #052e16; }
-  .btn-stop { background: rgba(239, 68, 68, 0.22); color: #fecaca; border: 1px solid rgba(239, 68, 68, 0.48); }
-  .btn-stop:hover { background: rgba(239, 68, 68, 0.38); }
+  .btn-stop { background: rgba(239, 68, 68, 0.2); color: #fecaca; border: 1px solid rgba(239, 68, 68, 0.45); }
+  .btn-stop:hover { background: rgba(239, 68, 68, 0.36); }
 </style>
 </head>
 <body>
   <div class="pill">
     <div id="dot" class="dot running"></div>
     <div class="text">
-      <div id="title" class="title">AstronRPA 就绪</div>
+      <div class="title-row">
+        <div id="title" class="title">AstronRPA 就绪</div>
+        <span id="timer" class="timer">00:00</span>
+      </div>
       <div id="sub" class="sub"></div>
       <div id="bar" class="bar"><div id="bar-fill" class="bar-fill"></div></div>
     </div>
@@ -112,6 +124,18 @@ function buildOsdHtml(): string {
     </div>
   </div>
   <script>
+    let __activeExecId = '';
+    let __execStartAt = 0;
+    let __timerHandle = null;
+    function __renderTimer() {
+      const el = document.getElementById('timer');
+      if (!__activeExecId || !__execStartAt) { el.style.display = 'none'; return; }
+      const sec = Math.max(0, Math.floor((Date.now() - __execStartAt) / 1000));
+      const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+      const ss = String(sec % 60).padStart(2, '0');
+      el.textContent = mm + ':' + ss;
+      el.style.display = 'inline-block';
+    }
     window.__astronUpdateOsd = function(data) {
       const dot = document.getElementById('dot');
       const title = document.getElementById('title');
@@ -122,6 +146,21 @@ function buildOsdHtml(): string {
       const toggleBtn = document.getElementById('exec-toggle-btn');
       const stopBtn = document.getElementById('exec-stop-btn');
       const apiPrefix = data.api_prefix || 'http://127.0.0.1:13159/scheduler/local-api/v1';
+
+      if (data.execution_id) {
+        if (__activeExecId !== data.execution_id) {
+          __activeExecId = data.execution_id;
+          __execStartAt = Date.now();
+          if (__timerHandle) clearInterval(__timerHandle);
+          __timerHandle = setInterval(__renderTimer, 1000);
+        }
+        __renderTimer();
+      } else {
+        __activeExecId = '';
+        __execStartAt = 0;
+        if (__timerHandle) { clearInterval(__timerHandle); __timerHandle = null; }
+        __renderTimer();
+      }
 
       dot.className = 'dot ' + (data.level || 'info');
       title.textContent = data.title || 'AstronRPA';

@@ -47,9 +47,24 @@ function handleOpenSetting() {
 function handleToControl() {
   utilsManager.openInBrowser(`${appInfo.value.remotePath}admin/`)
 }
+
+function openCommandPalette() {
+  window.dispatchEvent(new CustomEvent('astron:open-command-palette'))
+}
 </script>
 
 <template>
+  <Tooltip title="快捷命令与全局搜索 (Ctrl+K / ⌘K)">
+    <button
+      type="button"
+      class="cmd-trigger-pill mr-1.5 inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg text-xs text-slate-500 dark:text-slate-300 bg-slate-900/[0.045] dark:bg-white/[0.07] hover:bg-indigo-500/10 hover:text-indigo-600 dark:hover:text-indigo-300 border border-slate-900/[0.07] dark:border-white/[0.1] transition-colors cursor-pointer"
+      @click="openCommandPalette"
+    >
+      <span class="opacity-80">快捷命令</span>
+      <kbd class="px-1 py-0 text-[10px] rounded bg-white/80 dark:bg-black/30 border border-slate-300/70 dark:border-white/15 font-mono">Ctrl+K</kbd>
+    </button>
+  </Tooltip>
+
   <OfflineModeCapsule />
 
   <Updater />

@@ -33,25 +33,43 @@ function pushMenu(name: string, group: string) {
 
 <style lang="scss" scoped>
 .menu_tab {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  min-width: 76px;
-  padding: 0 8px;
-  height: 32px;
-  border-radius: 6px;
-  font-size: 14px;
-  font-weight: 400;
+  min-width: 78px;
+  padding: 0 12px;
+  height: 30px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
   white-space: nowrap;
+  color: rgba(15, 23, 42, 0.72);
+  transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 
   &_active {
-    font-weight: 500;
-    background-color: $color-primary-bg;
+    font-weight: 600;
+    color: var(--color-primary, #4f4bff);
+    background-color: rgba(79, 75, 255, 0.1);
+    box-shadow: inset 0 0 0 1px rgba(79, 75, 255, 0.16);
   }
 
   &:not(&_active):hover {
+    color: rgba(15, 23, 42, 0.95);
     background-color: $color-fill-secondary;
+  }
+}
+
+:global(.dark) .menu_tab {
+  color: rgba(255, 255, 255, 0.7);
+  &_active {
+    color: #a5b4fc;
+    background-color: rgba(99, 102, 241, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(129, 140, 248, 0.25);
+  }
+  &:not(&_active):hover {
+    color: rgba(255, 255, 255, 0.95);
   }
 }
 </style>
