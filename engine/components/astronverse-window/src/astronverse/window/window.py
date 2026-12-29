@@ -40,20 +40,24 @@ class Window:
         wait_time: float = 0,
     ) -> bool:
         """
-        exist 窗口是否存在/不存在
+        exist 窗口是否存在/不存在（精确截止时间控制，修复返回 None 与末次多余休眠）
         """
-        wait_time = max(0, wait_time)
-        while wait_time >= 0:
+        deadline = time.monotonic() + max(0.0, float(wait_time))
+        while True:
             try:
                 window_found = WindowsCore.find(pick) is not None
-                if window_found and check_type == WindowExistType.EXIST:
-                    return True
             except Exception:
-                if check_type == WindowExistType.NOT_EXIST:
-                    return True
-            wait_time -= 0.5
-            time.sleep(0.5)
-        return False
+                window_found = False
+
+            if check_type == WindowExistType.EXIST and window_found:
+                return True
+            if check_type == WindowExistType.NOT_EXIST and not window_found:
+                return True
+
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return False
+            time.sleep(min(0.25, remaining))
 
     @staticmethod
     @atomicMg.atomic(

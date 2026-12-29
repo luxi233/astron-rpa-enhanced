@@ -19,16 +19,52 @@ class WindowsCore(IWindowsCore):
     @staticmethod
     def find(pick: WinPick) -> Any:
         """
-        _find 查找 handle
+        _find 查找 handle（支持精确匹配 + cls/cls_name 兼容 + EnumWindows 可见窗口模糊回退）
         """
-        wnd_name = pick.get("elementData", {}).get("path", [])[0].get("name", "")
-        wnd_class_name = pick.get("elementData", {}).get("path", [])[0].get("cls", "")
+        path_list = pick.get("elementData", {}).get("path", []) if isinstance(pick, dict) else []
+        first_node = path_list[0] if isinstance(path_list, list) and path_list else {}
+        wnd_name = str(first_node.get("name") or "").strip()
+        wnd_class_name = str(first_node.get("cls") or first_node.get("cls_name") or "").strip()
 
-        window_handle = win32gui.FindWindow(wnd_class_name, wnd_name)
+        cls_arg = wnd_class_name or None
+        name_arg = wnd_name or None
+        window_handle = win32gui.FindWindow(cls_arg, name_arg) if (cls_arg or name_arg) else 0
+        if not window_handle and name_arg:
+            window_handle = win32gui.FindWindowEx(None, None, None, name_arg)
+
+        # 精确查找失败时，使用 EnumWindows 在可见顶层窗口中按类名 + 标题子串模糊匹配
+        if not window_handle and (wnd_name or wnd_class_name):
+            candidates: list[tuple[int, int]] = []
+
+            def _enum_cb(hwnd, _):
+                if not win32gui.IsWindowVisible(hwnd):
+                    return True
+                title = win32gui.GetWindowText(hwnd) or ""
+                cls_name = win32gui.GetClassName(hwnd) or ""
+                score = 0
+                if wnd_class_name and cls_name.lower() == wnd_class_name.lower():
+                    score += 50
+                if wnd_name:
+                    if title == wnd_name:
+                        score += 100
+                    elif wnd_name.lower() in title.lower():
+                        score += 40
+                    elif title and title.lower() in wnd_name.lower():
+                        score += 20
+                if score >= 50 or (not wnd_class_name and score >= 40):
+                    candidates.append((score, hwnd))
+                return True
+
+            try:
+                win32gui.EnumWindows(_enum_cb, None)
+            except Exception:
+                pass
+            if candidates:
+                candidates.sort(key=lambda item: item[0], reverse=True)
+                window_handle = candidates[0][1]
+
         if not window_handle:
-            window_handle = win32gui.FindWindowEx(None, None, None, wnd_name)
-            if not window_handle:
-                raise BaseException(WINDOW_NO_FIND, "未找到目标窗口{}".format(pick))
+            raise BaseException(WINDOW_NO_FIND, "未找到目标窗口{}".format(pick))
         return window_handle
 
     @staticmethod
@@ -38,7 +74,7 @@ class WindowsCore(IWindowsCore):
         """
         return ControlInfo(
             name=win32gui.GetWindowText(handler),
-            classname=win32gui.GetWindowText(handler),
+            classname=win32gui.GetClassName(handler),
             position=win32gui.GetWindowRect(handler),
             handler=handler,
         )
@@ -46,15 +82,33 @@ class WindowsCore(IWindowsCore):
     @staticmethod
     def top(handler: Any):
         """
-        top 置顶
+        top 置顶（兼容最小化恢复 + 前台焦点锁绕过）
         """
         if win32gui.IsIconic(handler):
-            win32gui.ShowWindow(handler, win32con.SW_NORMAL)
+            win32gui.ShowWindow(handler, win32con.SW_RESTORE)
         else:
-            # 结合键盘事件
+            win32gui.ShowWindow(handler, win32con.SW_SHOW)
+
+        try:
+            win32gui.SetForegroundWindow(handler)
+            return
+        except Exception:
+            pass
+
+        # 前台锁拦截时，使用 Alt 键唤醒 + BringWindowToTop 兜底
+        try:
             shell = win32com.client.Dispatch("WScript.Shell")
             shell.SendKeys("%")
+        except Exception:
+            pass
+        try:
+            win32gui.BringWindowToTop(handler)
+        except Exception:
+            pass
+        try:
             win32gui.SetForegroundWindow(handler)
+        except Exception:
+            pass
 
     @staticmethod
     def close(handler: Any):
