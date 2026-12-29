@@ -7,11 +7,17 @@ import { useRoute } from 'vue-router'
 import { getBaseURL } from '@/api/http/env'
 import { useProcessStore } from '@/stores/useProcessStore'
 
+const props = defineProps<{ initialTab?: string }>()
 const open = defineModel<boolean>('open', { default: false })
 const route = useRoute()
 const processStore = useProcessStore()
 
-const activeTab = ref('copilot')
+const activeTab = ref(props.initialTab || 'copilot')
+watch(() => [open.value, props.initialTab] as const, ([isOpen, nextTab]) => {
+  if (isOpen && nextTab) {
+    activeTab.value = nextTab
+  }
+})
 const loading = ref(false)
 
 // Tab 1: AI Magic Step & Flow Health Check

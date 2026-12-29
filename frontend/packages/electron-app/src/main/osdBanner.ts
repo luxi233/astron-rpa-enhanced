@@ -9,6 +9,8 @@ export interface OsdBannerPayload {
   level?: 'info' | 'running' | 'success' | 'warning' | 'error' | string
   progress_pct?: number | null
   takeover_session_id?: string
+  execution_id?: string
+  execution_state?: 'pending' | 'running' | 'paused' | 'succeeded' | 'failed' | 'stopped' | string
 }
 
 let osdWindow: BrowserWindow | null = null
@@ -63,11 +65,12 @@ function buildOsdHtml(): string {
   html, body { background: transparent; overflow: hidden; user-select: none; }
   .pill {
     display: flex; align-items: center; gap: 10px;
-    background: rgba(15, 23, 42, 0.92); color: #f8fafc;
+    background: rgba(15, 23, 42, 0.94); color: #f8fafc;
     border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 12px;
-    padding: 10px 16px; min-height: 54px; width: 100%;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-    backdrop-filter: blur(8px);
+    padding: 10px 14px; min-height: 56px; width: 100%;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+    backdrop-filter: blur(10px);
+    -webkit-app-region: drag;
   }
   .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: #38bdf8; }
   .dot.running { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
@@ -79,12 +82,19 @@ function buildOsdHtml(): string {
   .sub { font-size: 11px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
   .bar { height: 3px; background: rgba(255,255,255,0.14); border-radius: 2px; margin-top: 5px; overflow: hidden; display: none; }
   .bar-fill { height: 100%; background: #38bdf8; width: 0%; transition: width 0.2s ease; }
+  .actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; -webkit-app-region: no-drag; }
   .btn {
     display: none; flex-shrink: 0; border: none; border-radius: 7px;
     background: #f59e0b; color: #0f172a; font-size: 11px; font-weight: 700;
-    padding: 6px 10px; cursor: pointer;
+    padding: 5px 10px; cursor: pointer; transition: opacity 0.15s ease, background 0.15s ease;
+    -webkit-app-region: no-drag;
   }
-  .btn:hover { background: #fbbf24; }
+  .btn:hover { opacity: 0.9; }
+  .btn-pause { background: rgba(56, 189, 248, 0.2); color: #e0f2fe; border: 1px solid rgba(56, 189, 248, 0.45); }
+  .btn-pause:hover { background: rgba(56, 189, 248, 0.35); }
+  .btn-resume-exec { background: #22c55e; color: #052e16; }
+  .btn-stop { background: rgba(239, 68, 68, 0.22); color: #fecaca; border: 1px solid rgba(239, 68, 68, 0.48); }
+  .btn-stop:hover { background: rgba(239, 68, 68, 0.38); }
 </style>
 </head>
 <body>
@@ -95,7 +105,11 @@ function buildOsdHtml(): string {
       <div id="sub" class="sub"></div>
       <div id="bar" class="bar"><div id="bar-fill" class="bar-fill"></div></div>
     </div>
-    <button id="resume-btn" class="btn">恢复执行</button>
+    <div class="actions">
+      <button id="exec-toggle-btn" class="btn btn-pause" title="暂停或恢复当前流程">⏸ 暂停</button>
+      <button id="exec-stop-btn" class="btn btn-stop" title="终止当前流程">⏹ 停止</button>
+      <button id="resume-btn" class="btn">接管完成·继续</button>
+    </div>
   </div>
   <script>
     window.__astronUpdateOsd = function(data) {
@@ -105,6 +119,10 @@ function buildOsdHtml(): string {
       const bar = document.getElementById('bar');
       const fill = document.getElementById('bar-fill');
       const btn = document.getElementById('resume-btn');
+      const toggleBtn = document.getElementById('exec-toggle-btn');
+      const stopBtn = document.getElementById('exec-stop-btn');
+      const apiPrefix = data.api_prefix || 'http://127.0.0.1:13159/scheduler/local-api/v1';
+
       dot.className = 'dot ' + (data.level || 'info');
       title.textContent = data.title || 'AstronRPA';
       sub.textContent = data.subtitle || '';
@@ -114,10 +132,39 @@ function buildOsdHtml(): string {
       } else {
         bar.style.display = 'none';
       }
+
+      if (data.execution_id) {
+        const isPaused = data.execution_state === 'paused';
+        toggleBtn.style.display = 'inline-block';
+        toggleBtn.className = isPaused ? 'btn btn-resume-exec' : 'btn btn-pause';
+        toggleBtn.textContent = isPaused ? '▶ 继续' : '⏸ 暂停';
+        toggleBtn.onclick = () => {
+          toggleBtn.disabled = true;
+          fetch(apiPrefix + '/executions/control', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ execution_id: data.execution_id, action: isPaused ? 'resume' : 'pause' })
+          }).finally(() => { toggleBtn.disabled = false; });
+        };
+
+        stopBtn.style.display = 'inline-block';
+        stopBtn.onclick = () => {
+          stopBtn.disabled = true;
+          fetch(apiPrefix + '/executions/control', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ execution_id: data.execution_id, action: 'stop' })
+          }).finally(() => { stopBtn.disabled = false; });
+        };
+      } else {
+        toggleBtn.style.display = 'none';
+        stopBtn.style.display = 'none';
+      }
+
       if (data.takeover_session_id) {
         btn.style.display = 'inline-block';
         btn.onclick = () => {
-          fetch((data.api_prefix || 'http://127.0.0.1:13159/scheduler/local-api/v1') + '/browser/takeover/resume', {
+          fetch(apiPrefix + '/browser/takeover/resume', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ session_id: data.takeover_session_id, note: 'resumed_from_osd' })
@@ -137,8 +184,8 @@ function ensureOsdWindow(): BrowserWindow {
     return osdWindow
 
   const workArea = screen.getPrimaryDisplay().workArea
-  const width = 460
-  const height = 74
+  const width = 520
+  const height = 76
   const x = Math.round(workArea.x + (workArea.width - width) / 2)
   const y = Math.round(workArea.y + workArea.height - height - 24)
 
@@ -181,7 +228,7 @@ export function updateOsdBanner(payload: OsdBannerPayload, apiPrefix?: string): 
     return true
   }
   const win = ensureOsdWindow()
-  const interactive = Boolean(payload.takeover_session_id)
+  const interactive = Boolean(payload.takeover_session_id || payload.execution_id)
   win.setIgnoreMouseEvents(!interactive, { forward: true })
   const data = {
     title: String(payload.title || 'AstronRPA'),
@@ -189,6 +236,8 @@ export function updateOsdBanner(payload: OsdBannerPayload, apiPrefix?: string): 
     level: String(payload.level || 'info'),
     progress_pct: typeof payload.progress_pct === 'number' ? payload.progress_pct : null,
     takeover_session_id: String(payload.takeover_session_id || ''),
+    execution_id: String(payload.execution_id || ''),
+    execution_state: String(payload.execution_state || ''),
     api_prefix: getActiveLocalApiPrefix(),
   }
   const script = `window.__astronUpdateOsd && window.__astronUpdateOsd(${JSON.stringify(data)});`
@@ -269,12 +318,19 @@ export function startOsdBannerPoller(apiPrefix?: string, intervalMs: number = 15
     return
   pollerTimer = setInterval(async () => {
     try {
-      const bannerHit = await fetchLocalApi('/runtime/status-banner', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'get' }),
-      })
-      const takeoverHit = await fetchLocalApi('/browser/takeover/list')
+      const [bannerHit, takeoverHit, runningHit] = await Promise.all([
+        fetchLocalApi('/runtime/status-banner', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'get' }),
+        }),
+        fetchLocalApi('/browser/takeover/list'),
+        fetchLocalApi('/executions/running', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: '{}',
+        }),
+      ])
       let activeTakeoverId = ''
       if (takeoverHit) {
         const tkBody = await takeoverHit.resp.json() as { sessions?: Array<{ session_id?: string, status?: string }> }
@@ -282,18 +338,36 @@ export function startOsdBannerPoller(apiPrefix?: string, intervalMs: number = 15
         if (human?.session_id)
           activeTakeoverId = human.session_id
       }
-      if (bannerHit) {
-        const b = await bannerHit.resp.json() as OsdBannerPayload
-        if (b.visible || activeTakeoverId) {
-          updateOsdBanner({
-            ...b,
-            visible: true,
-            takeover_session_id: activeTakeoverId || undefined,
-          }, bannerHit.prefix)
-        }
-        else {
-          hideOsdBanner()
-        }
+      let activeExec: { execution_id?: string, flow_id?: string, state?: string, current_step?: string, current_atomic?: string, terminal?: boolean } | undefined
+      if (runningHit) {
+        const runBody = await runningHit.resp.json() as { executions?: Array<any> }
+        activeExec = (runBody.executions || []).find(e => e && !e.terminal && ['running', 'paused', 'pending'].includes(e.state))
+      }
+      const b: OsdBannerPayload = bannerHit ? await bannerHit.resp.json() as OsdBannerPayload : {}
+      const resolvedPrefix = bannerHit?.prefix || runningHit?.prefix || takeoverHit?.prefix
+      if (b.visible || activeTakeoverId || activeExec) {
+        const defaultTitle = activeExec
+          ? (activeExec.state === 'paused' ? `已暂停：${activeExec.flow_id || activeExec.execution_id}` : `运行中：${activeExec.flow_id || activeExec.execution_id}`)
+          : 'AstronRPA'
+        const defaultSub = activeExec
+          ? (activeExec.current_step || activeExec.current_atomic ? `当前步骤：${activeExec.current_step || activeExec.current_atomic}` : `执行 ID: ${activeExec.execution_id}`)
+          : ''
+        const resolvedLevel = activeTakeoverId || activeExec?.state === 'paused'
+          ? 'warning'
+          : (b.level || (activeExec ? 'running' : 'info'))
+        updateOsdBanner({
+          ...b,
+          visible: true,
+          title: b.title || defaultTitle,
+          subtitle: b.subtitle || defaultSub,
+          level: resolvedLevel,
+          takeover_session_id: activeTakeoverId || undefined,
+          execution_id: activeExec?.execution_id || undefined,
+          execution_state: activeExec?.state || undefined,
+        }, resolvedPrefix)
+      }
+      else {
+        hideOsdBanner()
       }
     }
     catch {

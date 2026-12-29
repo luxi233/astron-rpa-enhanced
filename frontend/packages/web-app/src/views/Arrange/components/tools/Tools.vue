@@ -115,8 +115,14 @@ useAiCanvasBridge()
 const aiCanvasModalOpen = ref(false)
 const dataTableModalOpen = ref(false)
 const toolboxHubModalOpen = ref(false)
+const toolboxInitialTab = ref('copilot')
 const wizardModalOpen = ref(false)
 const exportExeModalOpen = ref(false)
+
+function openToolboxTab(tabKey: string) {
+  toolboxInitialTab.value = tabKey
+  toolboxHubModalOpen.value = true
+}
 
 const [DefineTool, ReuseTool] = createReusableTemplate<{ item: ReturnType<typeof getComputedTool>['value'] }>()
 </script>
@@ -166,7 +172,13 @@ const [DefineTool, ReuseTool] = createReusableTemplate<{ item: ReturnType<typeof
       <a-button size="small" type="link" class="mx-1" @click="dataTableModalOpen = true">
         数据表格
       </a-button>
-      <a-button size="small" type="link" class="mx-1" @click="toolboxHubModalOpen = true">
+      <a-button size="small" type="link" class="mx-1" @click="openToolboxTab('trigger_pip')">
+        触发与调度
+      </a-button>
+      <a-button size="small" type="link" class="mx-1" @click="openToolboxTab('ops_history')">
+        轻应用与运维
+      </a-button>
+      <a-button size="small" type="link" class="mx-1" @click="openToolboxTab('copilot')">
         工具箱
       </a-button>
       <a-button size="small" type="link" class="mx-1" @click="wizardModalOpen = true">
@@ -189,7 +201,7 @@ const [DefineTool, ReuseTool] = createReusableTemplate<{ item: ReturnType<typeof
   </nav>
   <AiCanvasModal v-model:open="aiCanvasModalOpen" />
   <DataTableModal v-model:open="dataTableModalOpen" />
-  <ToolboxHubModal v-model:open="toolboxHubModalOpen" />
+  <ToolboxHubModal v-model:open="toolboxHubModalOpen" :initial-tab="toolboxInitialTab" />
   <StudioCopilotWizardModal v-model:open="wizardModalOpen" />
   <ExportExeModal v-model:open="exportExeModalOpen" />
 </template>

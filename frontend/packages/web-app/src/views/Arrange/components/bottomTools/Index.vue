@@ -11,8 +11,10 @@ import { useRunningStore } from '@/stores/useRunningStore'
 
 import { useProvideConfigParameter } from './components/ConfigParameter/useConfigParameter.ts'
 import { useCVManager } from './components/CvManager/useCVManager.ts'
+import { useDataBookPanel } from './components/DataBookPanel/useDataBookPanel.ts'
 import { useProvideDataSheetStore } from './components/DataSheet/useDataSheet'
 import { useDebugLog } from './components/DebugLog/useDebugLog.ts'
+import { useDiagnosticsPanel } from './components/DiagnosticsPanel/useDiagnosticsPanel.ts'
 import { useElementManager } from './components/ElementManager/useElementManager.ts'
 import { useLog } from './components/Log/useLog.ts'
 import { useSubProcessUse } from './components/SubProcessSearch/useSubProcessUse'
@@ -34,6 +36,8 @@ const initTabs = reactiveComputed(() => [
   useCVManager(),
   configParamsTabConfig,
   dataSheetConfig,
+  useDataBookPanel(),
+  useDiagnosticsPanel(),
 ])
 
 const tabs = shallowRef<TabConfig[]>(initTabs)
