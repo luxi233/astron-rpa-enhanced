@@ -21,6 +21,9 @@ class EventCore(IEventCore):
         self.__init = False
         # 新增的标志位
         self.__f4_pressed = False  # F4键按下标志
+        self.__delay_pressed = False  # F2 延迟捕获标志（专治悬浮/下拉菜单）
+        self.__mode_switch_pressed = False  # Tab 切换探测模式标志（AUTO/UIA/MSAA）
+        self.__hierarchy_delta = 0  # Ctrl+滚轮 / Ctrl+上下键 父子层级穿透增量（+1父级 / -1子级）
         # 键鼠启动的上层应用
         self.domain = None
 
@@ -30,17 +33,40 @@ class EventCore(IEventCore):
             return False
         return True
 
+    def __mouse_wheel__(self, event):
+        if self.__control_down and self.domain == MKSign.PICKER:
+            wheel = getattr(event, "Wheel", 0)
+            if wheel > 0:
+                self.__hierarchy_delta += 1
+            elif wheel < 0:
+                self.__hierarchy_delta -= 1
+            return False
+        return True
+
     def __key_pressed__(self, event: KeyboardEvent):
-        if event.Key == "Lcontrol":
+        if event.Key in ("Lcontrol", "Rcontrol"):
             self.__control_down = True
         elif event.Key == "F4":
             self.__f4_pressed = True
+        elif event.Key == "F2" and self.domain == MKSign.PICKER:
+            self.__delay_pressed = True
+            return False
+        elif event.Key == "Tab" and self.domain == MKSign.PICKER:
+            self.__mode_switch_pressed = True
+            return False
+        elif self.__control_down and self.domain == MKSign.PICKER:
+            if event.Key == "Up":
+                self.__hierarchy_delta += 1
+                return False
+            elif event.Key == "Down":
+                self.__hierarchy_delta -= 1
+                return False
         return True
 
     def __key_released__(self, event: KeyboardEvent):
         if event.Key == "Escape":
             self.__esc = True
-        if event.Key == "Lcontrol":
+        if event.Key in ("Lcontrol", "Rcontrol"):
             self.__control_down = False
         return True
 
@@ -57,6 +83,7 @@ class EventCore(IEventCore):
         logger.info("EventCore __hook__ start")
         self.__hook_manager = pyWinhook.HookManager()
         self.__hook_manager.MouseLeftDown = self.__mouse_left_down__
+        self.__hook_manager.MouseWheel = self.__mouse_wheel__
         self.__hook_manager.KeyDown = self.__key_pressed__
         self.__hook_manager.KeyUp = self.__key_released__
         self.__hook_manager.HookMouse()
@@ -83,6 +110,26 @@ class EventCore(IEventCore):
         """重置ESC取消标志位"""
         self.__esc = False
 
+    def consume_delay_pressed(self) -> bool:
+        """消费 F2 延迟捕获按键事件"""
+        if self.__delay_pressed:
+            self.__delay_pressed = False
+            return True
+        return False
+
+    def consume_mode_switch_pressed(self) -> bool:
+        """消费 Tab 模式切换按键事件"""
+        if self.__mode_switch_pressed:
+            self.__mode_switch_pressed = False
+            return True
+        return False
+
+    def consume_hierarchy_delta(self) -> int:
+        """消费 Ctrl+滚轮 / Ctrl+方向键 父子层级穿透增量"""
+        delta = self.__hierarchy_delta
+        self.__hierarchy_delta = 0
+        return delta
+
     def start(self, domain=MKSign.PICKER):
         if not self.__closed:
             return False
@@ -96,6 +143,9 @@ class EventCore(IEventCore):
         self.__control_left_down = False
         self.__esc = False
         self.__f4_pressed = False
+        self.__delay_pressed = False
+        self.__mode_switch_pressed = False
+        self.__hierarchy_delta = 0
         self.__closed = False
 
         while not self.__init:
@@ -113,6 +163,9 @@ class EventCore(IEventCore):
         self.__control_left_down = False
         self.__esc = False
         self.__f4_pressed = False
+        self.__delay_pressed = False
+        self.__mode_switch_pressed = False
+        self.__hierarchy_delta = 0
         self.__closed = True
         self.domain = None
         return True

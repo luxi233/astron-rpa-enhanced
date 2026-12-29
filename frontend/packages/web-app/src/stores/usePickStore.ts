@@ -203,11 +203,11 @@ export const usePickStore = defineStore('pickStore', () => {
       }
       else {
         const { data, err_msg } = res || {}
-        const errorMsg = data || err_msg || t('rpaPickerUnavailable')
+        const errorMsg = err_msg || data || t('rpaPickerUnavailable')
         message.error(errorMsg)
         callback?.({
           success: false,
-          data: null,
+          data: { errorMsg },
         })
       }
       finishCheck(finshType)

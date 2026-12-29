@@ -287,30 +287,77 @@ class PickerRequestHandler:
             return OperationResult.error(str(e)).to_dict()
 
     async def _handle_pick_validate(self, input_data: PickerRequire) -> dict[str, Any]:
-        """处理拾取校验"""
+        """处理拾取校验（支持实时匹配数统计与失败逐层断点诊断）"""
+        element_data = None
         try:
+            from astronverse.locator.core.locator_diagnose import diagnose_validation_failure
             from astronverse.locator.locator import LocatorManager
             from astronverse.picker.core.highlight_client import highlight_client
 
             with highlight_client:
                 highlight_client.start_wnd("validate")
-                input_data.data = self._process_element_data(input_data)
+                element_data = self._process_element_data(input_data)
+                input_data.data = element_data
 
-                res = LocatorManager().locator(input_data.data)
+                lm = LocatorManager()
+                res = lm.locator(element_data)
+                if res is None:
+                    diag = diagnose_validation_failure(
+                        element_data,
+                        locator_fn=lambda prefix: lm.locator(
+                            prefix, enable_self_healing=False, use_healed_cache=False
+                        ),
+                    )
+                    return OperationResult.error(diag["summary"]).to_dict()
+
                 if isinstance(res, list):
-                    rects = [item.rect() for item in res]
+                    rects = [item.rect() for item in res if item is not None]
                     match_count = len(rects)
                 else:
                     rects = res.rect()
                     match_count = len(rects) if isinstance(rects, list) else (1 if rects else 0)
 
+                if match_count <= 0:
+                    diag = diagnose_validation_failure(
+                        element_data,
+                        locator_fn=lambda prefix: lm.locator(
+                            prefix, enable_self_healing=False, use_healed_cache=False
+                        ),
+                    )
+                    return OperationResult.error(diag["summary"]).to_dict()
+
                 highlight_client.draw_wnd(rects, "", "validate")
 
-                time.sleep(3)
+                raw_duration = (
+                    input_data.ext_data.get("highlight_duration", 1.5)
+                    if isinstance(input_data.ext_data, dict)
+                    else 1.5
+                )
+                try:
+                    highlight_duration = max(0.5, min(3.0, float(raw_duration)))
+                except (TypeError, ValueError):
+                    highlight_duration = 1.5
+                time.sleep(highlight_duration)
 
                 return OperationResult.success(data={"message": "校验成功", "count": match_count}).to_dict()
 
         except Exception as e:
+            try:
+                from astronverse.locator.core.locator_diagnose import diagnose_validation_failure
+                from astronverse.locator.locator import LocatorManager
+
+                if isinstance(element_data, dict):
+                    lm = LocatorManager()
+                    diag = diagnose_validation_failure(
+                        element_data,
+                        error_msg=str(e),
+                        locator_fn=lambda prefix: lm.locator(
+                            prefix, enable_self_healing=False, use_healed_cache=False
+                        ),
+                    )
+                    return OperationResult.error(diag["summary"]).to_dict()
+            except Exception:
+                pass
             return OperationResult.error(str(e)).to_dict()
 
     async def _handle_pick_highlight(self, input_data: PickerRequire) -> dict[str, Any]:

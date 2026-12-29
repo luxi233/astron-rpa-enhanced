@@ -57,6 +57,9 @@ class PickerServer:
                     is_start = self.service_context.event_core.start()
                     if is_start:
                         logger.info("拾取开始")
+                        reset_fn = getattr(self.service_context.picker_core, "reset_interaction_state", None)
+                        if callable(reset_fn):
+                            reset_fn()
                     event_core = self.service_context.event_core
                     if event_core.is_cancel() or event_core.is_focus():
                         # 退出
@@ -91,9 +94,36 @@ class PickerServer:
 
                         logger.info("拾取结束，主动退出")
                     else:
+                        picker_core = self.service_context.picker_core
+                        # 处理 F2 延迟捕获、Tab 模式切换与 Ctrl+滚轮层级穿透
+                        consume_delay = getattr(event_core, "consume_delay_pressed", None)
+                        if callable(consume_delay) and consume_delay():
+                            trigger_delay = getattr(picker_core, "trigger_delay", None)
+                            if callable(trigger_delay):
+                                trigger_delay(3.0, highlight_client)
+
+                        consume_mode = getattr(event_core, "consume_mode_switch_pressed", None)
+                        if callable(consume_mode) and consume_mode():
+                            cycle_mode = getattr(picker_core, "cycle_domain_mode", None)
+                            if callable(cycle_mode):
+                                cycle_mode()
+
+                        is_delaying_fn = getattr(picker_core, "is_delaying", None)
+                        if callable(is_delaying_fn) and is_delaying_fn():
+                            time.sleep(0.08)
+                            continue
+
+                        consume_delta = getattr(event_core, "consume_hierarchy_delta", None)
+                        if callable(consume_delta):
+                            delta = consume_delta()
+                            if delta:
+                                step_fn = getattr(picker_core, "step_hierarchy", None)
+                                if callable(step_fn):
+                                    step_fn(delta, highlight_client)
+
                         # 绘图
                         self.start_time = time.time()
-                        draw_result: DrawResult = self.service_context.picker_core.draw(
+                        draw_result: DrawResult = picker_core.draw(
                             self.service_context,
                             highlight_client,
                             sign[PickerSign.START.value],

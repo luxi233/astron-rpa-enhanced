@@ -430,7 +430,7 @@ const handleValidateElement = throttle(
         validationState.value = {
           status: 'failed',
           count: 0,
-          text: '未找到元素，建议点击「一键优化」或重新拾取',
+          text: res?.data?.errorMsg || '未找到元素，建议点击「一键优化」或重新拾取',
         }
       }
     })

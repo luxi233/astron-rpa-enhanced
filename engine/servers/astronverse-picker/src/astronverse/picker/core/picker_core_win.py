@@ -43,6 +43,121 @@ class PickerCore(IPickerCore):
         self.last_valid_tag: str = ""
         self.last_valid_domain: Optional[str] = None
 
+        # 拾取期交互状态（延迟捕获、模式切换、父子层级穿透）
+        self._domain_modes = [PickerDomain.AUTO, PickerDomain.UIA, PickerDomain.MSAA]
+        self._domain_mode_idx = 0
+        self._delay_until: float = 0.0
+        self._hierarchy_stack: list[IElement] = []
+        self._hierarchy_anchor_point: Optional[tuple[int, int]] = None
+
+    def reset_interaction_state(self) -> None:
+        """每次开始新拾取时重置交互状态"""
+        self._domain_mode_idx = 0
+        self._delay_until = 0.0
+        self._hierarchy_stack.clear()
+        self._hierarchy_anchor_point = None
+
+    def trigger_delay(self, seconds: float = 3.0, highlight_client=None) -> None:
+        """触发 F2 延迟捕获：暂停绘制指定秒数，方便用户展开悬浮菜单或下拉框"""
+        self._delay_until = time.time() + max(0.5, float(seconds))
+        self._hierarchy_stack.clear()
+        self._hierarchy_anchor_point = None
+        if highlight_client is not None:
+            try:
+                highlight_client.hide_wnd()
+            except Exception:
+                pass
+        logger.info(f"[PickerCore] 已进入 F2 延迟捕获倒计时（{seconds:.1f}s），期间可自由展开悬浮菜单")
+
+    def is_delaying(self) -> bool:
+        """是否处于延迟捕获倒计时期间"""
+        if self._delay_until <= 0:
+            return False
+        if time.time() < self._delay_until:
+            return True
+        self._delay_until = 0.0
+        logger.info("[PickerCore] F2 延迟倒计时结束，恢复元素框选")
+        return False
+
+    def cycle_domain_mode(self) -> PickerDomain:
+        """Tab 切换探测模式（AUTO -> UIA -> MSAA -> AUTO）"""
+        self._domain_mode_idx = (self._domain_mode_idx + 1) % len(self._domain_modes)
+        self._hierarchy_stack.clear()
+        self._hierarchy_anchor_point = None
+        mode = self._domain_modes[self._domain_mode_idx]
+        logger.info(f"[PickerCore] 拾取探测模式切换为: {mode.name}")
+        return mode
+
+    def _format_highlight_tag(self, base_tag: str) -> str:
+        mode = self._domain_modes[self._domain_mode_idx].name
+        depth = len(self._hierarchy_stack)
+        prefix = f"[{mode}]" if depth == 0 else f"[{mode}|父级+{depth}]"
+        return f"{prefix} {base_tag}" if base_tag else prefix
+
+    def step_hierarchy(self, delta: int, highlight_client=None) -> bool:
+        """Ctrl+滚轮 / Ctrl+上下键 父子层级穿透（delta > 0 向上选父级，delta < 0 向下恢复子级）"""
+        if delta == 0:
+            return False
+        with self.lock:
+            cur = self.last_element
+            if cur is None:
+                return False
+
+            changed = False
+            steps = abs(int(delta))
+            if delta > 0:
+                for _ in range(steps):
+                    parent_ele = self._resolve_parent_element(cur)
+                    if parent_ele is None:
+                        break
+                    self._hierarchy_stack.append(cur)
+                    cur = parent_ele
+                    changed = True
+            else:
+                for _ in range(steps):
+                    if not self._hierarchy_stack:
+                        break
+                    cur = self._hierarchy_stack.pop()
+                    changed = True
+
+            if not changed:
+                return False
+
+            self.last_element = cur
+            self._hierarchy_anchor_point = (self.last_point.x, self.last_point.y)
+            rect = cur.rect()
+            tag = self._format_highlight_tag(cur.tag())
+            self.last_valid_rect = rect
+            self.last_valid_tag = tag
+            self.last_valid_domain = self._get_element_domain(cur)
+
+        if highlight_client is not None and rect is not None:
+            try:
+                highlight_client.draw_wnd(rect, msgs=tag)
+            except Exception as e:
+                logger.debug(f"[PickerCore] 层级穿透重绘失败: {e}")
+        return True
+
+    @staticmethod
+    def _resolve_parent_element(element: IElement) -> Optional[IElement]:
+        """解析当前元素的父级元素（优先支持 UIA 控件树向上穿透）"""
+        ctrl = getattr(element, "control", None)
+        if ctrl is None:
+            return None
+        get_parent = getattr(ctrl, "GetParentControl", None)
+        if not callable(get_parent):
+            return None
+        try:
+            parent_ctrl = get_parent()
+            if parent_ctrl is None:
+                return None
+            # 避免穿透到桌面根节点
+            if getattr(parent_ctrl, "ClassName", "") == "#32769":
+                return None
+            return UIAElement(control=parent_ctrl)
+        except Exception:
+            return None
+
     def _get_element_domain(self, element: IElement) -> str:
         """根据元素类型确定实际使用的 domain"""
         element_type = type(element).__name__
@@ -115,6 +230,23 @@ class PickerCore(IPickerCore):
 
     def _draw_element(self, svc, highlight_client, data: dict) -> DrawResult:
         """元素拾取绘制"""
+        # 若用户刚刚通过 Ctrl+滚轮 做了层级穿透且鼠标未明显移动（<=6px），保持当前穿透选中元素
+        if self._hierarchy_stack and self._hierarchy_anchor_point is not None:
+            ax, ay = self._hierarchy_anchor_point
+            if abs(self.last_point.x - ax) <= 6 and abs(self.last_point.y - ay) <= 6:
+                with self.lock:
+                    cur = self.last_element
+                if cur is not None:
+                    return DrawResult(
+                        success=True,
+                        rect=self.last_valid_rect,
+                        app=self.last_strategy_svc.app.value if self.last_strategy_svc else None,
+                        domain=self.last_valid_domain,
+                    )
+            else:
+                self._hierarchy_stack.clear()
+                self._hierarchy_anchor_point = None
+
         # 环境收集
         start_control = UIAOperate.get_windows_by_point(self.last_point)
         if not start_control:
@@ -150,9 +282,9 @@ class PickerCore(IPickerCore):
 
             logger.info("strategy 加载完成")
 
-        domain = PickerDomain.AUTO
+        domain = self._domain_modes[self._domain_mode_idx]
         pick_mode = data.get("pick_mode")
-        if pick_mode:
+        if pick_mode and self._domain_mode_idx == 0:
             if pick_mode == "WebPick":
                 domain = PickerDomain.AUTO_WEB
             else:
@@ -169,7 +301,7 @@ class PickerCore(IPickerCore):
         with self.lock:
             self.last_element = res
         current_rect = self.last_element.rect()
-        current_tag = self.last_element.tag()
+        current_tag = self._format_highlight_tag(self.last_element.tag())
 
         # 确定实际使用的 domain
         actual_domain = self._get_element_domain(self.last_element)
