@@ -38,7 +38,7 @@
     Pop $R0
     nsExec::Exec 'taskkill /F /IM "astron_pip_host.exe"'
     Pop $R0
-    nsExec::Exec 'powershell.exe -NoProfile -NonInteractive -Command "Get-CimInstance Win32_Process | Where-Object { $_.Name -ieq \"python.exe\" -and $_.CommandLine -like \"*astronverse.scheduler*\" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"'
+    nsExec::Exec 'powershell.exe -NoProfile -NonInteractive -Command "Get-CimInstance Win32_Process | Where-Object { $$_.Name -ieq \"python.exe\" -and $$_.CommandLine -like \"*astronverse.scheduler*\" } | ForEach-Object { Stop-Process -Id $$_.ProcessId -Force -ErrorAction SilentlyContinue }"'
     Pop $R0
 
     ; 尝试从 HKCR 删除
