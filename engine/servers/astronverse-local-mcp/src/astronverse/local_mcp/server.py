@@ -1169,7 +1169,7 @@ def _tool_defs() -> list[dict[str, Any]]:
                 "properties": {
                     "root_dependencies": {"type": "object"},
                     "registry_packages": {"type": "array", "items": {"type": "object"}},
-                    "client_version": {"type": "string", "default": "1.1.8"},
+                    "client_version": {"type": "string", "default": "2.0.0"},
                 },
                 "required": ["root_dependencies", "registry_packages"],
             },
@@ -2886,7 +2886,7 @@ class LocalMCPServer:
             return RpaPackageDependencyResolver.resolve(
                 root_dependencies=args.get("root_dependencies") or {},
                 registry_packages=args.get("registry_packages") or [],
-                client_version=str(args.get("client_version") or "1.1.8"),
+                client_version=str(args.get("client_version") or "2.0.0"),
             )
         if name == "astron_param_presets":
             from astronverse.runner.studio_productivity import FlowParameterCacheStore, StudioFavoritesPresetsStore

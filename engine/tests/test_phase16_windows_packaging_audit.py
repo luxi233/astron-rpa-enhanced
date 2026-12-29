@@ -181,7 +181,7 @@ def test_electron_packaging_and_security_hardening_invariants():
     assert "!out/**/*.map" in builder["files"]
 
     pkg = json.loads((ELECTRON_APP_DIR / "package.json").read_text(encoding="utf-8"))
-    assert pkg["version"] == "1.1.8"
+    assert pkg["version"] == "2.0.0"
     assert all(v != "catalog:" for v in pkg["dependencies"].values())
 
     main_index = (ELECTRON_APP_DIR / "src" / "main" / "index.ts").read_text(encoding="utf-8")
@@ -250,9 +250,9 @@ def test_phase17_native_tooling_staging_url_and_dep_cleanup(tmp_path: Path, monk
     ).read_text(encoding="utf-8")
     assert "pretest.xfpaas.com" not in notify_ts
 
-    # 3. Dead/redundant Electron dependencies removed, version still 1.1.8
+    # 3. Dead/redundant Electron dependencies removed, version bumped to 2.0.0 on New branch
     pkg = json.loads((ELECTRON_APP_DIR / "package.json").read_text(encoding="utf-8"))
-    assert pkg["version"] == "1.1.8"
+    assert pkg["version"] == "2.0.0"
     for removed_dep in ("axios", "builder-util-runtime", "crypto-js", "tree-kill", "lodash"):
         assert removed_dep not in pkg["dependencies"], f"Dead dependency still listed: {removed_dep}"
 

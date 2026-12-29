@@ -2652,7 +2652,7 @@ def create_local_api_router(
             return RpaPackageDependencyResolver.resolve(
                 root_dependencies=payload.get("root_dependencies") or {},
                 registry_packages=payload.get("registry_packages") or [],
-                client_version=str(payload.get("client_version") or "1.1.8"),
+                client_version=str(payload.get("client_version") or "2.0.0"),
             )
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc))

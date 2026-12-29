@@ -74,7 +74,7 @@ class RpaPackageDependencyResolver:
     def resolve(
         root_dependencies: dict[str, str],
         registry_packages: list[dict[str, Any]],
-        client_version: str = "1.1.8",
+        client_version: str = "2.0.0",
     ) -> dict[str, Any]:
         """Resolve dependencies and return topological install order or structured conflict/cycle diagnostics."""
         # Group available registry releases by package name sorted descending by SemVer
