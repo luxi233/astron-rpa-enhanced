@@ -227,6 +227,48 @@ class PickerRequestHandler:
                 if res == "cancel":
                     return OperationResult.cancel().to_dict()
                 elif isinstance(res, dict):
+                    anchor_target = (
+                        input_data.ext_data.get("anchor_target")
+                        if isinstance(input_data.ext_data, dict)
+                        else None
+                    )
+                    if anchor_target:
+                        from astronverse.locator.core.anchor_engine import validate_can_be_anchor
+                        from astronverse.locator.locator import LocatorManager
+
+                        target_obj = (
+                            LocatorManager.parse_element_json(anchor_target)
+                            if isinstance(anchor_target, str)
+                            else anchor_target
+                        )
+                        anchor_match_count = None
+                        try:
+                            loc_res = LocatorManager().locator(
+                                res,
+                                enable_self_healing=False,
+                                use_healed_cache=False,
+                            )
+                            if isinstance(loc_res, list):
+                                anchor_match_count = len(loc_res)
+                            elif loc_res is not None:
+                                r = loc_res.rect()
+                                anchor_match_count = len(r) if isinstance(r, list) else (1 if r else 0)
+                            else:
+                                anchor_match_count = 0
+                        except Exception as check_exc:
+                            logger.warning(f"[Anchor] 锚点唯一性校验异常（将回退静态属性校验）: {check_exc}")
+
+                        check = validate_can_be_anchor(
+                            target_obj,
+                            res,
+                            anchor_match_count=anchor_match_count,
+                        )
+                        if not check.get("valid"):
+                            return OperationResult.error(check.get("reason") or "所选元素不能作为锚点").to_dict()
+                        return OperationResult.success(
+                            data={"anchor": check["anchor"], "picker_type": "ANCHOR"}
+                        ).to_dict()
+
                     res["picker_type"] = input_data.pick_type.name
                     return OperationResult.success(data=res).to_dict()
                 else:

@@ -25,6 +25,8 @@ const form = reactive({
   appName: '',
   outputDir: '',
   compileExe: true,
+  singleFile: true,
+  hideExeSource: false,
   bundleRuntime: false,
   autoRun: true,
   finishExit: false,
@@ -133,6 +135,8 @@ async function handleExport() {
         delaySeconds: form.delaySeconds,
         updateUrl: form.updateUrl.trim() || '',
         compileExe: form.compileExe,
+        singleFile: form.singleFile,
+        hideSource: form.hideExeSource,
         bundleRuntime: form.bundleRuntime,
         runAsAdmin: form.runAsAdmin,
         autoRun: form.autoRun,
@@ -149,7 +153,10 @@ async function handleExport() {
       message.warning('已生成独立打包工程')
     }
     else {
-      message.success(pkg.packaging_mode === 'prebuilt_host_reuse' ? '独立 EXE 极速导出成功！' : '独立 EXE 导出成功！')
+      const okTip = pkg.packaging_mode === 'single_file_pe_overlay'
+        ? '单文件独立 EXE 导出成功！'
+        : (pkg.packaging_mode === 'prebuilt_host_reuse' ? '独立 EXE 极速导出成功！' : '独立 EXE 导出成功！')
+      message.success(okTip)
     }
   }
   catch (err: any) {
@@ -204,6 +211,12 @@ async function handleExport() {
         <a-checkbox v-model:checked="form.compileExe">
           生成可直接双击运行的 .exe（内置本地 HTTP API）
         </a-checkbox>
+        <a-checkbox v-model:checked="form.singleFile" :disabled="!form.compileExe">
+          打包为单一 .exe 文件（不散落多余文件）
+        </a-checkbox>
+        <a-checkbox v-model:checked="form.hideExeSource" :disabled="!form.compileExe || !form.singleFile">
+          EXE 内嵌隐藏源码（编译为 .pyc 字节码）
+        </a-checkbox>
         <a-checkbox v-model:checked="form.bundleRuntime">
           携带独立运行环境（AST 智能裁剪，跨机离线运行）
         </a-checkbox>
@@ -239,7 +252,7 @@ async function handleExport() {
         :type="resultWarning ? 'warning' : 'success'"
         show-icon
         class="mt-4"
-        :message="resultWarning ? '已生成独立打包工程' : (resultMode === 'share_archive' ? '分享包导出完成' : (resultMode === 'prebuilt_host_reuse' ? '导出完成（预编译宿主极速封装 + 内置 HTTP API）' : '导出完成'))"
+        :message="resultWarning ? '已生成独立打包工程' : (resultMode === 'share_archive' ? '分享包导出完成' : (resultMode === 'single_file_pe_overlay' ? '导出完成（单文件独立 EXE，双击即用）' : (resultMode === 'prebuilt_host_reuse' ? '导出完成（预编译宿主极速封装 + 内置 HTTP API）' : '导出完成')))"
         :description="resultWarning ? `${resultWarning} 输出路径：${resultPath}` : `输出路径：${resultPath}`"
       />
     </a-form>

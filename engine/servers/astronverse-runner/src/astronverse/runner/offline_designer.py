@@ -105,6 +105,8 @@ class OfflinePackageExeRequest(BaseModel):
     updateUrl: str = ""
     includeBrowser: bool | None = None
     bundleRuntime: bool = False
+    singleFile: bool = True
+    hideSource: bool = False
 
 
 class OfflineDesignerStore:
@@ -2762,9 +2764,12 @@ def create_offline_designer_router(
         safe_name = re.sub(r"[\\/:*?\"<>|]+", "_", (req.appName or proj["name"] or robot_id).strip()) or robot_id
         if req.outputDir and req.outputDir.strip():
             base_out = Path(req.outputDir.strip()).expanduser().resolve()
-            out_dir = base_out if base_out.name == safe_name else (base_out / safe_name)
+            if req.singleFile:
+                out_dir = base_out
+            else:
+                out_dir = base_out if base_out.name == safe_name else (base_out / safe_name)
         else:
-            out_dir = root_dir / "packages" / safe_name
+            out_dir = (root_dir / "packages") if req.singleFile else (root_dir / "packages" / safe_name)
         try:
             result = build_standalone_exe_bundle(
                 flow_dir=flow_dir,
@@ -2780,6 +2785,8 @@ def create_offline_designer_router(
                 update_url=req.updateUrl,
                 include_browser=req.includeBrowser,
                 bundle_runtime=req.bundleRuntime,
+                single_file=req.singleFile,
+                hide_source=req.hideSource,
             )
             return {"code": "0000", "ok": True, "data": result, "package": result}
         except (RuntimeError, ValueError, FileNotFoundError, PermissionError, OSError) as exc:

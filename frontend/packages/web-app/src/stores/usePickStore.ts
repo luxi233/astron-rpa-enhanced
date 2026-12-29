@@ -247,6 +247,69 @@ export const usePickStore = defineStore('pickStore', () => {
       callback && callback()
     })
   }
+  // 独立锚点拾取（最小化窗口框选锚点元素，后端校验合法性与唯一性后返回锚点绑定信息）
+  const pickAnchor = (
+    targetElement: any,
+    callback?: (params: { success: boolean, anchor?: Record<string, any> | null, reason?: string }) => void,
+  ) => {
+    isPicking.value = true
+    let settled = false
+    const done = (payload: { success: boolean, anchor?: Record<string, any> | null, reason?: string }) => {
+      if (settled)
+        return
+      settled = true
+      finishPick()
+      callback?.(payload)
+    }
+
+    RpaPicker.create(() => {
+      pickerType.value = 'ELEMENT'
+      setTimeout(() => {
+        const sendParams: PickParams = {
+          pick_sign: 'START',
+          pick_type: 'ELEMENT',
+          data: '',
+          ext_data: {
+            global: variableStore.globalVariableList,
+            anchor_target: targetElement,
+          },
+        }
+        RpaPicker.send(sendParams)
+        windowManager.minimizeWindow()
+      }, 500)
+    })
+
+    RpaPicker.bindMessage((res) => {
+      const { key, data, err_msg } = res || {}
+      if (key === 'success' && data) {
+        try {
+          const dataObj = JSON.parse(data)
+          done({ success: true, anchor: dataObj?.anchor || dataObj })
+        }
+        catch {
+          message.error('锚点数据解析失败，请重试')
+          done({ success: false, anchor: null, reason: 'parse_error' })
+        }
+      }
+      else if (key === 'error') {
+        const errorMsg = err_msg || data || '所选元素不能作为锚点'
+        message.error(errorMsg)
+        done({ success: false, anchor: null, reason: errorMsg })
+      }
+      else if (key === 'cancel') {
+        done({ success: false, anchor: null, reason: 'cancel' })
+      }
+    })
+
+    RpaPicker.bindClose(() => {
+      done({ success: false, anchor: null, reason: 'closed' })
+    })
+
+    RpaPicker.bindError(() => {
+      message.error(t('rpaPickerUnavailable'))
+      done({ success: false, anchor: null, reason: 'unavailable' })
+    })
+  }
   // 新建拾取
   const newPick = (type: string, callback?: () => void) => {
     startPick(type, '', (res) => {
@@ -294,6 +357,7 @@ export const usePickStore = defineStore('pickStore', () => {
     startCheck,
     repick,
     similarPick,
+    pickAnchor,
     newPick,
     groupPick,
     setDataPicking,

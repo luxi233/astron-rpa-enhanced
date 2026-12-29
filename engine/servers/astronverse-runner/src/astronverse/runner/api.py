@@ -349,6 +349,8 @@ class PackageFlowRequest(BaseModel):
     update_url: str = ""
     include_browser: bool | None = None
     bundle_runtime: bool = False
+    single_file: bool = True
+    hide_source: bool = False
     token: str | None = None
 
 
@@ -840,7 +842,7 @@ def create_local_api_router(
         try:
             result = build_standalone_exe_bundle(
                 flow_dir=flow_dir,
-                output_dir=dist_root / safe_name,
+                output_dir=dist_root if req.single_file else (dist_root / safe_name),
                 app_name=safe_name,
                 port=req.port,
                 compile_exe=req.compile_exe,
@@ -851,6 +853,8 @@ def create_local_api_router(
                 update_url=req.update_url,
                 include_browser=req.include_browser,
                 bundle_runtime=req.bundle_runtime,
+                single_file=req.single_file,
+                hide_source=req.hide_source,
             )
             return {"ok": True, "package": result}
         except RuntimeError as exc:

@@ -7,6 +7,7 @@ import {
   CloseCircleOutlined,
   CloseOutlined,
   CopyOutlined,
+  DeleteOutlined,
   ExclamationCircleOutlined,
   RedoOutlined,
   ThunderboltOutlined,
@@ -88,18 +89,20 @@ const repairBaselineNodes = ref<any[] | null>(null)
 const similarBaselineNodes = ref<any[] | null>(null)
 
 const ANCHOR_RELATION_LABELS: Record<string, string> = {
+  'left': '左侧标签',
+  'top': '上方标签',
+  'right': '右侧标签',
+  'bottom': '下方标签',
   'label-for': 'Label 关联',
   'wrapping-label': '包裹 Label',
   'aria-labelledby': 'ARIA 标签',
   'table-header': '表格列头',
-  'left': '左侧标签',
-  'top': '上方标签',
 }
 
 const selectorHealth = computed(() =>
   evaluateSelectorHealth(
     nodeSourceData.value,
-    Boolean(anchorInfo.value && anchorEnabled.value && String(anchorInfo.value.text || '').trim()),
+    Boolean(anchorInfo.value && anchorEnabled.value && (String(anchorInfo.value.text || '').trim() || anchorInfo.value.selector)),
   ),
 )
 
@@ -109,10 +112,39 @@ function handleAddManualAnchor() {
   anchorInfo.value = {
     text: '',
     relation: 'left',
+    captured: false,
     ...(detailElementData.value.type === 'web' ? { targetTag } : { target_tag: targetTag }),
   }
   anchorEnabled.value = true
 }
+
+function handleRemoveAnchor() {
+  anchorInfo.value = null
+  anchorEnabled.value = false
+}
+
+const handlePickAnchor = throttle(
+  () => {
+    const targetElement = getLatestCurrentElementData(false)
+    singleLoading.value = 'pickAnchor'
+    usePick.pickAnchor(targetElement, (res) => {
+      singleLoading.value = ''
+      if (res.success && res.anchor) {
+        const lastNode = nodeSourceData.value[nodeSourceData.value.length - 1]
+        const targetTag = lastNode?.tag || lastNode?.value || ''
+        anchorInfo.value = {
+          ...res.anchor,
+          ...(detailElementData.value.type === 'web' ? { targetTag } : { target_tag: targetTag }),
+        }
+        anchorEnabled.value = true
+        const relLabel = ANCHOR_RELATION_LABELS[res.anchor.relation] || res.anchor.relation || '相对位置'
+        message.success(`锚点捕获成功：「${res.anchor.text || '静态锚点'}」（${relLabel}）`)
+      }
+    })
+  },
+  1200,
+  { leading: true, trailing: false },
+)
 
 const liveSelectorPreview = computed(() => {
   const checkedNodes = (nodeSourceData.value || []).filter((n: any) => n && n.checked)
@@ -204,8 +236,17 @@ function getLatestCurrentElementData(isSave: boolean) {
       checkType: formOption.value.editXPathType,
       matchTypes: formOption.value.matchTypes,
     }
-    if (anchorInfo.value && anchorEnabled.value && String(anchorInfo.value.text || '').trim()) {
-      elementPathData.anchor = { ...toRaw(anchorInfo.value), text: String(anchorInfo.value.text).trim() }
+    const hasValidAnchor = Boolean(
+      anchorInfo.value
+      && anchorEnabled.value
+      && (String(anchorInfo.value.text || '').trim() || anchorInfo.value.selector),
+    )
+    if (hasValidAnchor && anchorInfo.value) {
+      const rawAnchorCopy: Record<string, any> = { ...toRaw(anchorInfo.value), text: String(anchorInfo.value.text || '').trim() }
+      if (isSave && rawAnchorCopy.imageUrl && isBase64Image(rawAnchorCopy.imageUrl)) {
+        delete rawAnchorCopy.imageUrl
+      }
+      elementPathData.anchor = rawAnchorCopy
     }
     else {
       delete elementPathData.anchor
@@ -246,8 +287,17 @@ function getLatestCurrentElementData(isSave: boolean) {
       img,
       path: elementPathData,
     }
-    if (anchorInfo.value && anchorEnabled.value && String(anchorInfo.value.text || '').trim()) {
-      elementData.anchor = { ...toRaw(anchorInfo.value), text: String(anchorInfo.value.text).trim() }
+    const hasValidUiaAnchor = Boolean(
+      anchorInfo.value
+      && anchorEnabled.value
+      && (String(anchorInfo.value.text || '').trim() || anchorInfo.value.selector),
+    )
+    if (hasValidUiaAnchor && anchorInfo.value) {
+      const rawAnchorCopy: Record<string, any> = { ...toRaw(anchorInfo.value), text: String(anchorInfo.value.text || '').trim() }
+      if (isSave && rawAnchorCopy.imageUrl && isBase64Image(rawAnchorCopy.imageUrl)) {
+        delete rawAnchorCopy.imageUrl
+      }
+      elementData.anchor = rawAnchorCopy
     }
     else {
       delete elementData.anchor
@@ -703,13 +753,13 @@ watch(
           </a-tooltip>
           <template v-if="anchorInfo">
             <AimOutlined class="mr-1" style="color: #4E68F6" />
-            <span class="anchor-bar__title">锚点</span>
+            <span class="anchor-bar__title">{{ anchorInfo.captured ? '已捕获锚点' : '静态锚点' }}</span>
             <a-select
               v-model:value="anchorInfo.relation"
               size="small"
               :disabled="!anchorEnabled"
               class="ml-1 font-size-12"
-              style="width: 96px"
+              style="width: 92px"
             >
               <a-select-option v-for="(lbl, key) in ANCHOR_RELATION_LABELS" :key="key" :value="key" class="font-size-12">
                 {{ lbl }}
@@ -721,14 +771,63 @@ watch(
               :disabled="!anchorEnabled"
               placeholder="静态锚点文本"
               class="anchor-bar__input font-size-12"
-              :maxlength="40"
+              :maxlength="60"
             />
+            <a-tag v-if="anchorInfo.dist" color="geekblue" class="font-size-12 ml-1.5 mr-0">
+              {{ Math.round(anchorInfo.dist) }}px
+            </a-tag>
           </template>
-          <a-button v-else size="small" type="link" class="font-size-12 px-1" @click="handleAddManualAnchor">
-            + 手动添加静态锚点
-          </a-button>
+          <template v-else>
+            <a-button
+              size="small"
+              type="primary"
+              ghost
+              :icon="h(AimOutlined)"
+              :loading="singleLoading === 'pickAnchor' && usePick.isPicking"
+              :disabled="usePick.isPicking || usePick.isChecking"
+              class="font-size-12 inline-flex-center"
+              @click="handlePickAnchor"
+            >
+              捕获锚点
+            </a-button>
+            <a-button
+              size="small"
+              type="link"
+              :disabled="usePick.isPicking || usePick.isChecking"
+              class="font-size-12 px-1.5"
+              @click="handleAddManualAnchor"
+            >
+              手动输入
+            </a-button>
+          </template>
         </div>
-        <a-switch v-if="anchorInfo" v-model:checked="anchorEnabled" size="small" checked-children="开" un-checked-children="关" />
+        <div v-if="anchorInfo" class="anchor-bar__actions">
+          <a-tooltip title="重新捕获锚点元素">
+            <a-button
+              size="small"
+              type="text"
+              :icon="h(AimOutlined)"
+              :loading="singleLoading === 'pickAnchor' && usePick.isPicking"
+              :disabled="usePick.isPicking || usePick.isChecking"
+              class="font-size-12 px-1"
+              @click="handlePickAnchor"
+            >
+              重捕
+            </a-button>
+          </a-tooltip>
+          <a-tooltip title="删除锚点">
+            <a-button
+              size="small"
+              type="text"
+              danger
+              :icon="h(DeleteOutlined)"
+              :disabled="usePick.isPicking || usePick.isChecking"
+              class="font-size-12 px-1"
+              @click="handleRemoveAnchor"
+            />
+          </a-tooltip>
+          <a-switch v-model:checked="anchorEnabled" size="small" checked-children="开" un-checked-children="关" />
+        </div>
       </div>
       <div v-if="formOption.editXPathType === VISUALIZATION && !isShadow && liveSelectorPreview" class="selector-preview-bar mt-2">
         <span class="selector-preview-bar__label">实时路径</span>
@@ -853,6 +952,8 @@ watch(
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
   padding: 5px 10px;
   border-radius: 4px;
   background: rgba(78, 104, 246, 0.05);
@@ -863,8 +964,17 @@ watch(
 .anchor-bar__left {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
   flex: 1;
   min-width: 0;
+}
+
+.anchor-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
 }
 
 .anchor-bar__title {
@@ -873,8 +983,8 @@ watch(
 }
 
 .anchor-bar__input {
-  width: 220px;
-  margin-left: 6px;
+  width: 170px;
+  margin-left: 4px;
 }
 
 .not-allowed {

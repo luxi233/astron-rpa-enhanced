@@ -16,8 +16,10 @@ import os
 import py_compile
 import re
 import shutil
+import struct
 import subprocess
 import sys
+import tempfile
 import time
 import zipfile
 from pathlib import Path
@@ -31,6 +33,9 @@ _BROWSER_HINTS = ("playwright", "ControlledBrowser", "BrowserSoftware", "Browser
 _PINNED_REQ_RE = re.compile(r"^\s*([A-Za-z0-9_.-]+)\s*==\s*([A-Za-z0-9_.*+-]+)")
 _HOST_EXE_NAME = "astron_flow_host.exe"
 _ASTRON_IMPORT_RE = re.compile(r"\b(?:from|import)\s+(astronverse\.[A-Za-z0-9_.]+)")
+BUNDLE_OVERLAY_MAGIC = b"ASTRON_BUNDLE_V1"
+BUNDLE_FOOTER_STRUCT = struct.Struct("<16sQQ64s")
+BUNDLE_FOOTER_SIZE = BUNDLE_FOOTER_STRUCT.size  # 96 bytes
 
 
 def find_prebuilt_host_exe() -> Path | None:
@@ -306,37 +311,122 @@ def preflight_package_check(flow_dir: Path | str) -> dict[str, Any]:
     }
 
 
-def build_standalone_exe_bundle(
-    flow_dir: Path | str,
-    output_dir: Path | str,
-    app_name: str | None = None,
-    port: int = 18080,
-    compile_exe: bool = False,
-    run_as_admin: bool = False,
-    auto_run: bool = False,
-    delay_seconds: int = 0,
-    finish_exit: bool = False,
-    close_ask: bool = False,
-    update_url: str = "",
-    include_browser: bool | None = None,
-    prebuilt_host_exe: Path | str | None = None,
-    bundle_runtime: bool = False,
-    catalog: AtomicCatalog | None = None,
+def append_pe_overlay_bundle(
+    host_exe: Path | str,
+    stage_dir: Path | str,
+    out_exe: Path | str,
+    hide_source: bool = False,
 ) -> dict[str, Any]:
-    """Generate a self-contained runnable bundle + start.ini + prebuilt host EXE (or PyInstaller spec)."""
-    preflight = preflight_package_check(flow_dir)
-    info = pack_standalone_bundle(flow_dir=flow_dir, output_dir=output_dir, catalog=catalog)
-    out_dir = Path(info["bundle_dir"])
-    exe_name = app_name or info["flow_id"]
-    bundle_browser = preflight["uses_browser"] if include_browser is None else bool(include_browser)
+    """Pack ``stage_dir`` into a ZIP payload appended to ``host_exe`` with a 96-byte ``ASTRON_BUNDLE_V1`` footer."""
+    host_path = Path(host_exe).resolve()
+    src_root = Path(stage_dir).resolve()
+    dst_exe = Path(out_exe).resolve()
+    dst_exe.parent.mkdir(parents=True, exist_ok=True)
 
-    # Standalone entrypoint supporting both prebuilt-host execution and PyInstaller frozen mode,
-    # honoring start.ini (auto_run, delay_seconds, finish_exit, port).
-    entry_script = (
+    with tempfile.NamedTemporaryFile(prefix="astron_overlay_", suffix=".zip", delete=False) as tmp_zip:
+        tmp_zip_path = Path(tmp_zip.name)
+
+    archived_count = 0
+    try:
+        with zipfile.ZipFile(tmp_zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+            for item in sorted(src_root.rglob("*")):
+                if not item.is_file():
+                    continue
+                if any(part == "__pycache__" for part in item.parts):
+                    continue
+                rel = item.relative_to(src_root)
+                rel_posix = rel.as_posix()
+                if rel_posix.endswith((".spec", "build_exe.bat")):
+                    continue
+                if len(rel.parts) == 1 and item.suffix.lower() == ".exe":
+                    continue
+                if hide_source and item.suffix == ".py" and "runtime" not in rel.parts and "builtin_browser" not in rel.parts:
+                    pyc_tmp = src_root / "__pycache__" / f"{item.stem}.overlay.pyc"
+                    pyc_tmp.parent.mkdir(parents=True, exist_ok=True)
+                    py_compile.compile(str(item), cfile=str(pyc_tmp), doraise=True)
+                    zf.writestr(rel.with_suffix(".pyc").as_posix(), pyc_tmp.read_bytes())
+                    pyc_tmp.unlink(missing_ok=True)
+                else:
+                    zf.write(item, arcname=rel_posix)
+                archived_count += 1
+
+        hasher = hashlib.sha256()
+        payload_size = tmp_zip_path.stat().st_size
+        with tmp_zip_path.open("rb") as zf_in:
+            while True:
+                chunk = zf_in.read(1024 * 1024)
+                if not chunk:
+                    break
+                hasher.update(chunk)
+        sha256_hex = hasher.hexdigest().lower()
+
+        payload_offset = host_path.stat().st_size
+        footer = BUNDLE_FOOTER_STRUCT.pack(
+            BUNDLE_OVERLAY_MAGIC,
+            payload_offset,
+            payload_size,
+            sha256_hex.encode("ascii"),
+        )
+        with dst_exe.open("wb") as out_f:
+            with host_path.open("rb") as host_f:
+                shutil.copyfileobj(host_f, out_f, length=1024 * 1024)
+            with tmp_zip_path.open("rb") as zip_f:
+                shutil.copyfileobj(zip_f, out_f, length=1024 * 1024)
+            out_f.write(footer)
+    finally:
+        tmp_zip_path.unlink(missing_ok=True)
+
+    return {
+        "exe_path": str(dst_exe),
+        "payload_offset": payload_offset,
+        "payload_size": payload_size,
+        "sha256": sha256_hex,
+        "file_count": archived_count,
+        "total_size": dst_exe.stat().st_size,
+    }
+
+
+def inspect_pe_overlay_bundle(exe_path: Path | str) -> dict[str, Any] | None:
+    """Inspect and validate a 96-byte ``ASTRON_BUNDLE_V1`` PE overlay footer on an EXE."""
+    p = Path(exe_path).resolve()
+    if not p.is_file():
+        return None
+    total_size = p.stat().st_size
+    if total_size < BUNDLE_FOOTER_SIZE:
+        return None
+    with p.open("rb") as f:
+        f.seek(total_size - BUNDLE_FOOTER_SIZE)
+        raw = f.read(BUNDLE_FOOTER_SIZE)
+    magic, offset, size, sha_bytes = BUNDLE_FOOTER_STRUCT.unpack(raw)
+    if magic != BUNDLE_OVERLAY_MAGIC:
+        return None
+    if offset == 0 or size == 0 or offset + size + BUNDLE_FOOTER_SIZE != total_size:
+        return None
+    sha_hex = sha_bytes.decode("ascii", errors="ignore").lower()
+    if len(sha_hex) != 64:
+        return None
+    return {
+        "magic": magic.decode("ascii"),
+        "payload_offset": offset,
+        "payload_size": size,
+        "sha256": sha_hex,
+        "total_size": total_size,
+    }
+
+
+def _render_entry_script(
+    exe_name: str,
+    port: int,
+    auto_run: bool,
+    delay_seconds: int,
+    finish_exit: bool,
+) -> str:
+    return (
         '"""Standalone executable entrypoint for AstronRPA bundled flow."""\n\n'
         "from __future__ import annotations\n\n"
         "import argparse\n"
         "import configparser\n"
+        "import importlib.util\n"
         "import json\n"
         "import os\n"
         "import runpy\n"
@@ -369,7 +459,8 @@ def build_standalone_exe_bundle(
         '    return str(val).strip().lower() in {"1", "true", "yes", "on"}\n\n\n'
         "def _execute_bundled_main(bundle_root: Path) -> int:\n"
         '    main_py = bundle_root / "main.py"\n'
-        "    if not main_py.is_file():\n"
+        '    main_pyc = bundle_root / "main.pyc"\n'
+        "    if not main_py.is_file() and not main_pyc.is_file():\n"
         '        print(f"[AstronRPA] 未找到流程入口文件: {main_py}", file=sys.stderr)\n'
         "        return 1\n"
         "    if str(bundle_root) not in sys.path:\n"
@@ -378,8 +469,16 @@ def build_standalone_exe_bundle(
         "    if mod_dir.is_dir() and str(mod_dir) not in sys.path:\n"
         "        sys.path.insert(0, str(mod_dir))\n"
         "    try:\n"
-        '        ns = runpy.run_path(str(main_py), run_name="__astron_bundle__")\n'
-        '        fn = ns.get("main") or ns.get("run_flow")\n'
+        "        if main_py.is_file():\n"
+        '            ns = runpy.run_path(str(main_py), run_name="__astron_bundle__")\n'
+        '            fn = ns.get("main") or ns.get("run_flow")\n'
+        "        else:\n"
+        '            spec = importlib.util.spec_from_file_location("__astron_bundle__", str(main_pyc))\n'
+        "            if spec is None or spec.loader is None:\n"
+        '                raise RuntimeError("无法加载编译后的 main.pyc")\n'
+        "            mod = importlib.util.module_from_spec(spec)\n"
+        "            spec.loader.exec_module(mod)\n"
+        '            fn = getattr(mod, "main", None) or getattr(mod, "run_flow", None)\n'
         "        if callable(fn):\n"
         "            res = fn()\n"
         "            if res is not None:\n"
@@ -466,22 +565,42 @@ def build_standalone_exe_bundle(
         'if __name__ == "__main__":\n'
         "    main()\n"
     )
-    (out_dir / "serve.py").write_text(entry_script, encoding="utf-8")
 
-    # Copy self-contained standalone_http.py & offline Chinese API help doc into exported bundle
+
+def _populate_stage_bundle(
+    stage_dir: Path,
+    info: dict[str, Any],
+    preflight: dict[str, Any],
+    exe_name: str,
+    port: int,
+    run_as_admin: bool,
+    auto_run: bool,
+    delay_seconds: int,
+    finish_exit: bool,
+    close_ask: bool,
+    update_url: str,
+    bundle_browser: bool,
+    bundle_runtime: bool,
+    emit_uac_sidecar: bool,
+) -> tuple[str, str | None]:
+    """Populate serve.py, standalone_http, start.ini, manifest, and optional runtime/browser inside ``stage_dir``."""
+    (stage_dir / "serve.py").write_text(
+        _render_entry_script(exe_name, port, auto_run, delay_seconds, finish_exit),
+        encoding="utf-8",
+    )
+
     standalone_http_src = Path(__file__).resolve().parent / "standalone_http.py"
     if standalone_http_src.is_file():
-        shutil.copy2(standalone_http_src, out_dir / "standalone_http.py")
-    (out_dir / "api_document.html").write_text(
+        shutil.copy2(standalone_http_src, stage_dir / "standalone_http.py")
+    (stage_dir / "api_document.html").write_text(
         render_standalone_api_doc_html(app_name=exe_name, default_port=int(port)),
         encoding="utf-8",
     )
-    (out_dir / "requirements.lock").write_text(
+    (stage_dir / "requirements.lock").write_text(
         build_locked_requirements(preflight.get("third_party_packages") or []),
         encoding="utf-8",
     )
 
-    # Write launcher start.ini and package_manifest.json (aligned with standalone EXE startup config)
     runtime_dir_val = "runtime" if bundle_runtime else ""
     start_ini_lines = [
         "[app]",
@@ -498,11 +617,10 @@ def build_standalone_exe_bundle(
         f"runtime_dir={runtime_dir_val}",
         f"python_exe={'' if bundle_runtime else sys.executable}",
     ]
-    start_ini = "\n".join(start_ini_lines) + "\n"
-    (out_dir / "start.ini").write_text(start_ini, encoding="utf-8")
+    (stage_dir / "start.ini").write_text("\n".join(start_ini_lines) + "\n", encoding="utf-8")
 
     uac_manifest_path = ""
-    if run_as_admin:
+    if run_as_admin and emit_uac_sidecar:
         uac_xml = (
             '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
             '<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">\n'
@@ -515,7 +633,7 @@ def build_standalone_exe_bundle(
             "  </trustInfo>\n"
             "</assembly>\n"
         )
-        mpath = out_dir / f"{exe_name}.exe.manifest"
+        mpath = stage_dir / f"{exe_name}.exe.manifest"
         mpath.write_text(uac_xml, encoding="utf-8")
         uac_manifest_path = str(mpath)
 
@@ -534,81 +652,64 @@ def build_standalone_exe_bundle(
         "update_url": update_url.strip(),
         "preflight": preflight,
     }
-    (out_dir / "package_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-
-    uac_flag = "True" if run_as_admin else "False"
-    data_entries = [
-        ("meta.json", "."),
-        ("main.py", "."),
-        ("standalone_http.py", "."),
-        ("api_document.html", "."),
-        ("requirements.txt", "."),
-        ("start.ini", "."),
-        ("package_manifest.json", "."),
-    ]
-    for opt_name in ("project_meta.json", "processes.json", "flow.json"):
-        if (out_dir / opt_name).is_file():
-            data_entries.append((opt_name, "."))
-    if (out_dir / "modules").is_dir():
-        data_entries.append(("modules", "modules"))
-    hidden_imports = _detect_hidden_imports(out_dir)
-    spec_text = (
-        "# -*- mode: python ; coding: utf-8 -*-\n"
-        "block_cipher = None\n\n"
-        "a = Analysis(\n"
-        "    ['serve.py'],\n"
-        "    pathex=['.'],\n"
-        "    binaries=[],\n"
-        f"    datas={data_entries!r},\n"
-        f"    hiddenimports={hidden_imports!r},\n"
-        "    hookspath=[],\n"
-        "    runtime_hooks=[],\n"
-        "    excludes=[],\n"
-        "    cipher=block_cipher,\n"
-        ")\n"
-        "pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)\n"
-        "exe = EXE(\n"
-        "    pyz,\n"
-        "    a.scripts,\n"
-        "    [],\n"
-        "    exclude_binaries=True,\n"
-        f"    name={exe_name!r},\n"
-        "    debug=False,\n"
-        "    strip=False,\n"
-        "    upx=False,\n"
-        "    console=True,\n"
-        f"    uac_admin={uac_flag},\n"
-        ")\n"
-        "coll = COLLECT(\n"
-        "    exe,\n"
-        "    a.binaries,\n"
-        "    a.zipfiles,\n"
-        "    a.datas,\n"
-        "    strip=False,\n"
-        "    upx=False,\n"
-        f"    name={exe_name!r},\n"
-        ")\n"
+    (stage_dir / "package_manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2),
+        encoding="utf-8",
     )
-    spec_path = out_dir / f"{exe_name}.spec"
-    spec_path.write_text(spec_text, encoding="utf-8")
 
-    build_bat = (
-        "@echo off\r\n"
-        "setlocal\r\n"
-        "python -m pip install -r requirements.txt pyinstaller\r\n"
-        f'python -m PyInstaller --clean --noconfirm "{exe_name}.spec"\r\n'
-        f"echo Built standalone executable in dist\\{exe_name}\\{exe_name}.exe\r\n"
-    )
-    (out_dir / "build_exe.bat").write_text(build_bat, encoding="utf-8")
-
-    compiled = False
-    compiled_output: str | None = None
-    packaging_mode = "pyinstaller_project"
-    warning_msg: str | None = None
     runtime_bundled_dir: str | None = None
+    if bundle_runtime:
+        used_subpkgs = _detect_used_astron_subpkgs(stage_dir)
+        prunable_tp = compute_prunable_third_party_dirs(
+            used_subpkgs,
+            preflight.get("third_party_packages") or [],
+        )
+        runtime_bundled_dir = str(
+            _copy_portable_runtime(
+                stage_dir,
+                keep_astron_subpkgs=used_subpkgs,
+                prune_third_party_prefixes=prunable_tp,
+            )
+        )
+        if bundle_browser:
+            try:
+                from astronverse.browser.core.cdp_backend import find_builtin_chromium_exe
 
-    # Resolve prebuilt native host EXE: explicit parameter takes precedence; otherwise auto-discover
-    # when compile_exe=True (Lanyin-style instant host reuse, zero PyInstaller required on user PC).
+                builtin_chrome = find_builtin_chromium_exe()
+                if builtin_chrome:
+                    browser_src = Path(builtin_chrome).resolve().parent
+                    browser_dst = stage_dir / "builtin_browser"
+                    if browser_dst.exists():
+                        shutil.rmtree(browser_dst)
+                    shutil.copytree(browser_src, browser_dst, dirs_exist_ok=True)
+            except Exception:
+                pass
+    return uac_manifest_path, runtime_bundled_dir
+
+
+def build_standalone_exe_bundle(
+    flow_dir: Path | str,
+    output_dir: Path | str,
+    app_name: str | None = None,
+    port: int = 18080,
+    compile_exe: bool = False,
+    run_as_admin: bool = False,
+    auto_run: bool = False,
+    delay_seconds: int = 0,
+    finish_exit: bool = False,
+    close_ask: bool = False,
+    update_url: str = "",
+    include_browser: bool | None = None,
+    prebuilt_host_exe: Path | str | None = None,
+    bundle_runtime: bool = False,
+    single_file: bool = True,
+    hide_source: bool = False,
+    catalog: AtomicCatalog | None = None,
+) -> dict[str, Any]:
+    """Generate a standalone EXE (single-file PE overlay by default) or runnable bundle."""
+    preflight = preflight_package_check(flow_dir)
+    bundle_browser = preflight["uses_browser"] if include_browser is None else bool(include_browser)
+
     resolved_host: Path | None = None
     if prebuilt_host_exe is not None:
         resolved_host = Path(prebuilt_host_exe).resolve()
@@ -617,59 +718,187 @@ def build_standalone_exe_bundle(
     elif compile_exe:
         resolved_host = find_prebuilt_host_exe()
 
+    # ── Fast Path 1: Single-File PE Overlay EXE (one clean <AppName>.exe) ──
+    if resolved_host is not None and single_file:
+        with tempfile.TemporaryDirectory(prefix="astron_exe_stage_") as tmp_dir:
+            stage_dir = Path(tmp_dir)
+            info = pack_standalone_bundle(flow_dir=flow_dir, output_dir=stage_dir, catalog=catalog)
+            exe_name = app_name or info["flow_id"]
+            _populate_stage_bundle(
+                stage_dir=stage_dir,
+                info=info,
+                preflight=preflight,
+                exe_name=exe_name,
+                port=port,
+                run_as_admin=run_as_admin,
+                auto_run=auto_run,
+                delay_seconds=delay_seconds,
+                finish_exit=finish_exit,
+                close_ask=close_ask,
+                update_url=update_url,
+                bundle_browser=bundle_browser,
+                bundle_runtime=bundle_runtime,
+                emit_uac_sidecar=False,
+            )
+            generate_package_sigstore(stage_dir)
+
+            out_path = Path(output_dir).expanduser().resolve()
+            if out_path.suffix.lower() == ".exe":
+                host_dst = out_path
+                host_dst.parent.mkdir(parents=True, exist_ok=True)
+            else:
+                out_path.mkdir(parents=True, exist_ok=True)
+                host_dst = out_path / f"{exe_name}.exe"
+
+            overlay_info = append_pe_overlay_bundle(
+                host_exe=resolved_host,
+                stage_dir=stage_dir,
+                out_exe=host_dst,
+                hide_source=hide_source,
+            )
+
+        return {
+            **info,
+            "bundle_dir": str(host_dst.parent),
+            "files": [host_dst.name],
+            "exe_name": exe_name,
+            "exe_path": str(host_dst),
+            "packaging_mode": "single_file_pe_overlay",
+            "single_file": True,
+            "hide_source": bool(hide_source),
+            "overlay_sha256": overlay_info["sha256"],
+            "overlay_size": overlay_info["payload_size"],
+            "overlay_file_count": overlay_info["file_count"],
+            "include_browser": bundle_browser,
+            "bundle_runtime": bool(bundle_runtime),
+            "runtime_dir": None,
+            "compiled": True,
+            "compiled_output": str(host_dst),
+            "warning": None,
+        }
+
+    # ── Path 2: Directory bundle (prebuilt host folder or PyInstaller fallback) ──
+    info = pack_standalone_bundle(flow_dir=flow_dir, output_dir=output_dir, catalog=catalog)
+    out_dir = Path(info["bundle_dir"])
+    exe_name = app_name or info["flow_id"]
+    _, runtime_bundled_dir = _populate_stage_bundle(
+        stage_dir=out_dir,
+        info=info,
+        preflight=preflight,
+        exe_name=exe_name,
+        port=port,
+        run_as_admin=run_as_admin,
+        auto_run=auto_run,
+        delay_seconds=delay_seconds,
+        finish_exit=finish_exit,
+        close_ask=close_ask,
+        update_url=update_url,
+        bundle_browser=bundle_browser,
+        bundle_runtime=bundle_runtime,
+        emit_uac_sidecar=True,
+    )
+
+    compiled = False
+    compiled_output: str | None = None
+    packaging_mode = "pyinstaller_project"
+    warning_msg: str | None = None
+    spec_path: Path | None = None
+    build_bat_path: Path | None = None
+
     if resolved_host is not None:
         host_dst = out_dir / f"{exe_name}.exe"
         shutil.copy2(resolved_host, host_dst)
-        if bundle_runtime:
-            used_subpkgs = _detect_used_astron_subpkgs(out_dir)
-            prunable_tp = compute_prunable_third_party_dirs(
-                used_subpkgs,
-                preflight.get("third_party_packages") or [],
-            )
-            runtime_bundled_dir = str(
-                _copy_portable_runtime(
-                    out_dir,
-                    keep_astron_subpkgs=used_subpkgs,
-                    prune_third_party_prefixes=prunable_tp,
-                )
-            )
-            if bundle_browser:
-                try:
-                    from astronverse.browser.core.cdp_backend import find_builtin_chromium_exe
-
-                    builtin_chrome = find_builtin_chromium_exe()
-                    if builtin_chrome:
-                        browser_src = Path(builtin_chrome).resolve().parent
-                        browser_dst = out_dir / "builtin_browser"
-                        if browser_dst.exists():
-                            shutil.rmtree(browser_dst)
-                        shutil.copytree(browser_src, browser_dst, dirs_exist_ok=True)
-                except Exception:
-                    pass
         compiled = True
         compiled_output = str(host_dst)
         packaging_mode = "prebuilt_host_reuse"
-    elif compile_exe:
-        has_mod = importlib.util.find_spec("PyInstaller") is not None
-        pyinstaller_bin = shutil.which("pyinstaller")
-        if not has_mod and pyinstaller_bin is None:
-            warning_msg = (
-                "未检测到预编译宿主程序 astron_flow_host.exe 或 PyInstaller，已生成完整独立打包工程与 build_exe.bat；"
-                "在正式 Windows 安装包内会自动启用极速宿主封装，无需安装 PyInstaller。"
-            )
-        else:
-            cmd = (
-                [sys.executable, "-m", "PyInstaller", "--clean", "--noconfirm", str(spec_path)]
-                if has_mod
-                else [pyinstaller_bin, "--clean", "--noconfirm", str(spec_path)]
-            )
-            proc = subprocess.run(cmd, cwd=str(out_dir), capture_output=True, text=True)
-            if proc.returncode != 0:
-                err_tail = (proc.stderr or proc.stdout or "").strip()[-600:]
-                raise RuntimeError(f"PyInstaller 编译失败（退出码 {proc.returncode}）: {err_tail}")
-            compiled = True
-            compiled_output = str(out_dir / "dist" / exe_name)
-            packaging_mode = "pyinstaller_compiled"
+    else:
+        uac_flag = "True" if run_as_admin else "False"
+        data_entries = [
+            ("meta.json", "."),
+            ("main.py", "."),
+            ("standalone_http.py", "."),
+            ("api_document.html", "."),
+            ("requirements.txt", "."),
+            ("start.ini", "."),
+            ("package_manifest.json", "."),
+        ]
+        for opt_name in ("project_meta.json", "processes.json", "flow.json"):
+            if (out_dir / opt_name).is_file():
+                data_entries.append((opt_name, "."))
+        if (out_dir / "modules").is_dir():
+            data_entries.append(("modules", "modules"))
+        hidden_imports = _detect_hidden_imports(out_dir)
+        spec_text = (
+            "# -*- mode: python ; coding: utf-8 -*-\n"
+            "block_cipher = None\n\n"
+            "a = Analysis(\n"
+            "    ['serve.py'],\n"
+            "    pathex=['.'],\n"
+            "    binaries=[],\n"
+            f"    datas={data_entries!r},\n"
+            f"    hiddenimports={hidden_imports!r},\n"
+            "    hookspath=[],\n"
+            "    runtime_hooks=[],\n"
+            "    excludes=[],\n"
+            "    cipher=block_cipher,\n"
+            ")\n"
+            "pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)\n"
+            "exe = EXE(\n"
+            "    pyz,\n"
+            "    a.scripts,\n"
+            "    [],\n"
+            "    exclude_binaries=True,\n"
+            f"    name={exe_name!r},\n"
+            "    debug=False,\n"
+            "    strip=False,\n"
+            "    upx=False,\n"
+            "    console=True,\n"
+            f"    uac_admin={uac_flag},\n"
+            ")\n"
+            "coll = COLLECT(\n"
+            "    exe,\n"
+            "    a.binaries,\n"
+            "    a.zipfiles,\n"
+            "    a.datas,\n"
+            "    strip=False,\n"
+            "    upx=False,\n"
+            f"    name={exe_name!r},\n"
+            ")\n"
+        )
+        spec_path = out_dir / f"{exe_name}.spec"
+        spec_path.write_text(spec_text, encoding="utf-8")
+
+        build_bat = (
+            "@echo off\r\n"
+            "setlocal\r\n"
+            "python -m pip install -r requirements.txt pyinstaller\r\n"
+            f'python -m PyInstaller --clean --noconfirm "{exe_name}.spec"\r\n'
+            f"echo Built standalone executable in dist\\{exe_name}\\{exe_name}.exe\r\n"
+        )
+        build_bat_path = out_dir / "build_exe.bat"
+        build_bat_path.write_text(build_bat, encoding="utf-8")
+
+        if compile_exe:
+            has_mod = importlib.util.find_spec("PyInstaller") is not None
+            pyinstaller_bin = shutil.which("pyinstaller")
+            if not has_mod and pyinstaller_bin is None:
+                warning_msg = (
+                    "未检测到预编译宿主程序 astron_flow_host.exe 或 PyInstaller，已生成完整独立打包工程与 build_exe.bat；"
+                    "在正式 Windows 安装包内会自动启用单文件宿主封装，无需安装 PyInstaller。"
+                )
+            else:
+                cmd = (
+                    [sys.executable, "-m", "PyInstaller", "--clean", "--noconfirm", str(spec_path)]
+                    if has_mod
+                    else [pyinstaller_bin, "--clean", "--noconfirm", str(spec_path)]
+                )
+                proc = subprocess.run(cmd, cwd=str(out_dir), capture_output=True, text=True)
+                if proc.returncode != 0:
+                    err_tail = (proc.stderr or proc.stdout or "").strip()[-600:]
+                    raise RuntimeError(f"PyInstaller 编译失败（退出码 {proc.returncode}）: {err_tail}")
+                compiled = True
+                compiled_output = str(out_dir / "dist" / exe_name)
+                packaging_mode = "pyinstaller_compiled"
 
     sigstore_info = generate_package_sigstore(out_dir)
 
@@ -677,12 +906,15 @@ def build_standalone_exe_bundle(
         **info,
         "files": sorted(p.name for p in out_dir.iterdir() if p.is_file()),
         "exe_name": exe_name,
+        "exe_path": compiled_output,
         "packaging_mode": packaging_mode,
+        "single_file": False,
+        "hide_source": bool(hide_source),
         "start_ini": str(out_dir / "start.ini"),
         "manifest_file": str(out_dir / "package_manifest.json"),
         "sigstore_file": sigstore_info["sigstore_path"],
-        "spec_file": str(spec_path),
-        "build_script": str(out_dir / "build_exe.bat"),
+        "spec_file": str(spec_path) if spec_path else None,
+        "build_script": str(build_bat_path) if build_bat_path else None,
         "include_browser": bundle_browser,
         "bundle_runtime": bool(bundle_runtime),
         "runtime_dir": runtime_bundled_dir,

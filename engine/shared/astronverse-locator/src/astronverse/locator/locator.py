@@ -120,6 +120,55 @@ class LocatorManager:
         """清空运行期自愈缓存"""
         self._healed_cache.clear()
 
+    def _disambiguate_with_anchor(
+        self,
+        element: dict,
+        result: Union[list[ILocator], ILocator, None],
+        picker_type: str,
+        **kwargs,
+    ) -> Union[list[ILocator], ILocator, None]:
+        """当单元素定位命中多个候选时，使用绑定的静态锚点进行实时几何消歧。"""
+        if not isinstance(result, list) or len(result) <= 1:
+            return result
+        if str(picker_type or "").upper() in ("SIMILAR", "BATCH"):
+            return result
+
+        anchor_meta = element.get("anchor")
+        if not isinstance(anchor_meta, dict) and isinstance(element.get("path"), dict):
+            anchor_meta = element["path"].get("anchor")
+        if not isinstance(anchor_meta, dict):
+            return result
+
+        anchor_selector = anchor_meta.get("selector")
+        if not isinstance(anchor_selector, dict):
+            return result
+
+        try:
+            from astronverse.locator.core.anchor_engine import disambiguate_by_anchor, parse_rect
+
+            anchor_res = self.locator(
+                anchor_selector,
+                enable_self_healing=False,
+                use_healed_cache=False,
+                **kwargs,
+            )
+            anchor_item = anchor_res[0] if isinstance(anchor_res, list) and anchor_res else anchor_res
+            if anchor_item is None:
+                return result
+            rect_fn = getattr(anchor_item, "rect", None)
+            anchor_rect = parse_rect(rect_fn() if callable(rect_fn) else getattr(anchor_item, "rect", None))
+            if anchor_rect is None:
+                return result
+            best = disambiguate_by_anchor(result, anchor_rect, anchor_meta)
+            if best is not None:
+                logger.info(
+                    f"[Anchor] 锚点「{anchor_meta.get('text', '')}」几何消歧成功：{len(result)} 个候选 -> 1 个最优匹配"
+                )
+                return best
+        except Exception as anchor_exc:
+            logger.warning(f"[Anchor] 运行期锚点消歧异常，回退原始候选: {anchor_exc}")
+        return result
+
     @staticmethod
     def parse_element_json(element_string):
         """
@@ -182,7 +231,7 @@ class LocatorManager:
                         continue
                     cached_result = callback_func(ele=cached_ele, picker_type=picker_type, **kwargs)
                     if cached_result is not None:
-                        return cached_result
+                        return self._disambiguate_with_anchor(element, cached_result, picker_type, **kwargs)
                 except Exception as cache_exc:
                     logger.debug(f"[Self-Healing] Cached selector miss: {cache_exc}")
             # 缓存失效则自动淘汰，回退主定位流程
@@ -196,7 +245,7 @@ class LocatorManager:
                     continue
                 result = callback_func(ele=element, picker_type=picker_type, **kwargs)
                 if result is not None:
-                    return result
+                    return self._disambiguate_with_anchor(element, result, picker_type, **kwargs)
             except Exception as exception:
                 last_error = exception
                 logger.error(f"Strategy run error: {exception} {traceback.format_exc()}")
