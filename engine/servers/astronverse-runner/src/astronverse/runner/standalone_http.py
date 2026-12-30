@@ -16,6 +16,8 @@ import base64
 import datetime
 import email.parser
 import email.policy
+import html
+import importlib.util
 import json
 import os
 import queue
@@ -25,6 +27,7 @@ import shutil
 import sys
 import tempfile
 import threading
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 from http import HTTPStatus
@@ -83,9 +86,26 @@ class StandaloneRunRecord:
     runtime: str = field(default_factory=_now_str)
     endtime: str = ""
     extracted_params: dict[str, Any] = field(default_factory=dict)
+    current_step: str = ""
+    step_index: int = 0
+    total_steps: int = 0
+    logs: list[dict[str, Any]] = field(default_factory=list)
     done_event: threading.Event = field(default_factory=threading.Event)
     pause_event: threading.Event = field(default_factory=lambda: _set_event())
     stop_event: threading.Event = field(default_factory=threading.Event)
+
+    def append_log(self, level: str, msg: str, step: str | None = None, atomic: str | None = None) -> None:
+        self.logs.append(
+            {
+                "time": _now_str(),
+                "level": str(level or "INFO").upper(),
+                "msg": str(msg or ""),
+                "step": str(step or ""),
+                "atomic": str(atomic or ""),
+            }
+        )
+        if len(self.logs) > 500:
+            del self.logs[: len(self.logs) - 500]
 
     def to_status_dict(self) -> dict[str, Any]:
         return {
@@ -96,6 +116,9 @@ class StandaloneRunRecord:
             "runtime": self.runtime,
             "endtime": self.endtime,
             "error": self.error,
+            "current_step": self.current_step,
+            "step_index": self.step_index,
+            "total_steps": self.total_steps,
             "trigger": "API接口触发",
         }
 
@@ -235,6 +258,7 @@ class StandaloneExecutionService:
 
     def _run_worker(self, rec: StandaloneRunRecord) -> None:
         main_py = self.bundle_root / "main.py"
+        main_pyc = self.bundle_root / "main.pyc"
         temp_profile: str | None = None
         prev_env: dict[str, str | None] = {}
         watchdog: threading.Timer | None = None
@@ -249,8 +273,10 @@ class StandaloneExecutionService:
             watchdog.daemon = True
             watchdog.start()
         try:
-            if not main_py.is_file():
+            if not main_py.is_file() and not main_pyc.is_file():
                 raise FileNotFoundError(f"未找到流程入口文件: {main_py}")
+
+            rec.append_log("INFO", f"正在启动应用「{self.app_name}」(运行标识: {rec.identify})")
 
             if str(self.bundle_root) not in sys.path:
                 sys.path.insert(0, str(self.bundle_root))
@@ -271,30 +297,63 @@ class StandaloneExecutionService:
                 prev_env[k] = os.environ.get(k)
                 os.environ[k] = v
 
+            def _log_hook(level: str, msg: str, step: str | None = None, atomic: str | None = None) -> None:
+                rec.append_log(level, msg, step=step, atomic=atomic)
+
+            def _step_hook(step_id: str, step_title: str, idx: int = 0, total: int = 0) -> None:
+                rec.current_step = str(step_title or step_id)
+                if idx > 0:
+                    rec.step_index = int(idx)
+                if total > 0:
+                    rec.total_steps = int(total)
+
             init_globals = dict(rec.init_params)
             init_globals["_astron_stop_event"] = rec.stop_event
             init_globals["_astron_pause_event"] = rec.pause_event
             init_globals["_astron_init_params"] = dict(rec.init_params)
+            init_globals["_astron_log_hook"] = _log_hook
 
-            ns = runpy.run_path(str(main_py), init_globals=init_globals, run_name="__astron_bundle__")
-            fn = ns.get("main") or ns.get("run_flow")
+            if main_py.is_file():
+                ns = runpy.run_path(str(main_py), init_globals=init_globals, run_name="__astron_bundle__")
+                fn = ns.get("run_flow") or ns.get("main")
+            else:
+                spec = importlib.util.spec_from_file_location("__astron_bundle__", str(main_pyc))
+                if spec is None or spec.loader is None:
+                    raise RuntimeError("无法加载编译后的 main.pyc")
+                mod = importlib.util.module_from_spec(spec)
+                for k, v in init_globals.items():
+                    setattr(mod, k, v)
+                spec.loader.exec_module(mod)
+                ns = vars(mod)
+                fn = getattr(mod, "run_flow", None) or getattr(mod, "main", None)
+
             ret_val = None
             if callable(fn):
                 try:
-                    ret_val = fn(rec.init_params)
+                    ret_val = fn(rec.init_params, step_hook=_step_hook)
                 except TypeError:
-                    ret_val = fn()
+                    try:
+                        ret_val = fn(rec.init_params)
+                    except TypeError:
+                        ret_val = fn()
 
             if timed_out.is_set():
                 rec.status_code = 3
                 rec.run_result = "执行超时自动停止"
                 rec.error = f"Execution exceeded timeout ({rec.timeout_seconds}s)"
+                rec.append_log("ERROR", rec.error)
             elif rec.stop_event.is_set():
                 rec.status_code = 3
                 rec.run_result = "已停止"
+                rec.append_log("WARN", "流程已停止")
             else:
                 rec.status_code = 1
                 rec.run_result = "成功"
+                if isinstance(ret_val, dict) and isinstance(ret_val.get("executed_steps"), list):
+                    cnt = len(ret_val["executed_steps"])
+                    rec.append_log("SUCCESS", f"运行成功（已执行 {cnt} 个步骤）")
+                else:
+                    rec.append_log("SUCCESS", "运行成功")
 
             # Extract requested retparam keys from return dict or module globals
             merged_scope: dict[str, Any] = dict(ns)
@@ -309,6 +368,7 @@ class StandaloneExecutionService:
             rec.status_code = 2
             rec.run_result = "失败"
             rec.error = str(exc)
+            rec.append_log("ERROR", f"执行异常: {exc}")
         finally:
             if watchdog is not None:
                 watchdog.cancel()
@@ -345,6 +405,87 @@ class StandaloneExecutionService:
                 pass
         except Exception:
             pass
+
+    def get_app_info(self) -> dict[str, Any]:
+        meta: dict[str, Any] = {}
+        for mf in ("project_meta.json", "meta.json"):
+            p = self.bundle_root / mf
+            if p.is_file():
+                try:
+                    data = json.loads(p.read_text(encoding="utf-8"))
+                    if isinstance(data, dict):
+                        meta.update(data)
+                except Exception:
+                    pass
+        step_count = 0
+        procs_file = self.bundle_root / "processes.json"
+        if procs_file.is_file():
+            try:
+                procs = json.loads(procs_file.read_text(encoding="utf-8"))
+                if isinstance(procs, list):
+                    for pr in procs:
+                        step_count += sum(
+                            1 for n in (pr.get("nodes") or []) if isinstance(n, dict) and not n.get("disabled")
+                        )
+            except Exception:
+                pass
+        flow_file = self.bundle_root / "flow.json"
+        params: list[dict[str, Any]] = []
+        for p in meta.get("params") or []:
+            if isinstance(p, dict):
+                name = str(p.get("varName") or p.get("name") or "").strip()
+                if name:
+                    params.append(
+                        {
+                            "name": name,
+                            "type": str(p.get("varType") or p.get("type") or "Str"),
+                            "default": p.get("varValue", p.get("defaultValue", "")),
+                            "desc": str(p.get("varDescribe") or p.get("description") or ""),
+                        }
+                    )
+        if not params and flow_file.is_file():
+            try:
+                fdata = json.loads(flow_file.read_text(encoding="utf-8"))
+                step_count = step_count or len(fdata.get("steps") or [])
+                for v in fdata.get("variables") or []:
+                    if isinstance(v, dict) and v.get("name"):
+                        params.append(
+                            {
+                                "name": str(v["name"]),
+                                "type": str(v.get("type") or "str"),
+                                "default": v.get("default", ""),
+                                "desc": str(v.get("description") or ""),
+                            }
+                        )
+            except Exception:
+                pass
+        return {
+            "app_name": self.app_name,
+            "flow_id": str(meta.get("flow_id") or meta.get("id") or ""),
+            "description": str(meta.get("description") or ""),
+            "step_count": step_count,
+            "params": params,
+            "runs": self.list_runs(),
+        }
+
+    def list_runs(self) -> list[dict[str, Any]]:
+        with self._lock:
+            recs = list(self._records.values())
+        return [r.to_status_dict() for r in reversed(recs[-20:])]
+
+    def get_logs(self, identify: str = "") -> dict[str, Any]:
+        with self._lock:
+            rec = self._records.get(identify) if identify else (list(self._records.values())[-1] if self._records else None)
+            runs = [r.to_status_dict() for r in reversed(list(self._records.values())[-20:])]
+        if rec is None:
+            return {"code": 0, "result": True, "active": None, "logs": [], "runs": runs}
+        return {
+            "code": 0,
+            "result": True,
+            "active": rec.to_status_dict(),
+            "logs": list(rec.logs),
+            "runs": runs,
+        }
 
     def get_status(self, identify: str) -> dict[str, Any]:
         rec = self._records.get(identify)
@@ -578,6 +719,303 @@ def _parse_multipart(content_type: str, body: bytes) -> tuple[dict[str, str], di
     return fields, files
 
 
+def render_standalone_runner_ui_html(app_name: str, default_port: int = 18080) -> str:
+    """Render a clean ShadowBot-inspired desktop runner GUI for exported standalone EXEs."""
+    safe_title = html.escape(app_name or "星辰RPA 独立应用")
+    return f"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{safe_title}</title>
+  <style>
+    * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+    body {{
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', 'Microsoft YaHei', sans-serif;
+      background: #f5f6f8; color: #1d2129; font-size: 13px; line-height: 1.5;
+      height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+      font-variant-numeric: tabular-nums;
+    }}
+    header {{
+      height: 52px; background: #ffffff; border-bottom: 1px solid #eceef2;
+      display: flex; align-items: center; justify-content: space-between; padding: 0 20px; flex-shrink: 0;
+    }}
+    .brand {{ display: flex; align-items: center; gap: 10px; }}
+    .logo {{
+      width: 30px; height: 30px; border-radius: 8px; background: #fff1f0; color: #ef4b4b;
+      display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px;
+    }}
+    .app-title {{ font-size: 15px; font-weight: 600; color: #1d2129; }}
+    .badge {{
+      font-size: 11px; padding: 2px 8px; border-radius: 999px;
+      background: #f5f6f8; color: #646a73; border: 1px solid #eceef2;
+    }}
+    .header-actions {{ display: flex; align-items: center; gap: 8px; }}
+    .link-btn {{
+      height: 30px; padding: 0 12px; border-radius: 7px; border: 1px solid #eceef2;
+      background: #ffffff; color: #4e5969; font-size: 12px; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 4px;
+    }}
+    .link-btn:hover {{ background: #f5f6f8; color: #1d2129; }}
+    .link-btn.danger:hover {{ background: #fff1f0; color: #ef4b4b; border-color: rgba(239,75,75,0.3); }}
+    main {{
+      flex: 1; display: grid; grid-template-columns: 310px 1fr; gap: 14px; padding: 14px 18px; min-height: 0;
+    }}
+    .card {{
+      background: #ffffff; border: 1px solid #eceef2; border-radius: 12px;
+      box-shadow: 0 2px 12px -6px rgba(15, 23, 42, 0.05);
+      display: flex; flex-direction: column; overflow: hidden; min-height: 0;
+    }}
+    .card-hd {{
+      padding: 12px 16px; border-bottom: 1px solid #f1f3f6;
+      display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 13px;
+    }}
+    .card-bd {{ flex: 1; padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }}
+    .field label {{ display: block; font-size: 12px; color: #4e5969; font-weight: 500; margin-bottom: 4px; }}
+    .field input {{
+      width: 100%; height: 34px; padding: 0 10px; border-radius: 7px;
+      border: 1px solid #e6e8ee; background: #f7f8fa; color: #1d2129; font-size: 12.5px; outline: none;
+    }}
+    .field input:focus {{ background: #fff; border-color: #ef4b4b; box-shadow: 0 0 0 2px rgba(239,75,75,0.12); }}
+    .ctrl-bar {{ display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid #f1f3f6; background: #fafbfc; }}
+    .btn-primary {{
+      flex: 1; height: 36px; border-radius: 8px; border: none; background: #ef4b4b; color: #fff;
+      font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 3px 10px -2px rgba(239,75,75,0.35);
+    }}
+    .btn-primary:hover {{ background: #f46464; }}
+    .btn-primary:disabled {{ opacity: 0.55; cursor: not-allowed; }}
+    .btn-sub {{
+      height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #e6e8ee;
+      background: #ffffff; color: #1d2129; font-size: 12.5px; font-weight: 500; cursor: pointer;
+    }}
+    .btn-sub:hover {{ background: #f5f6f8; }}
+    .btn-stop {{ border-color: rgba(239,75,75,0.32); color: #ef4b4b; }}
+    .status-strip {{
+      padding: 12px 16px; background: #fafbfc; border-bottom: 1px solid #f1f3f6;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }}
+    .dot {{ width: 9px; height: 9px; border-radius: 50%; background: #9ca3af; display: inline-block; margin-right: 6px; }}
+    .dot.running {{ background: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,0.2); }}
+    .dot.paused {{ background: #f59e0b; }}
+    .dot.failed {{ background: #ef4b4b; }}
+    .dot.success {{ background: #10b981; }}
+    .prog-track {{ height: 4px; background: #eef0f4; border-radius: 999px; overflow: hidden; margin-top: 6px; }}
+    .prog-fill {{ height: 100%; width: 0%; background: linear-gradient(90deg, #ef4b4b, #f97316); transition: width 0.25s ease; }}
+    .log-list {{
+      flex: 1; overflow-y: auto; padding: 10px 14px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px; display: flex; flex-direction: column; gap: 6px; background: #ffffff;
+    }}
+    .log-row {{ display: flex; gap: 8px; padding: 5px 8px; border-radius: 6px; background: #f8f9fb; align-items: flex-start; }}
+    .log-row.ERROR {{ background: #fff1f0; color: #cf1322; }}
+    .log-row.SUCCESS {{ background: #ecfdf5; color: #047857; }}
+    .log-row.WARN {{ background: #fffbeb; color: #b45309; }}
+    .log-time {{ color: #9aa1ae; flex-shrink: 0; font-size: 11px; }}
+    .empty {{ flex: 1; display: flex; align-items: center; justify-content: center; color: #9aa1ae; font-size: 12.5px; }}
+    .run-hist {{ border-top: 1px solid #f1f3f6; padding: 10px 14px; max-height: 120px; overflow-y: auto; background: #fafbfc; }}
+    .hist-item {{ display: flex; justify-content: space-between; font-size: 11.5px; padding: 3px 6px; border-radius: 5px; cursor: pointer; }}
+    .hist-item:hover {{ background: #eef0f4; }}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">星</div>
+      <div>
+        <div class="app-title" id="app-title">{safe_title}</div>
+      </div>
+      <span class="badge" id="step-badge">加载中...</span>
+      <span class="badge">端口 {int(default_port)}</span>
+    </div>
+    <div class="header-actions">
+      <a class="link-btn" href="/api_document.html" target="_blank">API 接口文档</a>
+      <button class="link-btn danger" onclick="shutdownApp()">退出应用</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="card-hd">
+        <span>运行配置</span>
+        <span style="font-size:11px;font-weight:400;color:#86909c;" id="flow-id-label"></span>
+      </div>
+      <div class="card-bd" id="params-container">
+        <div class="empty">当前流程无需外部输入参数，点击下方按钮即可运行。</div>
+      </div>
+      <div class="ctrl-bar">
+        <button id="btn-run" class="btn-primary" onclick="startRun()">▶ 开始运行</button>
+        <button id="btn-pause" class="btn-sub" style="display:none;" onclick="togglePause()">⏸ 暂停</button>
+        <button id="btn-stop" class="btn-sub btn-stop" style="display:none;" onclick="stopRun()">⏹ 停止</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="status-strip">
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <span id="status-dot" class="dot"></span>
+              <strong id="status-text">就绪</strong>
+              <span id="step-text" style="color:#646a73;margin-left:8px;font-size:12px;"></span>
+            </div>
+            <span id="progress-label" style="font-size:11.5px;color:#86909c;"></span>
+          </div>
+          <div class="prog-track"><div id="prog-fill" class="prog-fill"></div></div>
+        </div>
+      </div>
+      <div id="log-list" class="log-list">
+        <div class="empty">等待执行，运行日志将实时显示在此处...</div>
+      </div>
+      <div class="run-hist" id="run-hist" style="display:none;"></div>
+    </section>
+  </main>
+
+  <script>
+    let currentIdentify = '';
+    let currentStatus = -1;
+    let paramDefs = [];
+
+    async function loadAppInfo() {{
+      try {{
+        const res = await fetch('/app/info');
+        const info = await res.json();
+        document.getElementById('app-title').textContent = info.app_name || '{safe_title}';
+        document.title = info.app_name || '{safe_title}';
+        document.getElementById('step-badge').textContent = (info.step_count || 0) + ' 个步骤';
+        document.getElementById('flow-id-label').textContent = info.flow_id || '';
+        paramDefs = info.params || [];
+        const box = document.getElementById('params-container');
+        if (paramDefs.length > 0) {{
+          box.innerHTML = '';
+          paramDefs.forEach(p => {{
+            const div = document.createElement('div');
+            div.className = 'field';
+            div.innerHTML = `<label>${{p.name}}${{p.desc ? ' · ' + p.desc : ''}}</label><input id="param_${{p.name}}" value="${{p.default ?? ''}}" placeholder="请输入 ${{p.name}}" />`;
+            box.appendChild(div);
+          }});
+        }}
+        if (info.runs && info.runs.length > 0 && !currentIdentify) {{
+          currentIdentify = info.runs[0].identify;
+        }}
+      }} catch (e) {{}}
+    }}
+
+    async function startRun() {{
+      const initparam = {{}};
+      paramDefs.forEach(p => {{
+        const el = document.getElementById('param_' + p.name);
+        if (el) initparam[p.name] = el.value;
+      }});
+      const btn = document.getElementById('btn-run');
+      btn.disabled = true;
+      try {{
+        const res = await fetch('/script/run', {{
+          method: 'POST',
+          headers: {{ 'Content-Type': 'application/json' }},
+          body: JSON.stringify({{ initparam }})
+        }});
+        const data = await res.json();
+        if (data.identify) {{
+          currentIdentify = data.identify;
+          await pollLogs();
+        }} else if (data.msg) {{
+          alert(data.msg);
+        }}
+      }} catch (e) {{
+        alert('启动失败: ' + e);
+      }} finally {{
+        btn.disabled = false;
+      }}
+    }}
+
+    async function togglePause() {{
+      if (!currentIdentify) return;
+      const action = currentStatus === 4 ? 'resume' : 'pause';
+      await fetch('/script/set', {{
+        method: 'POST',
+        headers: {{ 'Content-Type': 'application/json' }},
+        body: JSON.stringify({{ identify: currentIdentify, action }})
+      }});
+      await pollLogs();
+    }}
+
+    async function stopRun() {{
+      if (!currentIdentify) return;
+      await fetch('/script/set', {{
+        method: 'POST',
+        headers: {{ 'Content-Type': 'application/json' }},
+        body: JSON.stringify({{ identify: currentIdentify, action: 'stop' }})
+      }});
+      await pollLogs();
+    }}
+
+    async function shutdownApp() {{
+      try {{ await fetch('/system/shutdown', {{ method: 'POST', body: '{{}}' }}); }} catch (e) {{}}
+      window.close();
+    }}
+
+    async function pollLogs() {{
+      try {{
+        const url = currentIdentify ? `/script/logs?identify=${{encodeURIComponent(currentIdentify)}}` : '/script/logs';
+        const res = await fetch(url);
+        const data = await res.json();
+        const act = data.active;
+        const dot = document.getElementById('status-dot');
+        const stText = document.getElementById('status-text');
+        const stepText = document.getElementById('step-text');
+        const progLabel = document.getElementById('progress-label');
+        const progFill = document.getElementById('prog-fill');
+        const btnRun = document.getElementById('btn-run');
+        const btnPause = document.getElementById('btn-pause');
+        const btnStop = document.getElementById('btn-stop');
+
+        if (act) {{
+          currentIdentify = act.identify;
+          currentStatus = act.status_code;
+          const isRunning = act.status_code === 0 || act.status_code === 5;
+          const isPaused = act.status_code === 4;
+          dot.className = 'dot ' + (isRunning ? 'running' : isPaused ? 'paused' : act.status_code === 1 ? 'success' : 'failed');
+          stText.textContent = act.runresult || '运行中';
+          stepText.textContent = act.current_step ? ('当前步骤：' + act.current_step) : (act.error ? ('错误：' + act.error) : '');
+          if (act.total_steps > 0) {{
+            const pct = act.status_code === 1 ? 100 : Math.min(100, Math.round((act.step_index / act.total_steps) * 100));
+            progFill.style.width = pct + '%';
+            progLabel.textContent = `${{act.step_index}}/${{act.total_steps}} (${{pct}}%)`;
+          }} else if (act.status_code === 1) {{
+            progFill.style.width = '100%';
+            progLabel.textContent = '100%';
+          }}
+          btnRun.style.display = (isRunning || isPaused) ? 'none' : 'inline-block';
+          btnPause.style.display = (isRunning || isPaused) ? 'inline-block' : 'none';
+          btnPause.textContent = isPaused ? '▶ 继续' : '⏸ 暂停';
+          btnStop.style.display = (isRunning || isPaused) ? 'inline-block' : 'none';
+        }}
+
+        const logList = document.getElementById('log-list');
+        if (data.logs && data.logs.length > 0) {{
+          logList.innerHTML = data.logs.map(l =>
+            `<div class="log-row ${{l.level}}"><span class="log-time">${{l.time.slice(11)}}</span><span><b>[${{l.level}}]</b> ${{l.msg.replace(/</g,'&lt;')}}</span></div>`
+          ).join('');
+          logList.scrollTop = logList.scrollHeight;
+        }}
+
+        const hist = document.getElementById('run-hist');
+        if (data.runs && data.runs.length > 0) {{
+          hist.style.display = 'block';
+          hist.innerHTML = '<div style="font-size:11px;color:#86909c;margin-bottom:4px;">最近运行记录</div>' + data.runs.slice(0, 6).map(r =>
+            `<div class="hist-item" onclick="currentIdentify='${{r.identify}}';pollLogs();"><span>${{r.runtime}} · #${{r.identify}}</span><span>${{r.runresult}}</span></div>`
+          ).join('');
+        }}
+      }} catch (e) {{}}
+    }}
+
+    loadAppInfo().then(pollLogs);
+    setInterval(pollLogs, 700);
+  </script>
+</body>
+</html>
+"""
+
+
 def create_standalone_http_server(
     service: StandaloneExecutionService,
     host: str = "127.0.0.1",
@@ -585,6 +1023,7 @@ def create_standalone_http_server(
 ) -> ThreadingHTTPServer:
     """Create a multi-threaded stdlib HTTP server backed by ``StandaloneExecutionService``."""
     doc_html = render_standalone_api_doc_html(service.app_name, port).encode("utf-8")
+    ui_html = render_standalone_runner_ui_html(service.app_name, port).encode("utf-8")
 
     class _Handler(BaseHTTPRequestHandler):
         def log_message(self, format: str, *args: Any) -> None:
@@ -609,13 +1048,29 @@ def create_standalone_http_server(
             return self.rfile.read(length) if length > 0 else b""
 
         def do_GET(self) -> None:
-            path = self.path.split("?", 1)[0]
-            if path in {"/", "/api_document.html", "/docs"}:
+            parsed = urllib.parse.urlsplit(self.path)
+            path = parsed.path
+            qs = urllib.parse.parse_qs(parsed.query)
+            if path in {"/", "/ui"}:
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(ui_html)))
+                self.end_headers()
+                self.wfile.write(ui_html)
+                return
+            if path in {"/api_document.html", "/docs"}:
                 self.send_response(HTTPStatus.OK)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(doc_html)))
                 self.end_headers()
                 self.wfile.write(doc_html)
+                return
+            if path == "/app/info":
+                self._send_json(service.get_app_info())
+                return
+            if path == "/script/logs":
+                ident = (qs.get("identify") or [""])[0]
+                self._send_json(service.get_logs(ident))
                 return
             if path == "/health":
                 self._send_json({"ok": True, "app": service.app_name})
@@ -699,6 +1154,11 @@ def create_standalone_http_server(
                         str(data.get("action") or data.get("status") or ""),
                     )
                 )
+                return
+
+            if path == "/system/shutdown":
+                self._send_json({"code": 0, "result": True, "msg": "正在退出应用"})
+                threading.Thread(target=self.server.shutdown, daemon=True).start()
                 return
 
             self._send_json({"code": 404, "result": False, "msg": f"未知接口: {path}"}, HTTPStatus.NOT_FOUND)

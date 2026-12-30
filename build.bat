@@ -331,7 +331,7 @@ if exist "%HOST_SRC%" (
     where cl >nul 2>&1
     if not errorlevel 1 (
         echo Compiling native prebuilt flow host astron_flow_host.exe...
-        cl /nologo /std:c++17 /O2 /MT /EHsc /GS /guard:cf /sdl /utf-8 /DUNICODE /D_UNICODE "%HOST_SRC%" /Fo"%BUILD_DIR%\astron_flow_host.obj" /Fe:"%ARCHIVE_DIST_DIR%\astron_flow_host.exe" /link /DYNAMICBASE /HIGHENTROPYVA /NXCOMPAT /CETCOMPAT user32.lib shell32.lib advapi32.lib
+        cl /nologo /std:c++17 /O2 /MT /EHsc /GS /guard:cf /sdl /utf-8 /DUNICODE /D_UNICODE "%HOST_SRC%" /Fo"%BUILD_DIR%\astron_flow_host.obj" /Fe:"%ARCHIVE_DIST_DIR%\astron_flow_host.exe" /link /SUBSYSTEM:WINDOWS /ENTRY:wmainCRTStartup /DYNAMICBASE /HIGHENTROPYVA /NXCOMPAT /CETCOMPAT user32.lib shell32.lib advapi32.lib
         if errorlevel 1 (
             echo Failed to compile astron_flow_host.exe
             exit /b 1

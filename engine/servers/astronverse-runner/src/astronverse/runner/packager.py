@@ -430,9 +430,14 @@ def _render_entry_script(
         "import json\n"
         "import os\n"
         "import runpy\n"
+        "import shutil\n"
+        "import socket\n"
+        "import subprocess\n"
         "import sys\n"
+        "import tempfile\n"
         "import threading\n"
         "import time\n"
+        "import webbrowser\n"
         "from pathlib import Path\n\n\n"
         "def _resolve_bundle_root() -> Path:\n"
         '    env_dir = os.environ.get("ASTRON_FLOW_BUNDLE_DIR", "").strip()\n'
@@ -525,45 +530,187 @@ def _render_entry_script(
         "        return True\n"
         "    except Exception:\n"
         "        return False\n\n\n"
-        "def main() -> None:\n"
-        "    bundle_root = _resolve_bundle_root()\n"
-        "    ini = _load_start_ini(bundle_root)\n"
-        "    _maybe_apply_hot_update(bundle_root, ini)\n"
-        f'    default_host = ini.get("host", "127.0.0.1")\n'
-        f'    default_port = int(ini.get("port", {int(port)}))\n'
-        f'    default_auto_run = _as_bool(ini.get("auto_run"), {bool(auto_run)!r})\n'
-        f'    default_delay = int(ini.get("delay_seconds", {max(0, int(delay_seconds))}))\n'
-        f'    default_finish_exit = _as_bool(ini.get("finish_exit"), {bool(finish_exit)!r})\n\n'
-        '    parser = argparse.ArgumentParser(description="AstronRPA Standalone Flow Executable")\n'
-        '    parser.add_argument("--host", default=default_host)\n'
-        '    parser.add_argument("--port", type=int, default=default_port)\n'
-        '    parser.add_argument("--token", default="")\n'
-        '    parser.add_argument("--serve", action="store_true", help="Start lightweight local HTTP microservice")\n'
-        '    parser.add_argument("--no-auto-run", action="store_true")\n'
-        "    args = parser.parse_args()\n\n"
-        "    should_auto_run = default_auto_run and not args.no_auto_run and not args.serve\n"
-        "    if default_delay > 0 and should_auto_run:\n"
-        '        print(f"[AstronRPA] 延迟 {default_delay} 秒后自动执行...")\n'
-        "        time.sleep(default_delay)\n\n"
-        "    if should_auto_run and default_finish_exit:\n"
-        "        sys.exit(_execute_bundled_main(bundle_root))\n\n"
-        "    if should_auto_run:\n"
-        "        threading.Thread(target=_execute_bundled_main, args=(bundle_root,), daemon=True).start()\n\n"
-        "    if str(bundle_root) not in sys.path:\n"
-        "        sys.path.insert(0, str(bundle_root))\n"
-        "    try:\n"
-        "        from standalone_http import StandaloneExecutionService, create_standalone_http_server\n"
-        "    except ImportError:\n"
-        "        from astronverse.runner.standalone_http import StandaloneExecutionService, create_standalone_http_server\n"
-        f'    svc = StandaloneExecutionService(bundle_root=bundle_root, app_name=ini.get("name", {exe_name!r}), token=args.token or ini.get("token", ""))\n'
-        "    httpd = create_standalone_http_server(svc, host=args.host, port=args.port)\n"
-        '    print(f"[AstronRPA] 独立 EXE 本地 HTTP 服务已启动: http://{args.host}:{args.port} (文档: /api_document.html)")\n'
-        "    try:\n"
-        "        httpd.serve_forever()\n"
-        "    except KeyboardInterrupt:\n"
-        "        httpd.shutdown()\n\n\n"
-        'if __name__ == "__main__":\n'
-        "    main()\n"
+        f"""def _pick_available_port(host: str, preferred_port: int) -> int:
+    for cand in range(int(preferred_port), int(preferred_port) + 30):
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            try:
+                s.bind((host, cand))
+                return cand
+            except OSError:
+                continue
+    return int(preferred_port)
+
+
+def _hide_windows_console() -> None:
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+
+        hwnd = ctypes.windll.kernel32.GetConsoleWindow()
+        if hwnd:
+            ctypes.windll.user32.ShowWindow(hwnd, 0)
+    except Exception:
+        pass
+
+
+def _ensure_stdio(bundle_root: Path) -> None:
+    if sys.stdout is not None and sys.stderr is not None:
+        return
+    try:
+        log_fp = open(bundle_root / "runtime.log", "a", encoding="utf-8", buffering=1)
+        if sys.stdout is None:
+            sys.stdout = log_fp
+        if sys.stderr is None:
+            sys.stderr = log_fp
+    except Exception:
+        pass
+
+
+def _find_app_mode_browser(bundle_root: Path) -> str | None:
+    py_parent = Path(sys.executable).resolve().parent
+    candidates: list[Path] = [
+        bundle_root / "builtin_browser" / "AstronBrowser.exe",
+        bundle_root / "builtin_browser" / "chrome.exe",
+        py_parent.parent / "builtin_browser" / "AstronBrowser.exe",
+        py_parent.parent / "builtin_browser" / "chrome.exe",
+    ]
+    if sys.platform == "win32":
+        for env_key in ("LOCALAPPDATA", "APPDATA", "ProgramFiles", "ProgramFiles(x86)"):
+            base = os.environ.get(env_key, "").strip()
+            if not base:
+                continue
+            bp = Path(base)
+            candidates.extend(
+                [
+                    bp / "astron-rpa" / "resources" / "builtin_browser" / "AstronBrowser.exe",
+                    bp / "Programs" / "astron-rpa" / "resources" / "builtin_browser" / "AstronBrowser.exe",
+                    bp / "Microsoft" / "Edge" / "Application" / "msedge.exe",
+                    bp / "Google" / "Chrome" / "Application" / "chrome.exe",
+                ]
+            )
+    for c in candidates:
+        try:
+            if c.is_file():
+                return str(c)
+        except OSError:
+            continue
+    for exe_name in ("msedge", "chrome", "chromium", "google-chrome"):
+        found = shutil.which(exe_name)
+        if found:
+            return found
+    return None
+
+
+def _launch_desktop_gui(url: str, bundle_root: Path, httpd: object, keep_alive: bool) -> None:
+    browser_exe = _find_app_mode_browser(bundle_root)
+    if browser_exe:
+        profile_dir = tempfile.mkdtemp(prefix="astron_app_ui_")
+        try:
+            proc = subprocess.Popen(
+                [
+                    browser_exe,
+                    f"--app={{url}}",
+                    "--window-size=960,660",
+                    f"--user-data-dir={{profile_dir}}",
+                    "--no-first-run",
+                    "--no-default-browser-check",
+                    "--disable-extensions",
+                ],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            _hide_windows_console()
+            if not keep_alive:
+                def _watch_ui() -> None:
+                    try:
+                        proc.wait()
+                    finally:
+                        shutil.rmtree(profile_dir, ignore_errors=True)
+                        try:
+                            httpd.shutdown()
+                        except Exception:
+                            pass
+
+                threading.Thread(target=_watch_ui, daemon=True).start()
+            return
+        except Exception:
+            shutil.rmtree(profile_dir, ignore_errors=True)
+    try:
+        webbrowser.open(url)
+        _hide_windows_console()
+    except Exception:
+        pass
+
+
+def main() -> None:
+    bundle_root = _resolve_bundle_root()
+    _ensure_stdio(bundle_root)
+    ini = _load_start_ini(bundle_root)
+    _maybe_apply_hot_update(bundle_root, ini)
+    default_host = ini.get("host", "127.0.0.1")
+    default_port = int(ini.get("port", {int(port)}))
+    default_auto_run = _as_bool(ini.get("auto_run"), {bool(auto_run)!r})
+    default_delay = int(ini.get("delay_seconds", {max(0, int(delay_seconds))}))
+    default_finish_exit = _as_bool(ini.get("finish_exit"), {bool(finish_exit)!r})
+
+    parser = argparse.ArgumentParser(description="AstronRPA Standalone Flow Executable")
+    parser.add_argument("--host", default=default_host)
+    parser.add_argument("--port", type=int, default=default_port)
+    parser.add_argument("--token", default="")
+    parser.add_argument("--serve", action="store_true", help="Start lightweight local HTTP microservice")
+    parser.add_argument("--no-auto-run", action="store_true")
+    parser.add_argument("--no-ui", action="store_true", help="Run headless without opening desktop GUI window")
+    parser.add_argument("--console", action="store_true", help="Keep console window visible")
+    args = parser.parse_args()
+
+    should_auto_run = default_auto_run and not args.no_auto_run and not args.serve
+    if should_auto_run and default_finish_exit and args.no_ui:
+        if default_delay > 0:
+            time.sleep(default_delay)
+        sys.exit(_execute_bundled_main(bundle_root))
+
+    if str(bundle_root) not in sys.path:
+        sys.path.insert(0, str(bundle_root))
+    try:
+        from standalone_http import StandaloneExecutionService, create_standalone_http_server
+    except ImportError:
+        from astronverse.runner.standalone_http import StandaloneExecutionService, create_standalone_http_server
+
+    actual_port = _pick_available_port(args.host, args.port)
+    svc = StandaloneExecutionService(bundle_root=bundle_root, app_name=ini.get("name", {exe_name!r}), token=args.token or ini.get("token", ""))
+    httpd = create_standalone_http_server(svc, host=args.host, port=actual_port)
+    ui_url = f"http://{{args.host}}:{{actual_port}}/"
+    print(f"[AstronRPA] 独立应用已启动: {{ui_url}} (API 文档: {{ui_url}}api_document.html)", flush=True)
+
+    if should_auto_run:
+        def _delayed_auto_run() -> None:
+            if default_delay > 0:
+                time.sleep(default_delay)
+            res = svc.start_run(wait_finish=default_finish_exit)
+            if default_finish_exit:
+                time.sleep(1.5)
+                try:
+                    httpd.shutdown()
+                except Exception:
+                    pass
+
+        threading.Thread(target=_delayed_auto_run, daemon=True).start()
+
+    if not args.no_ui and not args.serve:
+        threading.Timer(0.35, _launch_desktop_gui, args=(ui_url, bundle_root, httpd, bool(args.serve))).start()
+        if not args.console:
+            threading.Timer(0.8, _hide_windows_console).start()
+
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        httpd.shutdown()
+
+
+if __name__ == "__main__":
+    main()
+"""
     )
 
 
@@ -822,7 +969,7 @@ def build_standalone_exe_bundle(
             ("start.ini", "."),
             ("package_manifest.json", "."),
         ]
-        for opt_name in ("project_meta.json", "processes.json", "flow.json"):
+        for opt_name in ("project_meta.json", "processes.json", "atomic_map.json", "elements.json", "flow.json"):
             if (out_dir / opt_name).is_file():
                 data_entries.append((opt_name, "."))
         if (out_dir / "modules").is_dir():

@@ -292,15 +292,124 @@ class AtomicCatalogBuilder:
 
     def build(self) -> AtomicCatalog:
         atomics: list[AtomicSpec] = []
+        if self.components_dir.is_dir():
+            for comp_dir in sorted(self.components_dir.iterdir()):
+                if not comp_dir.is_dir() or not comp_dir.name.startswith("astronverse-"):
+                    continue
+                atomics.extend(self._scan_component(comp_dir))
+            if atomics:
+                return AtomicCatalog(atomics)
+
+        # Fallback for installed python_core / standalone EXE bundles where
+        # engine/components source tree does not exist and components live in site-packages/astronverse/*
+        installed_atomics = self._scan_installed_astronverse_packages()
+        if installed_atomics:
+            return AtomicCatalog(installed_atomics)
+
         if not self.components_dir.is_dir():
             logger.warning("Components directory does not exist: %s", self.components_dir)
-            return AtomicCatalog(atomics)
-
-        for comp_dir in sorted(self.components_dir.iterdir()):
-            if not comp_dir.is_dir() or not comp_dir.name.startswith("astronverse-"):
-                continue
-            atomics.extend(self._scan_component(comp_dir))
         return AtomicCatalog(atomics)
+
+    def _scan_installed_astronverse_packages(self) -> list[AtomicSpec]:
+        import importlib.util
+
+        found: list[AtomicSpec] = []
+        seen_ids: set[str] = set()
+        ns_roots: list[Path] = []
+        try:
+            spec = importlib.util.find_spec("astronverse")
+            if spec and spec.submodule_search_locations:
+                for loc in spec.submodule_search_locations:
+                    p = Path(loc).resolve()
+                    if p.is_dir() and p not in ns_roots:
+                        ns_roots.append(p)
+        except Exception:
+            pass
+
+        # Also inspect sys.path entries for astronverse/ namespace directories
+        import sys
+
+        for entry in sys.path:
+            if not entry:
+                continue
+            cand = Path(entry) / "astronverse"
+            try:
+                resolved = cand.resolve()
+                if resolved.is_dir() and resolved not in ns_roots:
+                    ns_roots.append(resolved)
+            except OSError:
+                continue
+
+        skip_subpkgs = {"actionlib", "baseline", "local_mcp", "runner", "scheduler", "picker", "locator", "executor"}
+        for ns_root in ns_roots:
+            for sub_dir in sorted(ns_root.iterdir()):
+                if not sub_dir.is_dir() or sub_dir.name.startswith("_") or sub_dir.name in skip_subpkgs:
+                    continue
+                pkg_name = f"astronverse-{sub_dir.name.replace('_', '-')}"
+                for py_file in sorted(sub_dir.rglob("*.py")):
+                    if py_file.name.startswith("test_") or "__pycache__" in py_file.parts:
+                        continue
+                    try:
+                        tree = ast.parse(py_file.read_text(encoding="utf-8", errors="ignore"), filename=str(py_file))
+                    except Exception:
+                        continue
+                    rel_parts = py_file.relative_to(ns_root.parent).with_suffix("").parts
+                    if rel_parts and rel_parts[-1] == "__init__":
+                        rel_parts = rel_parts[:-1]
+                    rel_mod = ".".join(rel_parts)
+                    for node in tree.body:
+                        if not isinstance(node, ast.ClassDef):
+                            continue
+                        for member in node.body:
+                            if not isinstance(member, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                                continue
+                            dec_call = None
+                            for dec in member.decorator_list:
+                                dec_call = _is_atomic_decorator(dec)
+                                if dec_call is not None:
+                                    break
+                            if dec_call is None:
+                                continue
+                            group = node.name
+                            if (
+                                dec_call.args
+                                and isinstance(dec_call.args[0], ast.Constant)
+                                and isinstance(dec_call.args[0].value, str)
+                            ):
+                                group = dec_call.args[0].value
+                            atomic_id = f"{group}.{member.name}"
+                            if atomic_id in seen_ids:
+                                continue
+                            seen_ids.add(atomic_id)
+                            in_overrides = _extract_param_overrides(dec_call, "inputList")
+                            out_overrides = _extract_param_overrides(dec_call, "outputList")
+                            inputs = self._extract_inputs(member, in_overrides)
+                            outputs = [
+                                ParamSpec(
+                                    name=oname,
+                                    annotation=ometa.get("types", "Any"),
+                                    required=False,
+                                    types=ometa.get("types"),
+                                )
+                                for oname, ometa in out_overrides.items()
+                            ]
+                            found.append(
+                                AtomicSpec(
+                                    atomic_id=atomic_id,
+                                    component=pkg_name,
+                                    module_path=rel_mod,
+                                    class_name=node.name,
+                                    group=group,
+                                    method=member.name,
+                                    docstring=(ast.get_docstring(member) or "").strip(),
+                                    title="",
+                                    icon="",
+                                    tree_paths=[],
+                                    inputs=inputs,
+                                    outputs=outputs,
+                                )
+                            )
+        return found
 
     def _scan_component(self, comp_dir: Path) -> list[AtomicSpec]:
         cfg = _load_yaml_safe(comp_dir / "config.yaml")

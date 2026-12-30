@@ -491,8 +491,32 @@ std::wstring resolve_python_exe(
 }  // namespace
 
 int wmain(int argc, wchar_t* argv[]) {
-    SetConsoleOutputCP(CP_UTF8);
-    SetConsoleCP(CP_UTF8);
+    bool already_restarted = false;
+    bool wants_console = false;
+    bool wants_explicit_console = false;
+    std::vector<std::wstring> forwarded_args;
+    for (int i = 1; i < argc; ++i) {
+        std::wstring a = argv[i];
+        if (a == L"--astron-elevated") {
+            already_restarted = true;
+        } else {
+            if (a == L"--console") {
+                wants_console = true;
+                wants_explicit_console = true;
+            } else if (a == L"--serve" || a == L"--no-ui" || a == L"--help" || a == L"-h") {
+                wants_console = true;
+            }
+            forwarded_args.push_back(a);
+        }
+    }
+
+    if (wants_console) {
+        if (!AttachConsole(ATTACH_PARENT_PROCESS) && wants_explicit_console) {
+            AllocConsole();
+        }
+        SetConsoleOutputCP(CP_UTF8);
+        SetConsoleCP(CP_UTF8);
+    }
 
     std::wstring exe_path = get_exe_path();
     std::wstring exe_dir = dirname_of(exe_path);
@@ -515,17 +539,8 @@ int wmain(int argc, wchar_t* argv[]) {
     if (name_it != ini.end() && !name_it->second.empty()) {
         app_title = utf8_to_wide(name_it->second);
     }
-    SetConsoleTitleW(app_title.c_str());
-
-    bool already_restarted = false;
-    std::vector<std::wstring> forwarded_args;
-    for (int i = 1; i < argc; ++i) {
-        std::wstring a = argv[i];
-        if (a == L"--astron-elevated") {
-            already_restarted = true;
-        } else {
-            forwarded_args.push_back(a);
-        }
+    if (wants_console) {
+        SetConsoleTitleW(app_title.c_str());
     }
 
     // Handle UAC elevation when run_as_admin=true in start.ini
@@ -597,6 +612,9 @@ int wmain(int argc, wchar_t* argv[]) {
     mutable_cmd.push_back(L'\0');
 
     DWORD create_flags = job ? CREATE_SUSPENDED : 0;
+    if (!wants_console) {
+        create_flags |= CREATE_NO_WINDOW;
+    }
     BOOL ok = CreateProcessW(
         python_exe.c_str(),
         mutable_cmd.data(),
