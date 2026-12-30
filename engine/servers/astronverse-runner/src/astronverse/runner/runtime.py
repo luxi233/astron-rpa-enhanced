@@ -873,7 +873,7 @@ def pack_standalone_bundle(
         (out_dir / "main.py").write_text(code, encoding="utf-8")
         flow_id = src_dir.name
         flow_name = src_dir.name
-        for extra_name in ("project_meta.json", "processes.json"):
+        for extra_name in ("project_meta.json", "processes.json", "atomic_map.json", "elements.json"):
             extra_src = src_dir / extra_name
             if extra_src.is_file():
                 shutil.copy2(extra_src, out_dir / extra_name)
